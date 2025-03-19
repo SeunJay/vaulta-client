@@ -6,6 +6,7 @@ import (
 
 	"backend.app/fake"
 	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 	mock_repo "backend.app/src/repo/mock"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -35,7 +36,7 @@ func TestCreateRole(t *testing.T) {
 	var testCases = []struct {
 		name             string
 		toError          bool
-		input            *models.CreateRoleDto
+		input            *dtos.CreateRoleDto
 		role             *models.Role
 		slugCheckReturns *models.Role
 		err              error

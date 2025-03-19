@@ -1,4 +1,12 @@
-FROM golang:1.22.1-alpine3.18 as builder
+FROM golang:1.23.7-alpine as builder
+
+
+ARG PERSONAL_GITHUB_TOKEN=${PERSONAL_GITHUB_TOKEN}
+
+ENV PERSONAL_GITHUB_TOKEN=${PERSONAL_GITHUB_TOKEN}
+
+ENV GOPRIVATE=github.com/Vaulta-Inc/go-internals
+RUN echo "machine github.com login morscino password $PERSONAL_GITHUB_TOKEN" > ~/.netrc
 
 WORKDIR /app
 RUN apk update && apk add --no-cache git ca-certificates && update-ca-certificates
