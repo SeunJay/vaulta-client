@@ -1,0 +1,91 @@
+package config
+
+import (
+	"fmt"
+	"os"
+
+	"github.com/joho/godotenv"
+	"github.com/rs/zerolog/log"
+	"gopkg.in/go-playground/validator.v9"
+
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+)
+
+// ConfigType The Configuration data object
+type ConfigType struct {
+	AppEnv               string `validate:"required"`
+	PGHost               string `validate:"required"`
+	PGPort               string `validate:"required"`
+	PGUser               string `validate:"required"`
+	PGPassword           string `validate:"required"`
+	PGBusinessDatabase   string `validate:"required"`
+	RedisUri             string `validate:"required"`
+	RedisPort            string
+	LogLevel             string
+	Address              string
+	Port                 string
+	JwtSecret            string `validate:"required"`
+	JwtSecretExpiry      string `validate:"required"`
+	WebAppDomain         string
+	AppHost              string
+	EnableSwagger        string
+	AwsRegion            string
+	AwsS3AccessKeyID     string
+	AwsS3SecretAccessKey string
+	AwsS3Bucket          string
+	StorageEndpoint      string
+	StorageBaseUrl       string
+	SendGridApiKey       string `validate:"required"`
+	PostmarkToken        string `validate:"required"`
+	FireBaseAuthKey      string
+	SlackAuthToken       string `validate:"required"`
+}
+
+// GetConfig The function to load the configuration variables from the environment variables.
+func GetConfig() *ConfigType {
+	if os.Getenv("APP_ENV") != "prod" && os.Getenv("APP_ENV") != "stg" && os.Getenv("APP_ENV") != "beta" {
+		if err := godotenv.Load(".env"); err != nil {
+			log.Fatal().Err(err).Msgf("env file error: %s", err.Error())
+		}
+	}
+
+	fmt.Printf("App environemt is: %s%s%s\n", constants.ColorOrange, os.Getenv("APP_ENV"), constants.ColorReset)
+
+	ConfigVariables := ConfigType{
+		AppEnv:               helpers.Getenv("APP_ENV", "local"),
+		LogLevel:             helpers.Getenv("LOG_LEVEL", "debug"),
+		PGHost:               os.Getenv("PG_HOST"),
+		PGPort:               os.Getenv("PG_PORT"),
+		PGUser:               os.Getenv("PG_USER"),
+		PGPassword:           os.Getenv("PG_PASSWORD"),
+		PGBusinessDatabase:   os.Getenv("PG_BUSINESS_DATABASE"),
+		RedisUri:             helpers.Getenv("REDIS_URI"),
+		RedisPort:            helpers.Getenv("REDIS_PORT"),
+		Address:              helpers.Getenv("ADDRESS", "127.0.0.1"),
+		Port:                 helpers.Getenv("PORT", "7000"),
+		JwtSecret:            os.Getenv("JWT_SECRET"),
+		JwtSecretExpiry:      os.Getenv("JWT_SECRET_EXPIRY"),
+		EnableSwagger:        helpers.Getenv("ENABLE_SWAGGER", "true"),
+		AwsRegion:            os.Getenv("AWS_REGION"),
+		AwsS3AccessKeyID:     os.Getenv("AWS_S3_ACCESS_KEY_ID"),
+		AwsS3SecretAccessKey: os.Getenv("AWS_S3_SECRET_ACCESS_KEY"),
+		AwsS3Bucket:          os.Getenv("AWS_S3_BUCKET"),
+		StorageEndpoint:      os.Getenv("STORAGE_ENDPOINT"),
+		StorageBaseUrl:       os.Getenv("STORAGE_BASE_URL"),
+		WebAppDomain:         os.Getenv("WEB_APP_DOMAIN"),
+		SendGridApiKey:       os.Getenv("SENDGRID_API_KEY"),
+		AppHost:              helpers.Getenv("APP_HOST", "0.0.0.0"),
+		FireBaseAuthKey:      os.Getenv("FIREBASE_AUTH_KEY"),
+		PostmarkToken:        os.Getenv("POSTMARK_TOKEN"),
+		SlackAuthToken:       os.Getenv("SLACK_AUTH_TOKEN"),
+	}
+
+	validate := validator.New()
+	err := validate.Struct(ConfigVariables)
+
+	if err != nil {
+		log.Fatal().Err(err).Msgf("env validation error: %s", err.Error())
+	}
+	return &ConfigVariables
+}

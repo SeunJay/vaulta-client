@@ -1,0 +1,80 @@
+package slack
+
+import (
+	"os"
+	"path/filepath"
+
+	"backend.app/config"
+	"backend.app/pkg/logger"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/slack-go/slack"
+)
+
+type Slack struct {
+	config      *config.ConfigType
+	SlackClient *slack.Client
+	log         *logger.Logger
+}
+
+func NewSlack(config *config.ConfigType, log *logger.Logger) *Slack {
+	return &Slack{
+		config:      config,
+		log:         log,
+		SlackClient: slack.New(config.SlackAuthToken),
+	}
+}
+
+func (s *Slack) sendSlackMessage(job models.NotificationJob) error {
+	message, err := getTextFromTemplate(job)
+	if err != nil {
+		return err
+	}
+	for _, to := range job.To {
+		ChannelID, timestamp, err := s.SlackClient.PostMessage(to, slack.MsgOptionText(*message, false))
+		if err != nil {
+			s.log.Info("Message not sent successfully to %s channel at %s : %v", ChannelID, timestamp, err)
+			return err
+		}
+		s.log.Info("Message sent successfully to %s channel at %s", ChannelID, timestamp)
+	}
+
+	return nil
+}
+
+func (s *Slack) SendErrorMessage(context, channelId, message string) error {
+	return nil
+}
+
+func (s *Slack) SendAlertMessage(context, channelId, message string) error {
+	return nil
+}
+
+func (s *Slack) SendInfoMessage(context, message string, channelIds []string) error {
+
+	job := models.NotificationJob{
+		To:       channelIds,
+		Template: models.NotificationTemplateSlackInfo,
+		Content: helpers.Map{
+			"service": "nexus.app",
+			"context": context,
+			"type":    "info",
+			"message": message,
+		},
+	}
+
+	return s.sendSlackMessage(job)
+}
+
+func getTextFromTemplate(job models.NotificationJob) (*string, error) {
+
+	cwd, _ := os.Getwd()
+
+	templateFileName := filepath.Join(cwd, "templates", "slack", string(job.Template)+".txt")
+
+	str, err := helpers.ParseTemplate(templateFileName, job.Content)
+	if err != nil {
+		return nil, err
+	}
+	return str, nil
+}

@@ -1,0 +1,158 @@
+package middleware
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	"backend.app/config"
+	"backend.app/database"
+	"backend.app/pkg/logger"
+	"backend.app/src/common/message"
+	"backend.app/src/repo"
+	"backend.app/src/services/redisservice"
+	"backend.app/src/services/tokenservice"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
+)
+
+const (
+	authorizationHeader = "Authorization"
+	authorizationBearer = "Bearer"
+)
+
+// TokenMaker Interfaces which exposes all token related methods
+type TokenMaker interface {
+	CreateAuthRefreshTokens(ctx context.Context, user *models.User) (*models.AuthTokens, error)
+	VerifyToken(token string) (*Payload, error)
+}
+
+// Middleware The middleware struct hold all dependencies needed by the middleware
+type Middleware struct {
+	Jwt          TokenMaker
+	log          *logger.Logger
+	db           *database.Database
+	repo         repo.Operations
+	config       *config.ConfigType
+	tokenService tokenservice.TokenOperations
+	redis        redisservice.Redis
+}
+
+// NewMiddleware Instantiates the middleware
+func NewMiddleware(db *database.Database, config *config.ConfigType, logger *logger.Logger) (*Middleware, error) {
+
+	redis := redisservice.Redis{Client: db.RedisClient}
+	jwt, err := NewJwtMaker(config, &redis)
+	if err != nil {
+		return nil, err
+	}
+	repo := repo.NewRepo(db, logger)
+	tokenService := tokenservice.NewTokenService(&redis, repo, config)
+	m := &Middleware{
+		Jwt:          jwt,
+		log:          logger,
+		config:       config,
+		db:           db,
+		repo:         repo,
+		tokenService: tokenService,
+		redis:        redis,
+	}
+
+	return m, nil
+}
+
+// JwtUserAuth hybrid middleware returns an authorized user
+func (m *Middleware) JwtUserAuth(c *gin.Context) (*models.User, error) {
+	verified, err := m.fetchPayloadFromContext(c)
+	if err != nil {
+		return nil, err
+	}
+	return m.getUserFromToken(c, verified, string(constants.RedisKeyAccessToken))
+}
+
+// JwtLogUserOut Logs user out of the system
+func (m *Middleware) JwtLogUserOut(c *gin.Context) error {
+	verified, err := m.fetchPayloadFromContext(c)
+	if err != nil {
+		return err
+	}
+
+	// remove auth from redis
+	m.redis.Delete(c, fmt.Sprintf("%s:%s:%s", string(constants.RedisKeyAccessToken), verified.UserID, verified.ID))
+	m.redis.Delete(c, fmt.Sprintf("%s:%s:%s", string(constants.RedisKeyRefreshToken), verified.UserID, verified.ID))
+
+	return nil
+}
+
+// fetchPayloadFromContext Fetched the payload from the context
+func (m *Middleware) fetchPayloadFromContext(c *gin.Context) (*Payload, error) {
+	authorization := c.GetHeader(authorizationHeader)
+	if len(authorization) < 1 {
+		return nil, message.ErrInvalidToken
+	}
+
+	fields := strings.Fields(authorization)
+	if len(fields) != 2 {
+		return nil, message.ErrInvalidToken
+	}
+
+	verified, err := m.Jwt.VerifyToken(fields[1])
+	if err != nil {
+		return nil, err
+	}
+
+	return verified, nil
+}
+
+// JwtRefreshTokenAuth Authenticates the refresh token
+func (m *Middleware) JwtRefreshTokenAuth(c *gin.Context, token string, redisKey string) (*models.User, error) {
+	verified, err := m.Jwt.VerifyToken(token)
+	if err != nil {
+		return nil, err
+	}
+
+	return m.getUserFromToken(c, verified, redisKey)
+}
+
+// getUserFromToken Gets the user from a token
+func (m *Middleware) getUserFromToken(ctx context.Context, verified *Payload, redisKey string) (*models.User, error) {
+	id, err := uuid.Parse(verified.UserID)
+	if err != nil {
+		return nil, errors.New("invalid user id")
+	}
+
+	user, err := m.repo.GetSingleUser(ctx, helpers.Map{"id": id})
+	if err != nil {
+		return nil, err
+	}
+
+	if user.Status != constants.UserStatusActive {
+		return nil, message.ErrInactiveUser
+	}
+
+	// ensure token is valid on redis too
+	value := m.redis.KeyExists(ctx, fmt.Sprintf("%s:%s:%s", redisKey, verified.UserID, verified.ID))
+	if value < 1 {
+		return nil, message.ErrNoActiveSession
+	}
+	return user, nil
+}
+
+// StateTokenAuth Authenticates the state token
+func (m *Middleware) StateTokenAuth(c *gin.Context) (*models.User, error) {
+	stateToken := c.Query("stateToken")
+	if len(stateToken) < 1 {
+		return nil, message.ErrInvalidToken
+	}
+	decoded := m.tokenService.DecodeStateToken(stateToken)
+	user, err := m.tokenService.ValidateStateToken(c, decoded)
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
+}

@@ -1,0 +1,6 @@
+*.env
+go.work*
+*/data
+backend/*/tmp
+*.conf
+*DS_Store

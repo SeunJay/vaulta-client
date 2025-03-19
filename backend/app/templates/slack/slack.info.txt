@@ -1,0 +1,4 @@
+**Service** : {{.service}}
+**Context** : {{.context}}
+**Type** : {{.type}}
+**Message** : {{.message}}

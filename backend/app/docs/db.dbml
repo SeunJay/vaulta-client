@@ -1,0 +1,113 @@
+Project agency_banking {
+  database_type: 'PostgreSQL'
+  Note: '''
+    # Agency Banking Core
+  '''
+}
+
+Table roles {
+  id bigserial [pk]
+  slug varchar [not null,unique]
+  name varchar [not null]
+  created_at timestamptz [default:'now()']
+  updated_at timestamptz [default:'now()']
+}
+
+Table permissions {
+  id bigserial [pk]
+  slug varchar [not null,unique]
+  name varchar [not null]
+  created_at timestamptz [default:'now()']
+  updated_at timestamptz [default:'now()']
+}
+
+Table roles_permissions{ // many to many relationship pivot table
+  role_id bigint [not null,ref: > roles.id]
+  permission_id bigint [not null,ref: > permissions.id]
+  created_at timestamptz [default:'now()']
+}
+
+Table users {
+  id bigserial [pk]
+  client_id bigint [not null,ref: > clients.id]
+  first_name varchar
+  last_name varchar
+  middle_name varchar
+  type varchar [not null]
+  phone varchar [unique]
+  email varchar [not null,unique]
+  email_verified bool
+  password_hash varchar
+  role_id bigint [ref: > roles.id]
+  status varchar
+  created_at timestamptz [default:'now()']
+  updated_at timestamptz [default:'now()']
+  deleted_at timestamptz
+}
+
+Table clients {
+  id bigserial [pk]
+  public_id varchar [not null]
+  name varchar [not null, unique]
+  type varchar [not null]
+  business_name varchar
+  phone varchar [unique]
+  email varchar [unique]
+  business_address varchar
+  business_description varchar
+  business_website varchar
+  country_code varchar
+  tin varchar
+  kyc_level integer [not null, default:0]
+  rc_number varchar [unique]
+  number_of_employees integer
+  created_at timestamptz [default:'now()']
+  updated_at timestamptz [default:'now()']
+  deleted_at timestamptz
+
+    indexes {
+      (public_id) [name: 'idx_public_id']
+    }
+}
+
+Table apikeys{
+  id bigserial [pk]
+  client_id bigint [not null,ref: > clients.id]
+  hash varchar [not null]
+  salt varchar [not null]
+  status varchar [not null]
+  expires_at timestamptz [not null]
+  created_at timestamptz [default:'now()']
+  updated_at timestamptz [default:'now()']
+  deleted_at timestamptz
+}
+
+Table directors {
+  id bigserial [pk]
+  client_id bigint [not null,ref: > clients.id]
+  last_name varchar
+  first_name varchar
+  position varchar
+  email varchar
+  email_verified bool
+  bvn varchar
+  status varchar
+  bvn_verified bool
+  nationality_code varchar
+  created_at timestamptz [default:'now()']
+  updated_at timestamptz [default:'now()']
+  deleted_at timestamptz
+}
+
+Table audit_log {
+  id bigserial [pk]
+  client_id bigint [not null,ref: > clients.id]
+  actor_id bigint
+  actor_ref varchar
+  ip_address varchar
+  action varchar
+  data jsonb
+  created_at timestamptz [default:'now()']
+  updated_at timestamptz [default:'now()']
+  deleted_at timestamptz
+}

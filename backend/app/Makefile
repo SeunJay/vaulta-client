@@ -1,0 +1,6 @@
+lint:
+	golangci-lint run -c ./golangci.yaml
+generate-mocks:
+	go generate ./...
+test:
+	go test -v ./...	

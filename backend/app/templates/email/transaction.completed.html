@@ -1,0 +1,34 @@
+<p>Dear {{.firstName}}</p>
+
+<p>
+  This is to notify you a a transaction just completed on your account, details of the transaction are listed below.
+</p>
+
+<table>
+  <tr>
+    <td>Transaction Type</td>
+    <td>{{.type}}</td>
+  </tr>
+  <tr>
+    <td>Transaction Mode</td>
+    <td>{{.mode}}</td>
+  </tr>
+  <tr>
+    <td>Amount</td>
+    <td>{{.amount}}</td>
+  </tr>
+  <tr>
+    <td>Fee</td>
+    <td>{{.fee}}</td>
+  </tr>
+  <tr>
+    <td>Current Balance</td>
+    <td>{{.currentBalance}}</td>
+  </tr>
+  <tr>
+    <td>Narration</td>
+    <td>{{.narration}}</td>
+  </tr>
+</table>
+
+<p>Kind Regards</p>

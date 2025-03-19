@@ -1,0 +1,268 @@
+package repo
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+
+	"backend.app/database"
+	"backend.app/pkg/logger"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
+)
+
+type WhereObj struct {
+	field     string
+	condition string
+	value     interface{}
+}
+
+const (
+	DEFAULTPAGE                  = 1
+	DEFAULTLIMIT                 = 10
+	PageDefaultSortBy            = "created_at"
+	PageDefaultSortDirectionDesc = "desc"
+)
+
+type Repo struct {
+	Repo *database.Database
+	log  *logger.Logger
+}
+
+// Operations exposes all repo methods to external packages.
+
+//go:generate mockgen -source repo.go -destination ./mock/mock_repo.go -package mock_repo Operations
+type Operations interface {
+	// audit log
+	CreateAuditLog(ctx context.Context, auditLog *models.AuditLog) (*models.AuditLog, error)
+	GetAllAuditLogs(ctx context.Context, query *models.APIPagingDto) (*models.AuditLogsResponse, error)
+
+	//business
+	CreateBusiness(ctx context.Context, business *models.Business) (*models.Business, error)
+	GetBusiness(ctx context.Context, filter map[string]interface{}) (*models.Business, error)
+	UpdateBusinessByID(ctx context.Context, id uuid.UUID, business *models.Business) error
+	GetAllBusinesses(ctx context.Context, query *models.APIPagingDto) (*models.BusinessesResponse, error)
+
+	// notification repo
+	CreateNotification(ctx context.Context, notification *models.Notification) (*models.Notification, error)
+	GetNotification(ctx context.Context, filter map[string]interface{}) (*models.Notification, error)
+	UpdateNotificationByID(ctx context.Context, id uuid.UUID, notification map[string]interface{}) error
+	UpdateManyNotificationsByID(ctx context.Context, ids []string, notification map[string]interface{}) error
+	GetAllNotifications(ctx context.Context, query *models.APIPagingDto, userId uuid.UUID) (*models.NotificationsResponse, error)
+
+	// role repo
+	CreateRole(ctx context.Context, role *models.Role) (*models.Role, error)
+	GetRole(ctx context.Context, filter map[string]interface{}) (*models.Role, error)
+	UpdateRoleByID(ctx context.Context, id uuid.UUID, role *models.Role) error
+	DeleteRole(ctx context.Context, role *models.Role) error
+	GetAllRoles(ctx context.Context, query *models.APIPagingDto) (*models.RolesResponse, error)
+
+	// user repo
+	RegisterUser(ctx context.Context, user *models.User) (*models.User, error)
+	GetUserByID(ctx context.Context, id uuid.UUID) (*models.User, error)
+	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
+	UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.User) error
+	GetAllUsers(ctx context.Context, query *models.APIPagingDto) (*models.UsersResponse, error)
+	GetUserFromJsonB(ctx context.Context, field, key, value string) (*models.User, error)
+	GetSingleUser(ctx context.Context, filter map[string]interface{}) (*models.User, error)
+}
+
+func NewRepo(db *database.Database, log *logger.Logger) Operations {
+	repo := Repo{
+		Repo: db,
+		log:  log,
+	}
+
+	return Operations(&repo)
+}
+
+func getPaginationInfo(query *models.APIPagingDto) (*models.APIPagingDto, int) {
+	var offset int
+	// load defaults
+	if query.Page == 0 {
+		query.Page = DEFAULTPAGE
+	}
+	if query.Limit == 0 {
+		query.Limit = DEFAULTLIMIT
+	}
+	if query.Sort == "" {
+		query.Sort = PageDefaultSortBy
+	}
+	if query.Direction == "" {
+		query.Direction = PageDefaultSortDirectionDesc
+	}
+
+	if query.Page > 1 {
+		offset = query.Limit * (query.Page - 1)
+	}
+	return query, offset
+}
+
+func getPagingInfo(query *models.APIPagingDto, count int) models.PagingInfo {
+	var hasNextPage bool
+
+	next := int64((query.Page * query.Limit) - count)
+	if next < 0 && query.Limit > 0 {
+		hasNextPage = true
+	}
+
+	pagingInfo := models.PagingInfo{
+		TotalCount:  int64(count),
+		HasNextPage: hasNextPage,
+		Page:        int(query.Page),
+	}
+
+	return pagingInfo
+}
+
+type CursorData struct {
+	FirstId        string
+	FirstCreatedAt time.Time
+	LastId         string
+	LastCreatedAt  time.Time
+}
+
+func calculatePagination(isFirstPage bool, hasPagination bool, data CursorData, pointsNext bool) models.PaginationInfo {
+	pagination := models.PaginationInfo{}
+	nextCur := helpers.Map{}
+	prevCur := helpers.Map{}
+	if isFirstPage {
+		if hasPagination {
+			nextCur := helpers.CreateCursor(data.LastId, data.LastCreatedAt, true)
+			pagination = GeneratePager(nextCur, nil)
+		}
+	} else {
+		if pointsNext {
+			// if pointing next, it always has prev but it might not have next
+			if hasPagination {
+				nextCur = helpers.CreateCursor(data.LastId, data.LastCreatedAt, true)
+			}
+			prevCur = helpers.CreateCursor(data.FirstId, data.FirstCreatedAt, false)
+			pagination = GeneratePager(nextCur, prevCur)
+		} else {
+			// this is case of prev, there will always be nest, but prev needs to be calculated
+			nextCur = helpers.CreateCursor(data.LastId, data.LastCreatedAt, true)
+			if hasPagination {
+				prevCur = helpers.CreateCursor(data.FirstId, data.FirstCreatedAt, false)
+			}
+			pagination = GeneratePager(nextCur, prevCur)
+		}
+	}
+	return pagination
+}
+
+func GeneratePager(next helpers.Map, prev helpers.Map) models.PaginationInfo {
+	return models.PaginationInfo{
+		NextCursor: helpers.EncodeCursor(next),
+		PrevCursor: helpers.EncodeCursor(prev),
+	}
+}
+
+func getPaginationOperator(pointsNext bool, sortOrder string) (string, string) {
+	if pointsNext && sortOrder == "asc" {
+		return ">", ""
+	}
+	if pointsNext && sortOrder == "desc" {
+		return "<", ""
+	}
+	if !pointsNext && sortOrder == "asc" {
+		return "<", "desc"
+	}
+	if !pointsNext && sortOrder == "desc" {
+		return ">", "asc"
+	}
+
+	return "", ""
+}
+
+func genWhere(filtered WhereObj) *WhereObj {
+	switch filtered.condition {
+	case "eq":
+		filtered.condition = "="
+	case "like":
+		filtered.condition = "like"
+		filtered.value = "%" + filtered.value.(string) + "%"
+	case "in":
+		filtered.condition = "in"
+		filtered.value = strings.Split(filtered.value.(string), ",")
+	case "ne":
+		filtered.condition = "<>"
+	case "gt":
+		filtered.condition = ">"
+	case "lt":
+		filtered.condition = "<"
+	}
+	return &filtered
+}
+
+func getFilterFromQuery(filterValue string) []*WhereObj {
+	filtered := parseFilterEntries(filterValue)
+	for i := 0; i < len(filtered); i++ {
+		present := filtered[i]
+		filtered[i] = genWhere(*present)
+	}
+	return filtered
+}
+
+func parseMathEntries(math string) []*WhereObj {
+	//budget|div|number_of_winners|gt|
+	if math == "" {
+		return nil
+	}
+
+	return nil
+}
+
+func parseFilterEntries(filter string) []*WhereObj {
+
+	if filter == "" {
+		return nil
+	}
+	splitFilter := strings.Split(filter, " ")
+	var allWhereObj []*WhereObj
+	for i := 0; i < len(splitFilter); i++ {
+		data := strings.Split(splitFilter[i], "|")
+		var obj WhereObj
+		if len(data) > 2 {
+			obj.field = data[0]
+			obj.condition = data[1]
+			obj.value = data[2]
+
+		} else {
+			obj = filterConditions(splitFilter[i])
+		}
+		allWhereObj = append(allWhereObj, &obj)
+	}
+
+	return allWhereObj
+}
+
+func filterConditions(filter string) WhereObj {
+	var obj WhereObj
+
+	var contains bool
+	switch contains {
+	case strings.Contains(filter, ":"):
+		splitted := strings.Split(filter, ":")
+		if len(splitted) == 2 {
+			if string(splitted[1][0]) == "-" {
+				obj = WhereObj{
+					field:     splitted[0],
+					condition: "ne",
+					value:     splitted[1][1:len(splitted[1])],
+				}
+			} else {
+				obj = WhereObj{
+					field:     splitted[0],
+					condition: "eq",
+					value:     splitted[1],
+				}
+			}
+
+		}
+	}
+
+	return obj
+}

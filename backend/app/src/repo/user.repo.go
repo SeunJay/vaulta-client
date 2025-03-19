@@ -1,0 +1,132 @@
+package repo
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"backend.app/src/common/message"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"gorm.io/datatypes"
+
+	"github.com/google/uuid"
+	"github.com/rs/zerolog/log"
+)
+
+// RegisterUser adds user record to the database
+func (r *Repo) RegisterUser(ctx context.Context, user *models.User) (*models.User, error) {
+	user.CreatedAt = time.Now().UTC()
+	user.UpdatedAt = time.Now().UTC()
+
+	db := r.Repo.BusinessDb.WithContext(ctx).Create(user)
+	if db.Error != nil {
+		log.Err(db.Error).Msgf("Basic::RegisterUser error: %v, (%v)", "", db.Error)
+		if strings.Contains(db.Error.Error(), "duplicate key value") {
+			return nil, errors.New("an error occured")
+		}
+		return nil, errors.New("an error occurred")
+	}
+	return user, nil
+}
+
+func (r *Repo) GetUserByID(ctx context.Context, id uuid.UUID) (*models.User, error) {
+	var user models.User
+	db := r.Repo.BusinessDb.WithContext(ctx).Where("id = ?", id).Find(&user)
+	if db.Error != nil {
+		log.Err(db.Error).Msgf("Basic::GetUserByID error: %v, (%v)", "record not found", db.Error)
+		return &user, errors.New("record not found")
+	}
+	if user.Id == uuid.Nil {
+		return nil, message.ErrUserNotFound
+	}
+	return &user, nil
+}
+
+func (r *Repo) GetUserByEmail(ctx context.Context, email string) (*models.User, error) {
+	var user models.User
+	db := r.Repo.BusinessDb.WithContext(ctx).Where("email = ?", email).Find(&user)
+	if db.Error != nil {
+		log.Err(db.Error).Msgf("Basic::GetUserByEmail error: %v, (%v)", "record not found", db.Error)
+		return &user, errors.New("something went wrong")
+	}
+
+	// means no record was found
+	if user.Id == uuid.Nil {
+		return nil, message.ErrUserNotFound
+	}
+	return &user, nil
+}
+
+func (r *Repo) GetUserFromJsonB(ctx context.Context, field, key, value string) (*models.User, error) {
+	var user models.User
+	db := r.Repo.BusinessDb.WithContext(ctx).Where(datatypes.JSONQuery(field).Equals(value, key)).Find(&user)
+	if db.Error != nil {
+		log.Err(db.Error).Msgf("Basic::GetUserFromJsonB error: %v, (%v)", "record not found", db.Error)
+		return &user, errors.New("record not found")
+	}
+	if user.Id == uuid.Nil {
+		return nil, message.ErrUserNotFound
+	}
+	return &user, nil
+}
+
+func (r *Repo) GetSingleUser(ctx context.Context, filter map[string]interface{}) (*models.User, error) {
+	var user models.User
+	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&user)
+	if db.Error != nil {
+		log.Err(db.Error).Msgf("Basic::GetUserByEmail error: %v, (%v)", "record not found", db.Error)
+		return &user, errors.New("something went wrong")
+	}
+
+	// means no record was found
+	if user.Id == uuid.Nil {
+		return nil, message.ErrUserNotFound
+	}
+	return &user, nil
+}
+func (r *Repo) UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.User) error {
+	user.UpdatedAt = time.Now().UTC()
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.User{
+		Id: id,
+	}).UpdateColumns(user)
+	if db.Error != nil {
+		log.Err(db.Error).Msgf("Basic::UpdateUserByID error: %v, (%v)", "update not successful", db.Error)
+		return errors.New("update not successful")
+	}
+
+	return nil
+}
+
+func (r *Repo) GetAllUsers(ctx context.Context, query *models.APIPagingDto) (*models.UsersResponse, error) {
+	var users []*models.User
+	var count, queryCount int64
+	queryInfo, offset := getPaginationInfo(query)
+
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.User{})
+	filters := getFilterFromQuery(query.Filter)
+	for _, filter := range filters {
+		db = db.Where(fmt.Sprintf("%s %s ?", filter.field, filter.condition), filter.value)
+	}
+	// then do counting of all
+	db.Count(&count)
+
+	db = db.Offset(offset).Limit(queryInfo.Limit).
+		Order(fmt.Sprintf("users.%s %s", queryInfo.Sort, queryInfo.Direction)).
+		Find(&users)
+	db.Count(&queryCount)
+
+	if db.Error != nil {
+		log.Err(db.Error).Msgf("Basic::GetAll error: %v, (%v)", "record not found", db.Error)
+		return nil, errors.New("record not found")
+	}
+
+	pagingInfo := getPagingInfo(queryInfo, int(count))
+
+	return &models.UsersResponse{
+		Users:    users,
+		PageInfo: pagingInfo,
+	}, nil
+
+}
