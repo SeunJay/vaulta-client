@@ -15,9 +15,9 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/auth/deactivate": {
-            "put": {
-                "description": "Deactivates User Account",
+        "/auth/accept-invite": {
+            "patch": {
+                "description": "Accepts user invitation",
                 "consumes": [
                     "application/json"
                 ],
@@ -27,15 +27,15 @@ const docTemplate = `{
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Deactivates User Account",
+                "summary": "Accept Invitation",
                 "parameters": [
                     {
-                        "description": "user's deactivation data",
+                        "description": "user's info",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.DeactivateUserDto"
+                            "$ref": "#/definitions/models.AcceptInviteDto"
                         }
                     }
                 ],
@@ -43,7 +43,41 @@ const docTemplate = `{
                     "200": {
                         "description": "desc",
                         "schema": {
-                            "$ref": "#/definitions/response.Response"
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/invite-user": {
+            "post": {
+                "description": "Invites User to the System",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Invites User to the System",
+                "parameters": [
+                    {
+                        "description": "user's email",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.InviteUserDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
                         }
                     }
                 }
@@ -69,7 +103,39 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.SignInDto"
+                            "$ref": "#/definitions/dtos.SignInDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "Confirms The Login Token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Confirm Login Token",
+                "parameters": [
+                    {
+                        "description": "admin's email and token",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ConfirmLoginDto"
                         }
                     }
                 ],
@@ -79,13 +145,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/response.Response"
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/models.AuthenticatedUser"
+                                            "$ref": "#/definitions/models.AuthenticatedAdmin"
                                         }
                                     }
                                 }
@@ -112,41 +178,7 @@ const docTemplate = `{
                     "200": {
                         "description": "desc",
                         "schema": {
-                            "$ref": "#/definitions/response.Response"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/refresh-token": {
-            "post": {
-                "description": "Generates new auth tokens for user",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Generates new auth tokens for users",
-                "parameters": [
-                    {
-                        "description": "user refresh auth tokens input",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/models.RefreshTokenRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "$ref": "#/definitions/response.Response"
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
                         }
                     }
                 }
@@ -169,73 +201,7 @@ const docTemplate = `{
                     "200": {
                         "description": "desc",
                         "schema": {
-                            "$ref": "#/definitions/response.Response"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/sign-up": {
-            "put": {
-                "description": "Signs admin user in",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Completes User Sign up",
-                "parameters": [
-                    {
-                        "description": "user's email and token",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/models.EmailTokenDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "$ref": "#/definitions/response.Response"
-                        }
-                    }
-                }
-            },
-            "post": {
-                "description": "Signs admin user in",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Signs user up",
-                "parameters": [
-                    {
-                        "description": "user's email and password",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/models.SignUpDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "$ref": "#/definitions/response.Response"
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
                         }
                     }
                 }
@@ -255,12 +221,6 @@ const docTemplate = `{
                 ],
                 "summary": "Add Transaction Pin",
                 "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "$ref": "#/definitions/response.Response"
-                        }
-                    },
                     "400": {
                         "description": "Invalid input",
                         "schema": {
@@ -302,14 +262,7 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "$ref": "#/definitions/response.Response"
-                        }
-                    }
-                }
+                "responses": {}
             }
         },
         "/users/terms-agreed": {
@@ -326,12 +279,6 @@ const docTemplate = `{
                 ],
                 "summary": "Agreed to terms",
                 "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "$ref": "#/definitions/response.Response"
-                        }
-                    },
                     "400": {
                         "description": "Invalid input",
                         "schema": {
@@ -374,10 +321,52 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/audit-logs": {
+            "get": {
+                "description": "Gets All Audit Logs",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Audit Log"
+                ],
+                "summary": "Gets All Audit Logs",
+                "parameters": [
+                    {
+                        "description": "data to query for all ",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.APIPagingDto"
+                        }
+                    }
+                ],
+                "responses": {
                     "200": {
                         "description": "desc",
                         "schema": {
-                            "$ref": "#/definitions/response.Response"
+                            "type": "string"
                         }
                     },
                     "400": {
@@ -463,7 +452,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.CreateRoleDto"
+                            "$ref": "#/definitions/dtos.CreateRoleDto"
                         }
                     }
                 ],
@@ -473,7 +462,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/response.Response"
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -520,7 +509,7 @@ const docTemplate = `{
                     "200": {
                         "description": "desc",
                         "schema": {
-                            "$ref": "#/definitions/response.Response"
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
                         }
                     },
                     "400": {
@@ -655,7 +644,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.UpdateRoleDto"
+                            "$ref": "#/definitions/dtos.UpdateRoleDto"
                         }
                     }
                 ],
@@ -685,7 +674,87 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "constants.HttpStatus": {
+        "dtos.ConfirmLoginDto": {
+            "type": "object",
+            "required": [
+                "email",
+                "token"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.CreateRoleDto": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "maxLength": 25,
+                    "minLength": 3
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.Permission"
+                    }
+                }
+            }
+        },
+        "dtos.InviteUserDto": {
+            "type": "object",
+            "required": [
+                "email",
+                "role_slug"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "role_slug": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.SignInDto": {
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.UpdateRoleDto": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "maxLength": 25,
+                    "minLength": 6
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.Permission"
+                    }
+                }
+            }
+        },
+        "github_com_Vaulta-Inc_go-internals_common_constants.HttpStatus": {
             "type": "string",
             "enum": [
                 "bad-request",
@@ -716,10 +785,44 @@ const docTemplate = `{
                 "HttpStatusAccessDenied"
             ]
         },
-        "constants.Permission": {
+        "github_com_Vaulta-Inc_go-internals_common_constants.Permission": {
             "type": "string",
             "enum": [
                 "*",
+                "admin.*",
+                "admin.read",
+                "admin.onboard",
+                "business.*",
+                "business.read",
+                "business.create",
+                "business.update",
+                "kyb.*",
+                "kyb.company-info.*",
+                "kyb.company-info.submit",
+                "kyb.company-info.review",
+                "kyb.company-info.approve",
+                "kyb.transaction-profile.*",
+                "kyb.transaction-profile.submit",
+                "kyb.transaction-profile.review",
+                "kyb.transaction-profile.approve",
+                "kyb.entity-address.*",
+                "kyb.entity-address.submit",
+                "kyb.entity-address.review",
+                "kyb.entity-address.approve",
+                "kyb.contact-info.*",
+                "kyb.contact-info.submit",
+                "kyb.contact-info.review",
+                "kyb.contact-info.approve",
+                "kyb.business-info.signoff",
+                "kyb.director-info.*",
+                "kyb.director-info.submit",
+                "kyb.director-info.review",
+                "kyb.director-info.approve",
+                "kyb.director-info.read",
+                "kyb.entity-with-shares.submit",
+                "kyb.entity-with-shares.review",
+                "kyb.entity-with-shares.approve",
+                "kyb.entity-with-shares.read",
                 "users.*",
                 "roles.*",
                 "roles.create",
@@ -729,6 +832,40 @@ const docTemplate = `{
             ],
             "x-enum-varnames": [
                 "PermissionRoot",
+                "PermissionAdminAll",
+                "PermissionAdminRead",
+                "PermissionOnboardAdmin",
+                "PermissionBusinessAll",
+                "PermissionBusinessRead",
+                "PermissionBusinessCreate",
+                "PermissionBusinessUpdate",
+                "PermissionKYBAll",
+                "PermissionKYBCompanyInfoAll",
+                "PermissionKYBCompanyInfoSubmit",
+                "PermissionKYBCompanyInfoReview",
+                "PermissionKYBCompanyInfoApprove",
+                "PermissionKYBTxnProfileAll",
+                "PermissionKYBTxnProfileSubmit",
+                "PermissionKYBTxnProfileReview",
+                "PermissionKYBTxnProfileApprove",
+                "PermissionKYBEntityAddressAll",
+                "PermissionKYBEntityAddressSubmit",
+                "PermissionKYBEntityAddressReview",
+                "PermissionKYBEntityAddressApprove",
+                "PermissionKYBContactInfoAll",
+                "PermissionKYBContactInfoSubmit",
+                "PermissionKYBContactInfoReview",
+                "PermissionKYBContactInfoApprove",
+                "PermissionKYBBusinessInfoSignOff",
+                "PermissionKYBDirectorInfoAll",
+                "PermissionKYBDirectorInfoSubmit",
+                "PermissionKYBDirectorInfoReview",
+                "PermissionKYBDirectorInfoApprove",
+                "PermissionKYBDirectorInfoRead",
+                "PermissionKYBEntityWithSharesSubmit",
+                "PermissionKYBEntityWithSharesReview",
+                "PermissionKYBEntityWithSharesApprove",
+                "PermissionKYBEntityWithSharesRead",
                 "PermissionUsersAll",
                 "PermissionRolesAll",
                 "PermissionRolesCreate",
@@ -737,26 +874,27 @@ const docTemplate = `{
                 "PermissionRolesDelete"
             ]
         },
-        "constants.UserStatus": {
-            "type": "string",
-            "enum": [
-                "active",
-                "in-active",
-                "deactivated",
-                "suspended",
-                "pending-confirmation"
-            ],
-            "x-enum-varnames": [
-                "UserStatusActive",
-                "UserStatusInActive",
-                "UserStatusDeactivated",
-                "UserStatusSuspended",
-                "UserStatusPendingConfirmation"
-            ]
+        "github_com_Vaulta-Inc_go-internals_response.Response": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "error": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.HttpStatus"
+                }
+            }
         },
         "models.APIPagingDto": {
             "type": "object",
             "properties": {
+                "cursor": {
+                    "type": "string"
+                },
                 "direction": {
                     "type": "string"
                 },
@@ -765,6 +903,9 @@ const docTemplate = `{
                 },
                 "limit": {
                     "type": "integer"
+                },
+                "logic": {
+                    "type": "string"
                 },
                 "math": {
                     "type": "string"
@@ -786,199 +927,71 @@ const docTemplate = `{
                 }
             }
         },
-        "models.AWSObjectUrl": {
-            "type": "object",
-            "properties": {
-                "createdAt": {
-                    "type": "string"
-                },
-                "keyName": {
-                    "type": "string"
-                },
-                "note": {
-                    "type": "string"
-                },
-                "url": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.Address": {
-            "type": "object",
-            "properties": {
-                "address_line_one": {
-                    "type": "string"
-                },
-                "address_line_two": {
-                    "type": "string"
-                },
-                "city": {
-                    "type": "string"
-                },
-                "country_code": {
-                    "type": "string"
-                },
-                "postal_code": {
-                    "type": "string"
-                },
-                "state": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.AuthenticatedUser": {
-            "type": "object",
-            "properties": {
-                "accessToken": {
-                    "type": "string"
-                },
-                "refreshToken": {
-                    "type": "string"
-                },
-                "user": {
-                    "$ref": "#/definitions/models.User"
-                }
-            }
-        },
-        "models.CreateRoleDto": {
+        "models.AcceptInviteDto": {
             "type": "object",
             "required": [
-                "name"
+                "first_name",
+                "last_name"
             ],
             "properties": {
-                "name": {
+                "first_name": {
                     "type": "string",
-                    "maxLength": 25,
-                    "minLength": 6
+                    "maxLength": 50,
+                    "minLength": 3
                 },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/constants.Permission"
-                    }
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
                 }
             }
         },
-        "models.DeactivateUserDto": {
+        "models.Admin": {
             "type": "object",
-            "required": [
-                "pin",
-                "reason"
-            ],
             "properties": {
-                "pin": {
+                "created_at": {
                     "type": "string"
                 },
-                "reason": {
-                    "$ref": "#/definitions/models.DeactivationReason"
-                }
-            }
-        },
-        "models.DeactivationReason": {
-            "type": "string",
-            "enum": [
-                "have-a-complaint",
-                "requirement-and-fees",
-                "poor-customer-service",
-                "switching-banks",
-                "becoming-un-banked",
-                "not-tech-savvy",
-                "no-longer-need-service"
-            ],
-            "x-enum-varnames": [
-                "DeactivationReasonHaveAComplaint",
-                "DeactivationReasonRequirementAndFees",
-                "DeactivationReasonPoorCustomerService",
-                "DeactivationReasonSwitchingBanks",
-                "DeactivationReasonBecomingUnBanked",
-                "DeactivationReasonNotTechSavvy",
-                "DeactivationReasonNoLongerNeedService"
-            ]
-        },
-        "models.EmailTokenDto": {
-            "type": "object",
-            "required": [
-                "email",
-                "token"
-            ],
-            "properties": {
                 "email": {
                     "type": "string"
                 },
-                "token": {
+                "first_name": {
                     "type": "string"
-                }
-            }
-        },
-        "models.GenericServiceIntegrations": {
-            "type": "object",
-            "properties": {
+                },
                 "id": {
                     "type": "string"
+                },
+                "last_name": {
+                    "type": "string"
+                },
+                "middle_name": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/models.Role"
+                },
+                "slack_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
                 }
             }
         },
-        "models.Integrations": {
+        "models.AuthenticatedAdmin": {
             "type": "object",
             "properties": {
-                "firebase": {
-                    "$ref": "#/definitions/models.GenericServiceIntegrations"
-                }
-            }
-        },
-        "models.KYC": {
-            "type": "object",
-            "properties": {
-                "address": {
-                    "$ref": "#/definitions/models.Address"
-                },
-                "address_confirmation_status": {
+                "access_token": {
                     "type": "string"
                 },
-                "approval_requested_at": {
+                "refresh_token": {
                     "type": "string"
                 },
-                "approved_at": {
-                    "type": "string"
-                },
-                "bvn": {
-                    "type": "string"
-                },
-                "bvn_confirmed": {
-                    "type": "boolean"
-                },
-                "bvn_image": {
-                    "type": "string"
-                },
-                "bvn_phone": {
-                    "type": "string"
-                },
-                "completed": {
-                    "type": "boolean"
-                },
-                "email_verified": {
-                    "type": "boolean"
-                },
-                "identity_confirmed": {
-                    "type": "boolean"
-                },
-                "identity_expiry_date": {
-                    "type": "string"
-                },
-                "identity_image": {
-                    "type": "string"
-                },
-                "identity_number": {
-                    "type": "string"
-                },
-                "identity_type": {
-                    "type": "string"
-                },
-                "level": {
-                    "type": "integer"
-                },
-                "utility_bill": {
-                    "$ref": "#/definitions/models.AWSObjectUrl"
+                "user": {
+                    "$ref": "#/definitions/models.Admin"
                 }
             }
         },
@@ -990,22 +1003,6 @@ const docTemplate = `{
                 },
                 "slug": {
                     "type": "string"
-                }
-            }
-        },
-        "models.RefreshTokenRequest": {
-            "type": "object",
-            "required": [
-                "password",
-                "refresh_token"
-            ],
-            "properties": {
-                "password": {
-                    "type": "string"
-                },
-                "refresh_token": {
-                    "type": "string",
-                    "minLength": 10
                 }
             }
         },
@@ -1049,52 +1046,6 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/models.PermissionsData"
                     }
-                }
-            }
-        },
-        "models.SignInDto": {
-            "type": "object",
-            "required": [
-                "email",
-                "password"
-            ],
-            "properties": {
-                "email": {
-                    "type": "string"
-                },
-                "fcm_token": {
-                    "type": "string"
-                },
-                "password": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.SignUpDto": {
-            "type": "object",
-            "required": [
-                "email",
-                "first_name",
-                "last_name",
-                "password"
-            ],
-            "properties": {
-                "email": {
-                    "type": "string"
-                },
-                "first_name": {
-                    "type": "string",
-                    "minLength": 3
-                },
-                "last_name": {
-                    "type": "string",
-                    "minLength": 3
-                },
-                "password": {
-                    "type": "string"
-                },
-                "referral_code": {
-                    "type": "string"
                 }
             }
         },
@@ -1143,22 +1094,6 @@ const docTemplate = `{
                 }
             }
         },
-        "models.UpdateRoleDto": {
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string",
-                    "maxLength": 25,
-                    "minLength": 6
-                },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/constants.Permission"
-                    }
-                }
-            }
-        },
         "models.UploadImageDto": {
             "type": "object",
             "required": [
@@ -1167,65 +1102,6 @@ const docTemplate = `{
             "properties": {
                 "image": {
                     "$ref": "#/definitions/multipart.FileHeader"
-                }
-            }
-        },
-        "models.User": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "date_of_birth": {
-                    "type": "string"
-                },
-                "email": {
-                    "type": "string"
-                },
-                "first_name": {
-                    "type": "string"
-                },
-                "gender": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "integrations": {
-                    "$ref": "#/definitions/models.Integrations"
-                },
-                "kyc": {
-                    "$ref": "#/definitions/models.KYC"
-                },
-                "last_name": {
-                    "type": "string"
-                },
-                "middle_name": {
-                    "type": "string"
-                },
-                "partner_customer_id": {
-                    "type": "string"
-                },
-                "phone": {
-                    "type": "string"
-                },
-                "pin_exists": {
-                    "type": "boolean"
-                },
-                "profile_picture": {
-                    "$ref": "#/definitions/models.AWSObjectUrl"
-                },
-                "registration_level": {
-                    "type": "integer"
-                },
-                "status": {
-                    "$ref": "#/definitions/constants.UserStatus"
-                },
-                "terms_agreed": {
-                    "type": "boolean"
-                },
-                "updated_at": {
-                    "type": "string"
                 }
             }
         },
@@ -1240,19 +1116,6 @@ const docTemplate = `{
                 },
                 "size": {
                     "type": "integer"
-                }
-            }
-        },
-        "response.Response": {
-            "type": "object",
-            "properties": {
-                "data": {},
-                "error": {},
-                "message": {
-                    "type": "string"
-                },
-                "status": {
-                    "$ref": "#/definitions/constants.HttpStatus"
                 }
             }
         },

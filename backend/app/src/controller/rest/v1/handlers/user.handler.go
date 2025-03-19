@@ -10,7 +10,6 @@ import (
 // @Accept  json
 // @Produce  json
 // @Param   request   body     models.UpdatePersonalInfoDto   true  "data to update user personal info "
-// @Success 200 {object} response.Response{} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /users/update-info [put]
@@ -42,7 +41,6 @@ func (h *Handler) UpdatePersonalInfo(c *gin.Context) {
 // @Description Agreed to terms
 // @Accept  json
 // @Produce  json
-// @Success 200 {object} response.Response{} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /users/terms-agreed [put]
@@ -63,7 +61,6 @@ func (h *Handler) TermsAgreed(c *gin.Context) {
 // @Description Add Transaction Pin
 // @Accept  json
 // @Produce  json
-// @Success 200 {object} response.Response{} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /users/add-pin [put]
@@ -97,7 +94,6 @@ func (h *Handler) AddPin(c *gin.Context) {
 // @Param   request   body     models.UploadImageDto   true  "data to add user profile picture"
 // @Accept json
 // @Produce json
-// @Success 200 {object} response.Response "desc"
 // @Router /users/add-profile-pix [put]
 func (h *Handler) UploadUserProfilePicture(c *gin.Context) {
 

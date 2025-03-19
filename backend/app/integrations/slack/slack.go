@@ -56,7 +56,7 @@ func (s *Slack) SendInfoMessage(context, message string, channelIds []string) er
 		To:       channelIds,
 		Template: models.NotificationTemplateSlackInfo,
 		Content: helpers.Map{
-			"service": "nexus.app",
+			"service": "business.app",
 			"context": context,
 			"type":    "info",
 			"message": message,

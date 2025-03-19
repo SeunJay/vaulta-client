@@ -36,8 +36,8 @@ func NewAppRouter(server *gin.Engine, handler handlers.Operations, config *confi
 
 	// Swagger
 	if helpers.StringToBoolean(config.EnableSwagger) {
-		docs.SwaggerInfo.Title = "Nexus API"
-		docs.SwaggerInfo.Description = "Nexus Backend REST endpoints"
+		docs.SwaggerInfo.Title = "Vaulta Business API"
+		docs.SwaggerInfo.Description = "Vaulta Business Backend REST endpoints"
 		docs.SwaggerInfo.Version = "1.0"
 		docs.SwaggerInfo.BasePath = "/v1"
 		docs.SwaggerInfo.Schemes = []string{"http", "https"}
@@ -71,7 +71,7 @@ func (ro Routes) RegisterRoutes(server *gin.Engine, handler handlers.Operations)
 func CheckRoutes(r *gin.Engine) {
 	r.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
-			"message": "Welcome to Nexus API",
+			"message": "Welcome to Vaulta Business API",
 		})
 	})
 }

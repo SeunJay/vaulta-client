@@ -1,5 +1,59 @@
 definitions:
-  constants.HttpStatus:
+  dtos.ConfirmLoginDto:
+    properties:
+      email:
+        type: string
+      token:
+        type: string
+    required:
+    - email
+    - token
+    type: object
+  dtos.CreateRoleDto:
+    properties:
+      name:
+        maxLength: 25
+        minLength: 3
+        type: string
+      permissions:
+        items:
+          $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.Permission'
+        type: array
+    required:
+    - name
+    type: object
+  dtos.InviteUserDto:
+    properties:
+      email:
+        type: string
+      role_slug:
+        type: string
+    required:
+    - email
+    - role_slug
+    type: object
+  dtos.SignInDto:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dtos.UpdateRoleDto:
+    properties:
+      name:
+        maxLength: 25
+        minLength: 6
+        type: string
+      permissions:
+        items:
+          $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.Permission'
+        type: array
+    type: object
+  github_com_Vaulta-Inc_go-internals_common_constants.HttpStatus:
     enum:
     - bad-request
     - too-many-request
@@ -27,9 +81,43 @@ definitions:
     - HttpStatusUserAlreadyExist
     - HttpStatusInactiveUser
     - HttpStatusAccessDenied
-  constants.Permission:
+  github_com_Vaulta-Inc_go-internals_common_constants.Permission:
     enum:
     - '*'
+    - admin.*
+    - admin.read
+    - admin.onboard
+    - business.*
+    - business.read
+    - business.create
+    - business.update
+    - kyb.*
+    - kyb.company-info.*
+    - kyb.company-info.submit
+    - kyb.company-info.review
+    - kyb.company-info.approve
+    - kyb.transaction-profile.*
+    - kyb.transaction-profile.submit
+    - kyb.transaction-profile.review
+    - kyb.transaction-profile.approve
+    - kyb.entity-address.*
+    - kyb.entity-address.submit
+    - kyb.entity-address.review
+    - kyb.entity-address.approve
+    - kyb.contact-info.*
+    - kyb.contact-info.submit
+    - kyb.contact-info.review
+    - kyb.contact-info.approve
+    - kyb.business-info.signoff
+    - kyb.director-info.*
+    - kyb.director-info.submit
+    - kyb.director-info.review
+    - kyb.director-info.approve
+    - kyb.director-info.read
+    - kyb.entity-with-shares.submit
+    - kyb.entity-with-shares.review
+    - kyb.entity-with-shares.approve
+    - kyb.entity-with-shares.read
     - users.*
     - roles.*
     - roles.create
@@ -39,34 +127,68 @@ definitions:
     type: string
     x-enum-varnames:
     - PermissionRoot
+    - PermissionAdminAll
+    - PermissionAdminRead
+    - PermissionOnboardAdmin
+    - PermissionBusinessAll
+    - PermissionBusinessRead
+    - PermissionBusinessCreate
+    - PermissionBusinessUpdate
+    - PermissionKYBAll
+    - PermissionKYBCompanyInfoAll
+    - PermissionKYBCompanyInfoSubmit
+    - PermissionKYBCompanyInfoReview
+    - PermissionKYBCompanyInfoApprove
+    - PermissionKYBTxnProfileAll
+    - PermissionKYBTxnProfileSubmit
+    - PermissionKYBTxnProfileReview
+    - PermissionKYBTxnProfileApprove
+    - PermissionKYBEntityAddressAll
+    - PermissionKYBEntityAddressSubmit
+    - PermissionKYBEntityAddressReview
+    - PermissionKYBEntityAddressApprove
+    - PermissionKYBContactInfoAll
+    - PermissionKYBContactInfoSubmit
+    - PermissionKYBContactInfoReview
+    - PermissionKYBContactInfoApprove
+    - PermissionKYBBusinessInfoSignOff
+    - PermissionKYBDirectorInfoAll
+    - PermissionKYBDirectorInfoSubmit
+    - PermissionKYBDirectorInfoReview
+    - PermissionKYBDirectorInfoApprove
+    - PermissionKYBDirectorInfoRead
+    - PermissionKYBEntityWithSharesSubmit
+    - PermissionKYBEntityWithSharesReview
+    - PermissionKYBEntityWithSharesApprove
+    - PermissionKYBEntityWithSharesRead
     - PermissionUsersAll
     - PermissionRolesAll
     - PermissionRolesCreate
     - PermissionRolesRead
     - PermissionRolesUpdate
     - PermissionRolesDelete
-  constants.UserStatus:
-    enum:
-    - active
-    - in-active
-    - deactivated
-    - suspended
-    - pending-confirmation
-    type: string
-    x-enum-varnames:
-    - UserStatusActive
-    - UserStatusInActive
-    - UserStatusDeactivated
-    - UserStatusSuspended
-    - UserStatusPendingConfirmation
+  github_com_Vaulta-Inc_go-internals_response.Response:
+    properties:
+      data: {}
+      error:
+        type: string
+      message:
+        type: string
+      status:
+        $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.HttpStatus'
+    type: object
   models.APIPagingDto:
     properties:
+      cursor:
+        type: string
       direction:
         type: string
       filter:
         type: string
       limit:
         type: integer
+      logic:
+        type: string
       math:
         type: string
       page:
@@ -80,138 +202,51 @@ definitions:
       sort:
         type: string
     type: object
-  models.AWSObjectUrl:
+  models.AcceptInviteDto:
     properties:
-      createdAt:
+      first_name:
+        maxLength: 50
+        minLength: 3
         type: string
-      keyName:
+      last_name:
+        maxLength: 50
+        minLength: 3
         type: string
-      note:
-        type: string
-      url:
-        type: string
-    type: object
-  models.Address:
-    properties:
-      address_line_one:
-        type: string
-      address_line_two:
-        type: string
-      city:
-        type: string
-      country_code:
-        type: string
-      postal_code:
-        type: string
-      state:
-        type: string
-    type: object
-  models.AuthenticatedUser:
-    properties:
-      accessToken:
-        type: string
-      refreshToken:
-        type: string
-      user:
-        $ref: '#/definitions/models.User'
-    type: object
-  models.CreateRoleDto:
-    properties:
-      name:
-        maxLength: 25
-        minLength: 6
-        type: string
-      permissions:
-        items:
-          $ref: '#/definitions/constants.Permission'
-        type: array
     required:
-    - name
+    - first_name
+    - last_name
     type: object
-  models.DeactivateUserDto:
+  models.Admin:
     properties:
-      pin:
+      created_at:
         type: string
-      reason:
-        $ref: '#/definitions/models.DeactivationReason'
-    required:
-    - pin
-    - reason
-    type: object
-  models.DeactivationReason:
-    enum:
-    - have-a-complaint
-    - requirement-and-fees
-    - poor-customer-service
-    - switching-banks
-    - becoming-un-banked
-    - not-tech-savvy
-    - no-longer-need-service
-    type: string
-    x-enum-varnames:
-    - DeactivationReasonHaveAComplaint
-    - DeactivationReasonRequirementAndFees
-    - DeactivationReasonPoorCustomerService
-    - DeactivationReasonSwitchingBanks
-    - DeactivationReasonBecomingUnBanked
-    - DeactivationReasonNotTechSavvy
-    - DeactivationReasonNoLongerNeedService
-  models.EmailTokenDto:
-    properties:
       email:
         type: string
-      token:
+      first_name:
         type: string
-    required:
-    - email
-    - token
-    type: object
-  models.GenericServiceIntegrations:
-    properties:
       id:
         type: string
+      last_name:
+        type: string
+      middle_name:
+        type: string
+      role:
+        $ref: '#/definitions/models.Role'
+      slack_id:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
     type: object
-  models.Integrations:
+  models.AuthenticatedAdmin:
     properties:
-      firebase:
-        $ref: '#/definitions/models.GenericServiceIntegrations'
-    type: object
-  models.KYC:
-    properties:
-      address:
-        $ref: '#/definitions/models.Address'
-      address_confirmation_status:
+      access_token:
         type: string
-      approval_requested_at:
+      refresh_token:
         type: string
-      approved_at:
-        type: string
-      bvn:
-        type: string
-      bvn_confirmed:
-        type: boolean
-      bvn_image:
-        type: string
-      bvn_phone:
-        type: string
-      completed:
-        type: boolean
-      email_verified:
-        type: boolean
-      identity_confirmed:
-        type: boolean
-      identity_expiry_date:
-        type: string
-      identity_image:
-        type: string
-      identity_number:
-        type: string
-      identity_type:
-        type: string
-      level:
-        type: integer
-      utility_bill:
-        $ref: '#/definitions/models.AWSObjectUrl'
+      user:
+        $ref: '#/definitions/models.Admin'
     type: object
   models.PermissionsData:
     properties:
@@ -219,17 +254,6 @@ definitions:
         type: string
       slug:
         type: string
-    type: object
-  models.RefreshTokenRequest:
-    properties:
-      password:
-        type: string
-      refresh_token:
-        minLength: 10
-        type: string
-    required:
-    - password
-    - refresh_token
     type: object
   models.Role:
     properties:
@@ -258,38 +282,6 @@ definitions:
         items:
           $ref: '#/definitions/models.PermissionsData'
         type: array
-    type: object
-  models.SignInDto:
-    properties:
-      email:
-        type: string
-      fcm_token:
-        type: string
-      password:
-        type: string
-    required:
-    - email
-    - password
-    type: object
-  models.SignUpDto:
-    properties:
-      email:
-        type: string
-      first_name:
-        minLength: 3
-        type: string
-      last_name:
-        minLength: 3
-        type: string
-      password:
-        type: string
-      referral_code:
-        type: string
-    required:
-    - email
-    - first_name
-    - last_name
-    - password
     type: object
   models.UpdatePersonalInfoDto:
     properties:
@@ -325,62 +317,12 @@ definitions:
     - postal_code
     - state
     type: object
-  models.UpdateRoleDto:
-    properties:
-      name:
-        maxLength: 25
-        minLength: 6
-        type: string
-      permissions:
-        items:
-          $ref: '#/definitions/constants.Permission'
-        type: array
-    type: object
   models.UploadImageDto:
     properties:
       image:
         $ref: '#/definitions/multipart.FileHeader'
     required:
     - image
-    type: object
-  models.User:
-    properties:
-      created_at:
-        type: string
-      date_of_birth:
-        type: string
-      email:
-        type: string
-      first_name:
-        type: string
-      gender:
-        type: string
-      id:
-        type: string
-      integrations:
-        $ref: '#/definitions/models.Integrations'
-      kyc:
-        $ref: '#/definitions/models.KYC'
-      last_name:
-        type: string
-      middle_name:
-        type: string
-      partner_customer_id:
-        type: string
-      phone:
-        type: string
-      pin_exists:
-        type: boolean
-      profile_picture:
-        $ref: '#/definitions/models.AWSObjectUrl'
-      registration_level:
-        type: integer
-      status:
-        $ref: '#/definitions/constants.UserStatus'
-      terms_agreed:
-        type: boolean
-      updated_at:
-        type: string
     type: object
   multipart.FileHeader:
     properties:
@@ -391,15 +333,6 @@ definitions:
       size:
         type: integer
     type: object
-  response.Response:
-    properties:
-      data: {}
-      error: {}
-      message:
-        type: string
-      status:
-        $ref: '#/definitions/constants.HttpStatus'
-    type: object
   textproto.MIMEHeader:
     additionalProperties:
       items:
@@ -409,29 +342,77 @@ definitions:
 info:
   contact: {}
 paths:
-  /auth/deactivate:
-    put:
+  /auth/accept-invite:
+    patch:
       consumes:
       - application/json
-      description: Deactivates User Account
+      description: Accepts user invitation
       parameters:
-      - description: user's deactivation data
+      - description: user's info
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/models.DeactivateUserDto'
+          $ref: '#/definitions/models.AcceptInviteDto'
       produces:
       - application/json
       responses:
         "200":
           description: desc
           schema:
-            $ref: '#/definitions/response.Response'
-      summary: Deactivates User Account
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Accept Invitation
+      tags:
+      - Auth
+  /auth/invite-user:
+    post:
+      consumes:
+      - application/json
+      description: Invites User to the System
+      parameters:
+      - description: user's email
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.InviteUserDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Invites User to the System
       tags:
       - Auth
   /auth/login:
+    patch:
+      consumes:
+      - application/json
+      description: Confirms The Login Token
+      parameters:
+      - description: admin's email and token
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ConfirmLoginDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.AuthenticatedAdmin'
+              type: object
+      summary: Confirm Login Token
+      tags:
+      - Auth
     post:
       consumes:
       - application/json
@@ -442,19 +423,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/models.SignInDto'
+          $ref: '#/definitions/dtos.SignInDto'
       produces:
       - application/json
       responses:
         "200":
           description: desc
           schema:
-            allOf:
-            - $ref: '#/definitions/response.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/models.AuthenticatedUser'
-              type: object
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
       summary: Signs user in
       tags:
       - Auth
@@ -469,30 +445,8 @@ paths:
         "200":
           description: desc
           schema:
-            $ref: '#/definitions/response.Response'
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
       summary: Logs a user out
-      tags:
-      - Auth
-  /auth/refresh-token:
-    post:
-      consumes:
-      - application/json
-      description: Generates new auth tokens for user
-      parameters:
-      - description: user refresh auth tokens input
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/models.RefreshTokenRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            $ref: '#/definitions/response.Response'
-      summary: Generates new auth tokens for users
       tags:
       - Auth
   /auth/self:
@@ -506,51 +460,8 @@ paths:
         "200":
           description: desc
           schema:
-            $ref: '#/definitions/response.Response'
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
       summary: Gets Logged In user
-      tags:
-      - Auth
-  /auth/sign-up:
-    post:
-      consumes:
-      - application/json
-      description: Signs admin user in
-      parameters:
-      - description: user's email and password
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/models.SignUpDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            $ref: '#/definitions/response.Response'
-      summary: Signs user up
-      tags:
-      - Auth
-    put:
-      consumes:
-      - application/json
-      description: Signs admin user in
-      parameters:
-      - description: user's email and token
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/models.EmailTokenDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            $ref: '#/definitions/response.Response'
-      summary: Completes User Sign up
       tags:
       - Auth
   /users/add-pin:
@@ -561,10 +472,6 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: desc
-          schema:
-            $ref: '#/definitions/response.Response'
         "400":
           description: Invalid input
           schema:
@@ -592,11 +499,7 @@ paths:
           $ref: '#/definitions/models.UploadImageDto'
       produces:
       - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            $ref: '#/definitions/response.Response'
+      responses: {}
       summary: Add User Profile Picture
       tags:
       - User
@@ -608,10 +511,6 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: desc
-          schema:
-            $ref: '#/definitions/response.Response'
         "400":
           description: Invalid input
           schema:
@@ -640,10 +539,6 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: desc
-          schema:
-            $ref: '#/definitions/response.Response'
         "400":
           description: Invalid input
           schema:
@@ -657,6 +552,38 @@ paths:
       summary: Update user information
       tags:
       - User
+  /v1/audit-logs:
+    get:
+      consumes:
+      - application/json
+      description: Gets All Audit Logs
+      parameters:
+      - description: 'data to query for all '
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.APIPagingDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets All Audit Logs
+      tags:
+      - Audit Log
   /v1/roles:
     get:
       consumes:
@@ -699,7 +626,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/models.CreateRoleDto'
+          $ref: '#/definitions/dtos.CreateRoleDto'
       produces:
       - application/json
       responses:
@@ -707,7 +634,7 @@ paths:
           description: desc
           schema:
             allOf:
-            - $ref: '#/definitions/response.Response'
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
             - properties:
                 data:
                   $ref: '#/definitions/models.Role'
@@ -801,7 +728,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/models.UpdateRoleDto'
+          $ref: '#/definitions/dtos.UpdateRoleDto'
       produces:
       - application/json
       responses:
@@ -833,7 +760,7 @@ paths:
         "200":
           description: desc
           schema:
-            $ref: '#/definitions/response.Response'
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
         "400":
           description: Invalid input
           schema:

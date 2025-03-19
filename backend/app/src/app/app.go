@@ -41,7 +41,7 @@ func Run(cfg *config.ConfigType) {
 
 	routesWithServer.Server.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
-			"message": "Welcome to Nexus Application",
+			"message": "Welcome to Vaulta Business Application",
 		})
 	})
 
