@@ -48,6 +48,9 @@ type Operations interface {
 	JSONLogMiddleware(serName string, exclude []string) gin.HandlerFunc
 	LogoutMiddleware() gin.HandlerFunc
 	RateLimiter() gin.HandlerFunc
+
+	// webhook
+	HandleMetaMapBiometricsVerification(c *gin.Context)
 }
 
 func NewHandler(db *database.Database, config *config.ConfigType, log *logger.Logger) Operations {
