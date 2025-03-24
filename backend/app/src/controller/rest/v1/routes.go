@@ -24,13 +24,12 @@ type Routes struct {
 // NewAppRouter -.
 func NewAppRouter(server *gin.Engine, handler handlers.Operations, config *config.ConfigType) Routes {
 	// Options
-	server.Use(gin.Logger())
 	server.Use(gin.Recovery())
 
 	corsConfig := cors.DefaultConfig()
 	corsConfig.AllowHeaders = []string{"*"}
 	corsConfig.AllowAllOrigins = true
-	server.Use(handler.JSONLogMiddleware(config.LogLevel, []string{"/health"}))
+	server.Use(handler.JSONLogMiddleware(config.LogLevel, []string{"/healthz"}))
 	server.Use(cors.New(corsConfig), gin.Recovery())
 	server.Use(handler.RateLimiter())
 

@@ -17,6 +17,7 @@ type MetaMapBiometricsVerificationDto struct {
 	IsIncodeTemplateMatchingEnabled bool                     `json:"isIncodeTemplateMatchingEnabled"`
 	Documents                       MetaMapDocument          `json:"documents"`
 	DeviceFingerprint               MetaMapDeviceFingerprint `json:"deviceFingerprint"`
+	BusinessId                      string                   `json:"business_id"`
 }
 
 // IdStatusDto the meta map id and name data transfer object

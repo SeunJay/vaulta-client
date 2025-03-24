@@ -43,7 +43,6 @@ type Operations interface {
 	CreateBusiness(ctx context.Context, business *models.Business) (*models.Business, error)
 	GetBusiness(ctx context.Context, filter map[string]interface{}) (*models.Business, error)
 	UpdateBusinessByID(ctx context.Context, id uuid.UUID, business *models.Business) error
-	GetAllBusinesses(ctx context.Context, query *models.APIPagingDto) (*models.BusinessesResponse, error)
 
 	// notification repo
 	CreateNotification(ctx context.Context, notification *models.Notification) (*models.Notification, error)

@@ -119,7 +119,7 @@ func (c *Core) sendEmail(user *models.NotificationUser, template models.Notifica
 	job := models.NotificationJob{
 		From:     "victor@usevaulta.com",
 		To:       []string{user.Email},
-		Template: template,
+		Template: string(template),
 		Content:  content,
 	}
 	return c.emailService[provider].SendEmail(job)
@@ -151,7 +151,7 @@ func (c *Core) sendPush(user *models.NotificationUser, template models.Notificat
 	job := models.NotificationJob{
 		From:     "info@secur.education",
 		To:       []string{user.PushId},
-		Template: template,
+		Template: string(template),
 		Content:  content,
 	}
 	err := c.pushService[provider].SendPush(job)
