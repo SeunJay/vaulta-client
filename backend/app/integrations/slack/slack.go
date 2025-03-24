@@ -4,11 +4,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"backend.app/config"
-	"backend.app/pkg/logger"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/slack-go/slack"
+
+	"backend.app/config"
+	"backend.app/pkg/logger"
+	"backend.app/src/common/constants"
 )
 
 type Slack struct {
@@ -54,7 +56,7 @@ func (s *Slack) SendInfoMessage(context, message string, channelIds []string) er
 
 	job := models.NotificationJob{
 		To:       channelIds,
-		Template: models.NotificationTemplateSlackInfo,
+		Template: constants.NotificationTemplateSlackInfo.String(),
 		Content: helpers.Map{
 			"service": "business.app",
 			"context": context,
