@@ -39,6 +39,10 @@ type Operations interface {
 	CreateAuditLog(ctx context.Context, auditLog *models.AuditLog) (*models.AuditLog, error)
 	GetAllAuditLogs(ctx context.Context, query *models.APIPagingDto) (*models.AuditLogsResponse, error)
 
+	// biometrics user
+	GetBiometricUser(ctx context.Context, filter map[string]interface{}) (*models.BiometricsUser, error)
+	UpdateBiometricUserById(ctx context.Context, id uuid.UUID, biometricUser *models.BiometricsUser) error
+
 	//business
 	CreateBusiness(ctx context.Context, business *models.Business) (*models.Business, error)
 	GetBusiness(ctx context.Context, filter map[string]interface{}) (*models.Business, error)

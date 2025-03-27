@@ -125,21 +125,6 @@ func (mr *MockOperationsMockRecorder) GetAllAuditLogs(ctx, query interface{}) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllAuditLogs", reflect.TypeOf((*MockOperations)(nil).GetAllAuditLogs), ctx, query)
 }
 
-// GetAllBusinesses mocks base method.
-func (m *MockOperations) GetAllBusinesses(ctx context.Context, query *models.APIPagingDto) (*models.BusinessesResponse, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAllBusinesses", ctx, query)
-	ret0, _ := ret[0].(*models.BusinessesResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetAllBusinesses indicates an expected call of GetAllBusinesses.
-func (mr *MockOperationsMockRecorder) GetAllBusinesses(ctx, query interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllBusinesses", reflect.TypeOf((*MockOperations)(nil).GetAllBusinesses), ctx, query)
-}
-
 // GetAllNotifications mocks base method.
 func (m *MockOperations) GetAllNotifications(ctx context.Context, query *models.APIPagingDto, userId uuid.UUID) (*models.NotificationsResponse, error) {
 	m.ctrl.T.Helper()
@@ -183,6 +168,21 @@ func (m *MockOperations) GetAllUsers(ctx context.Context, query *models.APIPagin
 func (mr *MockOperationsMockRecorder) GetAllUsers(ctx, query interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllUsers", reflect.TypeOf((*MockOperations)(nil).GetAllUsers), ctx, query)
+}
+
+// GetBiometricUser mocks base method.
+func (m *MockOperations) GetBiometricUser(ctx context.Context, filter map[string]interface{}) (*models.BiometricsUser, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetBiometricUser", ctx, filter)
+	ret0, _ := ret[0].(*models.BiometricsUser)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetBiometricUser indicates an expected call of GetBiometricUser.
+func (mr *MockOperationsMockRecorder) GetBiometricUser(ctx, filter interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBiometricUser", reflect.TypeOf((*MockOperations)(nil).GetBiometricUser), ctx, filter)
 }
 
 // GetBusiness mocks base method.
@@ -303,6 +303,20 @@ func (m *MockOperations) RegisterUser(ctx context.Context, user *models.User) (*
 func (mr *MockOperationsMockRecorder) RegisterUser(ctx, user interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterUser", reflect.TypeOf((*MockOperations)(nil).RegisterUser), ctx, user)
+}
+
+// UpdateBiometricUserById mocks base method.
+func (m *MockOperations) UpdateBiometricUserById(ctx context.Context, id uuid.UUID, biometricUser *models.BiometricsUser) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateBiometricUserById", ctx, id, biometricUser)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateBiometricUserById indicates an expected call of UpdateBiometricUserById.
+func (mr *MockOperationsMockRecorder) UpdateBiometricUserById(ctx, id, biometricUser interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateBiometricUserById", reflect.TypeOf((*MockOperations)(nil).UpdateBiometricUserById), ctx, id, biometricUser)
 }
 
 // UpdateBusinessByID mocks base method.

@@ -23,11 +23,22 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 		c.JSON(result.Code, result)
 		return
 	}
-	//result := h.controller.HandlePayments(c, input)
-	h.log.Debug(">>>>>>>> PAYMENT WEBHOOK RESULT : %v", input)
-	c.JSON(200, gin.H{
-		"message": "success",
-	})
+	h.log.Debug(">>>>>>>> METMAP WEBHOOK RESULT : %v", input)
+	result := h.core.HandleMetaMapVerification(c, input)
+	c.JSON(result.Code, result)
+}
+
+func (h *Handler) HandleMetaMapBusinessVerification(c *gin.Context) {
+	input, err := h.verifyMetaMapBusinessVerification(c)
+	if err != nil {
+		h.log.Debug(">>>>>> HandleMetaMapBiometricsVerification : %v", err)
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	h.log.Debug(">>>>>>>> METMAP WEBHOOK RESULT : %v", input)
+	result := h.core.HandleMetaMapVerification(c, input)
+	c.JSON(result.Code, result)
 }
 
 func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
@@ -38,7 +49,7 @@ func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.Met
 	if err != nil {
 		return nil, err
 	}
-	hash := helpers.HmacHashHex(h.config.MetaMapBVWebhookSecret, buf.String(), sha256.New)
+	hash := helpers.HmacHashHex(h.config.MetaMapBioVerificationWebhookSecret, buf.String(), sha256.New)
 	// h.log.Debug(">>>>>>>> HASH : %s", hash)
 	// h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
@@ -50,6 +61,30 @@ func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.Met
 	if err != nil {
 		return nil, err
 	}
-	h.log.Debug(">>>>>> NipWebhook REQUEST BODY : %v", reqBody)
+	h.log.Debug(">>>>>> MetaMapWebhook REQUEST BODY : %v", reqBody)
+	return &reqBody, nil
+}
+
+func (h *Handler) verifyMetaMapBusinessVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
+	signature := c.GetHeader("x-signature")
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	if err != nil {
+		return nil, err
+	}
+	hash := helpers.HmacHashHex(h.config.MetaMapBusinessVerificationWebhookSecret, buf.String(), sha256.New)
+	// h.log.Debug(">>>>>>>> HASH : %s", hash)
+	// h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
+	if hash != signature {
+		return nil, errors.New("invalid signature key")
+	}
+
+	var reqBody dtos.MetaMapVerificationDto
+	err = json.Unmarshal([]byte(buf.String()), &reqBody)
+	if err != nil {
+		return nil, err
+	}
+	h.log.Debug(">>>>>> MetaMapWebhook REQUEST BODY : %v", reqBody)
 	return &reqBody, nil
 }

@@ -2,6 +2,7 @@ package dtos
 
 type MetaMapVerificationDto struct {
 	EventName         string                   `json:"eventName,omitempty"`
+	FlowId            string                   `json:"flowId,omitempty"`
 	Resource          string                   `json:"resource,omitempty,omitempty"`
 	DeviceFingerPrint MetaMapDeviceFingerprint `json:"deviceFingerprint,omitempty"`
 	IdentityStatus    string                   `json:"identityStatus,omitempty"`

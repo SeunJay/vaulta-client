@@ -59,6 +59,9 @@ type Operations interface {
 	GetSingleRole(ctx context.Context, roleId uuid.UUID) *response.Response
 	UpdateRole(ctx context.Context, roleId uuid.UUID, actor *models.User, source *models.AuditSource, data *dtos.UpdateRoleDto) *response.Response
 	DeleteRole(ctx context.Context, roleId uuid.UUID, actor *models.User, source *models.AuditSource) *response.Response
+
+	// webhook
+	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
 }
 
 func New(db *database.Database, config *config.ConfigType, middleware *middleware.Middleware, log *logger.Logger) Operations {
