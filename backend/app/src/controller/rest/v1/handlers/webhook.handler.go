@@ -7,24 +7,24 @@ import (
 	"io"
 	"strings"
 
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/gin-gonic/gin"
+
+	"backend.app/src/dtos"
 )
 
 func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
-	_, err := h.verifyMetaMapBiometricsVerification(c)
+	input, err := h.verifyMetaMapBiometricsVerification(c)
 	if err != nil {
 		h.log.Debug(">>>>>> HandleMetaMapBiometricsVerification : %v", err)
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
-
 		return
 	}
 	//result := h.controller.HandlePayments(c, input)
-	//h.log.Debug().Msgf(">>>>>>>> PAYMENT WEBHOOK RESULT : %v", result)
+	h.log.Debug(">>>>>>>> PAYMENT WEBHOOK RESULT : %v", input)
 	c.JSON(200, gin.H{
 		"message": "success",
 	})
@@ -38,11 +38,9 @@ func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.Met
 	if err != nil {
 		return nil, err
 	}
-	h.log.Debug(">>>>>>>> SECRET : %s", h.config.MetaMapBVWebhookSecret)
-	h.log.Debug(">>>>>>>> body : %s", buf.String())
 	hash := helpers.HmacHashHex(h.config.MetaMapBVWebhookSecret, buf.String(), sha256.New)
-	h.log.Debug(">>>>>>>> HASH : %s", hash)
-	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
+	// h.log.Debug(">>>>>>>> HASH : %s", hash)
+	// h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
 		return nil, errors.New("invalid signature key")
 	}
