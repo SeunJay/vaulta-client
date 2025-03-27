@@ -55,11 +55,13 @@ const (
 	SourceOfFundsPresonal SourceOfFunds = "personal"
 	SourceOfFundsBusiness SourceOfFunds = "business"
 
-	KYBDecisionSubmitted   KYBDecision = "submitted"
-	KYBDecisionReSubmitted KYBDecision = "re-submitted"
-	KYBDecisionApproved    KYBDecision = "approved"
-	KYBDecisionDisputed    KYBDecision = "disputed"
-	KYBDecisionDeclined    KYBDecision = "declined"
+	KYBDecisionSubmitted    KYBDecision = "submitted"
+	KYBDecisionReSubmitted  KYBDecision = "re-submitted"
+	KYBDecisionApproved     KYBDecision = "approved"
+	KYBDecisionDisputed     KYBDecision = "disputed"
+	KYBDecisionDeclined     KYBDecision = "declined"
+	KYBDecisionRejected     KYBDecision = "rejected"
+	KYBDecisionReviewNeeded KYBDecision = "review-needed"
 )
 
 func (b KYBDecision) ToString() string {

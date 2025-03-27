@@ -19,6 +19,7 @@ const (
 	SuccessfullySentInvitation            = "successfully sent invitation"
 	SuccessfullyAcceptedInvitation        = "successfully accepted invitation"
 	LoginTokenSentSuccessfully            = "login token sent successfully"
+	Success                               = "success"
 
 	AuditLogsSuccessfullyFetched = "audit logs successfully fetched"
 
