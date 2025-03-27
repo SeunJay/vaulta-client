@@ -3,102 +3,109 @@ package dtos
 // MetaMapBiometricsVerificationDto the data object sent by meta-map for
 // biometrics verifications.
 type MetaMapBiometricsVerificationDto struct {
-	Id                              string                   `json:"id"`
-	WorkflowProcessInstanceId       string                   `json:"workflowProcessInstanceId"`
-	Expired                         bool                     `json:"expired"`
-	MasJobToBePostpone              bool                     `json:"masJobToBePostpone"`
-	Flow                            IdStatusDto              `json:"flow"`
-	Identity                        IdStatusDto              `json:"identity"`
-	IsIncodeOcrEnabled              bool                     `json:"isIncodeOcrEnabled"`
-	IsIncodeAdEnabled               bool                     `json:"isIncodeAdEnabled"`
-	IsIncodePrechecksEnabled        bool                     `json:"isIncodePrechecksEnabled"`
-	IsIncodePassiveLivenessEnabled  bool                     `json:"isIncodePassiveLivenessEnabled"`
-	IsIncodeFacematchEnabled        bool                     `json:"isIncodeFacematchEnabled"`
-	IsIncodeTemplateMatchingEnabled bool                     `json:"isIncodeTemplateMatchingEnabled"`
-	Documents                       MetaMapDocument          `json:"documents"`
-	DeviceFingerprint               MetaMapDeviceFingerprint `json:"deviceFingerprint"`
-	BusinessId                      string                   `json:"business_id"`
+	Id                              string                   `json:"id,omitempty"`
+	WorkflowProcessInstanceId       string                   `json:"workflowProcessInstanceId,omitempty"`
+	Expired                         bool                     `json:"expired,omitempty"`
+	MasJobToBePostpone              bool                     `json:"masJobToBePostpone,omitempty"`
+	Flow                            IdStatusDto              `json:"flow,omitempty"`
+	Identity                        IdStatusDto              `json:"identity,omitempty"`
+	IsIncodeOcrEnabled              bool                     `json:"isIncodeOcrEnabled,omitempty"`
+	IsIncodeAdEnabled               bool                     `json:"isIncodeAdEnabled,omitempty"`
+	IsIncodePrechecksEnabled        bool                     `json:"isIncodePrechecksEnabled,omitempty"`
+	IsIncodePassiveLivenessEnabled  bool                     `json:"isIncodePassiveLivenessEnabled,omitempty"`
+	IsIncodeFacematchEnabled        bool                     `json:"isIncodeFacematchEnabled,omitempty"`
+	IsIncodeTemplateMatchingEnabled bool                     `json:"isIncodeTemplateMatchingEnabled,omitempty"`
+	Documents                       MetaMapDocument          `json:"documents,omitempty"`
+	DeviceFingerprint               MetaMapDeviceFingerprint `json:"deviceFingerprint,omitempty"`
+	Metadata                        MetaMapMetadata          `json:"metadata,omitempty,omitempty"`
+}
+
+// MetaMapMetadata used to transfer the meta map meta data
+type MetaMapMetadata struct {
+	ObjectRef string `json:"object_ref,omitempty"`
+	ObjectId  string `json:"object_id,omitempty"`
 }
 
 // IdStatusDto the meta map id and name data transfer object
 type IdStatusDto struct {
-	Id   string `json:"id"`
-	Name string `json:"name"`
+	Id     string `json:"id,omitempty"`
+	Name   string `json:"name,omitempty"`
+	Status string `json:"status,omitempty"`
 }
 
 // MetaMapStep the meta map step object
 type MetaMapStep struct {
-	Status   int              `json:"status"`
-	CacheHit bool             `json:"cacheHit"`
-	Id       string           `json:"id"`
+	Status   int              `json:"status,omitempty"`
+	CacheHit bool             `json:"cacheHit,omitempty"`
+	Id       string           `json:"id,omitempty"`
 	Error    MetaMapStepError `json:"error,omitempty"`
 	Data     MetaMapStepData  `json:"data,omitempty"`
 }
 
 // MetaMapError the meta map error object
 type MetaMapStepError struct {
-	Type    string `json:"type"`
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Type    string `json:"type,omitempty"`
+	Code    string `json:"code,omitempty"`
+	Message string `json:"message,omitempty"`
 }
 
 // MetaMapDocument the meta map document object
 type MetaMapDocument struct {
-	Country string        `json:"country"`
-	Region  string        `json:"region"`
-	Type    string        `json:"type"`
-	Steps   []MetaMapStep `json:"steps"`
-	Fields  MetaMapFields `json:"fields"`
+	Country string        `json:"country,omitempty"`
+	Region  string        `json:"region,omitempty"`
+	Type    string        `json:"type,omitempty"`
+	Steps   []MetaMapStep `json:"steps,omitempty"`
+	Fields  MetaMapFields `json:"fields,omitempty"`
 }
 
 // MetaMapFields the meta map verification fields
 type MetaMapFields struct {
-	DateOfBirth    FieldValue `json:"dateOfBirth"`
-	DocumentNumber FieldValue `json:"documentNumber"`
-	DocumentType   FieldValue `json:"documentType"`
-	EmissionDate   FieldValue `json:"emissionDate"`
-	ExpirationDate FieldValue `json:"expirationDate"`
-	Fullname       FieldValue `json:"fullName"`
-	IssueCountry   FieldValue `json:"issueCountry"`
-	Nationality    FieldValue `json:"nationality"`
-	PersonalNumber FieldValue `json:"personalNumber"`
-	Sex            FieldValue `json:"sex"`
+	DateOfBirth    FieldValue `json:"dateOfBirth,omitempty"`
+	DocumentNumber FieldValue `json:"documentNumber,omitempty"`
+	DocumentType   FieldValue `json:"documentType,omitempty"`
+	EmissionDate   FieldValue `json:"emissionDate,omitempty"`
+	ExpirationDate FieldValue `json:"expirationDate,omitempty"`
+	Fullname       FieldValue `json:"fullName,omitempty"`
+	IssueCountry   FieldValue `json:"issueCountry,omitempty"`
+	Nationality    FieldValue `json:"nationality,omitempty"`
+	PersonalNumber FieldValue `json:"personalNumber,omitempty"`
+	Sex            FieldValue `json:"sex,omitempty"`
 }
 
 // FieldValue the field value object
 type FieldValue struct {
-	Value string `json:"value"`
+	Value string `json:"value,omitempty"`
 }
 
 // MetaMapStepData the meta map step data object
 type MetaMapStepData struct {
-	Score               int    `json:"score"`
-	AgeFromSelfie       string `json:"ageFromSelfie"`
-	SelfiePhotoUrl      string `json:"selfiePhotoUrl"`
-	NameSearched        string `json:"nameSearched"`
-	ProfileUrl          string `json:"profileUrl"`
-	SearchedOn          string `json:"searchedOn"`
-	SearchId            string `json:"searchedId"`
-	OriginalMatchStatus string `json:"originalMatchStatus"`
-	Age                 int    `json:"age"`
-	AgeThreshold        int    `json:"ageThreshold"`
-	Underage            bool   `json:"underage"`
+	Score               int    `json:"score,omitempty"`
+	AgeFromSelfie       string `json:"ageFromSelfie,omitempty"`
+	SelfiePhotoUrl      string `json:"selfiePhotoUrl,omitempty"`
+	NameSearched        string `json:"nameSearched,omitempty"`
+	ProfileUrl          string `json:"profileUrl,omitempty"`
+	SearchedOn          string `json:"searchedOn,omitempty"`
+	SearchId            string `json:"searchedId,omitempty"`
+	OriginalMatchStatus string `json:"originalMatchStatus,omitempty"`
+	Age                 int    `json:"age,omitempty"`
+	AgeThreshold        int    `json:"ageThreshold,omitempty"`
+	Underage            bool   `json:"underage,omitempty"`
 }
 
 // MetaMapDeviceFingerprint the meta map device fingerprint data object
 type MetaMapDeviceFingerprint struct {
-	Ip      string            `json:"ip"`
-	Browser MetaMapDeviceInfo `json:"browser"`
-	Engine  MetaMapDeviceInfo `json:"engine"`
-	Os      MetaMapDeviceInfo `json:"os"`
-	Device  MetaMapDeviceInfo `json:"device"`
-	App     MetaMapDeviceInfo `json:"app"`
+	Ip      string            `json:"ip,omitempty"`
+	Browser MetaMapDeviceInfo `json:"browser,omitempty"`
+	Engine  MetaMapDeviceInfo `json:"engine,omitempty"`
+	Os      MetaMapDeviceInfo `json:"os,omitempty"`
+	Device  MetaMapDeviceInfo `json:"device,omitempty"`
+	App     MetaMapDeviceInfo `json:"app,omitempty"`
 }
 
 // MetaMapDeviceInfo the meta map device info object
 type MetaMapDeviceInfo struct {
-	Name     string
-	Version  string
-	Vendor   string
-	Platform string
+	Name     string `json:"name,omitempty"`
+	Version  string `json:"version,omitempty"`
+	Vendor   string `json:"vendor,omitempty"`
+	Platform string `json:"platform,omitempty"`
 }
