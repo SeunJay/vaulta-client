@@ -30,7 +30,7 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 	})
 }
 
-func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.MetaMapBiometricsVerificationDto, error) {
+func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
 	signature := c.GetHeader("x-signature")
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)
@@ -46,7 +46,7 @@ func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.Met
 		return nil, errors.New("invalid signature key")
 	}
 
-	var reqBody dtos.MetaMapBiometricsVerificationDto
+	var reqBody dtos.MetaMapVerificationDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)
 	if err != nil {
 		return nil, err
