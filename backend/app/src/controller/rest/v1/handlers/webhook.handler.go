@@ -31,7 +31,7 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 }
 
 func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.MetaMapBiometricsVerificationDto, error) {
-	signature := c.GetHeader("x-anchor-signature")
+	signature := c.GetHeader("x-signature")
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)
 	_, err := io.Copy(buf, body)
