@@ -39,7 +39,7 @@ func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.Met
 		return nil, err
 	}
 	h.log.Debug(">>>>>>>> body : %s", buf.String())
-	hash := helpers.HmacHashBase64(h.config.MetaMapBVWebhookSecret, buf.String(), sha256.New)
+	hash := helpers.HmacHashHex(h.config.MetaMapBVWebhookSecret, buf.String(), sha256.New)
 	h.log.Debug(">>>>>>>> HASH : %s", hash)
 	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
