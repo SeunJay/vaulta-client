@@ -1,5 +1,16 @@
 package dtos
 
+type MetaMapVerificationDto struct {
+	EventName         string                   `json:"eventName,omitempty"`
+	Resource          string                   `json:"resource,omitempty,omitempty"`
+	DeviceFingerPrint MetaMapDeviceFingerprint `json:"deviceFingerprint,omitempty"`
+	IdentityStatus    string                   `json:"identityStatus,omitempty"`
+	Status            string                   `json:"status,omitempty"`
+	Step              MetaMapStep              `json:"step,omitempty"`
+	MatiDashboardUrl  string                   `json:"matiDashboardUrl,omitempty"`
+	Metadata          MetaMapMetadata          `json:"metadata,omitempty,omitempty"`
+}
+
 // MetaMapBiometricsVerificationDto the data object sent by meta-map for
 // biometrics verifications.
 type MetaMapBiometricsVerificationDto struct {
@@ -35,11 +46,12 @@ type IdStatusDto struct {
 
 // MetaMapStep the meta map step object
 type MetaMapStep struct {
-	Status   int              `json:"status,omitempty"`
-	CacheHit bool             `json:"cacheHit,omitempty"`
-	Id       string           `json:"id,omitempty"`
-	Error    MetaMapStepError `json:"error,omitempty"`
-	Data     MetaMapStepData  `json:"data,omitempty"`
+	Status       int              `json:"status,omitempty"`
+	CacheHit     bool             `json:"cacheHit,omitempty"`
+	Id           string           `json:"id,omitempty"`
+	Error        MetaMapStepError `json:"error,omitempty"`
+	Data         MetaMapStepData  `json:"data,omitempty"`
+	DocumentType string           `json:"documentType,omitempty"`
 }
 
 // MetaMapError the meta map error object
@@ -100,6 +112,8 @@ type MetaMapDeviceFingerprint struct {
 	Os      MetaMapDeviceInfo `json:"os,omitempty"`
 	Device  MetaMapDeviceInfo `json:"device,omitempty"`
 	App     MetaMapDeviceInfo `json:"app,omitempty"`
+	Ua      string            `json:"ua,omitempty"`
+	Origin  string            `json:"origin"`
 }
 
 // MetaMapDeviceInfo the meta map device info object
