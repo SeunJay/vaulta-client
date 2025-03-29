@@ -24,7 +24,7 @@ func (r *Repo) RegisterUser(ctx context.Context, user *models.User) (*models.Use
 	if db.Error != nil {
 		log.Err(db.Error).Msgf("Basic::RegisterUser error: %v, (%v)", "", db.Error)
 		if strings.Contains(db.Error.Error(), "duplicate key value") {
-			return nil, errors.New("an error occured")
+			return nil, errors.New("an error occurred")
 		}
 		return nil, errors.New("an error occurred")
 	}
