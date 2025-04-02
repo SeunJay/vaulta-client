@@ -9,7 +9,9 @@ func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	webhook := server.Group("/webhook")
 	{
 		webhook.POST("/meta-map/biometrics-verification", handler.HandleMetaMapBiometricsVerification)
-		webhook.POST("/meta-map/business-verification", handler.HandleMetaMapBusinessVerification)
+		webhook.POST("/meta-map/incorporation-number-verification", handler.HandleMetaMapBusinessVerification)
+		webhook.POST("/meta-map/tax-identification-verification", handler.HandleMetaMapBusinessVerification)
+		webhook.POST("/meta-map/directors-verification", handler.HandleMetaMapBusinessVerification)
 	}
 
 }
