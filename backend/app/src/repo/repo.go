@@ -2,10 +2,12 @@ package repo
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 
 	"backend.app/database"
 	"backend.app/pkg/logger"
@@ -17,6 +19,9 @@ type WhereObj struct {
 	field     string
 	condition string
 	value     interface{}
+}
+type TotalResult struct {
+	Total float64 `json:"total"`
 }
 
 const (
@@ -47,6 +52,16 @@ type Operations interface {
 	CreateBusiness(ctx context.Context, business *models.Business) (*models.Business, error)
 	GetBusiness(ctx context.Context, filter map[string]interface{}) (*models.Business, error)
 	UpdateBusinessByID(ctx context.Context, id uuid.UUID, business *models.Business) error
+
+	// director
+	CreateDirector(ctx context.Context, director *models.Director) (*models.Director, error)
+	GetDirector(ctx context.Context, filter map[string]any) (*models.Director, error)
+	GetMultipleDirectors(ctx context.Context, filter map[string]any) ([]*models.Director, error)
+	UpdateDirectorByID(ctx context.Context, id uuid.UUID, director *models.Director) error
+	CountDirector(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error)
+	TotalDirector(ctx context.Context, businessId uuid.UUID, field string) (float64, error)
+	DeleteDirector(ctx context.Context, director *models.Director) error
+	GetAllDirectors(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.DirectorsResponse, error)
 
 	// notification repo
 	CreateNotification(ctx context.Context, notification *models.Notification) (*models.Notification, error)
@@ -240,6 +255,17 @@ func parseFilterEntries(filter string) []*WhereObj {
 	}
 
 	return allWhereObj
+}
+
+func buildWhere(db *gorm.DB, logic string, filters []*WhereObj) *gorm.DB {
+	for _, filter := range filters {
+		if logic == "or" {
+			db = db.Or(fmt.Sprintf("%s %s ?", filter.field, filter.condition), filter.value)
+		} else {
+			db = db.Where(fmt.Sprintf("%s %s ?", filter.field, filter.condition), filter.value)
+		}
+	}
+	return db
 }
 
 func filterConditions(filter string) WhereObj {

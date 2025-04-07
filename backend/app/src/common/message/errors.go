@@ -53,6 +53,7 @@ var (
 	ErrTooManyRequests               = errors.New("too many requests")
 	ErrAccessDenied                  = errors.New("access denied")
 	ErrUserBiometricsAlreadyVerified = errors.New("user biometrics already verified")
+	ErrDirectorAlreadyVerified       = errors.New("director already verified")
 	ErrUserNotSuccessfullyActivated  = errors.New("user not successfully activated")
 	ErrInactiveUser                  = errors.New("user not activated")
 	ErrIncorrectPassword             = errors.New("incorrect password")

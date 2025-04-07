@@ -36,6 +36,21 @@ func (m *MockOperations) EXPECT() *MockOperationsMockRecorder {
 	return m.recorder
 }
 
+// CountDirector mocks base method.
+func (m *MockOperations) CountDirector(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CountDirector", ctx, businessId, queryFilter)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CountDirector indicates an expected call of CountDirector.
+func (mr *MockOperationsMockRecorder) CountDirector(ctx, businessId, queryFilter interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountDirector", reflect.TypeOf((*MockOperations)(nil).CountDirector), ctx, businessId, queryFilter)
+}
+
 // CreateAuditLog mocks base method.
 func (m *MockOperations) CreateAuditLog(ctx context.Context, auditLog *models.AuditLog) (*models.AuditLog, error) {
 	m.ctrl.T.Helper()
@@ -64,6 +79,21 @@ func (m *MockOperations) CreateBusiness(ctx context.Context, business *models.Bu
 func (mr *MockOperationsMockRecorder) CreateBusiness(ctx, business interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateBusiness", reflect.TypeOf((*MockOperations)(nil).CreateBusiness), ctx, business)
+}
+
+// CreateDirector mocks base method.
+func (m *MockOperations) CreateDirector(ctx context.Context, director *models.Director) (*models.Director, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateDirector", ctx, director)
+	ret0, _ := ret[0].(*models.Director)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateDirector indicates an expected call of CreateDirector.
+func (mr *MockOperationsMockRecorder) CreateDirector(ctx, director interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateDirector", reflect.TypeOf((*MockOperations)(nil).CreateDirector), ctx, director)
 }
 
 // CreateNotification mocks base method.
@@ -96,6 +126,20 @@ func (mr *MockOperationsMockRecorder) CreateRole(ctx, role interface{}) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateRole", reflect.TypeOf((*MockOperations)(nil).CreateRole), ctx, role)
 }
 
+// DeleteDirector mocks base method.
+func (m *MockOperations) DeleteDirector(ctx context.Context, director *models.Director) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteDirector", ctx, director)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteDirector indicates an expected call of DeleteDirector.
+func (mr *MockOperationsMockRecorder) DeleteDirector(ctx, director interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteDirector", reflect.TypeOf((*MockOperations)(nil).DeleteDirector), ctx, director)
+}
+
 // DeleteRole mocks base method.
 func (m *MockOperations) DeleteRole(ctx context.Context, role *models.Role) error {
 	m.ctrl.T.Helper()
@@ -123,6 +167,21 @@ func (m *MockOperations) GetAllAuditLogs(ctx context.Context, query *models.APIP
 func (mr *MockOperationsMockRecorder) GetAllAuditLogs(ctx, query interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllAuditLogs", reflect.TypeOf((*MockOperations)(nil).GetAllAuditLogs), ctx, query)
+}
+
+// GetAllDirectors mocks base method.
+func (m *MockOperations) GetAllDirectors(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.DirectorsResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllDirectors", ctx, businessId, query)
+	ret0, _ := ret[0].(*models.DirectorsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllDirectors indicates an expected call of GetAllDirectors.
+func (mr *MockOperationsMockRecorder) GetAllDirectors(ctx, businessId, query interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllDirectors", reflect.TypeOf((*MockOperations)(nil).GetAllDirectors), ctx, businessId, query)
 }
 
 // GetAllNotifications mocks base method.
@@ -198,6 +257,36 @@ func (m *MockOperations) GetBusiness(ctx context.Context, filter map[string]inte
 func (mr *MockOperationsMockRecorder) GetBusiness(ctx, filter interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBusiness", reflect.TypeOf((*MockOperations)(nil).GetBusiness), ctx, filter)
+}
+
+// GetDirector mocks base method.
+func (m *MockOperations) GetDirector(ctx context.Context, filter map[string]any) (*models.Director, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetDirector", ctx, filter)
+	ret0, _ := ret[0].(*models.Director)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetDirector indicates an expected call of GetDirector.
+func (mr *MockOperationsMockRecorder) GetDirector(ctx, filter interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDirector", reflect.TypeOf((*MockOperations)(nil).GetDirector), ctx, filter)
+}
+
+// GetMultipleDirectors mocks base method.
+func (m *MockOperations) GetMultipleDirectors(ctx context.Context, filter map[string]any) ([]*models.Director, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetMultipleDirectors", ctx, filter)
+	ret0, _ := ret[0].([]*models.Director)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetMultipleDirectors indicates an expected call of GetMultipleDirectors.
+func (mr *MockOperationsMockRecorder) GetMultipleDirectors(ctx, filter interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMultipleDirectors", reflect.TypeOf((*MockOperations)(nil).GetMultipleDirectors), ctx, filter)
 }
 
 // GetNotification mocks base method.
@@ -305,6 +394,21 @@ func (mr *MockOperationsMockRecorder) RegisterUser(ctx, user interface{}) *gomoc
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterUser", reflect.TypeOf((*MockOperations)(nil).RegisterUser), ctx, user)
 }
 
+// TotalDirector mocks base method.
+func (m *MockOperations) TotalDirector(ctx context.Context, businessId uuid.UUID, field string) (float64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "TotalDirector", ctx, businessId, field)
+	ret0, _ := ret[0].(float64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// TotalDirector indicates an expected call of TotalDirector.
+func (mr *MockOperationsMockRecorder) TotalDirector(ctx, businessId, field interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TotalDirector", reflect.TypeOf((*MockOperations)(nil).TotalDirector), ctx, businessId, field)
+}
+
 // UpdateBiometricUserById mocks base method.
 func (m *MockOperations) UpdateBiometricUserById(ctx context.Context, id uuid.UUID, biometricUser *models.BiometricsUser) error {
 	m.ctrl.T.Helper()
@@ -331,6 +435,20 @@ func (m *MockOperations) UpdateBusinessByID(ctx context.Context, id uuid.UUID, b
 func (mr *MockOperationsMockRecorder) UpdateBusinessByID(ctx, id, business interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateBusinessByID", reflect.TypeOf((*MockOperations)(nil).UpdateBusinessByID), ctx, id, business)
+}
+
+// UpdateDirectorByID mocks base method.
+func (m *MockOperations) UpdateDirectorByID(ctx context.Context, id uuid.UUID, director *models.Director) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateDirectorByID", ctx, id, director)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateDirectorByID indicates an expected call of UpdateDirectorByID.
+func (mr *MockOperationsMockRecorder) UpdateDirectorByID(ctx, id, director interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateDirectorByID", reflect.TypeOf((*MockOperations)(nil).UpdateDirectorByID), ctx, id, director)
 }
 
 // UpdateManyNotificationsByID mocks base method.

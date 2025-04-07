@@ -16,7 +16,7 @@ import (
 )
 
 func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
-	input, err := h.verifyMetaMapBiometricsVerification(c)
+	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {
 		h.log.Debug(">>>>>> HandleMetaMapBiometricsVerification : %v", err)
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
@@ -29,7 +29,7 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 }
 
 func (h *Handler) HandleMetaMapBusinessVerification(c *gin.Context) {
-	input, err := h.verifyMetaMapBusinessVerification(c)
+	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {
 		h.log.Debug(">>>>>> HandleMetaMapBiometricsVerification : %v", err)
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
@@ -40,30 +40,19 @@ func (h *Handler) HandleMetaMapBusinessVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
-func (h *Handler) verifyMetaMapBiometricsVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
-	signature := c.GetHeader("x-signature")
-	body := c.Copy().Request.Body
-	buf := new(strings.Builder)
-	_, err := io.Copy(buf, body)
+func (h *Handler) HandleMetaMapDirectorVerification(c *gin.Context) {
+	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {
-		return nil, err
+		h.log.Debug(">>>>>> HandleMetaMapDirectorVerification : %v", err)
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
 	}
-	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
-	hash := helpers.HmacHashHex(h.config.MetaMapBioVerificationWebhookSecret, buf.String(), sha256.New)
-	if hash != signature {
-		return nil, errors.New("invalid signature key")
-	}
-
-	var reqBody dtos.MetaMapVerificationDto
-	err = json.Unmarshal([]byte(buf.String()), &reqBody)
-	if err != nil {
-		return nil, err
-	}
-	//h.log.Debug(">>>>>> MetaMapWebhook REQUEST BODY : %v", reqBody)
-	return &reqBody, nil
+	result := h.core.HandleMetaMapVerification(c, input)
+	c.JSON(result.Code, result)
 }
 
-func (h *Handler) verifyMetaMapBusinessVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
+func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
 	signature := c.GetHeader("x-signature")
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)
@@ -72,7 +61,7 @@ func (h *Handler) verifyMetaMapBusinessVerification(c *gin.Context) (*dtos.MetaM
 		return nil, err
 	}
 	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
-	hash := helpers.HmacHashHex(h.config.MetaMapBusinessVerificationWebhookSecret, buf.String(), sha256.New)
+	hash := helpers.HmacHashHex(h.config.MetaMapWebhookSecret, buf.String(), sha256.New)
 	// h.log.Debug(">>>>>>>> HASH : %s", hash)
 	// h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {

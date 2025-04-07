@@ -151,6 +151,20 @@ func (mr *MockOperationsMockRecorder) GetSingleRole(ctx, roleId interface{}) *go
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleRole", reflect.TypeOf((*MockOperations)(nil).GetSingleRole), ctx, roleId)
 }
 
+// HandleMetaMapVerification mocks base method.
+func (m *MockOperations) HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleMetaMapVerification", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleMetaMapVerification indicates an expected call of HandleMetaMapVerification.
+func (mr *MockOperationsMockRecorder) HandleMetaMapVerification(ctx, event interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleMetaMapVerification", reflect.TypeOf((*MockOperations)(nil).HandleMetaMapVerification), ctx, event)
+}
+
 // InviteUser mocks base method.
 func (m *MockOperations) InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()

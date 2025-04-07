@@ -26,7 +26,7 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 		return c.processBiometricsVerificationVerified(ctx, event)
 	}
 
-	if event.FlowId == c.Config.MetaMapBusinessVerificationFlowId {
+	if event.FlowId == c.Config.MetaMapDirectorVerificationFlowId {
 		// biometrics verification
 		return c.processBiometricsVerificationVerified(ctx, event)
 	}
