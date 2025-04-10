@@ -9,6 +9,7 @@ import (
 	reflect "reflect"
 	time "time"
 
+	dtos "backend.app/src/dtos"
 	models "github.com/Vaulta-Inc/go-internals/models"
 	gomock "github.com/golang/mock/gomock"
 )
@@ -37,10 +38,10 @@ func (m *MockTokenOperations) EXPECT() *MockTokenOperationsMockRecorder {
 }
 
 // DecodeStateToken mocks base method.
-func (m *MockTokenOperations) DecodeStateToken(stateToken string) models.DecodedStateToken {
+func (m *MockTokenOperations) DecodeStateToken(stateToken string) dtos.DecodedStateToken {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "DecodeStateToken", stateToken)
-	ret0, _ := ret[0].(models.DecodedStateToken)
+	ret0, _ := ret[0].(dtos.DecodedStateToken)
 	return ret0
 }
 
@@ -79,7 +80,7 @@ func (mr *MockTokenOperationsMockRecorder) SetToken(ctx, key, ttl interface{}) *
 }
 
 // ValidateStateToken mocks base method.
-func (m *MockTokenOperations) ValidateStateToken(ctx context.Context, decoded models.DecodedStateToken) (*models.User, error) {
+func (m *MockTokenOperations) ValidateStateToken(ctx context.Context, decoded dtos.DecodedStateToken) (*models.User, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "ValidateStateToken", ctx, decoded)
 	ret0, _ := ret[0].(*models.User)

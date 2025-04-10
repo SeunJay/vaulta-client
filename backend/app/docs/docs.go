@@ -35,7 +35,75 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.AcceptInviteDto"
+                            "$ref": "#/definitions/dtos.AcceptInviteDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/change-password": {
+            "patch": {
+                "description": "Changes a user's Password",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Change Password",
+                "parameters": [
+                    {
+                        "description": "data to change a user's password",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ChangePasswordDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/confirm-email": {
+            "patch": {
+                "description": "Verifies a business' email with token   \"data to verify a business' email\"",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Verify Business Email",
+                "parameters": [
+                    {
+                        "description": "data to verify a business' confirmation email",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.EmailTokenDto"
                         }
                     }
                 ],
@@ -115,50 +183,6 @@ const docTemplate = `{
                         }
                     }
                 }
-            },
-            "patch": {
-                "description": "Confirms The Login Token",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Confirm Login Token",
-                "parameters": [
-                    {
-                        "description": "admin's email and token",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.ConfirmLoginDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/models.AuthenticatedAdmin"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
             }
         },
         "/auth/logout": {
@@ -174,6 +198,106 @@ const docTemplate = `{
                     "Auth"
                 ],
                 "summary": "Logs a user out",
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/resend-confirmation-email": {
+            "patch": {
+                "description": "Re sends Business Email Confirmation",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Resend Business Email Confirmation",
+                "parameters": [
+                    {
+                        "description": "data to resend a business' confirmation email",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.EmailDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/resend-password": {
+            "put": {
+                "description": "Reset a user's Password",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Reset Password",
+                "parameters": [
+                    {
+                        "description": "data to reset a user's password",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ResetPasswordDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "Sends Password Reset Token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Send Password Reset Token",
+                "parameters": [
+                    {
+                        "description": "data to send password reset token",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.EmailDto"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "desc",
@@ -386,55 +510,9 @@ const docTemplate = `{
                 }
             }
         },
-        "/v1/roles": {
-            "get": {
-                "description": "Gets all Roles",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Role"
-                ],
-                "summary": "Gets All Roles",
-                "parameters": [
-                    {
-                        "description": "data to query for all ",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/models.APIPagingDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
+        "/v1/auth/business-sign-up": {
             "post": {
-                "description": "Creates a new role for a client",
+                "description": "Signs Up Business",
                 "consumes": [
                     "application/json"
                 ],
@@ -442,231 +520,25 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Role"
+                    "Auth"
                 ],
-                "summary": "Create Role",
+                "summary": "Sign Up Business",
                 "parameters": [
                     {
-                        "description": "data to create a role",
+                        "description": "data object to sign up a business",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/dtos.CreateRoleDto"
+                            "$ref": "#/definitions/dtos.SignUpBusinessDto"
                         }
                     }
                 ],
-                "responses": {
-                    "201": {
-                        "description": "desc",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/models.Role"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/roles/permissions": {
-            "get": {
-                "description": "Gets all available permissions",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Role"
-                ],
-                "summary": "Get Permissions",
                 "responses": {
                     "200": {
                         "description": "desc",
                         "schema": {
                             "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/roles/{id}": {
-            "get": {
-                "description": "Gets Single Role",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Role"
-                ],
-                "summary": "Gets Single Role",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Role Id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "description": "Delete Role",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Role"
-                ],
-                "summary": "Delete Role",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Role Id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
-            "patch": {
-                "description": "Update Role",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Role"
-                ],
-                "summary": "Update Role",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Role Id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "data to update role",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.UpdateRoleDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
                         }
                     }
                 }
@@ -674,7 +546,150 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "dtos.ConfirmLoginDto": {
+        "constants.BusinessType": {
+            "type": "string",
+            "enum": [
+                "fintech",
+                "agriculture",
+                "eductaion",
+                "shipping",
+                "manufacturing",
+                "real-estate",
+                "telecommunications",
+                "hospitality",
+                "transportation",
+                "logistics",
+                "energy",
+                "mining",
+                "legal-services",
+                "accounting-services",
+                "consulting-services",
+                "media",
+                "entertainment",
+                "gaming",
+                "gambling",
+                "jewelry",
+                "art",
+                "ngo",
+                "holding-company",
+                "trusts",
+                "others"
+            ],
+            "x-enum-varnames": [
+                "BusinessTypeFintech",
+                "BusinessTypeAgriculture",
+                "BusinessTypeEducation",
+                "BusinessTypeShipping",
+                "BusinessTypeManufacturing",
+                "BusinessTypeRealEstate",
+                "BusinessTypeTelecommunications",
+                "BusinessTypeHospitality",
+                "BusinessTypeTransportation",
+                "BusinessTypeLogistics",
+                "BusinessTypeEnergy",
+                "BusinessTypeMining",
+                "BusinessTypeLegalServices",
+                "BusinessTypeAccountingServices",
+                "BusinessTypeConsultingServices",
+                "BusinessTypeMedia",
+                "BusinessTypeEntertainment",
+                "BusinessTypeGaming",
+                "BusinessTypeGambling",
+                "BusinessTypeJewelry",
+                "BusinessTypeArt",
+                "BusinessTypeNGO",
+                "BusinessTypeHoldingCompany",
+                "BusinessTypeTrusts",
+                "BusinessTypeOthers"
+            ]
+        },
+        "constants.HttpStatus": {
+            "type": "string",
+            "enum": [
+                "bad-request",
+                "too-many-request",
+                "business-email-exists",
+                "user-email-exists",
+                "business-with-name-exists",
+                "invalid-input",
+                "server-error",
+                "success",
+                "resource-not-found",
+                "token-expired",
+                "invalid-token",
+                "invalid-passcode",
+                "user-already-exist",
+                "inactive-user",
+                "access-denied"
+            ],
+            "x-enum-varnames": [
+                "HttpStatusBadRequest",
+                "HttpStatusTooManyRequest",
+                "HttpStatusBusinessEmailExists",
+                "HttpStatusUserEmailExists",
+                "HttpStatusBusinessWithNameExists",
+                "HttpStatusInvalidInput",
+                "HttpStatusServerError",
+                "HttpStatusSuccess",
+                "HttpStatusResourceNotFound",
+                "HttpStatusTokenExpired",
+                "HttpStatusInvalidToken",
+                "HttpStatusInvalidPassCode",
+                "HttpStatusUserAlreadyExist",
+                "HttpStatusInactiveUser",
+                "HttpStatusAccessDenied"
+            ]
+        },
+        "dtos.AcceptInviteDto": {
+            "type": "object",
+            "required": [
+                "first_name",
+                "last_name",
+                "password"
+            ],
+            "properties": {
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.ChangePasswordDto": {
+            "type": "object",
+            "required": [
+                "new_password",
+                "old_password"
+            ],
+            "properties": {
+                "new_password": {
+                    "type": "string"
+                },
+                "old_password": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.EmailDto": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.EmailTokenDto": {
             "type": "object",
             "required": [
                 "email",
@@ -689,25 +704,6 @@ const docTemplate = `{
                 }
             }
         },
-        "dtos.CreateRoleDto": {
-            "type": "object",
-            "required": [
-                "name"
-            ],
-            "properties": {
-                "name": {
-                    "type": "string",
-                    "maxLength": 25,
-                    "minLength": 3
-                },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.Permission"
-                    }
-                }
-            }
-        },
         "dtos.InviteUserDto": {
             "type": "object",
             "required": [
@@ -719,6 +715,25 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "role_slug": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.ResetPasswordDto": {
+            "type": "object",
+            "required": [
+                "email",
+                "password",
+                "token"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "token": {
                     "type": "string"
                 }
             }
@@ -738,141 +753,52 @@ const docTemplate = `{
                 }
             }
         },
-        "dtos.UpdateRoleDto": {
+        "dtos.SignUpBusinessDto": {
             "type": "object",
+            "required": [
+                "business_name",
+                "business_type",
+                "country",
+                "email",
+                "first_name",
+                "last_name",
+                "website"
+            ],
             "properties": {
-                "name": {
+                "business_name": {
                     "type": "string",
-                    "maxLength": 25,
-                    "minLength": 6
+                    "maxLength": 100,
+                    "minLength": 2
                 },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.Permission"
-                    }
+                "business_type": {
+                    "$ref": "#/definitions/constants.BusinessType"
+                },
+                "country": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "other_business_type": {
+                    "type": "string"
+                },
+                "phone_number": {
+                    "type": "string"
+                },
+                "website": {
+                    "type": "string"
                 }
             }
-        },
-        "github_com_Vaulta-Inc_go-internals_common_constants.HttpStatus": {
-            "type": "string",
-            "enum": [
-                "bad-request",
-                "too-many-request",
-                "invalid-input",
-                "server-error",
-                "success",
-                "ressource-not-found",
-                "token-expired",
-                "invalid-token",
-                "invalid-passcode",
-                "user-already-exist",
-                "inactive-user",
-                "access-denied"
-            ],
-            "x-enum-varnames": [
-                "HttpStatusBadRequest",
-                "HttpStatusTooManyRequest",
-                "HttpStatusInvalidInput",
-                "HttpStatusServerError",
-                "HttpStatusSuucess",
-                "HttpStatusResourceNotFound",
-                "HttpStatusTokenExpired",
-                "HttpStatusInvalidToken",
-                "HttpStatusInvalidPassCode",
-                "HttpStatusUserAlreadyExist",
-                "HttpStatusInactiveUser",
-                "HttpStatusAccessDenied"
-            ]
-        },
-        "github_com_Vaulta-Inc_go-internals_common_constants.Permission": {
-            "type": "string",
-            "enum": [
-                "*",
-                "admin.*",
-                "admin.read",
-                "admin.onboard",
-                "business.*",
-                "business.read",
-                "business.create",
-                "business.update",
-                "kyb.*",
-                "kyb.company-info.*",
-                "kyb.company-info.submit",
-                "kyb.company-info.review",
-                "kyb.company-info.approve",
-                "kyb.transaction-profile.*",
-                "kyb.transaction-profile.submit",
-                "kyb.transaction-profile.review",
-                "kyb.transaction-profile.approve",
-                "kyb.entity-address.*",
-                "kyb.entity-address.submit",
-                "kyb.entity-address.review",
-                "kyb.entity-address.approve",
-                "kyb.contact-info.*",
-                "kyb.contact-info.submit",
-                "kyb.contact-info.review",
-                "kyb.contact-info.approve",
-                "kyb.business-info.signoff",
-                "kyb.director-info.*",
-                "kyb.director-info.submit",
-                "kyb.director-info.review",
-                "kyb.director-info.approve",
-                "kyb.director-info.read",
-                "kyb.entity-with-shares.submit",
-                "kyb.entity-with-shares.review",
-                "kyb.entity-with-shares.approve",
-                "kyb.entity-with-shares.read",
-                "users.*",
-                "roles.*",
-                "roles.create",
-                "roles.read",
-                "roles.update",
-                "roles.delete"
-            ],
-            "x-enum-varnames": [
-                "PermissionRoot",
-                "PermissionAdminAll",
-                "PermissionAdminRead",
-                "PermissionOnboardAdmin",
-                "PermissionBusinessAll",
-                "PermissionBusinessRead",
-                "PermissionBusinessCreate",
-                "PermissionBusinessUpdate",
-                "PermissionKYBAll",
-                "PermissionKYBCompanyInfoAll",
-                "PermissionKYBCompanyInfoSubmit",
-                "PermissionKYBCompanyInfoReview",
-                "PermissionKYBCompanyInfoApprove",
-                "PermissionKYBTxnProfileAll",
-                "PermissionKYBTxnProfileSubmit",
-                "PermissionKYBTxnProfileReview",
-                "PermissionKYBTxnProfileApprove",
-                "PermissionKYBEntityAddressAll",
-                "PermissionKYBEntityAddressSubmit",
-                "PermissionKYBEntityAddressReview",
-                "PermissionKYBEntityAddressApprove",
-                "PermissionKYBContactInfoAll",
-                "PermissionKYBContactInfoSubmit",
-                "PermissionKYBContactInfoReview",
-                "PermissionKYBContactInfoApprove",
-                "PermissionKYBBusinessInfoSignOff",
-                "PermissionKYBDirectorInfoAll",
-                "PermissionKYBDirectorInfoSubmit",
-                "PermissionKYBDirectorInfoReview",
-                "PermissionKYBDirectorInfoApprove",
-                "PermissionKYBDirectorInfoRead",
-                "PermissionKYBEntityWithSharesSubmit",
-                "PermissionKYBEntityWithSharesReview",
-                "PermissionKYBEntityWithSharesApprove",
-                "PermissionKYBEntityWithSharesRead",
-                "PermissionUsersAll",
-                "PermissionRolesAll",
-                "PermissionRolesCreate",
-                "PermissionRolesRead",
-                "PermissionRolesUpdate",
-                "PermissionRolesDelete"
-            ]
         },
         "github_com_Vaulta-Inc_go-internals_response.Response": {
             "type": "object",
@@ -885,7 +811,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "status": {
-                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.HttpStatus"
+                    "$ref": "#/definitions/constants.HttpStatus"
                 }
             }
         },
@@ -924,128 +850,6 @@ const docTemplate = `{
                 },
                 "sort": {
                     "type": "string"
-                }
-            }
-        },
-        "models.AcceptInviteDto": {
-            "type": "object",
-            "required": [
-                "first_name",
-                "last_name"
-            ],
-            "properties": {
-                "first_name": {
-                    "type": "string",
-                    "maxLength": 50,
-                    "minLength": 3
-                },
-                "last_name": {
-                    "type": "string",
-                    "maxLength": 50,
-                    "minLength": 3
-                }
-            }
-        },
-        "models.Admin": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "email": {
-                    "type": "string"
-                },
-                "first_name": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "last_name": {
-                    "type": "string"
-                },
-                "middle_name": {
-                    "type": "string"
-                },
-                "role": {
-                    "$ref": "#/definitions/models.Role"
-                },
-                "slack_id": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.AuthenticatedAdmin": {
-            "type": "object",
-            "properties": {
-                "access_token": {
-                    "type": "string"
-                },
-                "refresh_token": {
-                    "type": "string"
-                },
-                "user": {
-                    "$ref": "#/definitions/models.Admin"
-                }
-            }
-        },
-        "models.PermissionsData": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "slug": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.Role": {
-            "type": "object",
-            "properties": {
-                "createdAt": {
-                    "type": "string"
-                },
-                "deleted_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/models.RolePermission"
-                    }
-                },
-                "slug": {
-                    "type": "string"
-                },
-                "updatedAt": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.RolePermission": {
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string"
-                },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/models.PermissionsData"
-                    }
                 }
             }
         },

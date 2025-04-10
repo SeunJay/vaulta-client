@@ -10,7 +10,7 @@ import (
 
 	"backend.app/config"
 	"backend.app/pkg/logger"
-	"backend.app/src/common/constants"
+	"backend.app/src/common/constant"
 )
 
 type Slack struct {
@@ -56,7 +56,7 @@ func (s *Slack) SendInfoMessage(context, message string, channelIds []string) er
 
 	job := models.NotificationJob{
 		To:       channelIds,
-		Template: constants.NotificationTemplateSlackInfo.String(),
+		Template: constant.NotificationTemplateSlackInfo.String(),
 		Content: helpers.Map{
 			"service": "business.app",
 			"context": context,

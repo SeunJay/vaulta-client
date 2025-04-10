@@ -4,19 +4,22 @@ import (
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 )
 
-// InviteBusinessDto data object used to invite a business.
-type InviteBusinessDto struct {
-	Email             string                 `json:"email" validate:"required,email"`
-	CompanyName       string                 `json:"company_name" validate:"required,min=2,max=100"`
+// SignUpBusinessDto data object to sign up a business.
+type SignUpBusinessDto struct {
+	FirstName         string                 `json:"first_name" validate:"required,min=2,max=50"`
+	LastName          string                 `json:"last_name" validate:"required,min=2,max=50"`
+	Email             string                 `json:"email" validate:"required,email,is_org_email"`
+	BusinessName      string                 `json:"business_name" validate:"required,min=2,max=100"`
 	Website           string                 `json:"website" validate:"required,url"`
 	PhoneNumber       *string                `json:"phone_number" validate:"omitempty,is_phone"`
+	Country           string                 `json:"country" validate:"required,len=2"`
 	BusinessType      constants.BusinessType `json:"business_type" validate:"required,is_enum"`
-	OtherBusinessType *string                `json:"other_business_type" validate:"required_if=BusinessType others,min=2,max=50"`
+	OtherBusinessType *string                `json:"other_business_type" validate:"required_if=BusinessType others"`
 }
 
 // InviteBusinessDto data object used to invite a business.
 type UpdateBusinessDto struct {
-	Email             *string                 `json:"email,omitempty" validate:"omitempty,email"`
+	Email             *string                 `json:"email,omitempty" validate:"omitempty,email,is_org_email"`
 	CompanyName       *string                 `json:"company_name,omitempty" validate:"omitempty,min=2,max=100"`
 	Website           *string                 `json:"website,omitempty" validate:"omitempty,url"`
 	PhoneNumber       *string                 `json:"phone_number,omitempty" validate:"omitempty,is_phone"`

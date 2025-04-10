@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"backend.app/src/common/constants"
+	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -19,7 +19,7 @@ func (c *Core) processCompanyInfoVerificationVerified(ctx context.Context, event
 		return response.ServerError(err)
 	}
 
-	if business.KYB.BusinessInformation.CompanyInformation.Status == constants.KYBDecisionApproved.ToString() {
+	if business.KYB.BusinessInformation.CompanyInformation.Status == constant.KYBDecisionApproved.ToString() {
 		return response.BadRequest(message.ErrCompanyInfoAlreadyApproved)
 	}
 
@@ -27,9 +27,9 @@ func (c *Core) processCompanyInfoVerificationVerified(ctx context.Context, event
 	var update models.Business
 	kybData := business.KYB
 	companyInfo := kybData.BusinessInformation.ContactPersonInformation
-	companyInfo.Status = getDecisionFromStatus(constants.MetaMapStatus(event.Status))
+	companyInfo.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
 	decision := models.DecisionData{
-		Decision:    getDecisionFromStatus(constants.MetaMapStatus(event.Status)),
+		Decision:    getDecisionFromStatus(constant.MetaMapStatus(event.Status)),
 		SubmittedAt: time.Now().UTC(),
 		SubmittedBy: "meta map webhook",
 	}
@@ -43,11 +43,11 @@ func (c *Core) processCompanyInfoVerificationVerified(ctx context.Context, event
 	}
 
 	// send email to user if rejected or verified
-	if event.Status != constants.KYBDecisionReviewNeeded.ToString() {
+	if event.Status != constant.KYBDecisionReviewNeeded.ToString() {
 		c.sendCompanyInfoVerificationNotification(ctx, event.Status, business)
 	}
 
-	return response.Success(constants.Success, nil)
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) sendCompanyInfoVerificationNotification(ctx context.Context, status string, business *models.Business) error {
@@ -60,5 +60,5 @@ func (c *Core) sendCompanyInfoVerificationNotification(ctx context.Context, stat
 	emailUser := &models.NotificationUser{
 		Email: business.Email,
 	}
-	return c.SendNotification(ctx, emailUser, models.NotificationTemplateBusinessVerificationCompleted, content)
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateBusinessVerificationCompleted, content)
 }

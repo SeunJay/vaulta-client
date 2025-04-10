@@ -65,7 +65,7 @@ func (h *Handler) TransformInput() gin.HandlerFunc {
 }
 
 // AuthenticatedUserMiddleware checks if admin is authenticated
-func (h *Handler) AuthenticatedAdminMiddleware() gin.HandlerFunc {
+func (h *Handler) AuthenticatedUserMiddleware() gin.HandlerFunc {
 	// add the middleware function
 	return func(c *gin.Context) {
 		user, err := h.core.Middleware().JwtUserAuth(c)
@@ -88,13 +88,13 @@ func (h *Handler) AuthenticatedAdminMiddleware() gin.HandlerFunc {
 func (h *Handler) StateTokenMiddleware() gin.HandlerFunc {
 	// add the middleware function
 	return func(c *gin.Context) {
-		admin, err := h.core.Middleware().StateTokenAuth(c) // state token guard
+		user, err := h.core.Middleware().StateTokenAuth(c) // state token guard
 		if err != nil {
 			result := response.Unauthorized(message.ErrInvalidToken, constants.HttpStatusInvalidToken)
 			c.JSON(result.Code, result)
 			c.Abort()
 		} else {
-			c.Set("stateTokenUser", admin)
+			c.Set("stateTokenUser", user)
 		}
 		c.Next()
 	}

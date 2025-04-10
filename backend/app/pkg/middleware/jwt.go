@@ -9,6 +9,7 @@ import (
 
 	"backend.app/config"
 	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 	"backend.app/src/services/redisservice"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -90,7 +91,7 @@ func (j JwtMaker) createRefreshToken(ctx context.Context, user *models.User) (st
 }
 
 // CreateAuthRefreshTokens Creates admin's both auth and refresh token
-func (j JwtMaker) CreateAuthRefreshTokens(ctx context.Context, user *models.User) (*models.AuthTokens, error) {
+func (j JwtMaker) CreateAuthRefreshTokens(ctx context.Context, user *models.User) (*dtos.AuthTokens, error) {
 	accessToken, err := j.createAccessToken(ctx, user)
 	if err != nil {
 		return nil, err
@@ -100,7 +101,7 @@ func (j JwtMaker) CreateAuthRefreshTokens(ctx context.Context, user *models.User
 		return nil, err
 	}
 
-	tokens := models.AuthTokens{
+	tokens := dtos.AuthTokens{
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 	}

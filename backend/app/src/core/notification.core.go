@@ -3,9 +3,9 @@ package core
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
+	"backend.app/src/common/constant"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 
@@ -66,15 +66,15 @@ func (c *Core) ReadAllNotifications(ctx context.Context, data *models.ReadAllNot
 	})
 }
 
-func (c *Core) SendNotification(ctx context.Context, user *models.NotificationUser, template models.NotificationTemplate, content map[string]interface{}, opts ...models.NotificationOpts) error {
+func (c *Core) SendNotification(ctx context.Context, user *models.NotificationUser, template constant.NotificationTemplate, content map[string]interface{}, opts ...models.NotificationOpts) error {
 	var errString string
 	var err error
-	t := new(models.NotificationTemplate)
+	t := new(constant.NotificationTemplate)
 	// extract channels from template
 	channels := t.GetMap()[template]
 
 	for _, channel := range channels {
-		if channel == models.NotificationChannelEmail {
+		if channel == constant.NotificationChannelEmail {
 			err = c.sendEmail(user, template, content)
 			if err != nil {
 				errString = err.Error()
@@ -88,14 +88,7 @@ func (c *Core) SendNotification(ctx context.Context, user *models.NotificationUs
 		// 	}
 		// }
 
-		if channel == models.NotificationChannelPush {
-			err = c.sendPush(user, template, content)
-			if err != nil {
-				errString = fmt.Sprintf("%s \n %s", errString, err.Error())
-			}
-		}
-
-		if channel == models.NotificationChannelSlack {
+		if channel == constant.NotificationChannelSlack {
 			// TODO !!! Integrate slack
 			return nil
 			// err = c.sendPush(user, template, content)
@@ -111,13 +104,13 @@ func (c *Core) SendNotification(ctx context.Context, user *models.NotificationUs
 	return nil
 }
 
-func (c *Core) sendEmail(user *models.NotificationUser, template models.NotificationTemplate, content map[string]interface{}) error {
+func (c *Core) sendEmail(user *models.NotificationUser, template constant.NotificationTemplate, content map[string]interface{}) error {
 	// provider would later be set to be dynamic
 	provider := "postmark"
 
 	// build notification job
 	job := models.NotificationJob{
-		From:     "victor@usevaulta.com",
+		From:     "hello@usevaulta.com",
 		To:       []string{user.Email},
 		Template: string(template),
 		Content:  content,
@@ -142,23 +135,3 @@ func (c *Core) sendEmail(user *models.NotificationUser, template models.Notifica
 // 	return nil
 
 // }
-
-func (c *Core) sendPush(user *models.NotificationUser, template models.NotificationTemplate, content map[string]interface{}) error {
-	// provider would later be set to be dynamic
-	provider := "firebase"
-
-	// build notification job
-	job := models.NotificationJob{
-		From:     "info@secur.education",
-		To:       []string{user.PushId},
-		Template: string(template),
-		Content:  content,
-	}
-	err := c.pushService[provider].SendPush(job)
-	if err != nil {
-		c.log.Debug(">>>>>>>>> PUSH NOTIFICATION ERROR")
-		return err
-	}
-
-	return nil
-}

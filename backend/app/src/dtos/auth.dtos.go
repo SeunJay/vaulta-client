@@ -3,13 +3,13 @@ package dtos
 import "github.com/Vaulta-Inc/go-internals/models"
 
 type InviteUserDto struct {
-	Email    string `json:"email" validate:"required,email,is_staff"`
+	Email    string `json:"email" validate:"required,email,is_org_email"`
 	RoleSlug string `json:"role_slug" validate:"required"`
 }
 
 type SignInDto struct {
-	Email    string `json:"email" validate:"required,email,is_staff"`
-	Password string `json:"password" validate:"required,is_password"`
+	Email    string `json:"email" validate:"required,email,is_org_email"`
+	Password string `json:"password" validate:"required"`
 }
 
 type SignUpDto struct {
@@ -30,6 +30,19 @@ type SetPasscodeInput struct {
 	Passcode string `json:"passcode" validate:"required,min=6,max=6"`
 }
 
+// data object to reset a user password
+type ResetPasswordDto struct {
+	Email    string `json:"email" validate:"required,email,is_org_email"`
+	Password string `json:"password" validate:"required,is_password"`
+	Token    string `json:"token" validate:"required,len=6"`
+}
+
+// ChangePasswordDto data object to change a user password
+type ChangePasswordDto struct {
+	OldPassword string `json:"old_password" validate:"required"`
+	NewPassword string `json:"new_password" validate:"required,is_password"`
+}
+
 type AcceptInviteDto struct {
 	FirstName string `json:"first_name" validate:"required,min=3,max=50"`
 	LastName  string `json:"last_name" validate:"required,min=3,max=50"`
@@ -37,10 +50,11 @@ type AcceptInviteDto struct {
 }
 
 type ConfirmLoginDto struct {
-	Email string `json:"email" validate:"required,email,is_staff"`
+	Email string `json:"email" validate:"required,email,is_org_email"`
 	Token string `json:"token" validate:"required,len=6"`
 }
 
+// AuthTokens data object to return an auth user's tokens
 type AuthTokens struct {
 	AccessToken  string
 	RefreshToken string

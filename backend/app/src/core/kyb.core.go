@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"backend.app/src/common/constants"
+	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -20,11 +20,11 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 		return response.ServerError(err)
 	}
 	// check if user is verified
-	if bioMetricsUser.Status == constants.KYBDecisionApproved.ToString() {
+	if bioMetricsUser.Status == constant.KYBDecisionApproved.ToString() {
 		return response.BadRequest(message.ErrUserBiometricsAlreadyVerified)
 	}
 	var updateBioMetrics models.BiometricsUser
-	updateBioMetrics.Status = getDecisionFromStatus(constants.MetaMapStatus(event.Status))
+	updateBioMetrics.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
 	// update biometrics user
 	if err = c.repo.UpdateBiometricUserById(ctx, bioMetricsUser.Id, &updateBioMetrics); err != nil {
 		return response.ServerError(err)
@@ -38,9 +38,9 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 	var update models.Business
 	kybData := business.KYB
 	biometricsInfo := kybData.DirectorsInformation.BiometricVerification
-	biometricsInfo.Status = getDecisionFromStatus(constants.MetaMapStatus(event.Status))
+	biometricsInfo.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
 	decision := models.DecisionData{
-		Decision:    getDecisionFromStatus(constants.MetaMapStatus(event.Status)),
+		Decision:    getDecisionFromStatus(constant.MetaMapStatus(event.Status)),
 		SubmittedAt: time.Now().UTC(),
 		SubmittedBy: "meta map webhook",
 	}
@@ -54,11 +54,11 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 	}
 
 	// send email to user if rejected or verified
-	if event.Status != constants.KYBDecisionReviewNeeded.ToString() {
+	if event.Status != constant.KYBDecisionReviewNeeded.ToString() {
 		c.sendBiometricsVerifiedNotification(ctx, event.Status, bioMetricsUser, business)
 	}
 
-	return response.Success(constants.Success, nil)
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) sendBiometricsVerifiedNotification(ctx context.Context, status string, user *models.BiometricsUser, business *models.Business) error {
@@ -71,7 +71,7 @@ func (c *Core) sendBiometricsVerifiedNotification(ctx context.Context, status st
 	emailUser := &models.NotificationUser{
 		Email: user.Email,
 	}
-	return c.SendNotification(ctx, emailUser, models.NotificationTemplateBiometricsVerificationCompleted, content)
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateBiometricsVerificationCompleted, content)
 }
 
 func (c *Core) sendDirectorsVerifiedNotification(ctx context.Context, status string, user *models.Director) error {
@@ -84,14 +84,14 @@ func (c *Core) sendDirectorsVerifiedNotification(ctx context.Context, status str
 	emailUser := &models.NotificationUser{
 		Email: user.Email,
 	}
-	return c.SendNotification(ctx, emailUser, models.NotificationTemplateDirectorVerificationCompleted, content)
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateDirectorVerificationCompleted, content)
 }
 
-func getDecisionFromStatus(status constants.MetaMapStatus) string {
-	metaMap := map[constants.MetaMapStatus]constants.KYBDecision{
-		constants.MetaMapStatusRejected:     constants.KYBDecisionRejected,
-		constants.MetaMapStatusVerified:     constants.KYBDecisionApproved,
-		constants.MetaMapStatusReviewNeeded: constants.KYBDecisionReviewNeeded,
+func getDecisionFromStatus(status constant.MetaMapStatus) string {
+	metaMap := map[constant.MetaMapStatus]constant.KYBDecision{
+		constant.MetaMapStatusRejected:     constant.KYBDecisionRejected,
+		constant.MetaMapStatusVerified:     constant.KYBDecisionApproved,
+		constant.MetaMapStatusReviewNeeded: constant.KYBDecisionReviewNeeded,
 	}
 	return metaMap[status].ToString()
 }
@@ -103,12 +103,12 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 		return response.ServerError(err)
 	}
 	// check if user is verified
-	if director.Status == constants.KYBDecisionApproved.ToString() {
+	if director.Status == constant.KYBDecisionApproved.ToString() {
 		return response.BadRequest(message.ErrDirectorAlreadyVerified)
 	}
 
 	var directorUpdate models.Director
-	directorUpdate.Status = getDecisionFromStatus(constants.MetaMapStatus(event.Status))
+	directorUpdate.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
 	// update biometrics user
 	if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
 		return response.ServerError(err)
@@ -119,11 +119,11 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 	}
 
 	// send email to user if rejected or verified
-	if event.Status != constants.KYBDecisionReviewNeeded.ToString() {
+	if event.Status != constant.KYBDecisionReviewNeeded.ToString() {
 		c.sendDirectorsVerifiedNotification(ctx, event.Status, director)
 	}
 
-	return response.Success(constants.Success, nil)
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID) error {
@@ -135,7 +135,7 @@ func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID
 	}
 	var unapprovedDirectors int
 	for _, director := range existingDirectors {
-		if director.Status != constants.DirectorStatusApproved.String() {
+		if director.Status != constant.DirectorStatusApproved.String() {
 			unapprovedDirectors++
 		}
 	}
@@ -150,9 +150,9 @@ func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID
 		var update models.Business
 		kybData := business.KYB
 		dirInfo := kybData.DirectorsInformation.DirectorsInformation
-		dirInfo.Status = string(constants.KYBDecisionApproved)
+		dirInfo.Status = string(constant.KYBDecisionApproved)
 		decision := models.DecisionData{
-			Decision:    string(constants.KYBDecisionApproved),
+			Decision:    string(constant.KYBDecisionApproved),
 			SubmittedAt: time.Now().UTC(),
 			SubmittedBy: "meta map",
 		}

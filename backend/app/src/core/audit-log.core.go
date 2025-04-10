@@ -42,21 +42,6 @@ func (c *Core) GetAuditLogs(ctx context.Context, query *models.APIPagingDto) *re
 	return response.Success(constants.AuditLogsSuccessfullyFetched, result)
 }
 
-// logRoleCreated logs all role created actions
-func (c *Core) logRoleCreated(ctx context.Context, role *models.Role, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
-	return c.createLog(ctx, constants.AuditActionRoleCreated, "role", role, actor, objectId, source)
-}
-
-// logRoleUpdated logs all role updated actions
-func (c *Core) logRoleUpdated(ctx context.Context, role *models.Role, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
-	return c.createLog(ctx, constants.AuditActionRoleUpdated, "role", role, actor, objectId, source)
-}
-
-// logRoleUpdated logs all role updated actions
-func (c *Core) logRoleDeleted(ctx context.Context, role *models.Role, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
-	return c.createLog(ctx, constants.AuditActionRoleDeleted, "role", role, actor, objectId, source)
-}
-
 // logUserInvited logs all user invited actions
 func (c *Core) logUserInvited(ctx context.Context, newAdmin *models.User, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
 	return nil

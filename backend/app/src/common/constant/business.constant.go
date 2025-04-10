@@ -1,4 +1,4 @@
-package constants
+package constant
 
 type (
 	BusinessType             string
@@ -36,8 +36,9 @@ const (
 	BusinessTypeOthers             BusinessType = "others"
 
 	BusinessStatusActive              BusinessStatus = "active"
+	BusinessStatusNew                 BusinessStatus = "new"
 	BusinessStatusInvited             BusinessStatus = "invited"
-	BusinessStatusOnboraded           BusinessStatus = "onboarded"
+	BusinessStatusOnboarded           BusinessStatus = "onboarded"
 	BusinessStatusFlagged             BusinessStatus = "flagged"
 	BusinessStatusInactive            BusinessStatus = "inactive"
 	BusinessStatusPendingConfirmation BusinessStatus = "pending-confirmation"

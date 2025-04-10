@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"backend.app/src/common/constants"
+	"backend.app/src/common/constant"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -12,7 +12,7 @@ import (
 // HandleMetaMapVerification handles the meta map verification
 func (c *Core) HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
 
-	if event.EventName == constants.MetaMapEventVerificationCompleted.String() {
+	if event.EventName == constant.MetaMapEventVerificationCompleted.String() {
 		return c.handleVerificationCompleted(ctx, event)
 	}
 

@@ -6,7 +6,7 @@ import (
 )
 
 func AuditLogRoutes(server *gin.RouterGroup, handler handlers.Operations) {
-	auditLogs := server.Group("/audit-logs", handler.AuthenticatedAdminMiddleware())
+	auditLogs := server.Group("/audit-logs", handler.AuthenticatedUserMiddleware())
 	{
 
 		auditLogs.GET("", handler.GetAllAuditLogs)

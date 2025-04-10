@@ -1,4 +1,4 @@
-package constants
+package constant
 
 const (
 	UserSuccessfullyActivated             = "user successfully activated"
@@ -18,6 +18,8 @@ const (
 	SuccessfullyFetchedUser               = "successfully fetched user"
 	SuccessfullySentInvitation            = "successfully sent invitation"
 	SuccessfullyAcceptedInvitation        = "successfully accepted invitation"
+	SuccessfullySentConfirmationEmail     = "successfully sent confirmation email"
+	SuccessfullyConfirmedEmail            = "successfully confirmed email"
 	LoginTokenSentSuccessfully            = "login token sent successfully"
 	Success                               = "success"
 
