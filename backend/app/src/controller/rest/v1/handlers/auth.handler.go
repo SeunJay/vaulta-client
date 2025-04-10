@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"strings"
 
 	"backend.app/src/dtos"
@@ -14,16 +15,48 @@ import (
 )
 
 // @Tags Auth
-// @Summary Invites User to the System
+// @Summary Sign Up Business
 // @Schemes
-// @Description Invites User to the System
-// @Param   request   body     dtos.InviteUserDto   true  "user's email"
+// @Description Signs Up Business
+// @Param   request   body     dtos.SignUpBusinessDto   true  "data object to sign up a business"
 // @Accept json
 // @Produce json
 // @Success 200 {object} response.Response{} "desc"
-// @Router /auth/invite-user [post]
-func (h *Handler) InviteUser(c *gin.Context) {
-	var input dtos.InviteUserDto
+// @Router /v1/auth/business-sign-up [post]
+func (h *Handler) SignUpBusiness(c *gin.Context) {
+	var input dtos.SignUpBusinessDto
+	var result *response.Response
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result = response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	input.Email = strings.ToLower(input.Email)
+	fmt.Println(input)
+	inputErrors := helpers.ValidateInput(input)
+	if inputErrors != nil {
+		result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	// send to core
+	result = h.core.SignUpBusiness(c, &input)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Resend Business Email Confirmation
+// @Schemes
+// @Description Re sends Business Email Confirmation
+// @Param   request   body     dtos.EmailDto   true  "data to resend a business' confirmation email"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /auth/resend-confirmation-email [patch]
+func (h *Handler) ResendBusinessEmailConfirmation(c *gin.Context) {
+	var input dtos.EmailDto
 	var result *response.Response
 	// bind input
 	if err := c.BindJSON(&input); err != nil {
@@ -38,17 +71,170 @@ func (h *Handler) InviteUser(c *gin.Context) {
 		c.JSON(result.Code, result)
 		return
 	}
+
+	// send to core
+	result = h.core.ResendBusinessEmailConfirmation(c, &input)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Verify Business Email
+// @Schemes
+// @Description Verifies a business' email with token   "data to verify a business' email"
+// @Param   request   body     dtos.EmailTokenDto   true  "data to verify a business' confirmation email"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /auth/confirm-email [patch]
+func (h *Handler) VerifyBusinessEmail(c *gin.Context) {
+	var input dtos.EmailTokenDto
+	var result *response.Response
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result = response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	input.Email = strings.ToLower(input.Email)
+	inputErrors := helpers.ValidateInput(input)
+	if inputErrors != nil {
+		result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	// send to core
+	result = h.core.VerifyBusinessEmail(c, &input)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Send Password Reset Token
+// @Description Sends Password Reset Token
+// @Schemes
+// @Param   request   body     dtos.EmailDto   true  "data to send password reset token"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /auth/resend-password [patch]
+func (h *Handler) SendResetPasswordToken(c *gin.Context) {
+	var input dtos.EmailDto
+	var result *response.Response
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result = response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	input.Email = strings.ToLower(input.Email)
+	inputErrors := helpers.ValidateInput(input)
+	if inputErrors != nil {
+		result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	// send to core
+	result = h.core.SendResetPasswordToken(c, input.Email)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Reset Password
+// @Description Reset a user's Password
+// @Schemes
+// @Param   request   body     dtos.ResetPasswordDto   true  "data to reset a user's password"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /auth/resend-password [put]
+func (h *Handler) ResetPassword(c *gin.Context) {
+	var input dtos.ResetPasswordDto
+	var result *response.Response
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result = response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	input.Email = strings.ToLower(input.Email)
+	inputErrors := helpers.ValidateInput(input)
+	if inputErrors != nil {
+		result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	// send to core
+	result = h.core.SendResetPasswordToken(c, input.Email)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Change Password
+// @Description Changes a user's Password
+// @Schemes
+// @Param   request   body     dtos.ChangePasswordDto   true  "data to change a user's password"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /auth/change-password [patch]
+func (h *Handler) ChangePassword(c *gin.Context) {
+	var input dtos.ChangePasswordDto
+	var result *response.Response
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result = response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	inputErrors := helpers.ValidateInput(input)
+	if inputErrors != nil {
+		result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
 	user := c.MustGet("authUser").(*models.User)
 	// send to core
-	result = h.core.InviteUser(c, user, &input, getSource(c))
+	result = h.core.ChangePassword(c, &input, user)
 	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Invites User to the System
+// @Schemes
+// @Description Invites User to the System
+// @Param   request   body     dtos.InviteUserDto   true  "user's email"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /auth/invite-user [post]
+func (h *Handler) InviteUser(c *gin.Context) {
+	// var input dtos.InviteUserDto
+	// var result *response.Response
+	// // bind input
+	// if err := c.BindJSON(&input); err != nil {
+	// 	result = response.BadRequest(err, constants.HttpStatusInvalidInput)
+	// 	c.JSON(result.Code, result)
+	// 	return
+	// }
+	// input.Email = strings.ToLower(input.Email)
+	// inputErrors := helpers.ValidateInput(input)
+	// if inputErrors != nil {
+	// 	result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+	// 	c.JSON(result.Code, result)
+	// 	return
+	// }
+	// user := c.MustGet("authUser").(*models.User)
+	// // send to core
+	// result = h.core.InviteUser(c, user, &input, getSource(c))
+	// c.JSON(result.Code, result)
 }
 
 // @Tags Auth
 // @Summary Accept Invitation
 // @Schemes
 // @Description Accepts user invitation
-// @Param   request   body     models.AcceptInviteDto   true  "user's info"
+// @Param   request   body     dtos.AcceptInviteDto   true  "user's info"
 // @Accept json
 // @Produce json
 // @Success 200 {object} response.Response{} "desc"
@@ -98,34 +284,6 @@ func (h *Handler) Login(c *gin.Context) {
 	}
 	// send to core
 	result := h.core.Login(c, input, getSource(c))
-	c.JSON(result.Code, result)
-}
-
-// @Tags Auth
-// @Summary Confirm Login Token
-// @Schemes
-// @Description Confirms The Login Token
-// @Param   request   body     dtos.ConfirmLoginDto   true  "admin's email and token"
-// @Accept json
-// @Produce json
-// @Success 200 {object} response.Response{data=models.AuthenticatedAdmin} "desc"
-// @Router /auth/login [patch]
-func (h *Handler) ConfirmLoginToken(c *gin.Context) {
-	var input dtos.ConfirmLoginDto
-	// bind input
-	if err := c.BindJSON(&input); err != nil {
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
-	input.Email = strings.ToLower(input.Email)
-	if err := helpers.ValidateInput(input); err != nil {
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
-	// send to core
-	result := h.core.ConfirmLoginToken(c, &input, getSource(c))
 	c.JSON(result.Code, result)
 }
 

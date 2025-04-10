@@ -20,7 +20,6 @@ import (
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/go-co-op/gocron"
-	"github.com/google/uuid"
 )
 
 type Core struct {
@@ -46,20 +45,15 @@ type Operations interface {
 	GetAuditLogs(ctx context.Context, query *models.APIPagingDto) *response.Response
 
 	// auth
-	InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response
+	ResendBusinessEmailConfirmation(ctx context.Context, data *dtos.EmailDto) *response.Response
+	SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto) *response.Response
 	AcceptInvite(ctx context.Context, user *models.User, data *dtos.AcceptInviteDto, source *models.AuditSource) *response.Response
 	Login(ctx context.Context, data dtos.SignInDto, source *models.AuditSource) *response.Response
-	ConfirmLoginToken(ctx context.Context, data *dtos.ConfirmLoginDto, source *models.AuditSource) *response.Response
+	VerifyBusinessEmail(ctx context.Context, data *dtos.EmailTokenDto) *response.Response
 	RefreshTokens(ctx context.Context, user *models.User) *response.Response
-
-	// role
-	CreateRole(ctx context.Context, data *dtos.CreateRoleDto, user *models.User, source *models.AuditSource) *response.Response
-	GetPermissions() *response.Response
-	GetRoles(ctx context.Context, query *models.APIPagingDto) *response.Response
-	GetSingleRole(ctx context.Context, roleId uuid.UUID) *response.Response
-	UpdateRole(ctx context.Context, roleId uuid.UUID, actor *models.User, source *models.AuditSource, data *dtos.UpdateRoleDto) *response.Response
-	DeleteRole(ctx context.Context, roleId uuid.UUID, actor *models.User, source *models.AuditSource) *response.Response
-
+	SendResetPasswordToken(ctx context.Context, email string) *response.Response
+	ChangePassword(ctx context.Context, data *dtos.ChangePasswordDto, user *models.User) *response.Response
+	ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
 }

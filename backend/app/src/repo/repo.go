@@ -70,15 +70,8 @@ type Operations interface {
 	UpdateManyNotificationsByID(ctx context.Context, ids []string, notification map[string]interface{}) error
 	GetAllNotifications(ctx context.Context, query *models.APIPagingDto, userId uuid.UUID) (*models.NotificationsResponse, error)
 
-	// role repo
-	CreateRole(ctx context.Context, role *models.Role) (*models.Role, error)
-	GetRole(ctx context.Context, filter map[string]interface{}) (*models.Role, error)
-	UpdateRoleByID(ctx context.Context, id uuid.UUID, role *models.Role) error
-	DeleteRole(ctx context.Context, role *models.Role) error
-	GetAllRoles(ctx context.Context, query *models.APIPagingDto) (*models.RolesResponse, error)
-
 	// user repo
-	RegisterUser(ctx context.Context, user *models.User) (*models.User, error)
+	CreateUser(ctx context.Context, user *models.User) (*models.User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (*models.User, error)
 	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
 	UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.User) error

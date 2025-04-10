@@ -63,7 +63,6 @@ func NewAppRouter(server *gin.Engine, handler handlers.Operations, config *confi
 func (ro Routes) RegisterRoutes(server *gin.Engine, handler handlers.Operations) {
 	version := server.Group("/v1")
 	AuthRoutes(version, handler)
-	RoleRoutes(version, handler)
 	AuditLogRoutes(version, handler)
 	WebhookRoutes(version, handler)
 }

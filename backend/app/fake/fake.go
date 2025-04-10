@@ -4,34 +4,26 @@ import (
 	"encoding/json"
 	"time"
 
+	"backend.app/src/common/constant"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/google/uuid"
-	"github.com/lib/pq"
 )
 
 // FakeUser generates a test user
 func FakeUser(email, password, lastName, firstName string) *models.User {
+	pass := helpers.Hash(password)
 	return &models.User{
 		Id:           uuid.New(),
 		Email:        email,
-		PasswordHash: helpers.Hash(password),
+		PasswordHash: &pass,
 		LastName:     lastName,
 		FirstName:    firstName,
-		Status:       constants.UserStatusActive,
+		Status:       constant.UserStatusActive.ToString(),
 		CreatedAt:    time.Now().UTC(),
 		UpdatedAt:    time.Now().UTC(),
-	}
-}
-
-// FakeUser generates a test role
-func FakeRole(name string, permissions []string) *models.Role {
-	return &models.Role{
-		Name:        name,
-		Slug:        helpers.ToSlug(name),
-		Permissions: pq.StringArray(permissions),
 	}
 }
 
@@ -42,14 +34,6 @@ func FakeSignupDto(email, password, lastName, firstName string) *dtos.SignUpDto 
 		Password:  password,
 		FirstName: firstName,
 		LastName:  lastName,
-	}
-}
-
-// FakeCreateRoleDto generates a fake create role DTO
-func FakeCreateRoleDto(name string, permissions []constants.Permission) *dtos.CreateRoleDto {
-	return &dtos.CreateRoleDto{
-		Name:        name,
-		Permissions: permissions,
 	}
 }
 

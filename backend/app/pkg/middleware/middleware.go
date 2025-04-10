@@ -12,7 +12,9 @@ import (
 	"backend.app/config"
 	"backend.app/database"
 	"backend.app/pkg/logger"
+	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 	"backend.app/src/repo"
 	"backend.app/src/services/redisservice"
 	"backend.app/src/services/tokenservice"
@@ -28,7 +30,7 @@ const (
 
 // TokenMaker Interfaces which exposes all token related methods
 type TokenMaker interface {
-	CreateAuthRefreshTokens(ctx context.Context, user *models.User) (*models.AuthTokens, error)
+	CreateAuthRefreshTokens(ctx context.Context, user *models.User) (*dtos.AuthTokens, error)
 	VerifyToken(token string) (*Payload, error)
 }
 
@@ -131,7 +133,7 @@ func (m *Middleware) getUserFromToken(ctx context.Context, verified *Payload, re
 		return nil, err
 	}
 
-	if user.Status != constants.UserStatusActive {
+	if user.Status != string(constant.UserStatusActive) {
 		return nil, message.ErrInactiveUser
 	}
 

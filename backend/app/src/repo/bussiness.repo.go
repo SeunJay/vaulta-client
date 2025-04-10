@@ -37,7 +37,7 @@ func (r *Repo) GetBusiness(ctx context.Context, filter map[string]interface{}) (
 
 	// means no record was found
 	if business.Id == uuid.Nil {
-		return nil, message.ErrRoleNotFound
+		return nil, message.ErrBusinessNotFound
 	}
 
 	return &business, nil

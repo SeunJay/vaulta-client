@@ -1,10 +1,11 @@
-package constants
+package constant
 
 type (
 	UserStatus   string
 	AdminStatus  string
 	OwnerType    string
 	Gender       string
+	UserRole     string
 	IdentityType string
 )
 
@@ -14,6 +15,9 @@ const (
 	UserStatusDeactivated         UserStatus = "deactivated"
 	UserStatusSuspended           UserStatus = "suspended"
 	UserStatusPendingConfirmation UserStatus = "pending-confirmation"
+
+	UserRoleAdmin      UserRole = "admin"
+	UserRoleCompliance UserRole = "compliance"
 
 	AdminStatusActive              AdminStatus = "active"
 	AdminStatusInActive            AdminStatus = "in-active"
@@ -34,6 +38,10 @@ const (
 
 func (i IdentityType) ToString() string {
 	return string(i)
+}
+
+func (u UserStatus) ToString() string {
+	return string(u)
 }
 
 func (i IdentityType) IsValid() bool {

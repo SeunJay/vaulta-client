@@ -8,11 +8,11 @@ type (
 	DeactivationReason string
 
 	EmailDto struct {
-		Email string `json:"email" validate:"required,email"`
+		Email string `json:"email" validate:"required,email,is_org_email"`
 	}
 	EmailTokenDto struct {
 		Token string `json:"token" validate:"required,len=6"`
-		Email string `json:"email" validate:"required,email"`
+		Email string `json:"email" validate:"required,email,is_org_email"`
 	}
 	AddPinDto struct {
 		Pin      string `json:"pin" validate:"required,len=4"`
@@ -34,6 +34,7 @@ type (
 		Pin    string             `json:"pin" validate:"required,len=4"`
 		Reason DeactivationReason `json:"reason" validate:"required,is_enum"`
 	}
+
 	UploadImageDto struct {
 		Image *multipart.FileHeader `form:"image" validate:"required,is_file"`
 	}

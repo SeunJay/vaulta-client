@@ -54,7 +54,7 @@ func ServerError(err error, status ...constants.HttpStatus) *Response {
 
 // Success returns a succesful reponse with status 200 OK
 func Success(message string, data interface{}) *Response {
-	return success(http.StatusOK, message, constants.HttpStatusSuucess, data)
+	return success(http.StatusOK, message, constants.HttpStatusSuccess, data)
 }
 
 // success handles a request success

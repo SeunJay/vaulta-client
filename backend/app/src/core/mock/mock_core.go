@@ -13,7 +13,6 @@ import (
 	models "github.com/Vaulta-Inc/go-internals/models"
 	response "github.com/Vaulta-Inc/go-internals/response"
 	gomock "github.com/golang/mock/gomock"
-	uuid "github.com/google/uuid"
 )
 
 // MockOperations is a mock of Operations interface.
@@ -53,46 +52,18 @@ func (mr *MockOperationsMockRecorder) AcceptInvite(ctx, user, data, source inter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AcceptInvite", reflect.TypeOf((*MockOperations)(nil).AcceptInvite), ctx, user, data, source)
 }
 
-// ConfirmLoginToken mocks base method.
-func (m *MockOperations) ConfirmLoginToken(ctx context.Context, data *dtos.ConfirmLoginDto, source *models.AuditSource) *response.Response {
+// ChangePassword mocks base method.
+func (m *MockOperations) ChangePassword(ctx context.Context, data *dtos.ChangePasswordDto, user *models.User) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ConfirmLoginToken", ctx, data, source)
+	ret := m.ctrl.Call(m, "ChangePassword", ctx, data, user)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
-// ConfirmLoginToken indicates an expected call of ConfirmLoginToken.
-func (mr *MockOperationsMockRecorder) ConfirmLoginToken(ctx, data, source interface{}) *gomock.Call {
+// ChangePassword indicates an expected call of ChangePassword.
+func (mr *MockOperationsMockRecorder) ChangePassword(ctx, data, user interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ConfirmLoginToken", reflect.TypeOf((*MockOperations)(nil).ConfirmLoginToken), ctx, data, source)
-}
-
-// CreateRole mocks base method.
-func (m *MockOperations) CreateRole(ctx context.Context, data *dtos.CreateRoleDto, user *models.User, source *models.AuditSource) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateRole", ctx, data, user, source)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// CreateRole indicates an expected call of CreateRole.
-func (mr *MockOperationsMockRecorder) CreateRole(ctx, data, user, source interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateRole", reflect.TypeOf((*MockOperations)(nil).CreateRole), ctx, data, user, source)
-}
-
-// DeleteRole mocks base method.
-func (m *MockOperations) DeleteRole(ctx context.Context, roleId uuid.UUID, actor *models.User, source *models.AuditSource) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteRole", ctx, roleId, actor, source)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// DeleteRole indicates an expected call of DeleteRole.
-func (mr *MockOperationsMockRecorder) DeleteRole(ctx, roleId, actor, source interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteRole", reflect.TypeOf((*MockOperations)(nil).DeleteRole), ctx, roleId, actor, source)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangePassword", reflect.TypeOf((*MockOperations)(nil).ChangePassword), ctx, data, user)
 }
 
 // GetAuditLogs mocks base method.
@@ -109,48 +80,6 @@ func (mr *MockOperationsMockRecorder) GetAuditLogs(ctx, query interface{}) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAuditLogs", reflect.TypeOf((*MockOperations)(nil).GetAuditLogs), ctx, query)
 }
 
-// GetPermissions mocks base method.
-func (m *MockOperations) GetPermissions() *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetPermissions")
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// GetPermissions indicates an expected call of GetPermissions.
-func (mr *MockOperationsMockRecorder) GetPermissions() *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPermissions", reflect.TypeOf((*MockOperations)(nil).GetPermissions))
-}
-
-// GetRoles mocks base method.
-func (m *MockOperations) GetRoles(ctx context.Context, query *models.APIPagingDto) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetRoles", ctx, query)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// GetRoles indicates an expected call of GetRoles.
-func (mr *MockOperationsMockRecorder) GetRoles(ctx, query interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRoles", reflect.TypeOf((*MockOperations)(nil).GetRoles), ctx, query)
-}
-
-// GetSingleRole mocks base method.
-func (m *MockOperations) GetSingleRole(ctx context.Context, roleId uuid.UUID) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetSingleRole", ctx, roleId)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// GetSingleRole indicates an expected call of GetSingleRole.
-func (mr *MockOperationsMockRecorder) GetSingleRole(ctx, roleId interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleRole", reflect.TypeOf((*MockOperations)(nil).GetSingleRole), ctx, roleId)
-}
-
 // HandleMetaMapVerification mocks base method.
 func (m *MockOperations) HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -163,20 +92,6 @@ func (m *MockOperations) HandleMetaMapVerification(ctx context.Context, event *d
 func (mr *MockOperationsMockRecorder) HandleMetaMapVerification(ctx, event interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleMetaMapVerification", reflect.TypeOf((*MockOperations)(nil).HandleMetaMapVerification), ctx, event)
-}
-
-// InviteUser mocks base method.
-func (m *MockOperations) InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "InviteUser", ctx, user, data, source)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// InviteUser indicates an expected call of InviteUser.
-func (mr *MockOperationsMockRecorder) InviteUser(ctx, user, data, source interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InviteUser", reflect.TypeOf((*MockOperations)(nil).InviteUser), ctx, user, data, source)
 }
 
 // Login mocks base method.
@@ -221,16 +136,72 @@ func (mr *MockOperationsMockRecorder) RefreshTokens(ctx, user interface{}) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RefreshTokens", reflect.TypeOf((*MockOperations)(nil).RefreshTokens), ctx, user)
 }
 
-// UpdateRole mocks base method.
-func (m *MockOperations) UpdateRole(ctx context.Context, roleId uuid.UUID, actor *models.User, source *models.AuditSource, data *dtos.UpdateRoleDto) *response.Response {
+// ResendBusinessEmailConfirmation mocks base method.
+func (m *MockOperations) ResendBusinessEmailConfirmation(ctx context.Context, data *dtos.EmailDto) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateRole", ctx, roleId, actor, source, data)
+	ret := m.ctrl.Call(m, "ResendBusinessEmailConfirmation", ctx, data)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
-// UpdateRole indicates an expected call of UpdateRole.
-func (mr *MockOperationsMockRecorder) UpdateRole(ctx, roleId, actor, source, data interface{}) *gomock.Call {
+// ResendBusinessEmailConfirmation indicates an expected call of ResendBusinessEmailConfirmation.
+func (mr *MockOperationsMockRecorder) ResendBusinessEmailConfirmation(ctx, data interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateRole", reflect.TypeOf((*MockOperations)(nil).UpdateRole), ctx, roleId, actor, source, data)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResendBusinessEmailConfirmation", reflect.TypeOf((*MockOperations)(nil).ResendBusinessEmailConfirmation), ctx, data)
+}
+
+// ResetPassword mocks base method.
+func (m *MockOperations) ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ResetPassword", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ResetPassword indicates an expected call of ResetPassword.
+func (mr *MockOperationsMockRecorder) ResetPassword(ctx, data interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResetPassword", reflect.TypeOf((*MockOperations)(nil).ResetPassword), ctx, data)
+}
+
+// SendResetPasswordToken mocks base method.
+func (m *MockOperations) SendResetPasswordToken(ctx context.Context, email string) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SendResetPasswordToken", ctx, email)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// SendResetPasswordToken indicates an expected call of SendResetPasswordToken.
+func (mr *MockOperationsMockRecorder) SendResetPasswordToken(ctx, email interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendResetPasswordToken", reflect.TypeOf((*MockOperations)(nil).SendResetPasswordToken), ctx, email)
+}
+
+// SignUpBusiness mocks base method.
+func (m *MockOperations) SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SignUpBusiness", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// SignUpBusiness indicates an expected call of SignUpBusiness.
+func (mr *MockOperationsMockRecorder) SignUpBusiness(ctx, data interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SignUpBusiness", reflect.TypeOf((*MockOperations)(nil).SignUpBusiness), ctx, data)
+}
+
+// VerifyBusinessEmail mocks base method.
+func (m *MockOperations) VerifyBusinessEmail(ctx context.Context, data *dtos.EmailTokenDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "VerifyBusinessEmail", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// VerifyBusinessEmail indicates an expected call of VerifyBusinessEmail.
+func (mr *MockOperationsMockRecorder) VerifyBusinessEmail(ctx, data interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VerifyBusinessEmail", reflect.TypeOf((*MockOperations)(nil).VerifyBusinessEmail), ctx, data)
 }

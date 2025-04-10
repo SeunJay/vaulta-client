@@ -8,14 +8,18 @@ import (
 func AuthRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	auth := server.Group("/auth")
 	{
-		auth.POST("/invite-admin", handler.AuthenticatedAdminMiddleware(),
+		auth.POST("/business-sign-up", handler.SignUpBusiness)
+		auth.PATCH("/resend-confirmation-email", handler.ResendBusinessEmailConfirmation)
+		auth.PATCH("/confirm-email", handler.VerifyBusinessEmail)
+		auth.PATCH("/reset-password", handler.SendResetPasswordToken)
+		auth.PUT("/reset-password", handler.SendResetPasswordToken)
+		auth.PATCH("/change-password", handler.AuthenticatedUserMiddleware(), handler.ChangePassword)
+		auth.POST("/invite-user", handler.AuthenticatedUserMiddleware(),
 			handler.InviteUser)
 		auth.PATCH("/accept-invite", handler.StateTokenMiddleware(), handler.AcceptInvitation)
 		auth.POST("/login", handler.Login)
-		auth.PATCH("/login", handler.ConfirmLoginToken)
-		auth.GET("/self", handler.AuthenticatedAdminMiddleware(), handler.Me)
+		auth.GET("/self", handler.AuthenticatedUserMiddleware(), handler.Me)
 		auth.PUT("/logout", handler.LogoutMiddleware())
-
 	}
 
 }

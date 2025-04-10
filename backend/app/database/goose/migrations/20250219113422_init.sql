@@ -8,7 +8,6 @@ create table businesses
 	company_name varchar(256) not null,
 	slug varchar(100) not null,
 	website varchar(100) not null,
-	phone varchar(100) default null,
 	phone_number varchar(100) default null,
 	business_type  varchar(100) not null,
 	email varchar not null,

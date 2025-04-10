@@ -12,6 +12,7 @@ import (
 
 	"backend.app/config"
 	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 	"backend.app/src/repo"
 	"backend.app/src/services/redisservice"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -31,9 +32,9 @@ type TokenService struct {
 type TokenOperations interface {
 	SetToken(ctx context.Context, key string, ttl *time.Duration) string
 	ValidateToken(ctx context.Context, key, token string) bool
-	DecodeStateToken(stateToken string) models.DecodedStateToken
+	DecodeStateToken(stateToken string) dtos.DecodedStateToken
 	SetStateToken(ctx context.Context, userID string, ttl *time.Duration, isMobileFriendly bool) string
-	ValidateStateToken(ctx context.Context, decoded models.DecodedStateToken) (*models.User, error)
+	ValidateStateToken(ctx context.Context, decoded dtos.DecodedStateToken) (*models.User, error)
 }
 
 func NewTokenService(redis *redisservice.Redis, repo repo.Operations, config *config.ConfigType) TokenOperations {
@@ -89,8 +90,8 @@ func (t *TokenService) SetStateToken(ctx context.Context, userID string, ttl *ti
 	return base64.RawURLEncoding.EncodeToString([]byte(strToReturn))
 }
 
-func (t *TokenService) DecodeStateToken(stateToken string) models.DecodedStateToken {
-	var decoded models.DecodedStateToken
+func (t *TokenService) DecodeStateToken(stateToken string) dtos.DecodedStateToken {
+	var decoded dtos.DecodedStateToken
 	byteStr, _ := base64.RawURLEncoding.DecodeString(stateToken)
 	splitted := strings.Split(string(byteStr), ":")
 	if len(splitted) > 1 {
@@ -100,7 +101,7 @@ func (t *TokenService) DecodeStateToken(stateToken string) models.DecodedStateTo
 	return decoded
 }
 
-func (t *TokenService) ValidateStateToken(ctx context.Context, decoded models.DecodedStateToken) (*models.User, error) {
+func (t *TokenService) ValidateStateToken(ctx context.Context, decoded dtos.DecodedStateToken) (*models.User, error) {
 	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeyDataAuthStateTokens, decoded.UserID, helpers.HashString(decoded.Code))
 	value := t.redis.KeyExists(ctx, key)
 	exists := value < 1

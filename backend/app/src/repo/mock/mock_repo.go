@@ -111,19 +111,19 @@ func (mr *MockOperationsMockRecorder) CreateNotification(ctx, notification inter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateNotification", reflect.TypeOf((*MockOperations)(nil).CreateNotification), ctx, notification)
 }
 
-// CreateRole mocks base method.
-func (m *MockOperations) CreateRole(ctx context.Context, role *models.Role) (*models.Role, error) {
+// CreateUser mocks base method.
+func (m *MockOperations) CreateUser(ctx context.Context, user *models.User) (*models.User, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateRole", ctx, role)
-	ret0, _ := ret[0].(*models.Role)
+	ret := m.ctrl.Call(m, "CreateUser", ctx, user)
+	ret0, _ := ret[0].(*models.User)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// CreateRole indicates an expected call of CreateRole.
-func (mr *MockOperationsMockRecorder) CreateRole(ctx, role interface{}) *gomock.Call {
+// CreateUser indicates an expected call of CreateUser.
+func (mr *MockOperationsMockRecorder) CreateUser(ctx, user interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateRole", reflect.TypeOf((*MockOperations)(nil).CreateRole), ctx, role)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateUser", reflect.TypeOf((*MockOperations)(nil).CreateUser), ctx, user)
 }
 
 // DeleteDirector mocks base method.
@@ -138,20 +138,6 @@ func (m *MockOperations) DeleteDirector(ctx context.Context, director *models.Di
 func (mr *MockOperationsMockRecorder) DeleteDirector(ctx, director interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteDirector", reflect.TypeOf((*MockOperations)(nil).DeleteDirector), ctx, director)
-}
-
-// DeleteRole mocks base method.
-func (m *MockOperations) DeleteRole(ctx context.Context, role *models.Role) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteRole", ctx, role)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// DeleteRole indicates an expected call of DeleteRole.
-func (mr *MockOperationsMockRecorder) DeleteRole(ctx, role interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteRole", reflect.TypeOf((*MockOperations)(nil).DeleteRole), ctx, role)
 }
 
 // GetAllAuditLogs mocks base method.
@@ -197,21 +183,6 @@ func (m *MockOperations) GetAllNotifications(ctx context.Context, query *models.
 func (mr *MockOperationsMockRecorder) GetAllNotifications(ctx, query, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllNotifications", reflect.TypeOf((*MockOperations)(nil).GetAllNotifications), ctx, query, userId)
-}
-
-// GetAllRoles mocks base method.
-func (m *MockOperations) GetAllRoles(ctx context.Context, query *models.APIPagingDto) (*models.RolesResponse, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAllRoles", ctx, query)
-	ret0, _ := ret[0].(*models.RolesResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetAllRoles indicates an expected call of GetAllRoles.
-func (mr *MockOperationsMockRecorder) GetAllRoles(ctx, query interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllRoles", reflect.TypeOf((*MockOperations)(nil).GetAllRoles), ctx, query)
 }
 
 // GetAllUsers mocks base method.
@@ -304,21 +275,6 @@ func (mr *MockOperationsMockRecorder) GetNotification(ctx, filter interface{}) *
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetNotification", reflect.TypeOf((*MockOperations)(nil).GetNotification), ctx, filter)
 }
 
-// GetRole mocks base method.
-func (m *MockOperations) GetRole(ctx context.Context, filter map[string]interface{}) (*models.Role, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetRole", ctx, filter)
-	ret0, _ := ret[0].(*models.Role)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetRole indicates an expected call of GetRole.
-func (mr *MockOperationsMockRecorder) GetRole(ctx, filter interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetRole", reflect.TypeOf((*MockOperations)(nil).GetRole), ctx, filter)
-}
-
 // GetSingleUser mocks base method.
 func (m *MockOperations) GetSingleUser(ctx context.Context, filter map[string]interface{}) (*models.User, error) {
 	m.ctrl.T.Helper()
@@ -377,21 +333,6 @@ func (m *MockOperations) GetUserFromJsonB(ctx context.Context, field, key, value
 func (mr *MockOperationsMockRecorder) GetUserFromJsonB(ctx, field, key, value interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserFromJsonB", reflect.TypeOf((*MockOperations)(nil).GetUserFromJsonB), ctx, field, key, value)
-}
-
-// RegisterUser mocks base method.
-func (m *MockOperations) RegisterUser(ctx context.Context, user *models.User) (*models.User, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RegisterUser", ctx, user)
-	ret0, _ := ret[0].(*models.User)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// RegisterUser indicates an expected call of RegisterUser.
-func (mr *MockOperationsMockRecorder) RegisterUser(ctx, user interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterUser", reflect.TypeOf((*MockOperations)(nil).RegisterUser), ctx, user)
 }
 
 // TotalDirector mocks base method.
@@ -477,20 +418,6 @@ func (m *MockOperations) UpdateNotificationByID(ctx context.Context, id uuid.UUI
 func (mr *MockOperationsMockRecorder) UpdateNotificationByID(ctx, id, notification interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateNotificationByID", reflect.TypeOf((*MockOperations)(nil).UpdateNotificationByID), ctx, id, notification)
-}
-
-// UpdateRoleByID mocks base method.
-func (m *MockOperations) UpdateRoleByID(ctx context.Context, id uuid.UUID, role *models.Role) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateRoleByID", ctx, id, role)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// UpdateRoleByID indicates an expected call of UpdateRoleByID.
-func (mr *MockOperationsMockRecorder) UpdateRoleByID(ctx, id, role interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateRoleByID", reflect.TypeOf((*MockOperations)(nil).UpdateRoleByID), ctx, id, role)
 }
 
 // UpdateUserByID mocks base method.

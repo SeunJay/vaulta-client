@@ -1,5 +1,127 @@
 definitions:
-  dtos.ConfirmLoginDto:
+  constants.BusinessType:
+    enum:
+    - fintech
+    - agriculture
+    - eductaion
+    - shipping
+    - manufacturing
+    - real-estate
+    - telecommunications
+    - hospitality
+    - transportation
+    - logistics
+    - energy
+    - mining
+    - legal-services
+    - accounting-services
+    - consulting-services
+    - media
+    - entertainment
+    - gaming
+    - gambling
+    - jewelry
+    - art
+    - ngo
+    - holding-company
+    - trusts
+    - others
+    type: string
+    x-enum-varnames:
+    - BusinessTypeFintech
+    - BusinessTypeAgriculture
+    - BusinessTypeEducation
+    - BusinessTypeShipping
+    - BusinessTypeManufacturing
+    - BusinessTypeRealEstate
+    - BusinessTypeTelecommunications
+    - BusinessTypeHospitality
+    - BusinessTypeTransportation
+    - BusinessTypeLogistics
+    - BusinessTypeEnergy
+    - BusinessTypeMining
+    - BusinessTypeLegalServices
+    - BusinessTypeAccountingServices
+    - BusinessTypeConsultingServices
+    - BusinessTypeMedia
+    - BusinessTypeEntertainment
+    - BusinessTypeGaming
+    - BusinessTypeGambling
+    - BusinessTypeJewelry
+    - BusinessTypeArt
+    - BusinessTypeNGO
+    - BusinessTypeHoldingCompany
+    - BusinessTypeTrusts
+    - BusinessTypeOthers
+  constants.HttpStatus:
+    enum:
+    - bad-request
+    - too-many-request
+    - business-email-exists
+    - user-email-exists
+    - business-with-name-exists
+    - invalid-input
+    - server-error
+    - success
+    - resource-not-found
+    - token-expired
+    - invalid-token
+    - invalid-passcode
+    - user-already-exist
+    - inactive-user
+    - access-denied
+    type: string
+    x-enum-varnames:
+    - HttpStatusBadRequest
+    - HttpStatusTooManyRequest
+    - HttpStatusBusinessEmailExists
+    - HttpStatusUserEmailExists
+    - HttpStatusBusinessWithNameExists
+    - HttpStatusInvalidInput
+    - HttpStatusServerError
+    - HttpStatusSuccess
+    - HttpStatusResourceNotFound
+    - HttpStatusTokenExpired
+    - HttpStatusInvalidToken
+    - HttpStatusInvalidPassCode
+    - HttpStatusUserAlreadyExist
+    - HttpStatusInactiveUser
+    - HttpStatusAccessDenied
+  dtos.AcceptInviteDto:
+    properties:
+      first_name:
+        maxLength: 50
+        minLength: 3
+        type: string
+      last_name:
+        maxLength: 50
+        minLength: 3
+        type: string
+      password:
+        type: string
+    required:
+    - first_name
+    - last_name
+    - password
+    type: object
+  dtos.ChangePasswordDto:
+    properties:
+      new_password:
+        type: string
+      old_password:
+        type: string
+    required:
+    - new_password
+    - old_password
+    type: object
+  dtos.EmailDto:
+    properties:
+      email:
+        type: string
+    required:
+    - email
+    type: object
+  dtos.EmailTokenDto:
     properties:
       email:
         type: string
@@ -8,19 +130,6 @@ definitions:
     required:
     - email
     - token
-    type: object
-  dtos.CreateRoleDto:
-    properties:
-      name:
-        maxLength: 25
-        minLength: 3
-        type: string
-      permissions:
-        items:
-          $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.Permission'
-        type: array
-    required:
-    - name
     type: object
   dtos.InviteUserDto:
     properties:
@@ -32,6 +141,19 @@ definitions:
     - email
     - role_slug
     type: object
+  dtos.ResetPasswordDto:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      token:
+        type: string
+    required:
+    - email
+    - password
+    - token
+    type: object
   dtos.SignInDto:
     properties:
       email:
@@ -42,131 +164,41 @@ definitions:
     - email
     - password
     type: object
-  dtos.UpdateRoleDto:
+  dtos.SignUpBusinessDto:
     properties:
-      name:
-        maxLength: 25
-        minLength: 6
+      business_name:
+        maxLength: 100
+        minLength: 2
         type: string
-      permissions:
-        items:
-          $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.Permission'
-        type: array
+      business_type:
+        $ref: '#/definitions/constants.BusinessType'
+      country:
+        type: string
+      email:
+        type: string
+      first_name:
+        maxLength: 50
+        minLength: 2
+        type: string
+      last_name:
+        maxLength: 50
+        minLength: 2
+        type: string
+      other_business_type:
+        type: string
+      phone_number:
+        type: string
+      website:
+        type: string
+    required:
+    - business_name
+    - business_type
+    - country
+    - email
+    - first_name
+    - last_name
+    - website
     type: object
-  github_com_Vaulta-Inc_go-internals_common_constants.HttpStatus:
-    enum:
-    - bad-request
-    - too-many-request
-    - invalid-input
-    - server-error
-    - success
-    - ressource-not-found
-    - token-expired
-    - invalid-token
-    - invalid-passcode
-    - user-already-exist
-    - inactive-user
-    - access-denied
-    type: string
-    x-enum-varnames:
-    - HttpStatusBadRequest
-    - HttpStatusTooManyRequest
-    - HttpStatusInvalidInput
-    - HttpStatusServerError
-    - HttpStatusSuucess
-    - HttpStatusResourceNotFound
-    - HttpStatusTokenExpired
-    - HttpStatusInvalidToken
-    - HttpStatusInvalidPassCode
-    - HttpStatusUserAlreadyExist
-    - HttpStatusInactiveUser
-    - HttpStatusAccessDenied
-  github_com_Vaulta-Inc_go-internals_common_constants.Permission:
-    enum:
-    - '*'
-    - admin.*
-    - admin.read
-    - admin.onboard
-    - business.*
-    - business.read
-    - business.create
-    - business.update
-    - kyb.*
-    - kyb.company-info.*
-    - kyb.company-info.submit
-    - kyb.company-info.review
-    - kyb.company-info.approve
-    - kyb.transaction-profile.*
-    - kyb.transaction-profile.submit
-    - kyb.transaction-profile.review
-    - kyb.transaction-profile.approve
-    - kyb.entity-address.*
-    - kyb.entity-address.submit
-    - kyb.entity-address.review
-    - kyb.entity-address.approve
-    - kyb.contact-info.*
-    - kyb.contact-info.submit
-    - kyb.contact-info.review
-    - kyb.contact-info.approve
-    - kyb.business-info.signoff
-    - kyb.director-info.*
-    - kyb.director-info.submit
-    - kyb.director-info.review
-    - kyb.director-info.approve
-    - kyb.director-info.read
-    - kyb.entity-with-shares.submit
-    - kyb.entity-with-shares.review
-    - kyb.entity-with-shares.approve
-    - kyb.entity-with-shares.read
-    - users.*
-    - roles.*
-    - roles.create
-    - roles.read
-    - roles.update
-    - roles.delete
-    type: string
-    x-enum-varnames:
-    - PermissionRoot
-    - PermissionAdminAll
-    - PermissionAdminRead
-    - PermissionOnboardAdmin
-    - PermissionBusinessAll
-    - PermissionBusinessRead
-    - PermissionBusinessCreate
-    - PermissionBusinessUpdate
-    - PermissionKYBAll
-    - PermissionKYBCompanyInfoAll
-    - PermissionKYBCompanyInfoSubmit
-    - PermissionKYBCompanyInfoReview
-    - PermissionKYBCompanyInfoApprove
-    - PermissionKYBTxnProfileAll
-    - PermissionKYBTxnProfileSubmit
-    - PermissionKYBTxnProfileReview
-    - PermissionKYBTxnProfileApprove
-    - PermissionKYBEntityAddressAll
-    - PermissionKYBEntityAddressSubmit
-    - PermissionKYBEntityAddressReview
-    - PermissionKYBEntityAddressApprove
-    - PermissionKYBContactInfoAll
-    - PermissionKYBContactInfoSubmit
-    - PermissionKYBContactInfoReview
-    - PermissionKYBContactInfoApprove
-    - PermissionKYBBusinessInfoSignOff
-    - PermissionKYBDirectorInfoAll
-    - PermissionKYBDirectorInfoSubmit
-    - PermissionKYBDirectorInfoReview
-    - PermissionKYBDirectorInfoApprove
-    - PermissionKYBDirectorInfoRead
-    - PermissionKYBEntityWithSharesSubmit
-    - PermissionKYBEntityWithSharesReview
-    - PermissionKYBEntityWithSharesApprove
-    - PermissionKYBEntityWithSharesRead
-    - PermissionUsersAll
-    - PermissionRolesAll
-    - PermissionRolesCreate
-    - PermissionRolesRead
-    - PermissionRolesUpdate
-    - PermissionRolesDelete
   github_com_Vaulta-Inc_go-internals_response.Response:
     properties:
       data: {}
@@ -175,7 +207,7 @@ definitions:
       message:
         type: string
       status:
-        $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_common_constants.HttpStatus'
+        $ref: '#/definitions/constants.HttpStatus'
     type: object
   models.APIPagingDto:
     properties:
@@ -201,87 +233,6 @@ definitions:
         type: array
       sort:
         type: string
-    type: object
-  models.AcceptInviteDto:
-    properties:
-      first_name:
-        maxLength: 50
-        minLength: 3
-        type: string
-      last_name:
-        maxLength: 50
-        minLength: 3
-        type: string
-    required:
-    - first_name
-    - last_name
-    type: object
-  models.Admin:
-    properties:
-      created_at:
-        type: string
-      email:
-        type: string
-      first_name:
-        type: string
-      id:
-        type: string
-      last_name:
-        type: string
-      middle_name:
-        type: string
-      role:
-        $ref: '#/definitions/models.Role'
-      slack_id:
-        type: string
-      status:
-        type: string
-      updated_at:
-        type: string
-    type: object
-  models.AuthenticatedAdmin:
-    properties:
-      access_token:
-        type: string
-      refresh_token:
-        type: string
-      user:
-        $ref: '#/definitions/models.Admin'
-    type: object
-  models.PermissionsData:
-    properties:
-      description:
-        type: string
-      slug:
-        type: string
-    type: object
-  models.Role:
-    properties:
-      createdAt:
-        type: string
-      deleted_at:
-        type: string
-      id:
-        type: string
-      name:
-        type: string
-      permissions:
-        items:
-          $ref: '#/definitions/models.RolePermission'
-        type: array
-      slug:
-        type: string
-      updatedAt:
-        type: string
-    type: object
-  models.RolePermission:
-    properties:
-      name:
-        type: string
-      permissions:
-        items:
-          $ref: '#/definitions/models.PermissionsData'
-        type: array
     type: object
   models.UpdatePersonalInfoDto:
     properties:
@@ -353,7 +304,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/models.AcceptInviteDto'
+          $ref: '#/definitions/dtos.AcceptInviteDto'
       produces:
       - application/json
       responses:
@@ -362,6 +313,51 @@ paths:
           schema:
             $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
       summary: Accept Invitation
+      tags:
+      - Auth
+  /auth/change-password:
+    patch:
+      consumes:
+      - application/json
+      description: Changes a user's Password
+      parameters:
+      - description: data to change a user's password
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ChangePasswordDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Change Password
+      tags:
+      - Auth
+  /auth/confirm-email:
+    patch:
+      consumes:
+      - application/json
+      description: Verifies a business' email with token   "data to verify a business'
+        email"
+      parameters:
+      - description: data to verify a business' confirmation email
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.EmailTokenDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Verify Business Email
       tags:
       - Auth
   /auth/invite-user:
@@ -387,32 +383,6 @@ paths:
       tags:
       - Auth
   /auth/login:
-    patch:
-      consumes:
-      - application/json
-      description: Confirms The Login Token
-      parameters:
-      - description: admin's email and token
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/dtos.ConfirmLoginDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/models.AuthenticatedAdmin'
-              type: object
-      summary: Confirm Login Token
-      tags:
-      - Auth
     post:
       consumes:
       - application/json
@@ -447,6 +417,71 @@ paths:
           schema:
             $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
       summary: Logs a user out
+      tags:
+      - Auth
+  /auth/resend-confirmation-email:
+    patch:
+      consumes:
+      - application/json
+      description: Re sends Business Email Confirmation
+      parameters:
+      - description: data to resend a business' confirmation email
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.EmailDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Resend Business Email Confirmation
+      tags:
+      - Auth
+  /auth/resend-password:
+    patch:
+      consumes:
+      - application/json
+      description: Sends Password Reset Token
+      parameters:
+      - description: data to send password reset token
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.EmailDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Send Password Reset Token
+      tags:
+      - Auth
+    put:
+      consumes:
+      - application/json
+      description: Reset a user's Password
+      parameters:
+      - description: data to reset a user's password
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ResetPasswordDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Reset Password
       tags:
       - Auth
   /auth/self:
@@ -584,176 +619,18 @@ paths:
       summary: Gets All Audit Logs
       tags:
       - Audit Log
-  /v1/roles:
-    get:
-      consumes:
-      - application/json
-      description: Gets all Roles
-      parameters:
-      - description: 'data to query for all '
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/models.APIPagingDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            type: string
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Gets All Roles
-      tags:
-      - Role
+  /v1/auth/business-sign-up:
     post:
       consumes:
       - application/json
-      description: Creates a new role for a client
+      description: Signs Up Business
       parameters:
-      - description: data to create a role
+      - description: data object to sign up a business
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/dtos.CreateRoleDto'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: desc
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/models.Role'
-              type: object
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Create Role
-      tags:
-      - Role
-  /v1/roles/{id}:
-    delete:
-      consumes:
-      - application/json
-      description: Delete Role
-      parameters:
-      - description: Role Id
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            type: string
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Delete Role
-      tags:
-      - Role
-    get:
-      consumes:
-      - application/json
-      description: Gets Single Role
-      parameters:
-      - description: Role Id
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            type: string
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Gets Single Role
-      tags:
-      - Role
-    patch:
-      consumes:
-      - application/json
-      description: Update Role
-      parameters:
-      - description: Role Id
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: data to update role
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/dtos.UpdateRoleDto'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            type: string
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Update Role
-      tags:
-      - Role
-  /v1/roles/permissions:
-    get:
-      consumes:
-      - application/json
-      description: Gets all available permissions
+          $ref: '#/definitions/dtos.SignUpBusinessDto'
       produces:
       - application/json
       responses:
@@ -761,17 +638,7 @@ paths:
           description: desc
           schema:
             $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Permissions
+      summary: Sign Up Business
       tags:
-      - Role
+      - Auth
 swagger: "2.0"

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"backend.app/src/common/message"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"gorm.io/datatypes"
 
@@ -15,8 +16,8 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// RegisterUser adds user record to the database
-func (r *Repo) RegisterUser(ctx context.Context, user *models.User) (*models.User, error) {
+// CreateUser adds user record to the database
+func (r *Repo) CreateUser(ctx context.Context, user *models.User) (*models.User, error) {
 	user.CreatedAt = time.Now().UTC()
 	user.UpdatedAt = time.Now().UTC()
 
@@ -72,7 +73,7 @@ func (r *Repo) GetUserFromJsonB(ctx context.Context, field, key, value string) (
 	return &user, nil
 }
 
-func (r *Repo) GetSingleUser(ctx context.Context, filter map[string]interface{}) (*models.User, error) {
+func (r *Repo) GetSingleUser(ctx context.Context, filter map[string]any) (*models.User, error) {
 	var user models.User
 	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&user)
 	if db.Error != nil {
@@ -99,30 +100,68 @@ func (r *Repo) UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.Us
 	return nil
 }
 
+// GetAllUsers gets multiple users with pagination
 func (r *Repo) GetAllUsers(ctx context.Context, query *models.APIPagingDto) (*models.UsersResponse, error) {
 	var users []*models.User
 	var count, queryCount int64
-	queryInfo, offset := getPaginationInfo(query)
+	queryInfo, _ := getPaginationInfo(query)
 
-	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.User{})
+	isFirstPage := query.Cursor == ""
+	pointsNext := false
+
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.User{}).Where(users)
 	filters := getFilterFromQuery(query.Filter)
+
+	if query.Cursor != "" {
+		decodedCursor, err := helpers.DecodeCursor(query.Cursor)
+		if err != nil {
+			return nil, err
+		}
+		pointsNext = decodedCursor["points_next"] == true
+		operator, order := getPaginationOperator(pointsNext, query.Direction)
+		whereStr := fmt.Sprintf("(created_at %s ? OR (created_at = ? AND id %s ?))", operator, operator)
+		db = db.Where(whereStr, decodedCursor["created_at"], decodedCursor["created_at"], decodedCursor["id"])
+		if order != "" {
+			query.Direction = order
+		}
+	}
+
 	for _, filter := range filters {
 		db = db.Where(fmt.Sprintf("%s %s ?", filter.field, filter.condition), filter.value)
 	}
 	// then do counting of all
 	db.Count(&count)
 
-	db = db.Offset(offset).Limit(queryInfo.Limit).
+	db = db.Limit(queryInfo.Limit + 1).
 		Order(fmt.Sprintf("users.%s %s", queryInfo.Sort, queryInfo.Direction)).
 		Find(&users)
 	db.Count(&queryCount)
-
 	if db.Error != nil {
-		log.Err(db.Error).Msgf("Basic::GetAll error: %v, (%v)", "record not found", db.Error)
+		r.log.Error("Basic::GetAll error: %v, (%v)", "record not found", db.Error)
 		return nil, errors.New("record not found")
 	}
 
+	hasPagination := len(users) > queryInfo.Limit
+	if hasPagination {
+		users = users[:queryInfo.Limit]
+	}
+
+	if !isFirstPage && !pointsNext {
+		users = helpers.Reverse(users)
+	}
+	var cursorData CursorData
+	query.Limit = len(users)
+	if query.Limit > 0 {
+		cursorData.FirstId = users[0].Id.String()
+		cursorData.LastId = users[query.Limit-1].Id.String()
+		cursorData.FirstCreatedAt = users[0].CreatedAt
+		cursorData.LastCreatedAt = users[query.Limit-1].CreatedAt
+	}
+
+	pageInfo := calculatePagination(isFirstPage, hasPagination, cursorData, pointsNext)
 	pagingInfo := getPagingInfo(queryInfo, int(count))
+	pagingInfo.NextCursor = pageInfo.NextCursor
+	pagingInfo.PreviousCursor = pageInfo.PrevCursor
 
 	return &models.UsersResponse{
 		Users:    users,

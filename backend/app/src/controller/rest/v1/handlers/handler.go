@@ -28,22 +28,20 @@ type Operations interface {
 	GetAllAuditLogs(c *gin.Context)
 
 	// auth
+	SignUpBusiness(c *gin.Context)
+	ResendBusinessEmailConfirmation(c *gin.Context)
+	VerifyBusinessEmail(c *gin.Context)
+	Login(c *gin.Context)
+	SendResetPasswordToken(c *gin.Context)
+	ResetPassword(c *gin.Context)
+	ChangePassword(c *gin.Context)
 	InviteUser(c *gin.Context)
 	AcceptInvitation(c *gin.Context)
-	Login(c *gin.Context)
-	ConfirmLoginToken(c *gin.Context)
+
 	Me(c *gin.Context)
 
-	// role
-	CreateRole(c *gin.Context)
-	GetPermissions(c *gin.Context)
-	GetAllRoles(c *gin.Context)
-	GetSingleRole(c *gin.Context)
-	UpdateRole(c *gin.Context)
-	DeleteRole(c *gin.Context)
-
 	// middlewares
-	AuthenticatedAdminMiddleware() gin.HandlerFunc
+	AuthenticatedUserMiddleware() gin.HandlerFunc
 	StateTokenMiddleware() gin.HandlerFunc
 	JSONLogMiddleware(serName string, exclude []string) gin.HandlerFunc
 	LogoutMiddleware() gin.HandlerFunc
