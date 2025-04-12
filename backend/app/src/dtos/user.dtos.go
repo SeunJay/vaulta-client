@@ -8,7 +8,7 @@ type (
 	DeactivationReason string
 
 	EmailDto struct {
-		Email string `json:"email" validate:"required,email,is_org_email"`
+		Email string `json:"email" validate:"required,email"`
 	}
 	EmailTokenDto struct {
 		Token string `json:"token" validate:"required,len=6"`

@@ -7,12 +7,13 @@ import (
 	"strings"
 	"time"
 
+	"backend.app/src/model"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 )
 
 // CreateAuditLog adds a new audit log record to the database
-func (r *Repo) CreateAuditLog(ctx context.Context, auditLog *models.AuditLog) (*models.AuditLog, error) {
+func (r *Repo) CreateAuditLog(ctx context.Context, auditLog *model.AuditLog) (*model.AuditLog, error) {
 	auditLog.CreatedAt = time.Now().UTC()
 
 	db := r.Repo.BusinessDb.WithContext(ctx).Create(auditLog)
@@ -27,15 +28,15 @@ func (r *Repo) CreateAuditLog(ctx context.Context, auditLog *models.AuditLog) (*
 }
 
 // GetAllAuditLogs gets multiple audit logs with pagination
-func (r *Repo) GetAllAuditLogs(ctx context.Context, query *models.APIPagingDto) (*models.AuditLogsResponse, error) {
-	var auditLogs []*models.AuditLog
+func (r *Repo) GetAllAuditLogs(ctx context.Context, user *models.User, query *models.APIPagingDto) (*model.AuditLogsResponse, error) {
+	var auditLogs []*model.AuditLog
 	var count, queryCount int64
 	queryInfo, _ := getPaginationInfo(query)
 
 	isFirstPage := query.Cursor == ""
 	pointsNext := false
 
-	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.AuditLog{}).Where(auditLogs)
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.AuditLog{}).Where("business_id = ?", user.BusinessId)
 	filters := getFilterFromQuery(query.Filter)
 
 	if query.Cursor != "" {
@@ -89,7 +90,7 @@ func (r *Repo) GetAllAuditLogs(ctx context.Context, query *models.APIPagingDto) 
 	pagingInfo.NextCursor = pageInfo.NextCursor
 	pagingInfo.PreviousCursor = pageInfo.PrevCursor
 
-	return &models.AuditLogsResponse{
+	return &model.AuditLogsResponse{
 		AuditLogs: auditLogs,
 		PageInfo:  pagingInfo,
 	}, nil

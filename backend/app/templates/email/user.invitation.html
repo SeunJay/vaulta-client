@@ -1,7 +1,9 @@
 <p>Dear {{.firstName}}</p>
 
-<p>You have been invited, click on link below to complete sign up</p>
-
-<p><a>{{.stateToken}}</a></p>
-
-<p>Kind Regards</p>
+<p>
+  You have been invited to Vaulta Business as a staff of {{.businessName}} by {{.invitedBy}}, kindly click the link below to accept the invite.
+</p>
+<p>The link is valid for 24 hours</p>
+<p>
+    <a href="{{.stateToken}}"> Accept Invite</a>
+</p>

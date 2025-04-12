@@ -11,6 +11,7 @@ import (
 
 	"backend.app/database"
 	"backend.app/pkg/logger"
+	"backend.app/src/model"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 )
@@ -41,16 +42,17 @@ type Repo struct {
 //go:generate mockgen -source repo.go -destination ./mock/mock_repo.go -package mock_repo Operations
 type Operations interface {
 	// audit log
-	CreateAuditLog(ctx context.Context, auditLog *models.AuditLog) (*models.AuditLog, error)
-	GetAllAuditLogs(ctx context.Context, query *models.APIPagingDto) (*models.AuditLogsResponse, error)
+	CreateAuditLog(ctx context.Context, auditLog *model.AuditLog) (*model.AuditLog, error)
+	GetAllAuditLogs(ctx context.Context, user *models.User, query *models.APIPagingDto) (*model.AuditLogsResponse, error)
 
 	// biometrics user
+	CreateBiometricUser(ctx context.Context, biometricUser *models.BiometricsUser) (*models.BiometricsUser, error)
 	GetBiometricUser(ctx context.Context, filter map[string]interface{}) (*models.BiometricsUser, error)
 	UpdateBiometricUserById(ctx context.Context, id uuid.UUID, biometricUser *models.BiometricsUser) error
 
 	//business
 	CreateBusiness(ctx context.Context, business *models.Business) (*models.Business, error)
-	GetBusiness(ctx context.Context, filter map[string]interface{}) (*models.Business, error)
+	GetBusiness(ctx context.Context, filter map[string]any) (*models.Business, error)
 	UpdateBusinessByID(ctx context.Context, id uuid.UUID, business *models.Business) error
 
 	// director
@@ -62,6 +64,24 @@ type Operations interface {
 	TotalDirector(ctx context.Context, businessId uuid.UUID, field string) (float64, error)
 	DeleteDirector(ctx context.Context, director *models.Director) error
 	GetAllDirectors(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.DirectorsResponse, error)
+
+	// documents
+	CreateDocument(ctx context.Context, document *models.Document) (*models.Document, error)
+	GetDocument(ctx context.Context, filter map[string]any) (*models.Document, error)
+	GetMultipleDocuments(ctx context.Context, filter map[string]any) ([]*models.Document, error)
+	UpdateDocumentById(ctx context.Context, id uuid.UUID, document *models.Document) error
+	GetAllDocuments(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.DocumentsResponse, error)
+	CountDocument(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error)
+
+	// entities with shares
+	CreateEntityWithShares(ctx context.Context, entity *models.EntityWithShares) (*models.EntityWithShares, error)
+	GetEntityWithShares(ctx context.Context, filter map[string]interface{}) (*models.EntityWithShares, error)
+	UpdateEntityWithSharesByID(ctx context.Context, id uuid.UUID, entity *models.EntityWithShares) error
+	TotalEntityWithShares(ctx context.Context, field string, businessId uuid.UUID) (float64, error)
+	DeleteEntityWithShares(ctx context.Context, entity *models.EntityWithShares) error
+	GetMultipleEntities(ctx context.Context, filter map[string]interface{}) ([]*models.EntityWithShares, error)
+	GetAllEntities(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.EntityWithSharesResponse, error)
+	CountEntities(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error)
 
 	// notification repo
 	CreateNotification(ctx context.Context, notification *models.Notification) (*models.Notification, error)

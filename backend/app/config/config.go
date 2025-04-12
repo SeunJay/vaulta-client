@@ -44,6 +44,7 @@ type ConfigType struct {
 	MetaMapBioVerificationFlowId      string `validate:"required"`
 	MetaMapBusinessVerificationFlowId string `validate:"required"`
 	MetaMapDirectorVerificationFlowId string `validate:"required"`
+	MetamapBiometricsLink             string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -87,6 +88,7 @@ func GetConfig() *ConfigType {
 		MetaMapBioVerificationFlowId:      os.Getenv("META_MAP_BIO_VERIFICATION_FLOW_ID"),
 		MetaMapBusinessVerificationFlowId: os.Getenv("META_MAP_BUSINESS_VERIFICATION_FLOW_ID"),
 		MetaMapDirectorVerificationFlowId: os.Getenv("META_MAP_DIRECTOR_VERIFICATION_FLOW_ID"),
+		MetamapBiometricsLink:             os.Getenv("METAMAP_BIOMETRICS_LINK"),
 	}
 
 	validate := validator.New()

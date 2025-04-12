@@ -28,7 +28,7 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 
 	if event.FlowId == c.Config.MetaMapDirectorVerificationFlowId {
 		// biometrics verification
-		return c.processBiometricsVerificationVerified(ctx, event)
+		return c.processDirectorVerificationVerified(ctx, event)
 	}
 
 	return response.BadRequest(errors.New("invalid flow id"))
