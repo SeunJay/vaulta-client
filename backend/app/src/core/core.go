@@ -20,6 +20,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/go-co-op/gocron"
+	"github.com/google/uuid"
 )
 
 type Core struct {
@@ -42,18 +43,49 @@ type Operations interface {
 	Middleware() *middleware.Middleware
 
 	// audit log
-	GetAuditLogs(ctx context.Context, query *models.APIPagingDto) *response.Response
+	GetAuditLogs(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 
 	// auth
-	ResendBusinessEmailConfirmation(ctx context.Context, data *dtos.EmailDto) *response.Response
-	SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto) *response.Response
+	InviteCollaborator(ctx context.Context, user *models.User, data *dtos.EmailDto, source *models.AuditSource) *response.Response
+	InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response
 	AcceptInvite(ctx context.Context, user *models.User, data *dtos.AcceptInviteDto, source *models.AuditSource) *response.Response
-	Login(ctx context.Context, data dtos.SignInDto, source *models.AuditSource) *response.Response
+
+	SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto) *response.Response
+	ResendBusinessEmailConfirmation(ctx context.Context, data *dtos.EmailDto) *response.Response
 	VerifyBusinessEmail(ctx context.Context, data *dtos.EmailTokenDto) *response.Response
-	RefreshTokens(ctx context.Context, user *models.User) *response.Response
+	Login(ctx context.Context, data dtos.SignInDto, source *models.AuditSource) *response.Response
 	SendResetPasswordToken(ctx context.Context, email string) *response.Response
 	ChangePassword(ctx context.Context, data *dtos.ChangePasswordDto, user *models.User) *response.Response
 	ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response
+	RefreshTokens(ctx context.Context, user *models.User) *response.Response
+
+	// kyb
+	SubmitCompanyInformation(ctx context.Context, data *dtos.CompanyInformationDto, user *models.User, source *models.AuditSource) *response.Response
+	ReSubmitCompanyInformation(ctx context.Context, data *dtos.ReSubmitCompanyInformationDto, user *models.User, source *models.AuditSource) *response.Response
+	SubmitCompanyTransactionProfile(ctx context.Context, data *dtos.TransactionProfileDto, user *models.User, source *models.AuditSource) *response.Response
+	ReSubmitTransactionProfile(ctx context.Context, data *dtos.ResubmitTransactionProfileDto, user *models.User, source *models.AuditSource) *response.Response
+	SubmitEntityAddress(ctx context.Context, data *dtos.EntityAddressDto, user *models.User, source *models.AuditSource) *response.Response
+	ReSubmitEntityAddress(ctx context.Context, data *dtos.ResubmitEntityAddressDto, user *models.User, source *models.AuditSource) *response.Response
+	SubmitContactPerson(ctx context.Context, data *dtos.ContactPersonInformationDto, user *models.User, source *models.AuditSource) *response.Response
+	ReSubmitContactInformation(ctx context.Context, data *dtos.ResubmitContactPersonInformationDto, user *models.User, source *models.AuditSource) *response.Response
+
+	SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto, user *models.User, source *models.AuditSource) *response.Response
+	ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, data *dtos.ReSubmitDirectorDto, user *models.User, source *models.AuditSource) *response.Response
+	DeleteDirectorInfo(ctx context.Context, directorId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response
+	GetAllDirectors(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+	GetSingleDirector(ctx context.Context, user *models.User, directorId uuid.UUID) *response.Response
+	SubmitEntityWithShares(ctx context.Context, data *models.CreateEntityWithSharesDto, user *models.User, source *models.AuditSource) *response.Response
+	ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID, data *models.ReSubmitEntityWithSharesDto, user *models.User, source *models.AuditSource) *response.Response
+	DeleteEntityWithShares(ctx context.Context, entityId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response
+	GetAllEntities(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+	GetSingleEntity(ctx context.Context, entityId uuid.UUID, user *models.User) *response.Response
+	SendBiometricVerification(ctx context.Context, user *models.User, data *dtos.SendBiometricVerificationDto, source *models.AuditSource) *response.Response
+	ReSendBiometricVerification(ctx context.Context, user *models.User, data *dtos.ResendBiometricVerificationDto, source *models.AuditSource) *response.Response
+	GetBioMetricVerification(ctx context.Context, user *models.User) *response.Response
+
+	UploadDocument(ctx context.Context, data *dtos.UploadDocumentDto, user *models.User, source *models.AuditSource) *response.Response
+	GetAllUploadedDocuments(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
 }

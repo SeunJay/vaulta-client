@@ -6,8 +6,10 @@ import (
 	"strings"
 	"time"
 
+	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 
 	"github.com/gin-gonic/gin"
@@ -32,6 +34,30 @@ func (h *Handler) RateLimiter() gin.HandlerFunc {
 		var limiter = rate.NewLimiter(60, 5)
 		if !limiter.Allow() {
 			result := response.TooManyRequests(message.ErrTooManyRequests, constants.HttpStatusTooManyRequest)
+			c.JSON(result.Code, result)
+			c.Abort()
+		}
+		c.Next()
+	}
+}
+
+// PermissionMiddleware the middleware to check if user has permission
+func (h *Handler) PermissionMiddleware(permissions []constant.UserRole) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		permMap := make(map[constant.UserRole]struct{})
+		for i := 0; i < len(permissions); i++ {
+			permMap[permissions[i]] = struct{}{}
+		}
+		var exists bool
+		user := c.MustGet("authUser").(*models.User)
+
+		_, ok := permMap[constant.UserRole(user.Role)]
+		if ok || user.Role == string(constant.UserRoleAdmin) {
+			exists = true
+
+		}
+		if !exists {
+			result := response.Unauthorized(message.ErrAccessDenied, constants.HttpStatusAccessDenied)
 			c.JSON(result.Code, result)
 			c.Abort()
 		}

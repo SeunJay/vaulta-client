@@ -143,7 +143,7 @@ func (c *Core) VerifyBusinessEmail(ctx context.Context, data *dtos.EmailTokenDto
 	// activate user
 	var updateUser models.User
 	password := helpers.GenerateUniqueReferenceId(8)
-	passwordHash := helpers.Hash(password)
+	passwordHash := helpers.Hash(strings.ToLower(password))
 	updateUser.Status = constant.UserStatusActive.ToString()
 	updateUser.PasswordHash = &passwordHash
 
@@ -291,32 +291,33 @@ func (c *Core) Login(ctx context.Context, data dtos.SignInDto, source *models.Au
 	if err != nil {
 		return response.ServerError(err)
 	}
-
 	return response.Success(constants.LoginSuccessful, result)
 }
 
-// format templates
+// InviteCollaborator invites a collaborator to continue with onboarding
+func (c *Core) InviteCollaborator(ctx context.Context, user *models.User, data *dtos.EmailDto, source *models.AuditSource) *response.Response {
+	invitationData := &dtos.InviteUserDto{
+		Email:    data.Email,
+		RoleSlug: constant.UserRoleCompliance,
+	}
+
+	return c.InviteUser(ctx, user, invitationData, source)
+}
 
 // InviteUser sends an invitation link to the new user to be onboarded
 func (c *Core) InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response {
-	data.Email = strings.ToLower(data.Email)
 	// check if user exists
 	existingUser, err := c.repo.GetSingleUser(ctx, helpers.Map{"email": data.Email})
 	if err != nil && err != message.ErrUserNotFound {
 		return response.ServerError(err)
 	}
-
 	if existingUser == nil {
-		// get role with slug
-		// role, err := c.repo.GetRole(ctx, helpers.Map{"slug": data.RoleSlug})
-		// if err != nil {
-		// 	return response.ServerError(err)
-		// }
-		// create admin with the roles gotten
+		// create admin with the role assigned
 		newUserObj := &models.User{
-			Email: data.Email,
-			//RoleId: role.Id,
-			Status: string(constant.UserStatusPendingConfirmation),
+			Email:      data.Email,
+			BusinessId: user.BusinessId,
+			Role:       string(data.RoleSlug),
+			Status:     string(constant.UserStatusPendingConfirmation),
 		}
 		newUser, err := c.repo.CreateUser(ctx, newUserObj)
 		if err != nil {
@@ -327,18 +328,21 @@ func (c *Core) InviteUser(ctx context.Context, user *models.User, data *dtos.Inv
 		if err != nil {
 			return response.ServerError(err)
 		}
-		c.logUserInvited(ctx, newUser, user, newUser.Id, source)
+		if err = c.logUserInvited(ctx, newUser, user, newUser.Id, source); err != nil {
+			return response.ServerError(err)
+		}
 	} else {
-		if existingUser.Status == string(constants.UserStatusPendingConfirmation) {
-			// create state token and send email to admin
-			err = c.sendInviteAdminNotification(ctx, existingUser, user)
-			if err != nil {
-				return response.ServerError(err)
-			}
-			c.logUserInvited(ctx, existingUser, user, existingUser.Id, source)
-		} else {
-			//return message.ErrAlreadyActivated
+		if existingUser.Status != string(constants.UserStatusPendingConfirmation) {
 			return response.BadRequest(message.ErrAlreadyActivated)
+		}
+
+		// create state token and send email to admin
+		err = c.sendInviteAdminNotification(ctx, existingUser, user)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		if err = c.logUserInvited(ctx, existingUser, user, existingUser.Id, source); err != nil {
+			return response.ServerError(err)
 		}
 
 	}
@@ -346,20 +350,26 @@ func (c *Core) InviteUser(ctx context.Context, user *models.User, data *dtos.Inv
 }
 
 func (c *Core) sendInviteAdminNotification(ctx context.Context, user, Inviter *models.User) error {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return err
+	}
+
 	duration := helpers.GetDurationFromTimeString(string(constants.TokenTtlState))
 	stateToken := c.TokenService.SetStateToken(ctx, user.Id.String(), &duration, false)
 
-	content := map[string]interface{}{
-		"stateToken": fmt.Sprintf("%s/auth/invite?stateToken=%s", c.Config.WebAppDomain, stateToken),
-		"firstName":  helpers.ToTitleCase(user.Email),
-		"email":      user.Email,
-		"invitedBy":  fmt.Sprintf("%s %s", Inviter.FirstName, Inviter.LastName),
-		"subject":    "Invitation Email",
+	content := helpers.Map{
+		"stateToken":   fmt.Sprintf("%s/auth/invite?stateToken=%s", c.Config.WebAppDomain, stateToken),
+		"firstName":    helpers.ToTitleCase(user.Email),
+		"email":        user.Email,
+		"businessName": business.CompanyName,
+		"invitedBy":    fmt.Sprintf("%s %s", Inviter.FirstName, Inviter.LastName),
+		"subject":      "Invitation Email",
 	}
 	emailUser := &models.NotificationUser{
 		Email: user.Email,
 	}
-	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateAdminInvitation, content)
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateUserInvitation, content)
 }
 
 func (c *Core) AcceptInvite(ctx context.Context, user *models.User, data *dtos.AcceptInviteDto, source *models.AuditSource) *response.Response {
@@ -377,7 +387,7 @@ func (c *Core) AcceptInvite(ctx context.Context, user *models.User, data *dtos.A
 		return response.ServerError(err)
 	}
 
-	if err = c.sendInvitationAcceptedNotification(ctx, data.FirstName, user.Email); err != nil {
+	if err = c.sendInvitationAcceptedNotification(ctx, user); err != nil {
 		return response.ServerError(err)
 	}
 	// add to audit log
@@ -385,27 +395,23 @@ func (c *Core) AcceptInvite(ctx context.Context, user *models.User, data *dtos.A
 	return response.Success(constants.SuccessfullyAcceptedInvitation, nil)
 }
 
-func (c *Core) sendInvitationAcceptedNotification(ctx context.Context, name, email string) error {
+func (c *Core) sendInvitationAcceptedNotification(ctx context.Context, user *models.User) error {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return err
+	}
+
 	content := map[string]any{
-		"firstName": name,
-		"email":     email,
-		"subject":   "Invitation Accepted",
+		"firstName":    user.FirstName,
+		"email":        user.Email,
+		"businessName": business.CompanyName,
+		"subject":      "Invitation Accepted",
 	}
 	notificationUser := &models.NotificationUser{
-		Name:  name,
-		Email: email,
+		Name:  user.FirstName,
+		Email: user.Email,
 	}
-	return c.SendNotification(ctx, notificationUser, constant.NotificationTemplateAdminInvitationAccepted, content)
-}
-
-func (c *Core) sendAuthTokenNotification(ctx context.Context, user *models.User, tokenType string) error {
-	key := fmt.Sprintf("%s:%s", constants.RedisKeyAdminLoginToken, user.Email)
-	duration := helpers.GetDurationFromTimeString(string(constants.TokenTtlAuth))
-	token := c.TokenService.SetToken(ctx, key, &duration)
-	//return c.slack.SendInfoMessage(tokenType, token, []string{admin.SlackId})
-	fmt.Println(token)
-
-	return nil
+	return c.SendNotification(ctx, notificationUser, constant.NotificationTemplateUserInvitationAccepted, content)
 }
 
 func (c *Core) Logout(ctx context.Context, user *models.User) error {

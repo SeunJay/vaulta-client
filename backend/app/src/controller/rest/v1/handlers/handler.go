@@ -9,6 +9,7 @@ import (
 	"backend.app/pkg/logger"
 	"backend.app/pkg/middleware"
 
+	"backend.app/src/common/constant"
 	"backend.app/src/core"
 	"github.com/Vaulta-Inc/go-internals/models"
 
@@ -28,6 +29,10 @@ type Operations interface {
 	GetAllAuditLogs(c *gin.Context)
 
 	// auth
+	InviteCollaborator(c *gin.Context)
+	InviteUser(c *gin.Context)
+	AcceptInvitation(c *gin.Context)
+
 	SignUpBusiness(c *gin.Context)
 	ResendBusinessEmailConfirmation(c *gin.Context)
 	VerifyBusinessEmail(c *gin.Context)
@@ -35,16 +40,41 @@ type Operations interface {
 	SendResetPasswordToken(c *gin.Context)
 	ResetPassword(c *gin.Context)
 	ChangePassword(c *gin.Context)
-	InviteUser(c *gin.Context)
-	AcceptInvitation(c *gin.Context)
-
 	Me(c *gin.Context)
+
+	// kyb
+	SubmitCompanyInformation(c *gin.Context)
+	ReSubmitCompanyInformation(c *gin.Context)
+	SubmitTransactionProfile(c *gin.Context)
+	ReSubmitTransactionProfile(c *gin.Context)
+	SubmitEntityAddress(c *gin.Context)
+	ReSubmitEntityAddress(c *gin.Context)
+	SubmitContactPerson(c *gin.Context)
+	ReSubmitContactPerson(c *gin.Context)
+
+	SubmitDirectorInformation(c *gin.Context)
+	ReSubmitDirectorInformation(c *gin.Context)
+	GetDirectors(c *gin.Context)
+	GetSingleDirector(c *gin.Context)
+	DeleteDirectorInfo(c *gin.Context)
+	SubmitEntityWithShares(c *gin.Context)
+	ReSubmitEntityWithShares(c *gin.Context)
+	DeleteEntityWithShares(c *gin.Context)
+	GetAllEntitiesWithShares(c *gin.Context)
+	GetSingleEntityWithShares(c *gin.Context)
+	SendBiometricVerification(c *gin.Context)
+	ReSendBiometricVerification(c *gin.Context)
+	GetBiometricInfo(c *gin.Context)
+
+	UploadDocument(c *gin.Context)
+	GetDocuments(c *gin.Context)
 
 	// middlewares
 	AuthenticatedUserMiddleware() gin.HandlerFunc
 	StateTokenMiddleware() gin.HandlerFunc
 	JSONLogMiddleware(serName string, exclude []string) gin.HandlerFunc
 	LogoutMiddleware() gin.HandlerFunc
+	PermissionMiddleware(permissions []constant.UserRole) gin.HandlerFunc
 	RateLimiter() gin.HandlerFunc
 
 	// webhook

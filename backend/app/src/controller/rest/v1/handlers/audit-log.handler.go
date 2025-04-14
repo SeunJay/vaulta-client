@@ -1,6 +1,9 @@
 package handlers
 
-import "github.com/gin-gonic/gin"
+import (
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/gin-gonic/gin"
+)
 
 // @Tags Audit Log
 // @Summary Gets All Audit Logs
@@ -14,6 +17,7 @@ import "github.com/gin-gonic/gin"
 // @Router /v1/audit-logs [get]
 func (h *Handler) GetAllAuditLogs(c *gin.Context) {
 	query := getPagingInfo(c)
-	result := h.core.GetAuditLogs(c, &query)
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.GetAuditLogs(c, user, &query)
 	c.JSON(result.Code, result)
 }

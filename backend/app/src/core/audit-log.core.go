@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"backend.app/src/common/constant"
+	"backend.app/src/dtos"
+	"backend.app/src/model"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 
@@ -12,21 +14,22 @@ import (
 )
 
 // createLog creates an audit log for all actions
-func (c *Core) createLog(ctx context.Context, action constants.AuditAction, objectRef string, logData any, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+func (c *Core) createLog(ctx context.Context, action constant.AuditAction, objectRef string, logData any, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
 	data, err := json.Marshal(logData)
 	if err != nil {
 		return err
 	}
 
-	auditLog := models.AuditLog{
-		ActorId:   actor.Id,
-		ActorRole: "super-admin",
-		Action:    string(action),
-		ObjectRef: objectRef,
-		ObjectId:  objectId,
-		LogData:   json.RawMessage(data),
-		IpAddress: source.IpAddress,
-		Device:    source.Device,
+	auditLog := model.AuditLog{
+		ActorId:    actor.Id,
+		BusinessId: actor.BusinessId,
+		ActorRole:  actor.Role,
+		Action:     string(action),
+		ObjectRef:  objectRef,
+		ObjectId:   objectId,
+		LogData:    json.RawMessage(data),
+		IpAddress:  source.IpAddress,
+		Device:     source.Device,
 	}
 
 	_, err = c.repo.CreateAuditLog(ctx, &auditLog)
@@ -34,12 +37,12 @@ func (c *Core) createLog(ctx context.Context, action constants.AuditAction, obje
 }
 
 // GetAuditLogs gets all audit logs
-func (c *Core) GetAuditLogs(ctx context.Context, query *models.APIPagingDto) *response.Response {
-	result, err := c.repo.GetAllAuditLogs(ctx, query)
+func (c *Core) GetAuditLogs(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	result, err := c.repo.GetAllAuditLogs(ctx, user, query)
 	if err != nil {
 		return response.ServerError(err)
 	}
-	return response.Success(constants.AuditLogsSuccessfullyFetched, result)
+	return response.Success(constant.AuditLogsSuccessfullyFetched, result)
 }
 
 // logUserInvited logs all user invited actions
@@ -49,15 +52,105 @@ func (c *Core) logUserInvited(ctx context.Context, newAdmin *models.User, actor 
 
 // logUserInvitationAccepted logs all user invitation accepted actions
 func (c *Core) logUserInvitationAccepted(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
-	return c.createLog(ctx, constants.AuditActionAdminInvitationAccepted, "admin", actor, actor, objectId, source)
+	return c.createLog(ctx, constant.AuditActionAdminInvitationAccepted, "user", actor, actor, objectId, source)
 }
 
 // logUserLoginRequested logs all user login request actions
 func (c *Core) logUserLoginRequested(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
-	return c.createLog(ctx, constants.AuditActionAdminLoginRequested, "admin", actor, actor, objectId, source)
+	return c.createLog(ctx, constant.AuditActionAdminLoginRequested, "user", actor, actor, objectId, source)
 }
 
 // logUserLoggedIn logs all user login actions
 func (c *Core) logUserLoggedIn(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
-	return c.createLog(ctx, constants.AuditActionAdminLoggedIn, "admin", actor, actor, objectId, source)
+	return c.createLog(ctx, constant.AuditActionAdminLoggedIn, "user", actor, actor, objectId, source)
+}
+
+// logCompanyInformationReSubmitted logs all company information re-submitted actions
+func (c *Core) logCompanyInformationSubmitted(ctx context.Context, actor *models.User, data *dtos.CompanyInformationDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionCompanyInfoReSubmitted, "business", data, actor, objectId, source)
+}
+
+// logCompanyInformationReSubmitted logs all company information re-submitted actions
+func (c *Core) logCompanyInformationReSubmitted(ctx context.Context, actor *models.User, data *dtos.ReSubmitCompanyInformationDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionCompanyInfoReSubmitted, "business", data, actor, objectId, source)
+}
+
+// logCompanyTransactionProfileSubmitted logs all company transaction profile submitted actions
+func (c *Core) logCompanyTransactionProfileSubmitted(ctx context.Context, actor *models.User, data *dtos.TransactionProfileDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionTxnProfileReSubmitted, "business", data, actor, objectId, source)
+}
+
+// logCompanyInformationReSubmitted logs all company information re-submitted actions
+func (c *Core) logTransactionProfileReSubmitted(ctx context.Context, actor *models.User, data *dtos.ResubmitTransactionProfileDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionCompanyInfoReSubmitted, "business", data, actor, objectId, source)
+}
+
+// logEntityAddressSubmitted logs all entity address submitted actions
+func (c *Core) logEntityAddressSubmitted(ctx context.Context, actor *models.User, data *dtos.EntityAddressDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionEntityAddressSubmitted, "business", data, actor, objectId, source)
+}
+
+// logEntityAddressReSubmitted logs all entity address re-submitted actions
+func (c *Core) logEntityAddressReSubmitted(ctx context.Context, actor *models.User, data *dtos.ResubmitEntityAddressDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionEntityAddressReSubmitted, "business", data, actor, objectId, source)
+}
+
+// logContactPersonSubmitted logs all contact person submitted actions
+func (c *Core) logContactPersonSubmitted(ctx context.Context, actor *models.User, data *dtos.ContactPersonInformationDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionEntityAddressSubmitted, "business", data, actor, objectId, source)
+}
+
+// logContactPersonReSubmitted logs all contact person re-submitted actions
+func (c *Core) logContactPersonReSubmitted(ctx context.Context, actor *models.User, data *dtos.ResubmitContactPersonInformationDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionEntityAddressReSubmitted, "business", data, actor, objectId, source)
+}
+
+// logDirectorSubmitted logs all director submitted actions
+func (c *Core) logDirectorSubmitted(ctx context.Context, actor *models.User, data *dtos.AddDirectorDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionDirectorSubmitted, "director", data, actor, objectId, source)
+}
+
+// logDirectorReSubmitted logs all director re-submitted actions
+func (c *Core) logDirectorReSubmitted(ctx context.Context, actor *models.User, data *dtos.ReSubmitDirectorDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionDirectorReSubmitted, "director", data, actor, objectId, source)
+}
+
+// logDirectorDeleted logs all director deleted actions
+func (c *Core) logDirectorDeleted(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionDirectorDeleted, "director", nil, actor, objectId, source)
+}
+
+// logEntityWithSharesDeleted logs all entity with shares deleted actions
+func (c *Core) logEntityWithSharesDeleted(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionEntityWithSharesDeleted, "entity-with-shares", nil, actor, objectId, source)
+}
+
+// logDirectorSubmitted logs all entity with share submitted actions
+func (c *Core) logEntityWithSharesSubmitted(ctx context.Context, actor *models.User, data *models.CreateEntityWithSharesDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionEntityWithShareSubmitted, "entity-with-shares", data, actor, objectId, source)
+}
+
+// logDirectorReSubmitted logs all entity with share re submitted actions
+func (c *Core) logEntityWithSharesReSubmitted(ctx context.Context, actor *models.User, data *models.ReSubmitEntityWithSharesDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionEntityWithShareReSubmitted, "entity-with-shares", data, actor, objectId, source)
+}
+
+// logSendBiometricsVerification logs all send biometrics verification actions
+func (c *Core) logSendBiometricsVerification(ctx context.Context, actor *models.User, data *dtos.SendBiometricVerificationDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionSendBiometricsVerification, "biometrics-user", data, actor, objectId, source)
+}
+
+// logSendBiometricsVerification logs all send biometrics verification actions
+func (c *Core) logReSendBiometricsVerification(ctx context.Context, actor *models.User, data *dtos.ResendBiometricVerificationDto, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionSendBiometricsVerification, "biometrics-user", data, actor, objectId, source)
+}
+
+// logDocumentUploaded logs all document uploaded actions
+func (c *Core) logDocumentUploaded(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionDocumentUploaded, "document", nil, actor, objectId, source)
+}
+
+// logDocumentReUploaded logs all document re-uploaded actions
+func (c *Core) logDocumentReUploaded(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionReDocumentUploaded, "document", nil, actor, objectId, source)
 }

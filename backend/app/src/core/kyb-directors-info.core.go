@@ -1,0 +1,829 @@
+package core
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"time"
+
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/google/uuid"
+
+	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
+	"backend.app/src/services/upload"
+)
+
+// SubmitDirectorInfo method used to submit director's information
+func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto, user *models.User, source *models.AuditSource) *response.Response {
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if business.KYB.DirectorsInformation.SignedOff {
+		return response.BadRequest(message.ErrDirectorsInfoAlreadySignedOff)
+	}
+
+	// ensure shares is less than or equal to 100 %
+	numOfShares, err := c.repo.TotalDirector(ctx, business.Id, "shares_held")
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if numOfShares+data.Shares > float64(100) {
+		return response.BadRequest(message.ErrTotalSharesCannotBeMoreThan100)
+	}
+	existingDirectors, err := c.repo.GetMultipleDirectors(ctx, helpers.Map{"business_id": business.Id})
+	if err != nil && err != message.ErrDirectorNotFound {
+		return response.ServerError(err)
+	}
+
+	// ensure unique values
+	for _, director := range existingDirectors {
+		if director.Email == data.Email {
+			return response.BadRequest(message.ErrDirectorWithEmailExistsForBusiness)
+		}
+		if director.PhoneNumber == data.PhoneNumber {
+			return response.BadRequest(message.ErrDirectorWithPhoneExistsForBusiness)
+		}
+		if director.ValidIdNumber == data.ValidIdNumber {
+			return response.BadRequest(message.ErrDirectorWithValidIdExistsForBusiness)
+		}
+		if data.Bvn != nil && director.Bvn != nil && *data.Bvn == *director.Bvn {
+			return response.BadRequest(message.ErrDirectorWithBvnExistsForBusiness)
+		}
+	}
+
+	attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
+	// upload valid id file
+	validGovtIdUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(data.FullName), string(constants.DocumentKindValidGovernmentId), uuid.New().String())
+	validGovtId, err := c.uploadDocument(int64(constants.MaxFileSize), validGovtIdUrl, data.ValidIdCardFile, attachmentKinds)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// upload proof of address
+	proofOfAddUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(data.FullName), string(constants.DocumentKindProofOfAddress), uuid.New().String())
+	proofOfAddress, err := c.uploadDocument(int64(constants.MaxFileSize), proofOfAddUrl, data.ProofOfAddressFile, attachmentKinds)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	dob := helpers.StringToDate(data.DateOfBirth, constants.TimeLayout1)
+	newDirector := models.Director{
+		BusinessId:         business.Id,
+		Title:              data.Title,
+		FullName:           data.FullName,
+		PhoneNumber:        data.PhoneNumber,
+		Gender:             string(data.Gender),
+		Email:              data.Email,
+		DateOfBirth:        dob,
+		ValidIdType:        data.ValidIdType.ToString(),
+		ValidIdNumber:      data.ValidIdNumber,
+		CountryOfResidence: data.CountryOfResidence,
+		Citizenship:        data.Citizenship,
+		SharesHeld:         data.Shares,
+		Bvn:                data.Bvn,
+		Status:             constants.DirectorStatusInReview.String(),
+		Address:            data.Address,
+		State:              data.State,
+		City:               data.City,
+		PostalCode:         data.PostalCode,
+		ValidIdCardUrl:     validGovtId.Url,
+		ProofOfAddressUrl:  proofOfAddress.Url,
+		Pep:                data.Pep,
+		IsUbo:              data.IsUbo,
+		DirectorDecisionHistory: models.DecisionHistory{
+			Status: string(constants.KYBDecisionSubmitted),
+			History: []models.DecisionData{
+				{
+					Decision:    string(constants.KYBDecisionSubmitted),
+					SubmittedAt: time.Now().UTC(),
+					SubmittedBy: fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+				},
+			},
+		},
+	}
+
+	// create director
+	director, err := c.repo.CreateDirector(ctx, &newDirector)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	var update models.Business
+	kybData := business.KYB
+	directorInfo := kybData.DirectorsInformation
+	if directorInfo.DirectorsInformation == nil {
+		directorInfo.DirectorsInformation = &models.KYBDecisionData{}
+	}
+
+	kybData.DirectorsInformation = directorInfo
+
+	directorInformation := directorInfo.DirectorsInformation
+	directorInformation.Status = string(constants.KYBDecisionSubmitted)
+	decision := models.DecisionData{
+		Decision:    string(constants.KYBDecisionSubmitted),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("%s submitted by %s %s", data.FullName, user.FirstName, user.LastName),
+	}
+
+	directorInformation.History = append(directorInformation.History, decision)
+	kybData.DirectorsInformation.DirectorsInformation = directorInformation
+	update.KYB = kybData
+
+	if business.Status != constants.BusinessStatusUndergoingKYB.ToString() {
+		update.Status = constants.BusinessStatusUndergoingKYB.ToString()
+	}
+
+	// update business KYB
+	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &update); err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	if err = c.logDirectorSubmitted(ctx, user, data, business.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING DIRECTOR INFO SUBMITTED ACTION TO AUDIT LOG: %v", err)
+	}
+	return response.Success(constants.DirectorInformationSuccessfullySubmitted, director)
+}
+
+// ResubmitDirectorInfo resubmit a director's info
+func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, data *dtos.ReSubmitDirectorDto, user *models.User, source *models.AuditSource) *response.Response {
+	// get business
+	director, err := c.repo.GetDirector(ctx, helpers.Map{"id": directorId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if director.Status == constants.DirectorStatusApproved.String() {
+		return response.BadRequest(message.ErrDirectorAlreadyApproved)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": director.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if business.KYB.DirectorsInformation.SignedOff {
+		return response.BadRequest(message.ErrDirectorsInfoAlreadySignedOff)
+	}
+
+	// ensure unique values
+	existingDirectors, err := c.repo.GetMultipleDirectors(ctx, helpers.Map{"business_id": business.Id})
+	if err != nil && err != message.ErrDirectorNotFound {
+		return response.ServerError(err)
+	}
+
+	for _, director := range existingDirectors {
+		if data.Email != nil && director.Email == *data.Email {
+			return response.BadRequest(message.ErrDirectorWithEmailExistsForBusiness)
+		}
+		if data.PhoneNumber != nil && director.PhoneNumber == *data.PhoneNumber {
+			return response.BadRequest(message.ErrDirectorWithPhoneExistsForBusiness)
+		}
+		if data.ValidIdNumber != nil && director.ValidIdNumber == *data.ValidIdNumber {
+			return response.BadRequest(message.ErrDirectorWithValidIdExistsForBusiness)
+		}
+		if data.Bvn != nil && director.Bvn != nil && *data.Bvn == *director.Bvn {
+			return response.BadRequest(message.ErrDirectorWithBvnExistsForBusiness)
+		}
+	}
+
+	var directorUpdate models.Director
+
+	if data.Title != nil {
+		directorUpdate.Title = *data.Title
+	}
+	fullName := director.FullName
+	if data.FullName != nil {
+		fullName = *data.FullName
+		directorUpdate.FullName = fullName
+	}
+
+	if data.IsUbo != nil {
+		directorUpdate.IsUbo = *data.IsUbo
+	}
+
+	if data.PhoneNumber != nil {
+		directorUpdate.PhoneNumber = *data.PhoneNumber
+	}
+
+	if data.Gender != nil {
+		directorUpdate.Gender = data.Gender.String()
+	}
+
+	if data.DateOfBirth != nil {
+		dob := helpers.StringToDate(*data.DateOfBirth, constants.TimeLayout1)
+		directorUpdate.DateOfBirth = dob
+	}
+
+	if data.ValidIdType != nil {
+		directorUpdate.ValidIdType = data.ValidIdType.ToString()
+	}
+
+	if data.Email != nil {
+		directorUpdate.Email = *data.Email
+	}
+
+	if data.City != nil {
+		directorUpdate.City = *data.City
+	}
+
+	if data.ValidIdNumber != nil {
+		directorUpdate.ValidIdNumber = *data.ValidIdNumber
+	}
+
+	if data.CountryOfResidence != nil {
+		directorUpdate.CountryOfResidence = *data.CountryOfResidence
+	}
+
+	if data.Citizenship != nil {
+		directorUpdate.Citizenship = *data.Citizenship
+	}
+
+	if data.State != nil {
+		directorUpdate.State = *data.State
+	}
+
+	if data.Address != nil {
+		directorUpdate.Address = *data.Address
+	}
+
+	if data.SharesHeld != nil {
+		// ensure shares is less than or equal to 100 %
+		numOfShares, err := c.repo.TotalDirector(ctx, business.Id, "shares_held")
+		if err != nil {
+			return response.ServerError(err)
+		}
+
+		if (numOfShares-director.SharesHeld)+*data.SharesHeld > float64(100) {
+			return response.BadRequest(message.ErrTotalSharesCannotBeMoreThan100)
+		}
+
+		directorUpdate.SharesHeld = *data.SharesHeld
+	}
+
+	if data.Bvn != nil {
+		directorUpdate.Bvn = data.Bvn
+	}
+
+	if data.PostalCode != nil {
+		directorUpdate.PostalCode = *data.PostalCode
+	}
+
+	attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
+	if data.ValidIdCardFile != nil {
+		// upload valid id file
+		validGovtIdUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(fullName), string(constants.DocumentKindValidGovernmentId), uuid.New().String())
+		validGovtId, err := c.uploadDocument(int64(constants.MaxFileSize), validGovtIdUrl, data.ValidIdCardFile, attachmentKinds)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		directorUpdate.ValidIdCardUrl = validGovtId.Url
+	}
+
+	if data.ProofOfAddressFile != nil {
+		// upload proof of address
+		proofOfAddUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(fullName), string(constants.DocumentKindProofOfAddress), uuid.New().String())
+		proofOfAddress, err := c.uploadDocument(int64(constants.MaxFileSize), proofOfAddUrl, data.ProofOfAddressFile, attachmentKinds)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		directorUpdate.ProofOfAddressUrl = proofOfAddress.Url
+	}
+
+	if data.Pep != nil {
+		directorUpdate.Pep = *data.Pep
+	}
+
+	directorHistory := director.DirectorDecisionHistory
+	directorHistory.Status = string(constants.KYBDecisionReSubmitted)
+	decision := models.DecisionData{
+		Decision:    string(constants.KYBDecisionReSubmitted),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+	}
+	directorHistory.History = append(directorHistory.History, decision)
+	directorUpdate.DirectorDecisionHistory = directorHistory
+
+	// update director data
+	if err = c.repo.UpdateDirectorByID(ctx, directorId, &directorUpdate); err != nil {
+		return response.ServerError(err)
+	}
+
+	// update business
+	var businessUpdate models.Business
+	kybData := business.KYB
+	directorInfo := kybData.DirectorsInformation
+
+	kybData.DirectorsInformation = directorInfo
+	directorInformation := directorInfo.DirectorsInformation
+	directorInformation.Status = string(constants.KYBDecisionSubmitted)
+	decision = models.DecisionData{
+		Decision:    string(constants.KYBDecisionSubmitted),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("%s submitted by %s %s", fullName, user.FirstName, user.LastName),
+	}
+
+	directorInformation.History = append(directorInformation.History, decision)
+	kybData.DirectorsInformation.DirectorsInformation = directorInformation
+	businessUpdate.KYB = kybData
+
+	// update business KYB
+	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &businessUpdate); err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	if err = c.logDirectorReSubmitted(ctx, user, data, business.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING DIRECTOR INFO RE-SUBMITTED ACTION TO AUDIT LOG: %v", err)
+	}
+	return response.Success(constants.DirectorInformationSuccessfullySubmitted, director)
+}
+
+// DeleteDirectorInfo deletes an existing director for a business
+func (c *Core) DeleteDirectorInfo(ctx context.Context, directorId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response {
+	if err := c.repo.DeleteDirector(ctx, &models.Director{Id: directorId, BusinessId: user.BusinessId}); err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	if err := c.logDirectorDeleted(ctx, user, directorId, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING DIRECTOR INFO DELETED ACTION TO AUDIT LOG: %v", err)
+	}
+	return response.Success(constant.Success, nil)
+}
+
+// GetAllDirectors get all directors
+func (c *Core) GetAllDirectors(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	result, err := c.repo.GetAllDirectors(ctx, user.BusinessId, query)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constants.DirectorsFetchedSuccessfully, result)
+}
+
+// GetSingleDirector get single director
+func (c *Core) GetSingleDirector(ctx context.Context, user *models.User, directorId uuid.UUID) *response.Response {
+	result, err := c.repo.GetDirector(ctx, helpers.Map{"id": directorId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constants.DirectorFetchedSuccessfully, result)
+}
+
+// SubmitEntityWithShares submit entity
+func (c *Core) SubmitEntityWithShares(ctx context.Context, data *models.CreateEntityWithSharesDto, user *models.User, source *models.AuditSource) *response.Response {
+	// ensure shares held is grater than 25%
+	if data.SharesHeld < float64(25) {
+		return response.BadRequest(message.ErrEntityShareMustBeGreaterThan25)
+	}
+
+	// ensure total shares held by directors and other entities is within 100%
+	allDirectorsShares, err := c.repo.TotalDirector(ctx, user.BusinessId, "shares_held")
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// ensure total shares held by directors and other entities is within 100%
+	allEntitiesShares, err := c.repo.TotalEntityWithShares(ctx, "shares_held", user.BusinessId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	held := allDirectorsShares + allEntitiesShares + data.SharesHeld
+	c.log.Debug("%v - %v - %v", allDirectorsShares, allEntitiesShares, held)
+	if held > float64(100) {
+		return response.BadRequest(message.ErrTotalSharesCannotBeMoreThan100)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if business.KYB.DirectorsInformation.SignedOff {
+		return response.BadRequest(message.ErrDirectorsInfoAlreadySignedOff)
+	}
+
+	attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
+	// upload inc file certificate
+	incCertificateUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(data.Name), string(constants.DocumentKindIncorporationFileCertificate), uuid.New().String())
+	incCertificate, err := c.uploadDocument(int64(constants.MaxFileSize), incCertificateUrl, data.IncorporationCertificate, attachmentKinds)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// upload proof of address
+	shareHoldingUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(data.Name), string(constants.DocumentKindShareHoldingDetails), uuid.New().String())
+	shareHolding, err := c.uploadDocument(int64(constants.MaxFileSize), shareHoldingUrl, data.ShareholdingDetails, attachmentKinds)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	newEntity := &models.EntityWithShares{
+		Name:                        data.Name,
+		BusinessId:                  user.BusinessId,
+		IncorporationNumber:         data.IncorporationNumber,
+		SharesHeld:                  data.SharesHeld,
+		CountryOfIncorporation:      data.CountryOfIncorporation,
+		CountryOfOperation:          data.CountryOfOperation,
+		Status:                      constants.DirectorStatusInReview.String(),
+		Address:                     data.Address,
+		State:                       data.State,
+		PostalCode:                  data.PostalCode,
+		IncorporationCertificateUrl: incCertificate.Url,
+		ShareholdingDetailsUrl:      shareHolding.Url,
+		Pep:                         data.Pep,
+		EntityDecisionHistory: models.DecisionHistory{
+			Status: string(constants.KYBDecisionSubmitted),
+			History: []models.DecisionData{
+				{
+					Decision:    string(constants.KYBDecisionSubmitted),
+					SubmittedAt: time.Now().UTC(),
+					SubmittedBy: fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+				},
+			},
+		},
+	}
+
+	// create entity
+	entity, err := c.repo.CreateEntityWithShares(ctx, newEntity)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// update business
+	var update models.Business
+	kybData := business.KYB
+	entityWithShares := kybData.DirectorsInformation.EntitiesWithShares
+	if entityWithShares == nil {
+		entityWithShares = &models.KYBDecisionData{}
+	}
+	entityWithShares.Status = string(constants.KYBDecisionSubmitted)
+	decision := models.DecisionData{
+		Decision:    string(constants.KYBDecisionSubmitted),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("%s submitted by %s %s", data.Name, user.FirstName, user.LastName),
+	}
+	entityWithShares.History = append(entityWithShares.History, decision)
+	kybData.DirectorsInformation.EntitiesWithShares = entityWithShares
+	update.KYB = kybData
+
+	// update business KYB
+	if err = c.repo.UpdateBusinessByID(ctx, user.BusinessId, &update); err != nil {
+		return response.ServerError(err)
+	}
+	// add to audit log
+	if err = c.logEntityWithSharesSubmitted(ctx, user, data, business.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING ENTITY WITH SHARES INFO SUBMITTED ACTION TO AUDIT LOG: %v", err)
+	}
+	return response.Success(constants.EntityWithSharesSuccessfullySubmitted, entity)
+}
+
+// ResubmitEntityWithShares resubmit a director's info
+func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID, data *models.ReSubmitEntityWithSharesDto, user *models.User, source *models.AuditSource) *response.Response {
+	// get entity
+	entity, err := c.repo.GetEntityWithShares(ctx, helpers.Map{"id": entityId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if entity.Status == constants.DirectorStatusApproved.String() {
+		return response.BadRequest(message.ErrEntityAlreadyApproved)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": entity.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if business.KYB.DirectorsInformation.SignedOff {
+		return response.BadRequest(message.ErrDirectorsInfoAlreadySignedOff)
+	}
+
+	var entityUpdate models.EntityWithShares
+
+	fullName := entity.Name
+	if data.Name != nil {
+		fullName = *data.Name
+		entityUpdate.Name = fullName
+
+	}
+
+	if data.IncorporationNumber != nil {
+		entityUpdate.IncorporationNumber = *data.IncorporationNumber
+	}
+
+	if data.SharesHeld != nil {
+		if *data.SharesHeld < float64(25) {
+			return response.BadRequest(message.ErrEntityShareMustBeGreaterThan25)
+		}
+
+		// ensure shares is less than or equal to 100 %
+		directorShares, err := c.repo.TotalDirector(ctx, business.Id, "shares_held")
+		if err != nil {
+			return response.ServerError(err)
+		}
+
+		allEntitiesShares, err := c.repo.TotalEntityWithShares(ctx, "shares_held", business.Id)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		totalHeld := (directorShares + allEntitiesShares) - entity.SharesHeld
+		if totalHeld+*data.SharesHeld > float64(100) {
+			return response.BadRequest(message.ErrTotalSharesCannotBeMoreThan100)
+		}
+
+		entityUpdate.SharesHeld = *data.SharesHeld
+	}
+
+	if data.CountryOfIncorporation != nil {
+		entityUpdate.CountryOfIncorporation = *data.CountryOfIncorporation
+	}
+
+	if data.State != nil {
+		entityUpdate.State = *data.State
+	}
+	if data.CountryOfOperation != nil {
+		entityUpdate.CountryOfOperation = *data.CountryOfOperation
+	}
+	if data.Address != nil {
+		entityUpdate.Address = *data.Address
+	}
+
+	if data.PostalCode != nil {
+		entityUpdate.PostalCode = *data.PostalCode
+	}
+
+	attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
+	if data.IncorporationCertificate != nil {
+		// upload valid id file
+		incCertificateUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(fullName), string(constants.DocumentKindIncorporationFileCertificate), uuid.New().String())
+		incCertificate, err := c.uploadDocument(int64(constants.MaxFileSize), incCertificateUrl, data.IncorporationCertificate, attachmentKinds)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		entityUpdate.IncorporationCertificateUrl = incCertificate.Url
+	}
+
+	if data.ShareholdingDetails != nil {
+		// upload proof of address
+		shareHoldingUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(fullName), string(constants.DocumentKindShareHoldingDetails), uuid.New().String())
+		shareHolding, err := c.uploadDocument(int64(constants.MaxFileSize), shareHoldingUrl, data.ShareholdingDetails, attachmentKinds)
+		if err != nil {
+			return response.ServerError(err)
+		}
+
+		entityUpdate.ShareholdingDetailsUrl = shareHolding.Url
+	}
+
+	if data.Pep != nil {
+		entityUpdate.Pep = *data.Pep
+	}
+
+	entityHistory := entity.EntityDecisionHistory
+	entityHistory.Status = string(constants.KYBDecisionReSubmitted)
+	decision := models.DecisionData{
+		Decision:    string(constants.KYBDecisionReSubmitted),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+	}
+	entityHistory.History = append(entityHistory.History, decision)
+	entityUpdate.EntityDecisionHistory = entityHistory
+
+	// update director data
+	if err = c.repo.UpdateEntityWithSharesByID(ctx, entity.Id, &entityUpdate); err != nil {
+		return response.ServerError(err)
+	}
+
+	// update business
+	var businessUpdate models.Business
+	kybData := business.KYB
+	directorInfo := kybData.DirectorsInformation
+
+	kybData.DirectorsInformation = directorInfo
+	entityInfo := directorInfo.EntitiesWithShares
+	entityInfo.Status = string(constants.KYBDecisionSubmitted)
+	decision = models.DecisionData{
+		Decision:    string(constants.KYBDecisionSubmitted),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("%s submitted by %s %s", fullName, user.FirstName, user.LastName),
+	}
+
+	entityInfo.History = append(entityInfo.History, decision)
+	kybData.DirectorsInformation.EntitiesWithShares = entityInfo
+	businessUpdate.KYB = kybData
+
+	// update business KYB
+	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &businessUpdate); err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	if err = c.logEntityWithSharesReSubmitted(ctx, user, data, business.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING ENTITY INFO RE-SUBMITTED ACTION TO AUDIT LOG: %v", err)
+	}
+	return response.Success(constants.EntityWithSharesSuccessfullySubmitted, entity)
+}
+
+// DeleteEntityWithShares deletes an existing entity with shares for a business
+func (c *Core) DeleteEntityWithShares(ctx context.Context, entityId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response {
+	if err := c.repo.DeleteEntityWithShares(ctx, &models.EntityWithShares{Id: entityId, BusinessId: user.BusinessId}); err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	if err := c.logEntityWithSharesDeleted(ctx, user, entityId, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING ENTITY WITH SHARES INFO DELETED ACTION TO AUDIT LOG: %v", err)
+	}
+	return response.Success(constant.Success, nil)
+}
+
+// GetAllEntities get all entities with more than 25% shares of a business
+func (c *Core) GetAllEntities(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	result, err := c.repo.GetAllEntities(ctx, user.BusinessId, query)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	return response.Success(constants.EntitiesFetchedSuccessfully, result)
+}
+
+// GetSingleEntity get single entity with more than 25% shares
+func (c *Core) GetSingleEntity(ctx context.Context, entityId uuid.UUID, user *models.User) *response.Response {
+	result, err := c.repo.GetEntityWithShares(ctx, helpers.Map{"id": entityId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constants.EntityFetchedSuccessfully, result)
+}
+
+// SendBiometricVerification send biometric verification email to a provided contact
+func (c *Core) SendBiometricVerification(ctx context.Context, user *models.User, data *dtos.SendBiometricVerificationDto, source *models.AuditSource) *response.Response {
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if business.KYB.DirectorsInformation.BiometricVerification != nil {
+		return response.BadRequest(message.BiometricsLinkAlreadySent)
+	}
+
+	// create biometrics user
+	biometricsUser := &models.BiometricsUser{
+		BusinessId: business.Id,
+		Email:      data.Email,
+		Name:       data.Name,
+		City:       data.City,
+		Status:     constant.BiometricsUserStatusLinkSent.ToString(),
+	}
+
+	newBiometricUser, err := c.repo.CreateBiometricUser(ctx, biometricsUser)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// send verification link
+	if err = c.sendBiometricsVerificationUrlNotification(ctx, business.Id, newBiometricUser.Email, newBiometricUser.Name, user); err != nil {
+		return response.ServerError(err)
+	}
+
+	// approve company info
+	var update models.Business
+	kybData := business.KYB
+	biometricUserData := kybData.DirectorsInformation.BiometricVerification
+
+	if biometricUserData == nil {
+		biometricUserData = &models.KYBDecisionData{}
+	}
+	biometricUserData.Status = string(constant.KYBDecisionLinkSent)
+	decision := models.DecisionData{
+		Decision:    string(constant.KYBDecisionLinkSent),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+	}
+	biometricUserData.History = append(biometricUserData.History, decision)
+	kybData.DirectorsInformation.BiometricVerification = biometricUserData
+	update.KYB = kybData
+
+	// update business
+	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &update); err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	c.logSendBiometricsVerification(ctx, user, data, biometricsUser.Id, source)
+	return response.Success(constant.BiometricsVerificationLinkSentSuccessfully, nil)
+}
+
+// ReSendBiometricVerification send biometric verification email to a provided contact
+func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.User, data *dtos.ResendBiometricVerificationDto, source *models.AuditSource) *response.Response {
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if business.KYB.DirectorsInformation.BiometricVerification.Status == constant.KYBDecisionApproved.ToString() {
+		return response.BadRequest(message.BiometricsInfoAlreadyApproved)
+	}
+	if business.KYB.DirectorsInformation.BiometricVerification == nil {
+		return response.BadRequest(message.BiometricsLinkHadNeverBeenSent)
+	}
+	biometricUser, err := c.repo.GetBiometricUser(ctx, helpers.Map{"business_id": business.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	email := biometricUser.Email
+	name := biometricUser.Name
+	var updateBiometricUser models.BiometricsUser
+
+	if data.Email != nil {
+		email = *data.Email
+		updateBiometricUser.Email = *data.Email
+	}
+
+	if data.Name != nil {
+		name = *data.Name
+		updateBiometricUser.Name = *data.Name
+	}
+
+	if data.City != nil {
+		updateBiometricUser.City = *data.City
+	}
+
+	if err := c.repo.UpdateBiometricUserById(ctx, biometricUser.Id, &updateBiometricUser); err != nil {
+		return response.ServerError(err)
+	}
+
+	// send verification link
+	if err = c.sendBiometricsVerificationUrlNotification(ctx, biometricUser.Id, email, name, user); err != nil {
+		return response.ServerError(err)
+	}
+
+	// approve company info
+	var update models.Business
+	kybData := business.KYB
+	biometricUserData := kybData.DirectorsInformation.BiometricVerification
+	biometricUserData.Status = string(constant.KYBDecisionLinkSent)
+	decision := models.DecisionData{
+		Decision:    string(constant.KYBDecisionLinkSent),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+	}
+	biometricUserData.History = append(biometricUserData.History, decision)
+	kybData.DirectorsInformation.BiometricVerification = biometricUserData
+	update.KYB = kybData
+
+	// update business
+	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &update); err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	c.logReSendBiometricsVerification(ctx, user, data, biometricUser.Id, source)
+	return response.Success(constant.BiometricsVerificationLinkSentSuccessfully, nil)
+
+}
+
+// sendBiometricsVerificationUrlNotification sends the biometrics verification url
+func (c *Core) sendBiometricsVerificationUrlNotification(ctx context.Context, userId uuid.UUID, email, name string, user *models.User) error {
+	metaData := helpers.Map{
+		"object_ref": "biometric-user",
+		"object_id":  userId,
+	}
+	jsonString, _ := json.Marshal(metaData)
+	content := map[string]any{
+		"url":     fmt.Sprintf("%s&metadata=%s", c.Config.MetamapBiometricsLink, jsonString),
+		"name":    name,
+		"email":   email,
+		"sentBy":  fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+		"subject": "Biometrics Verification ",
+	}
+	emailUser := &models.NotificationUser{
+		Email: email,
+	}
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateBiometricsVerificationSent, content)
+}
+
+// GetBioMetricVerification get the biometrics verification for a business
+func (c *Core) GetBioMetricVerification(ctx context.Context, user *models.User) *response.Response {
+	biometricsVerification, err := c.repo.GetBiometricUser(ctx, helpers.Map{"business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constant.Success, biometricsVerification)
+}

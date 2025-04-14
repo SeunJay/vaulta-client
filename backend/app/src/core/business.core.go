@@ -51,7 +51,7 @@ func (c *Core) processCompanyInfoVerificationVerified(ctx context.Context, event
 }
 
 func (c *Core) sendCompanyInfoVerificationNotification(ctx context.Context, status string, business *models.Business) error {
-	content := map[string]interface{}{
+	content := helpers.Map{
 		"status":  status,
 		"name":    business.CompanyName,
 		"email":   business.Email,

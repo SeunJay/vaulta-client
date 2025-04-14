@@ -200,34 +200,65 @@ func (h *Handler) ChangePassword(c *gin.Context) {
 }
 
 // @Tags Auth
-// @Summary Invites User to the System
+// @Summary Invites a User for a business
 // @Schemes
-// @Description Invites User to the System
+// @Description Invites User for a business
 // @Param   request   body     dtos.InviteUserDto   true  "user's email"
 // @Accept json
 // @Produce json
 // @Success 200 {object} response.Response{} "desc"
 // @Router /auth/invite-user [post]
 func (h *Handler) InviteUser(c *gin.Context) {
-	// var input dtos.InviteUserDto
-	// var result *response.Response
-	// // bind input
-	// if err := c.BindJSON(&input); err != nil {
-	// 	result = response.BadRequest(err, constants.HttpStatusInvalidInput)
-	// 	c.JSON(result.Code, result)
-	// 	return
-	// }
-	// input.Email = strings.ToLower(input.Email)
-	// inputErrors := helpers.ValidateInput(input)
-	// if inputErrors != nil {
-	// 	result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
-	// 	c.JSON(result.Code, result)
-	// 	return
-	// }
-	// user := c.MustGet("authUser").(*models.User)
-	// // send to core
-	// result = h.core.InviteUser(c, user, &input, getSource(c))
-	// c.JSON(result.Code, result)
+	var input dtos.InviteUserDto
+	var result *response.Response
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result = response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	input.Email = strings.ToLower(input.Email)
+	inputErrors := helpers.ValidateInput(input)
+	if inputErrors != nil {
+		result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	// send to core
+	result = h.core.InviteUser(c, user, &input, getSource(c))
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Invites Collaborator to the application for a business
+// @Schemes
+// @Description Invite a Collaborator to the application for a business
+// @Param   request   body     dtos.EmailDto   true  "user's email"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /auth/invite-collaborator [post]
+func (h *Handler) InviteCollaborator(c *gin.Context) {
+	var input dtos.EmailDto
+	var result *response.Response
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result = response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	input.Email = strings.ToLower(input.Email)
+	inputErrors := helpers.ValidateInput(input)
+	if inputErrors != nil {
+		result = response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	// send to core
+	result = h.core.InviteCollaborator(c, user, &input, getSource(c))
+	c.JSON(result.Code, result)
 }
 
 // @Tags Auth
@@ -296,7 +327,7 @@ func (h *Handler) Login(c *gin.Context) {
 // @Success 200 {object} response.Response "desc"
 // @Router /auth/self [get]
 func (h *Handler) Me(c *gin.Context) {
-	admin := c.MustGet("authUser").(*models.User)
-	result := response.Success("successfully fetched user", admin)
+	user := c.MustGet("authUser").(*models.User)
+	result := response.Success("successfully fetched user", user)
 	c.JSON(result.Code, result)
 }

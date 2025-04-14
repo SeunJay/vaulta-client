@@ -63,3 +63,12 @@ func (g Gender) IsValid() bool {
 	}
 	return false
 }
+
+func (u UserRole) IsValid() bool {
+	switch u {
+	case UserRoleAdmin,
+		UserRoleCompliance:
+		return true
+	}
+	return false
+}
