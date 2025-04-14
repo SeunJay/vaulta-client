@@ -6,7 +6,7 @@ create table transactions
     business_id                uuid         not null,
     collection_account_id      uuid                  default null,
     system_rate_id             uuid         not null,
-    hash                       text         not null,
+    reference                       text         not null,
     channel                    varchar      not null,
     mode                       varchar      not null,
     transaction_type           varchar      not null,
