@@ -45,6 +45,9 @@ type ConfigType struct {
 	MetaMapBusinessVerificationFlowId string `validate:"required"`
 	MetaMapDirectorVerificationFlowId string `validate:"required"`
 	MetamapBiometricsLink             string `validate:"required"`
+	FireblocksBaseURL                 string `validate:"required"`
+	FireblocksPrivateKeyBase64        string `validate:"required"`
+	FireblocksApiKey                  string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -59,7 +62,6 @@ func GetConfig() *ConfigType {
 
 	ConfigVariables := ConfigType{
 		AppEnv:                            helpers.Getenv("APP_ENV", "local"),
-		LogLevel:                          helpers.Getenv("LOG_LEVEL", "debug"),
 		PGHost:                            os.Getenv("PG_HOST"),
 		PGPort:                            os.Getenv("PG_PORT"),
 		PGUser:                            os.Getenv("PG_USER"),
@@ -67,10 +69,13 @@ func GetConfig() *ConfigType {
 		PGBusinessDatabase:                os.Getenv("PG_BUSINESS_DATABASE"),
 		RedisUri:                          helpers.Getenv("REDIS_URI"),
 		RedisPort:                         helpers.Getenv("REDIS_PORT"),
+		LogLevel:                          helpers.Getenv("LOG_LEVEL", "debug"),
 		Address:                           helpers.Getenv("ADDRESS", "127.0.0.1"),
 		Port:                              helpers.Getenv("PORT", "7000"),
 		JwtSecret:                         os.Getenv("JWT_SECRET"),
 		JwtSecretExpiry:                   os.Getenv("JWT_SECRET_EXPIRY"),
+		WebAppDomain:                      os.Getenv("WEB_APP_DOMAIN"),
+		AppHost:                           helpers.Getenv("APP_HOST", "0.0.0.0"),
 		EnableSwagger:                     helpers.Getenv("ENABLE_SWAGGER", "true"),
 		AwsRegion:                         os.Getenv("AWS_REGION"),
 		AwsS3AccessKeyID:                  os.Getenv("AWS_S3_ACCESS_KEY_ID"),
@@ -78,17 +83,18 @@ func GetConfig() *ConfigType {
 		AwsS3Bucket:                       os.Getenv("AWS_S3_BUCKET"),
 		StorageEndpoint:                   os.Getenv("STORAGE_ENDPOINT"),
 		StorageBaseUrl:                    os.Getenv("STORAGE_BASE_URL"),
-		WebAppDomain:                      os.Getenv("WEB_APP_DOMAIN"),
 		SendGridApiKey:                    os.Getenv("SENDGRID_API_KEY"),
-		AppHost:                           helpers.Getenv("APP_HOST", "0.0.0.0"),
-		FireBaseAuthKey:                   os.Getenv("FIREBASE_AUTH_KEY"),
 		PostmarkToken:                     os.Getenv("POSTMARK_TOKEN"),
+		FireBaseAuthKey:                   os.Getenv("FIREBASE_AUTH_KEY"),
 		SlackAuthToken:                    os.Getenv("SLACK_AUTH_TOKEN"),
 		MetaMapWebhookSecret:              os.Getenv("META_MAP_WEBHOOK_SECRET"),
 		MetaMapBioVerificationFlowId:      os.Getenv("META_MAP_BIO_VERIFICATION_FLOW_ID"),
 		MetaMapBusinessVerificationFlowId: os.Getenv("META_MAP_BUSINESS_VERIFICATION_FLOW_ID"),
 		MetaMapDirectorVerificationFlowId: os.Getenv("META_MAP_DIRECTOR_VERIFICATION_FLOW_ID"),
 		MetamapBiometricsLink:             os.Getenv("METAMAP_BIOMETRICS_LINK"),
+		FireblocksBaseURL:                 os.Getenv("FIREBLOCKS_BASE_URL"),
+		FireblocksPrivateKeyBase64:        os.Getenv("FIREBLOCKS_PRIVATE_KEY_BASE64"),
+		FireblocksApiKey:                  os.Getenv("FIREBLOCKS_API_KEY"),
 	}
 
 	validate := validator.New()
