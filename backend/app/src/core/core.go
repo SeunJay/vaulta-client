@@ -17,6 +17,7 @@ import (
 	"backend.app/src/services/redisservice"
 	"backend.app/src/services/tokenservice"
 	"backend.app/src/services/upload"
+	"github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/go-co-op/gocron"
@@ -30,12 +31,13 @@ type Core struct {
 	redisService redisservice.Redis
 	middleware   *middleware.Middleware
 	// grpcService   grpcservice.Isv
-	uploadService upload.Uploader
-	emailService  map[string]email.EmailService
-	pushService   map[string]push.PushService
-	cron          *gocron.Scheduler
-	log           *logger.Logger
-	slack         *slack.Slack
+	uploadService     upload.Uploader
+	emailService      map[string]email.EmailService
+	pushService       map[string]push.PushService
+	fireblocksService *api.FireblocksService
+	cron              *gocron.Scheduler
+	log               *logger.Logger
+	slack             *slack.Slack
 }
 
 //go:generate mockgen -source core.go -destination ./mock/mock_core.go -package mock_core Operations
@@ -96,6 +98,13 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 	redis := redisservice.Redis{Client: db.RedisClient}
 	tokenService := tokenservice.NewTokenService(&redis, repos, config)
 
+	// initialize fireblocks
+	fireblocksService, err := api.NewFireblocks(config.FireblocksBaseURL, config.FireblocksPrivateKeyBase64, config.FireblocksApiKey)
+	if err != nil {
+		log.Fatal("failed to initialize fireblocks service: %v", err)
+		return nil
+	}
+
 	c := Core{
 		repo:          repos,
 		redisService:  redis,
@@ -107,10 +116,10 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 			"sendgrid": email.NewSendGrid(config),
 			"postmark": email.NewPostMark(config),
 		},
-
-		cron:  gocron.NewScheduler(time.UTC),
-		log:   log,
-		slack: slack.NewSlack(config, log),
+		fireblocksService: fireblocksService,
+		cron:              gocron.NewScheduler(time.UTC),
+		log:               log,
+		slack:             slack.NewSlack(config, log),
 	}
 	op := Operations(&c)
 
