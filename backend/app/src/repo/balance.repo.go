@@ -7,8 +7,9 @@ import (
 	"strings"
 
 	"backend.app/src/common/message"
-	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
+	"gorm.io/gorm/clause"
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
@@ -41,7 +42,7 @@ func (r *Repo) GetBalanceById(ctx context.Context, balanceId uuid.UUID) (*models
 	return &balance, nil
 }
 
-func (r *Repo) GetSingleBalance(ctx context.Context, filter map[string]interface{}) (*models.Balance, error) {
+func (r *Repo) GetSingleBalance(ctx context.Context, filter map[string]any) (*models.Balance, error) {
 	var balance models.Balance
 	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&balance)
 	if db.Error != nil {
@@ -54,7 +55,7 @@ func (r *Repo) GetSingleBalance(ctx context.Context, filter map[string]interface
 	return &balance, nil
 }
 
-func (r *Repo) GetBalanceHistory(ctx context.Context, filter map[string]interface{}, sort string, limit ...int) ([]*models.BalanceHistory, error) {
+func (r *Repo) GetBalanceHistory(ctx context.Context, filter map[string]any, sort string, limit ...int) ([]*models.BalanceHistory, error) {
 	var balanceHistory []*models.BalanceHistory
 	var field, order string
 
@@ -84,15 +85,12 @@ func (r *Repo) GetBalanceHistory(ctx context.Context, filter map[string]interfac
 }
 
 func (r *Repo) CreateBalanceWithHistory(ctx context.Context, balance models.Balance) (*models.Balance, error) {
-
 	balanceHistory := models.BalanceHistory{
 		Balance:   balance,
 		Operation: "insert",
 	}
-
 	// start session
 	tx := r.Repo.BusinessDb.Begin()
-
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
@@ -116,10 +114,9 @@ func (r *Repo) CreateBalanceWithHistory(ctx context.Context, balance models.Bala
 	return &balance, tx.Commit().Error
 }
 
-func (r *Repo) UpdateBalanceLedger(ctx context.Context, balance *models.Balance, balanceHistory *models.BalanceHistory) (*models.BalanceTxnResponse, error) {
+func (r *Repo) UpdateBalanceLedger(ctx context.Context, balanceId uuid.UUID, balanceFields helpers.Map) (*models.BalanceTxnResponse, error) {
 	// start session
 	tx := r.Repo.BusinessDb.Begin()
-
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
@@ -129,43 +126,31 @@ func (r *Repo) UpdateBalanceLedger(ctx context.Context, balance *models.Balance,
 	if err := tx.Error; err != nil {
 		return nil, err
 	}
-	// :TODO implement transaction locking instead
-	// lock wallet
-	//tx.Exec("LOCK TABLE wallets IN ACCESS EXCLUSIVE MODE")
 
 	// update wallet
 	balanceResponse := &models.BalanceTxnResponse{}
-
-	if err := tx.WithContext(ctx).Model(&models.Balance{}).Where("id = ?", balance.Id).UpdateColumns(balance).Error; err != nil {
+	var newBalance models.Balance
+	if err := tx.WithContext(ctx).Model(&newBalance).Clauses(clause.Returning{}).Where("id = ?", balanceId).UpdateColumns(balanceFields).Error; err != nil {
 		tx.Rollback()
 		return nil, err
 	}
+
+	newBalance.GetBalanceUpdate()
+	if err := tx.WithContext(ctx).Model(&newBalance).Clauses(clause.Returning{}).Where("id = ?", balanceId).UpdateColumns(newBalance).Error; err != nil {
+		tx.Rollback()
+		return nil, err
+	}
+
 	// insert wallet history
-	if err := tx.WithContext(ctx).Model(&models.BalanceHistory{}).Create(balanceHistory).Error; err != nil {
+	if err := tx.WithContext(ctx).Model(&models.BalanceHistory{}).Create(newBalance.GetBalanceHistory()).Error; err != nil {
 		tx.Rollback()
 		return nil, err
 	}
 
-	// if balance.Mode == models.TransactionMode.Debit {
-	// 	balanceResponse.DebitWalletHistoryId = balanceHistory.Id
+	// if balance.Mode == string(constants.TransactionModeCredit) {
+	// 	balanceResponse.CreditTransactionId = *balance.TransactionId
+	// 	//balanceResponse.CreditWalletHistoryId = balanceHistory.Id
 	// }
-
-	if balance.Mode == string(constants.TransactionModeCredit) {
-		balanceResponse.CreditTransactionId = *balance.TransactionId
-		//balanceResponse.CreditWalletHistoryId = balanceHistory.Id
-	}
-
-	// if balance.Mode == models.TransactionMode.PlaceLien {
-	// 	balanceResponse.PlaceLienHistoryId = balanceHistory.Id
-	// }
-
-	// if balance.Mode == models.TransactionMode.DebitLien {
-	// 	balanceResponse.DebitLienHistoryId = balanceHistory.Id
-	// }
-
-	// if balance.Mode == models.TransactionMode.ReverseLien {
-	// 	balanceResponse.ReverseLienHistoryId = balanceHistory.Id
-	//}
 
 	return balanceResponse, tx.Commit().Error
 }
