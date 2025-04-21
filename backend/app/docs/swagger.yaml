@@ -1,4 +1,114 @@
 definitions:
+  constant.DocumentKind:
+    enum:
+    - profile-picture
+    - means-of-id
+    - proof-of-address
+    - valid-government-id
+    - incorporation-file-certificate
+    - share-holding-details
+    - certificate-of-incorporation
+    - regulatory-license-of-operation
+    - certificate-copy-of-memorandum
+    - proof-of-business-address
+    - shareholding-holding-structure
+    - financial-statement
+    - source-of-funds
+    - wolfsberg-questionnaire
+    - attestation
+    - tax-identification-number
+    - anti-money-laundering
+    - shareholder-proof-of-address
+    - directors-register
+    type: string
+    x-enum-varnames:
+    - DocumentKindProfilePicture
+    - DocumentKindMeansOfId
+    - DocumentKindProofOfAddress
+    - DocumentKindValidGovernmentId
+    - DocumentKindIncorporationFileCertificate
+    - DocumentKindShareHoldingDetails
+    - DocumentKindCertificateOfInc
+    - DocumentKindRegulatoryLicenseOfOperation
+    - DocumentKindCertificateCopyOfMemorandum
+    - DocumentKindProofOfBusinessAddress
+    - DocumentKindShareholdingStructure
+    - DocumentKindFinancialStatement
+    - DocumentKindSourceOfFunds
+    - DocumentKindWolfsbergQuestionnaire
+    - DocumentKindAttestation
+    - DocumentKindTaxIdentificationNumber
+    - DocumentKindAntiMoneyLaundering
+    - DocumentKindShareHolderProofOfAddress
+    - DocumentKindDirectorsRegister
+  constant.NumOfTransactions:
+    enum:
+    - less than 10
+    - 11-25
+    - 26-50
+    - 51-75
+    - 76-100
+    type: string
+    x-enum-varnames:
+    - NumOfTransactionsLessThan10
+    - NumOfTransactions11To25
+    - NumOfTransactions26To50
+    - NumOfTransactions51To75
+    - NumOfTransactions76To100
+  constant.SourceOfFunds:
+    enum:
+    - personal
+    - business
+    type: string
+    x-enum-varnames:
+    - SourceOfFundsPersonal
+    - SourceOfFundsBusiness
+  constant.Turnover:
+    enum:
+    - 0 - $49k
+    - $50k - $99k
+    - $100k - $249k
+    - $250k - $499k
+    - $500k - $999k
+    - $1m - $10m
+    - more than $10m
+    type: string
+    x-enum-varnames:
+    - Turnover0To49
+    - Turnover50To99
+    - Turnover100To249
+    - Turnover250To499
+    - Turnover500To999
+    - Turnover1mTo10m
+    - TurnoverMoreThan10m
+  constant.UserRole:
+    enum:
+    - admin
+    - compliance
+    type: string
+    x-enum-varnames:
+    - UserRoleAdmin
+    - UserRoleCompliance
+  constants.BusinessRegistrationType:
+    enum:
+    - sole-proprietorship
+    - partnership
+    - limited-partnership
+    - limited-liability-partnership
+    - non-profit-organisation
+    - cooperative
+    - trust
+    - foundation
+    type: string
+    x-enum-varnames:
+    - BusinessRegistrationTypeSoleProprietorship
+    - BusinessRegistrationTypePartnership
+    - BusinessRegistrationTypeLimitedPartnership
+    - BusinessRegistrationTypeLimitedLiabilityPartnership
+    - BusinessRegistrationTypeNonProfitOrganisation
+    - BusinessRegistrationTypeCooperative
+    - BusinessRegistrationTypeTrust
+    - BusinessRegistrationTypeFoundation
   constants.BusinessType:
     enum:
     - fintech
@@ -53,6 +163,28 @@ definitions:
     - BusinessTypeHoldingCompany
     - BusinessTypeTrusts
     - BusinessTypeOthers
+  constants.Currency:
+    enum:
+    - NGN
+    - USD
+    - GBP
+    - EUR
+    - USDT
+    type: string
+    x-enum-varnames:
+    - CurrencyNGN
+    - CurrencyUSD
+    - CurrencyGBP
+    - CurrencyEUR
+    - CurrencyUSDT
+  constants.Gender:
+    enum:
+    - male
+    - female
+    type: string
+    x-enum-varnames:
+    - GenderMale
+    - GenderFemale
   constants.HttpStatus:
     enum:
     - bad-request
@@ -87,6 +219,26 @@ definitions:
     - HttpStatusUserAlreadyExist
     - HttpStatusInactiveUser
     - HttpStatusAccessDenied
+  constants.IdentityType:
+    enum:
+    - nin
+    - bvn
+    - intl-passport
+    - drivers-license
+    type: string
+    x-enum-varnames:
+    - IdentityTypeNIN
+    - IdentityTypeBVN
+    - IdentityTypeIntlPassport
+    - IdentityTypeDriversLicense
+  constants.SourceOfFunds:
+    enum:
+    - personal
+    - business
+    type: string
+    x-enum-varnames:
+    - SourceOfFundsPersonal
+    - SourceOfFundsBusiness
   dtos.AcceptInviteDto:
     properties:
       first_name:
@@ -104,6 +256,84 @@ definitions:
     - last_name
     - password
     type: object
+  dtos.AddDirectorDto:
+    properties:
+      address:
+        maxLength: 200
+        minLength: 3
+        type: string
+      bvn:
+        type: string
+      citizenship:
+        maxLength: 20
+        minLength: 2
+        type: string
+      city:
+        maxLength: 20
+        minLength: 2
+        type: string
+      country_of_residence:
+        maxLength: 50
+        minLength: 2
+        type: string
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      full_name:
+        maxLength: 50
+        minLength: 2
+        type: string
+      gender:
+        $ref: '#/definitions/constants.Gender'
+      is_ubo:
+        type: boolean
+      pep:
+        type: boolean
+      phone_number:
+        type: string
+      postal_code:
+        maxLength: 10
+        type: string
+      proof_of_address_file:
+        $ref: '#/definitions/multipart.FileHeader'
+      shares:
+        type: number
+      state:
+        maxLength: 50
+        minLength: 3
+        type: string
+      title:
+        maxLength: 10
+        minLength: 1
+        type: string
+      valid_id_file:
+        $ref: '#/definitions/multipart.FileHeader'
+      valid_id_number:
+        maxLength: 50
+        minLength: 2
+        type: string
+      valid_id_type:
+        $ref: '#/definitions/constants.IdentityType'
+    required:
+    - address
+    - citizenship
+    - city
+    - country_of_residence
+    - date_of_birth
+    - email
+    - full_name
+    - gender
+    - phone_number
+    - postal_code
+    - proof_of_address_file
+    - shares
+    - state
+    - title
+    - valid_id_file
+    - valid_id_number
+    - valid_id_type
+    type: object
   dtos.ChangePasswordDto:
     properties:
       new_password:
@@ -113,6 +343,75 @@ definitions:
     required:
     - new_password
     - old_password
+    type: object
+  dtos.CompanyInformationDto:
+    properties:
+      client_countries:
+        items:
+          type: string
+        type: array
+      country_of_incorporation:
+        type: string
+      incorporation_date:
+        type: string
+      incorporation_number:
+        maxLength: 100
+        minLength: 3
+        type: string
+      is_regulated:
+        type: boolean
+      previous_company_name:
+        maxLength: 200
+        minLength: 3
+        type: string
+      registration_type:
+        $ref: '#/definitions/constants.BusinessRegistrationType'
+      regulatory_body:
+        type: string
+      tax_number:
+        maxLength: 100
+        minLength: 2
+        type: string
+    required:
+    - client_countries
+    - country_of_incorporation
+    - incorporation_number
+    - registration_type
+    - tax_number
+    type: object
+  dtos.ContactPersonInformationDto:
+    properties:
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      first_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      gender:
+        $ref: '#/definitions/constants.Gender'
+      government_issued_id_number:
+        maxLength: 20
+        minLength: 2
+        type: string
+      government_issued_id_type:
+        $ref: '#/definitions/constants.IdentityType'
+      last_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      phone_number:
+        type: string
+    required:
+    - date_of_birth
+    - email
+    - first_name
+    - gender
+    - government_issued_id_number
+    - government_issued_id_type
+    - last_name
+    - phone_number
     type: object
   dtos.EmailDto:
     properties:
@@ -131,15 +430,119 @@ definitions:
     - email
     - token
     type: object
+  dtos.EntityAddressDto:
+    properties:
+      city:
+        maxLength: 200
+        minLength: 3
+        type: string
+      country_of_operation:
+        type: string
+      full_business_address:
+        maxLength: 200
+        minLength: 3
+        type: string
+      operational_address:
+        maxLength: 200
+        minLength: 3
+        type: string
+      postal_code:
+        type: string
+      same_as_office_address:
+        type: boolean
+      state:
+        maxLength: 200
+        minLength: 3
+        type: string
+    required:
+    - city
+    - country_of_operation
+    - full_business_address
+    - postal_code
+    - state
+    type: object
   dtos.InviteUserDto:
     properties:
       email:
         type: string
       role_slug:
-        type: string
+        $ref: '#/definitions/constant.UserRole'
     required:
     - email
     - role_slug
+    type: object
+  dtos.ReSubmitDirectorDto:
+    properties:
+      address:
+        maxLength: 200
+        minLength: 3
+        type: string
+      bvn:
+        type: string
+      citizenship:
+        maxLength: 20
+        minLength: 2
+        type: string
+      city:
+        maxLength: 20
+        minLength: 2
+        type: string
+      country_of_residence:
+        maxLength: 50
+        minLength: 2
+        type: string
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      full_name:
+        maxLength: 50
+        minLength: 2
+        type: string
+      gender:
+        $ref: '#/definitions/constants.Gender'
+      is_ubo:
+        type: boolean
+      pep:
+        type: boolean
+      phone_number:
+        type: string
+      postal_code:
+        maxLength: 10
+        type: string
+      proof_of_address_file:
+        $ref: '#/definitions/multipart.FileHeader'
+      shares_held:
+        type: number
+      state:
+        maxLength: 50
+        minLength: 3
+        type: string
+      title:
+        maxLength: 10
+        minLength: 1
+        type: string
+      valid_id_file:
+        $ref: '#/definitions/multipart.FileHeader'
+      valid_id_number:
+        maxLength: 50
+        minLength: 2
+        type: string
+      valid_id_type:
+        $ref: '#/definitions/constants.IdentityType'
+    type: object
+  dtos.ResendBiometricVerificationDto:
+    properties:
+      city:
+        maxLength: 50
+        minLength: 2
+        type: string
+      email:
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
     type: object
   dtos.ResetPasswordDto:
     properties:
@@ -153,6 +556,100 @@ definitions:
     - email
     - password
     - token
+    type: object
+  dtos.ResubmitContactPersonInformationDto:
+    properties:
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      first_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      gender:
+        $ref: '#/definitions/constants.Gender'
+      government_issued_id_number:
+        maxLength: 20
+        minLength: 2
+        type: string
+      government_issued_id_type:
+        $ref: '#/definitions/constants.IdentityType'
+      last_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      phone_number:
+        type: string
+    type: object
+  dtos.ResubmitEntityAddressDto:
+    properties:
+      city:
+        maxLength: 200
+        minLength: 3
+        type: string
+      country_of_operation:
+        maxLength: 20
+        minLength: 3
+        type: string
+      full_business_address:
+        maxLength: 200
+        minLength: 3
+        type: string
+      operational_address:
+        maxLength: 200
+        minLength: 3
+        type: string
+      postal_code:
+        type: string
+      same_as_office_address:
+        type: boolean
+      state:
+        maxLength: 200
+        minLength: 3
+        type: string
+    required:
+    - city
+    - country_of_operation
+    - full_business_address
+    - postal_code
+    - state
+    type: object
+  dtos.ResubmitTransactionProfileDto:
+    properties:
+      expected_annual _turnover:
+        $ref: '#/definitions/constant.Turnover'
+      expected_monthly_turnover:
+        $ref: '#/definitions/constant.Turnover'
+      expected_transaction_currencies:
+        items:
+          $ref: '#/definitions/constants.Currency'
+        type: array
+      number_of_monthly_transaction:
+        $ref: '#/definitions/constant.NumOfTransactions'
+      purpose_of_account:
+        maxLength: 100
+        minLength: 2
+        type: string
+      source_of_fund:
+        $ref: '#/definitions/constant.SourceOfFunds'
+    type: object
+  dtos.SendBiometricVerificationDto:
+    properties:
+      city:
+        maxLength: 50
+        minLength: 2
+        type: string
+      email:
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+    required:
+    - city
+    - email
+    - name
     type: object
   dtos.SignInDto:
     properties:
@@ -199,6 +696,42 @@ definitions:
     - last_name
     - website
     type: object
+  dtos.TransactionProfileDto:
+    properties:
+      expected_annual_turnover:
+        $ref: '#/definitions/constant.Turnover'
+      expected_monthly_turnover:
+        $ref: '#/definitions/constant.Turnover'
+      expected_transaction_currencies:
+        items:
+          $ref: '#/definitions/constants.Currency'
+        type: array
+      number_of_monthly_transaction:
+        $ref: '#/definitions/constant.NumOfTransactions'
+      purpose_of_account:
+        maxLength: 100
+        minLength: 2
+        type: string
+      source_of_fund:
+        $ref: '#/definitions/constants.SourceOfFunds'
+    required:
+    - expected_annual_turnover
+    - expected_monthly_turnover
+    - expected_transaction_currencies
+    - number_of_monthly_transaction
+    - purpose_of_account
+    - source_of_fund
+    type: object
+  dtos.UploadDocumentDto:
+    properties:
+      document:
+        $ref: '#/definitions/multipart.FileHeader'
+      document_type:
+        $ref: '#/definitions/constant.DocumentKind'
+    required:
+    - document
+    - document_type
+    type: object
   github_com_Vaulta-Inc_go-internals_response.Response:
     properties:
       data: {}
@@ -232,6 +765,95 @@ definitions:
           type: string
         type: array
       sort:
+        type: string
+    type: object
+  models.CreateEntityWithSharesDto:
+    properties:
+      address:
+        maxLength: 100
+        minLength: 2
+        type: string
+      country_of_incorporation:
+        maxLength: 50
+        minLength: 2
+        type: string
+      country_of_operation:
+        maxLength: 50
+        minLength: 2
+        type: string
+      incorporation_certificate:
+        $ref: '#/definitions/multipart.FileHeader'
+      incorporation_number:
+        maxLength: 50
+        minLength: 2
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      pep:
+        type: boolean
+      postal_code:
+        maxLength: 50
+        minLength: 2
+        type: string
+      shareholding_details:
+        $ref: '#/definitions/multipart.FileHeader'
+      shares_held:
+        type: number
+      state:
+        maxLength: 50
+        minLength: 2
+        type: string
+    required:
+    - address
+    - country_of_incorporation
+    - country_of_operation
+    - incorporation_certificate
+    - incorporation_number
+    - name
+    - postal_code
+    - shareholding_details
+    - shares_held
+    - state
+    type: object
+  models.ReSubmitEntityWithSharesDto:
+    properties:
+      address:
+        maxLength: 100
+        minLength: 2
+        type: string
+      country_of_incorporation:
+        maxLength: 50
+        minLength: 2
+        type: string
+      country_of_operation:
+        maxLength: 50
+        minLength: 2
+        type: string
+      incorporation_certificate:
+        $ref: '#/definitions/multipart.FileHeader'
+      incorporation_number:
+        maxLength: 50
+        minLength: 2
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      pep:
+        type: boolean
+      postal_code:
+        maxLength: 50
+        minLength: 2
+        type: string
+      shareholding_details:
+        $ref: '#/definitions/multipart.FileHeader'
+      shares_held:
+        type: number
+      state:
+        maxLength: 50
+        minLength: 2
         type: string
     type: object
   models.UpdatePersonalInfoDto:
@@ -360,11 +982,33 @@ paths:
       summary: Verify Business Email
       tags:
       - Auth
+  /auth/invite-collaborator:
+    post:
+      consumes:
+      - application/json
+      description: Invite a Collaborator to the application for a business
+      parameters:
+      - description: user's email
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.EmailDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Invites Collaborator to the application for a business
+      tags:
+      - Auth
   /auth/invite-user:
     post:
       consumes:
       - application/json
-      description: Invites User to the System
+      description: Invites User for a business
       parameters:
       - description: user's email
         in: body
@@ -379,7 +1023,7 @@ paths:
           description: desc
           schema:
             $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-      summary: Invites User to the System
+      summary: Invites a User for a business
       tags:
       - Auth
   /auth/login:
@@ -641,4 +1285,758 @@ paths:
       summary: Sign Up Business
       tags:
       - Auth
+  /v1/kyb/biometrics-info:
+    get:
+      consumes:
+      - application/json
+      description: Gets Biometric Info
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Biometric Info
+      tags:
+      - KYB Director Information
+  /v1/kyb/biometrics-verification:
+    patch:
+      consumes:
+      - application/json
+      description: Sends Biometrics Info token
+      parameters:
+      - description: data send the biometrics verification link
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.SendBiometricVerificationDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Send Biometrics Verification
+      tags:
+      - KYB Director Information
+  /v1/kyb/director-info:
+    get:
+      consumes:
+      - application/json
+      description: Gets all Directors
+      parameters:
+      - description: 'data to query for all '
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.APIPagingDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets All Directors
+      tags:
+      - KYB Director Information
+  /v1/kyb/director-info/{director_id}:
+    delete:
+      consumes:
+      - application/json
+      description: Deletes an existing director
+      parameters:
+      - description: The Director Id
+        in: path
+        name: director_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete Director
+      tags:
+      - KYB Director Information
+    get:
+      consumes:
+      - application/json
+      description: Gets Single Director
+      parameters:
+      - description: Director Id
+        in: path
+        name: director_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Single Director
+      tags:
+      - KYB Director Information
+  /v1/kyb/documents:
+    get:
+      consumes:
+      - application/json
+      description: Gets all Documents
+      parameters:
+      - description: 'data to query for all '
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.APIPagingDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets All Documents
+      tags:
+      - KYB Documents Upload
+  /v1/kyb/entities-with-shares/{entity_id}:
+    delete:
+      consumes:
+      - application/json
+      description: Deletes an existing Entity With Shares
+      parameters:
+      - description: The Entity Id
+        in: path
+        name: entity_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete Entities With Shares
+      tags:
+      - KYB Director Information
+  /v1/kyb/entity-with-shares:
+    get:
+      consumes:
+      - application/json
+      description: All Entities With Shares
+      parameters:
+      - description: 'data to query for all '
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.APIPagingDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets All Entities With Shares
+      tags:
+      - KYB Director Information
+  /v1/kyb/entity-with-shares/entity_id:
+    get:
+      consumes:
+      - application/json
+      description: Gets Single Shares With Entities
+      parameters:
+      - description: Entity Id
+        in: path
+        name: entity_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Single Shares With Entities
+      tags:
+      - KYB Director Information
+  /v1/kyb/resend-biometrics-verification:
+    patch:
+      consumes:
+      - application/json
+      description: Sends Biometrics Info token
+      parameters:
+      - description: data send the biometrics verification link
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ResendBiometricVerificationDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: ReSend Biometrics Info token
+      tags:
+      - KYB Director Information
+  /v1/kyb/resubmit-company-info:
+    patch:
+      consumes:
+      - application/json
+      description: Re Submits Company Information
+      parameters:
+      - description: Business Id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: data to re submit company info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CompanyInformationDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Re Submit Company Information
+      tags:
+      - KYB Business Information
+  /v1/kyb/resubmit-contact-person-info:
+    patch:
+      consumes:
+      - application/json
+      description: ReSubmits Contact Person Information
+      parameters:
+      - description: data to resubmit contact person info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ResubmitContactPersonInformationDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: ReSubmit Contact Person Information
+      tags:
+      - KYB Business Information
+  /v1/kyb/resubmit-director-info/{director_id}:
+    patch:
+      consumes:
+      - application/json
+      description: Re Submits Director Information
+      parameters:
+      - description: Director Id
+        in: path
+        name: director_id
+        required: true
+        type: string
+      - description: data to re re-submit director info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ReSubmitDirectorDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Re Submit Director Information
+      tags:
+      - KYB Director Information
+  /v1/kyb/resubmit-entity-address:
+    patch:
+      consumes:
+      - application/json
+      description: ReSubmits Entity Address
+      parameters:
+      - description: data to resubmit entity address
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ResubmitEntityAddressDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: ReSubmit Entity Address
+      tags:
+      - KYB Business Information
+  /v1/kyb/resubmit-entity-with-shares/{entity_id}:
+    patch:
+      consumes:
+      - application/json
+      description: Resubmits Entity With Shares
+      parameters:
+      - description: The entity with shares' Id
+        in: path
+        name: entity_id
+        required: true
+        type: string
+      - description: data to resubmit entity with shares
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.ReSubmitEntityWithSharesDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Resubmit Entity With Shares
+      tags:
+      - KYB Director Information
+  /v1/kyb/resubmit-txn-profile:
+    patch:
+      consumes:
+      - application/json
+      description: ReSubmits Transaction Profile
+      parameters:
+      - description: Business Id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: data to resubmit transaction profile
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ResubmitTransactionProfileDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: ReSubmit Transaction Profile
+      tags:
+      - KYB Business Information
+  /v1/kyb/submit-company-info:
+    patch:
+      consumes:
+      - application/json
+      description: Submits Company Information
+      parameters:
+      - description: Business Id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: data to submit company info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CompanyInformationDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Submit Company Information
+      tags:
+      - KYB Business Information
+  /v1/kyb/submit-contact-person-info:
+    patch:
+      consumes:
+      - application/json
+      description: Submits Contact Person Information
+      parameters:
+      - description: data to submit contact person info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.ContactPersonInformationDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Submit Contact Person Information
+      tags:
+      - KYB Business Information
+  /v1/kyb/submit-director-info:
+    patch:
+      consumes:
+      - application/json
+      description: Submits Director Information
+      parameters:
+      - description: data to submit director info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.AddDirectorDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Submit Director Information
+      tags:
+      - KYB Director Information
+  /v1/kyb/submit-entity-address:
+    patch:
+      consumes:
+      - application/json
+      description: Submits Entity Address
+      parameters:
+      - description: data to submit entity address
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.EntityAddressDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Submit Entity Address
+      tags:
+      - KYB Business Information
+  /v1/kyb/submit-entity-with-shares:
+    patch:
+      consumes:
+      - application/json
+      description: Submits Entity With Shares
+      parameters:
+      - description: data to submit entity with shares
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateEntityWithSharesDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Submit Entity With Shares
+      tags:
+      - KYB Director Information
+  /v1/kyb/submit-txn-profile:
+    patch:
+      consumes:
+      - application/json
+      description: Submits Transaction Profile
+      parameters:
+      - description: Business Id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: data to submit transaction profile
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.TransactionProfileDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Submit Transaction Profile
+      tags:
+      - KYB Business Information
+  /v1/kyb/upload-document:
+    patch:
+      consumes:
+      - application/json
+      description: Uploads a Document
+      parameters:
+      - description: data to upload a document
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.UploadDocumentDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Upload a Document
+      tags:
+      - KYB Documents Upload
 swagger: "2.0"

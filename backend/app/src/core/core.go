@@ -17,7 +17,7 @@ import (
 	"backend.app/src/services/redisservice"
 	"backend.app/src/services/tokenservice"
 	"backend.app/src/services/upload"
-	"github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
+	api "github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/go-co-op/gocron"
@@ -60,6 +60,8 @@ type Operations interface {
 	ChangePassword(ctx context.Context, data *dtos.ChangePasswordDto, user *models.User) *response.Response
 	ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response
 	RefreshTokens(ctx context.Context, user *models.User) *response.Response
+
+	TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response
 
 	// kyb
 	SubmitCompanyInformation(ctx context.Context, data *dtos.CompanyInformationDto, user *models.User, source *models.AuditSource) *response.Response

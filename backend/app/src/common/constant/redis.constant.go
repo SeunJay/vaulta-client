@@ -13,4 +13,5 @@ const (
 	RedisKeyAdminLoginToken     RedisKey = "auth:user:login:token"
 	RedisKeyPasswordRetries     RedisKey = "password:retries"
 	RedisKeyValidateBvn         RedisKey = "bvn:validate"
+	RedisKeyBalanceLock         RedisKey = "balance:lock"
 )

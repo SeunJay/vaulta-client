@@ -106,9 +106,9 @@
                 }
             }
         },
-        "/auth/invite-user": {
+        "/auth/invite-collaborator": {
             "post": {
-                "description": "Invites User to the System",
+                "description": "Invite a Collaborator to the application for a business",
                 "consumes": [
                     "application/json"
                 ],
@@ -118,7 +118,41 @@
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Invites User to the System",
+                "summary": "Invites Collaborator to the application for a business",
+                "parameters": [
+                    {
+                        "description": "user's email",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.EmailDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/invite-user": {
+            "post": {
+                "description": "Invites User for a business",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Invites a User for a business",
                 "parameters": [
                     {
                         "description": "user's email",
@@ -532,9 +566,1262 @@
                     }
                 }
             }
+        },
+        "/v1/kyb/biometrics-info": {
+            "get": {
+                "description": "Gets Biometric Info",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Get Biometric Info",
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/biometrics-verification": {
+            "patch": {
+                "description": "Sends Biometrics Info token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Send Biometrics Verification",
+                "parameters": [
+                    {
+                        "description": "data send the biometrics verification link",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.SendBiometricVerificationDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/director-info": {
+            "get": {
+                "description": "Gets all Directors",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Gets All Directors",
+                "parameters": [
+                    {
+                        "description": "data to query for all ",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.APIPagingDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/director-info/{director_id}": {
+            "get": {
+                "description": "Gets Single Director",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Gets Single Director",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Director Id",
+                        "name": "director_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Deletes an existing director",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Delete Director",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The Director Id",
+                        "name": "director_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/documents": {
+            "get": {
+                "description": "Gets all Documents",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Documents Upload"
+                ],
+                "summary": "Gets All Documents",
+                "parameters": [
+                    {
+                        "description": "data to query for all ",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.APIPagingDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/entities-with-shares/{entity_id}": {
+            "delete": {
+                "description": "Deletes an existing Entity With Shares",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Delete Entities With Shares",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The Entity Id",
+                        "name": "entity_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/entity-with-shares": {
+            "get": {
+                "description": "All Entities With Shares",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Gets All Entities With Shares",
+                "parameters": [
+                    {
+                        "description": "data to query for all ",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.APIPagingDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/entity-with-shares/entity_id": {
+            "get": {
+                "description": "Gets Single Shares With Entities",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Gets Single Shares With Entities",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Entity Id",
+                        "name": "entity_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/resend-biometrics-verification": {
+            "patch": {
+                "description": "Sends Biometrics Info token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "ReSend Biometrics Info token",
+                "parameters": [
+                    {
+                        "description": "data send the biometrics verification link",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ResendBiometricVerificationDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/resubmit-company-info": {
+            "patch": {
+                "description": "Re Submits Company Information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Business Information"
+                ],
+                "summary": "Re Submit Company Information",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Business Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "data to re submit company info",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CompanyInformationDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/resubmit-contact-person-info": {
+            "patch": {
+                "description": "ReSubmits Contact Person Information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Business Information"
+                ],
+                "summary": "ReSubmit Contact Person Information",
+                "parameters": [
+                    {
+                        "description": "data to resubmit contact person info",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ResubmitContactPersonInformationDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/resubmit-director-info/{director_id}": {
+            "patch": {
+                "description": "Re Submits Director Information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Re Submit Director Information",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Director Id",
+                        "name": "director_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "data to re re-submit director info",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ReSubmitDirectorDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/resubmit-entity-address": {
+            "patch": {
+                "description": "ReSubmits Entity Address",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Business Information"
+                ],
+                "summary": "ReSubmit Entity Address",
+                "parameters": [
+                    {
+                        "description": "data to resubmit entity address",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ResubmitEntityAddressDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/resubmit-entity-with-shares/{entity_id}": {
+            "patch": {
+                "description": "Resubmits Entity With Shares",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Resubmit Entity With Shares",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The entity with shares' Id",
+                        "name": "entity_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "data to resubmit entity with shares",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.ReSubmitEntityWithSharesDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/resubmit-txn-profile": {
+            "patch": {
+                "description": "ReSubmits Transaction Profile",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Business Information"
+                ],
+                "summary": "ReSubmit Transaction Profile",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Business Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "data to resubmit transaction profile",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ResubmitTransactionProfileDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/submit-company-info": {
+            "patch": {
+                "description": "Submits Company Information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Business Information"
+                ],
+                "summary": "Submit Company Information",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Business Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "data to submit company info",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CompanyInformationDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/submit-contact-person-info": {
+            "patch": {
+                "description": "Submits Contact Person Information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Business Information"
+                ],
+                "summary": "Submit Contact Person Information",
+                "parameters": [
+                    {
+                        "description": "data to submit contact person info",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ContactPersonInformationDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/submit-director-info": {
+            "patch": {
+                "description": "Submits Director Information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Submit Director Information",
+                "parameters": [
+                    {
+                        "description": "data to submit director info",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.AddDirectorDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/submit-entity-address": {
+            "patch": {
+                "description": "Submits Entity Address",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Business Information"
+                ],
+                "summary": "Submit Entity Address",
+                "parameters": [
+                    {
+                        "description": "data to submit entity address",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.EntityAddressDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/submit-entity-with-shares": {
+            "patch": {
+                "description": "Submits Entity With Shares",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Director Information"
+                ],
+                "summary": "Submit Entity With Shares",
+                "parameters": [
+                    {
+                        "description": "data to submit entity with shares",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.CreateEntityWithSharesDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/submit-txn-profile": {
+            "patch": {
+                "description": "Submits Transaction Profile",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Business Information"
+                ],
+                "summary": "Submit Transaction Profile",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Business Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "data to submit transaction profile",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.TransactionProfileDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/kyb/upload-document": {
+            "patch": {
+                "description": "Uploads a Document",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KYB Documents Upload"
+                ],
+                "summary": "Upload a Document",
+                "parameters": [
+                    {
+                        "description": "data to upload a document",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.UploadDocumentDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
+        "constant.DocumentKind": {
+            "type": "string",
+            "enum": [
+                "profile-picture",
+                "means-of-id",
+                "proof-of-address",
+                "valid-government-id",
+                "incorporation-file-certificate",
+                "share-holding-details",
+                "certificate-of-incorporation",
+                "regulatory-license-of-operation",
+                "certificate-copy-of-memorandum",
+                "proof-of-business-address",
+                "shareholding-holding-structure",
+                "financial-statement",
+                "source-of-funds",
+                "wolfsberg-questionnaire",
+                "attestation",
+                "tax-identification-number",
+                "anti-money-laundering",
+                "shareholder-proof-of-address",
+                "directors-register"
+            ],
+            "x-enum-varnames": [
+                "DocumentKindProfilePicture",
+                "DocumentKindMeansOfId",
+                "DocumentKindProofOfAddress",
+                "DocumentKindValidGovernmentId",
+                "DocumentKindIncorporationFileCertificate",
+                "DocumentKindShareHoldingDetails",
+                "DocumentKindCertificateOfInc",
+                "DocumentKindRegulatoryLicenseOfOperation",
+                "DocumentKindCertificateCopyOfMemorandum",
+                "DocumentKindProofOfBusinessAddress",
+                "DocumentKindShareholdingStructure",
+                "DocumentKindFinancialStatement",
+                "DocumentKindSourceOfFunds",
+                "DocumentKindWolfsbergQuestionnaire",
+                "DocumentKindAttestation",
+                "DocumentKindTaxIdentificationNumber",
+                "DocumentKindAntiMoneyLaundering",
+                "DocumentKindShareHolderProofOfAddress",
+                "DocumentKindDirectorsRegister"
+            ]
+        },
+        "constant.NumOfTransactions": {
+            "type": "string",
+            "enum": [
+                "less than 10",
+                "11-25",
+                "26-50",
+                "51-75",
+                "76-100"
+            ],
+            "x-enum-varnames": [
+                "NumOfTransactionsLessThan10",
+                "NumOfTransactions11To25",
+                "NumOfTransactions26To50",
+                "NumOfTransactions51To75",
+                "NumOfTransactions76To100"
+            ]
+        },
+        "constant.SourceOfFunds": {
+            "type": "string",
+            "enum": [
+                "personal",
+                "business"
+            ],
+            "x-enum-varnames": [
+                "SourceOfFundsPersonal",
+                "SourceOfFundsBusiness"
+            ]
+        },
+        "constant.Turnover": {
+            "type": "string",
+            "enum": [
+                "0 - $49k",
+                "$50k - $99k",
+                "$100k - $249k",
+                "$250k - $499k",
+                "$500k - $999k",
+                "$1m - $10m",
+                "more than $10m"
+            ],
+            "x-enum-varnames": [
+                "Turnover0To49",
+                "Turnover50To99",
+                "Turnover100To249",
+                "Turnover250To499",
+                "Turnover500To999",
+                "Turnover1mTo10m",
+                "TurnoverMoreThan10m"
+            ]
+        },
+        "constant.UserRole": {
+            "type": "string",
+            "enum": [
+                "admin",
+                "compliance"
+            ],
+            "x-enum-varnames": [
+                "UserRoleAdmin",
+                "UserRoleCompliance"
+            ]
+        },
+        "constants.BusinessRegistrationType": {
+            "type": "string",
+            "enum": [
+                "sole-proprietorship",
+                "partnership",
+                "limited-partnership",
+                "limited-liability-partnership",
+                "non-profit-organisation",
+                "cooperative",
+                "trust",
+                "foundation"
+            ],
+            "x-enum-varnames": [
+                "BusinessRegistrationTypeSoleProprietorship",
+                "BusinessRegistrationTypePartnership",
+                "BusinessRegistrationTypeLimitedPartnership",
+                "BusinessRegistrationTypeLimitedLiabilityPartnership",
+                "BusinessRegistrationTypeNonProfitOrganisation",
+                "BusinessRegistrationTypeCooperative",
+                "BusinessRegistrationTypeTrust",
+                "BusinessRegistrationTypeFoundation"
+            ]
+        },
         "constants.BusinessType": {
             "type": "string",
             "enum": [
@@ -592,6 +1879,34 @@
                 "BusinessTypeOthers"
             ]
         },
+        "constants.Currency": {
+            "type": "string",
+            "enum": [
+                "NGN",
+                "USD",
+                "GBP",
+                "EUR",
+                "USDT"
+            ],
+            "x-enum-varnames": [
+                "CurrencyNGN",
+                "CurrencyUSD",
+                "CurrencyGBP",
+                "CurrencyEUR",
+                "CurrencyUSDT"
+            ]
+        },
+        "constants.Gender": {
+            "type": "string",
+            "enum": [
+                "male",
+                "female"
+            ],
+            "x-enum-varnames": [
+                "GenderMale",
+                "GenderFemale"
+            ]
+        },
         "constants.HttpStatus": {
             "type": "string",
             "enum": [
@@ -629,6 +1944,32 @@
                 "HttpStatusAccessDenied"
             ]
         },
+        "constants.IdentityType": {
+            "type": "string",
+            "enum": [
+                "nin",
+                "bvn",
+                "intl-passport",
+                "drivers-license"
+            ],
+            "x-enum-varnames": [
+                "IdentityTypeNIN",
+                "IdentityTypeBVN",
+                "IdentityTypeIntlPassport",
+                "IdentityTypeDriversLicense"
+            ]
+        },
+        "constants.SourceOfFunds": {
+            "type": "string",
+            "enum": [
+                "personal",
+                "business"
+            ],
+            "x-enum-varnames": [
+                "SourceOfFundsPersonal",
+                "SourceOfFundsBusiness"
+            ]
+        },
         "dtos.AcceptInviteDto": {
             "type": "object",
             "required": [
@@ -652,6 +1993,107 @@
                 }
             }
         },
+        "dtos.AddDirectorDto": {
+            "type": "object",
+            "required": [
+                "address",
+                "citizenship",
+                "city",
+                "country_of_residence",
+                "date_of_birth",
+                "email",
+                "full_name",
+                "gender",
+                "phone_number",
+                "postal_code",
+                "proof_of_address_file",
+                "shares",
+                "state",
+                "title",
+                "valid_id_file",
+                "valid_id_number",
+                "valid_id_type"
+            ],
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "bvn": {
+                    "type": "string"
+                },
+                "citizenship": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 2
+                },
+                "city": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 2
+                },
+                "country_of_residence": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "date_of_birth": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "full_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "gender": {
+                    "$ref": "#/definitions/constants.Gender"
+                },
+                "is_ubo": {
+                    "type": "boolean"
+                },
+                "pep": {
+                    "type": "boolean"
+                },
+                "phone_number": {
+                    "type": "string"
+                },
+                "postal_code": {
+                    "type": "string",
+                    "maxLength": 10
+                },
+                "proof_of_address_file": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "shares": {
+                    "type": "number"
+                },
+                "state": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "minLength": 1
+                },
+                "valid_id_file": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "valid_id_number": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "valid_id_type": {
+                    "$ref": "#/definitions/constants.IdentityType"
+                }
+            }
+        },
         "dtos.ChangePasswordDto": {
             "type": "object",
             "required": [
@@ -663,6 +2105,99 @@
                     "type": "string"
                 },
                 "old_password": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.CompanyInformationDto": {
+            "type": "object",
+            "required": [
+                "client_countries",
+                "country_of_incorporation",
+                "incorporation_number",
+                "registration_type",
+                "tax_number"
+            ],
+            "properties": {
+                "client_countries": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "country_of_incorporation": {
+                    "type": "string"
+                },
+                "incorporation_date": {
+                    "type": "string"
+                },
+                "incorporation_number": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 3
+                },
+                "is_regulated": {
+                    "type": "boolean"
+                },
+                "previous_company_name": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "registration_type": {
+                    "$ref": "#/definitions/constants.BusinessRegistrationType"
+                },
+                "regulatory_body": {
+                    "type": "string"
+                },
+                "tax_number": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                }
+            }
+        },
+        "dtos.ContactPersonInformationDto": {
+            "type": "object",
+            "required": [
+                "date_of_birth",
+                "email",
+                "first_name",
+                "gender",
+                "government_issued_id_number",
+                "government_issued_id_type",
+                "last_name",
+                "phone_number"
+            ],
+            "properties": {
+                "date_of_birth": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "gender": {
+                    "$ref": "#/definitions/constants.Gender"
+                },
+                "government_issued_id_number": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 2
+                },
+                "government_issued_id_type": {
+                    "$ref": "#/definitions/constants.IdentityType"
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "phone_number": {
                     "type": "string"
                 }
             }
@@ -693,6 +2228,47 @@
                 }
             }
         },
+        "dtos.EntityAddressDto": {
+            "type": "object",
+            "required": [
+                "city",
+                "country_of_operation",
+                "full_business_address",
+                "postal_code",
+                "state"
+            ],
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "country_of_operation": {
+                    "type": "string"
+                },
+                "full_business_address": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "operational_address": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "postal_code": {
+                    "type": "string"
+                },
+                "same_as_office_address": {
+                    "type": "boolean"
+                },
+                "state": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                }
+            }
+        },
         "dtos.InviteUserDto": {
             "type": "object",
             "required": [
@@ -704,7 +2280,107 @@
                     "type": "string"
                 },
                 "role_slug": {
+                    "$ref": "#/definitions/constant.UserRole"
+                }
+            }
+        },
+        "dtos.ReSubmitDirectorDto": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "bvn": {
                     "type": "string"
+                },
+                "citizenship": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 2
+                },
+                "city": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 2
+                },
+                "country_of_residence": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "date_of_birth": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "full_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "gender": {
+                    "$ref": "#/definitions/constants.Gender"
+                },
+                "is_ubo": {
+                    "type": "boolean"
+                },
+                "pep": {
+                    "type": "boolean"
+                },
+                "phone_number": {
+                    "type": "string"
+                },
+                "postal_code": {
+                    "type": "string",
+                    "maxLength": 10
+                },
+                "proof_of_address_file": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "shares_held": {
+                    "type": "number"
+                },
+                "state": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "minLength": 1
+                },
+                "valid_id_file": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "valid_id_number": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "valid_id_type": {
+                    "$ref": "#/definitions/constants.IdentityType"
+                }
+            }
+        },
+        "dtos.ResendBiometricVerificationDto": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "email": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
                 }
             }
         },
@@ -724,6 +2400,135 @@
                 },
                 "token": {
                     "type": "string"
+                }
+            }
+        },
+        "dtos.ResubmitContactPersonInformationDto": {
+            "type": "object",
+            "properties": {
+                "date_of_birth": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "gender": {
+                    "$ref": "#/definitions/constants.Gender"
+                },
+                "government_issued_id_number": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 2
+                },
+                "government_issued_id_type": {
+                    "$ref": "#/definitions/constants.IdentityType"
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "phone_number": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.ResubmitEntityAddressDto": {
+            "type": "object",
+            "required": [
+                "city",
+                "country_of_operation",
+                "full_business_address",
+                "postal_code",
+                "state"
+            ],
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "country_of_operation": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 3
+                },
+                "full_business_address": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "operational_address": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                },
+                "postal_code": {
+                    "type": "string"
+                },
+                "same_as_office_address": {
+                    "type": "boolean"
+                },
+                "state": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3
+                }
+            }
+        },
+        "dtos.ResubmitTransactionProfileDto": {
+            "type": "object",
+            "properties": {
+                "expected_annual _turnover": {
+                    "$ref": "#/definitions/constant.Turnover"
+                },
+                "expected_monthly_turnover": {
+                    "$ref": "#/definitions/constant.Turnover"
+                },
+                "expected_transaction_currencies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/constants.Currency"
+                    }
+                },
+                "number_of_monthly_transaction": {
+                    "$ref": "#/definitions/constant.NumOfTransactions"
+                },
+                "purpose_of_account": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "source_of_fund": {
+                    "$ref": "#/definitions/constant.SourceOfFunds"
+                }
+            }
+        },
+        "dtos.SendBiometricVerificationDto": {
+            "type": "object",
+            "required": [
+                "city",
+                "email",
+                "name"
+            ],
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "email": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
                 }
             }
         },
@@ -789,6 +2594,57 @@
                 }
             }
         },
+        "dtos.TransactionProfileDto": {
+            "type": "object",
+            "required": [
+                "expected_annual_turnover",
+                "expected_monthly_turnover",
+                "expected_transaction_currencies",
+                "number_of_monthly_transaction",
+                "purpose_of_account",
+                "source_of_fund"
+            ],
+            "properties": {
+                "expected_annual_turnover": {
+                    "$ref": "#/definitions/constant.Turnover"
+                },
+                "expected_monthly_turnover": {
+                    "$ref": "#/definitions/constant.Turnover"
+                },
+                "expected_transaction_currencies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/constants.Currency"
+                    }
+                },
+                "number_of_monthly_transaction": {
+                    "$ref": "#/definitions/constant.NumOfTransactions"
+                },
+                "purpose_of_account": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "source_of_fund": {
+                    "$ref": "#/definitions/constants.SourceOfFunds"
+                }
+            }
+        },
+        "dtos.UploadDocumentDto": {
+            "type": "object",
+            "required": [
+                "document",
+                "document_type"
+            ],
+            "properties": {
+                "document": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "document_type": {
+                    "$ref": "#/definitions/constant.DocumentKind"
+                }
+            }
+        },
         "github_com_Vaulta-Inc_go-internals_response.Response": {
             "type": "object",
             "properties": {
@@ -839,6 +2695,122 @@
                 },
                 "sort": {
                     "type": "string"
+                }
+            }
+        },
+        "models.CreateEntityWithSharesDto": {
+            "type": "object",
+            "required": [
+                "address",
+                "country_of_incorporation",
+                "country_of_operation",
+                "incorporation_certificate",
+                "incorporation_number",
+                "name",
+                "postal_code",
+                "shareholding_details",
+                "shares_held",
+                "state"
+            ],
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "country_of_incorporation": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "country_of_operation": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "incorporation_certificate": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "incorporation_number": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "pep": {
+                    "type": "boolean"
+                },
+                "postal_code": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "shareholding_details": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "shares_held": {
+                    "type": "number"
+                },
+                "state": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                }
+            }
+        },
+        "models.ReSubmitEntityWithSharesDto": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "country_of_incorporation": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "country_of_operation": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "incorporation_certificate": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "incorporation_number": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "pep": {
+                    "type": "boolean"
+                },
+                "postal_code": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
+                },
+                "shareholding_details": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "shares_held": {
+                    "type": "number"
+                },
+                "state": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
                 }
             }
         },

@@ -85,6 +85,8 @@ var (
 	ErrAllDirectorsNeedToBeApproved         = errors.New("all directors need to be approved")
 	ErrSomethingWentWrong                   = errors.New("something went wrong, please check logs for more info")
 	ErrInvalidToken                         = errors.New("invalid token")
+	ErrInvalidBalance                       = errors.New("invalid balance")
+	ErrInsufficientBalance                  = errors.New("insufficient balance")
 	ErrInvalidPasscode                      = errors.New("invalid passcode")
 	ErrUserDoesNotExist                     = errors.New("user does not exist")
 	ErrIncorrectLogin                       = errors.New("incorrect login details")
