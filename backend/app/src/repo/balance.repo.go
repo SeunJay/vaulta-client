@@ -7,26 +7,12 @@ import (
 	"strings"
 
 	"backend.app/src/common/message"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"gorm.io/gorm/clause"
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 )
-
-// CreateBalance adds user record to the database
-func (r *Repo) CreateBalance(ctx context.Context, balance *models.Balance) (*models.Balance, error) {
-	db := r.Repo.BusinessDb.WithContext(ctx).Create(balance)
-	if db.Error != nil {
-		log.Err(db.Error).Msgf("CreateBalance error: %v, (%v)", "", db.Error)
-		if strings.Contains(db.Error.Error(), "duplicate key value") {
-			return nil, errors.New("an error occurred")
-		}
-		return nil, errors.New("an error occurred")
-	}
-	return balance, nil
-}
 
 // GetBalanceById Gets a Balance by its Id
 func (r *Repo) GetBalanceById(ctx context.Context, balanceId uuid.UUID) (*models.Balance, error) {
@@ -114,7 +100,7 @@ func (r *Repo) CreateBalanceWithHistory(ctx context.Context, balance models.Bala
 	return &balance, tx.Commit().Error
 }
 
-func (r *Repo) UpdateBalanceLedger(ctx context.Context, balanceId uuid.UUID, balanceFields helpers.Map) (*models.BalanceTxnResponse, error) {
+func (r *Repo) UpdateBalanceLedger(ctx context.Context, balanceId uuid.UUID, balanceFields map[string]interface{}) (*models.BalanceTxnResponse, error) {
 	// start session
 	tx := r.Repo.BusinessDb.Begin()
 	defer func() {
@@ -130,20 +116,24 @@ func (r *Repo) UpdateBalanceLedger(ctx context.Context, balanceId uuid.UUID, bal
 	// update wallet
 	balanceResponse := &models.BalanceTxnResponse{}
 	var newBalance models.Balance
-	if err := tx.WithContext(ctx).Model(&newBalance).Clauses(clause.Returning{}).Where("id = ?", balanceId).UpdateColumns(balanceFields).Error; err != nil {
-		tx.Rollback()
-		return nil, err
-	}
 
-	newBalance.GetBalanceUpdate()
-	if err := tx.WithContext(ctx).Model(&newBalance).Clauses(clause.Returning{}).Where("id = ?", balanceId).UpdateColumns(newBalance).Error; err != nil {
+	db := tx.WithContext(ctx).Model(&newBalance).Clauses(clause.Returning{}).Where("id = ?", balanceId).Updates(balanceFields)
+	if db.Error != nil {
 		tx.Rollback()
+		r.log.Debug("UPDATE LEDGER ERROR 1 : %v", db.Error)
+		return nil, db.Error
+	}
+	r.log.Debug("NEW BALANCE - %v", newBalance)
+	if err := tx.WithContext(ctx).Model(&newBalance).Clauses(clause.Returning{}).Where("id = ?", balanceId).Updates(newBalance.GetBalanceUpdate()).Error; err != nil {
+		tx.Rollback()
+		r.log.Debug("UPDATE LEDGER ERROR 2 : %v", err)
 		return nil, err
 	}
 
 	// insert wallet history
 	if err := tx.WithContext(ctx).Model(&models.BalanceHistory{}).Create(newBalance.GetBalanceHistory()).Error; err != nil {
 		tx.Rollback()
+		r.log.Debug("UPDATE LEDGER ERROR 3 : %v", err)
 		return nil, err
 	}
 

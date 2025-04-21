@@ -15,28 +15,11 @@ import (
 	"backend.app/src/common/message"
 )
 
-// CreateBalance creates a new balance
-func (c *Core) CreateBalance(ctx context.Context, currency constants.Currency, hasMinor bool) (*uuid.UUID, error) {
-	balanceValue := models.BigFloat{}
-	balanceValue.SetFloat(float64(0))
-	balance := models.Balance{
-		AvailableBalance: balanceValue,
-		Total:            balanceValue,
-		Pending:          balanceValue,
-		Frozen:           balanceValue,
-		ChangeAmount:     balanceValue,
-		LockedAmount:     balanceValue,
-		HasMinor:         hasMinor,
-		Currency:         currency.ToString(),
-		Mode:             constants.TransactionModeCredit.ToString(),
-		Status:           constant.BalanceStatusActive.ToString(),
-		HashKey:          helpers.GenerateRandomUppercase(32),
-		TxnTime:          time.Now(),
-		CreatedAt:        time.Now(),
-		UpdatedAt:        time.Now(),
-	}
-
-	newBalance, err := c.CreateBalanceWithHistory(ctx, &balance)
+// createBalance creates a new balance
+func (c *Core) createBalance(ctx context.Context, currency constants.Currency, hasMinor bool) (*uuid.UUID, error) {
+	balance := models.Balance{}
+	balance.NewBalance(hasMinor, currency)
+	newBalance, err := c.createBalanceWithHistory(ctx, &balance)
 	if err != nil {
 		return nil, err
 	}
@@ -45,8 +28,8 @@ func (c *Core) CreateBalance(ctx context.Context, currency constants.Currency, h
 	return &id, nil
 }
 
-// CreateBalanceWithHistory creates a history for the balance
-func (c *Core) CreateBalanceWithHistory(ctx context.Context, balance *models.Balance) (*models.Balance, error) {
+// createBalanceWithHistory creates a history for the balance
+func (c *Core) createBalanceWithHistory(ctx context.Context, balance *models.Balance) (*models.Balance, error) {
 	// hash balance
 	_, hashedBalance := helpers.GetEntityComputedHash(balance)
 	balance.Hash = hashedBalance
@@ -55,8 +38,8 @@ func (c *Core) CreateBalanceWithHistory(ctx context.Context, balance *models.Bal
 	return c.repo.CreateBalanceWithHistory(ctx, *balance)
 }
 
-// FindAndVerifyBalance finds and verify a balance row
-func (c *Core) FindAndVerifyBalance(ctx context.Context, balanceId uuid.UUID, limit int64) (*models.Balance, error) {
+// findAndVerifyBalance finds and verify a balance row
+func (c *Core) findAndVerifyBalance(ctx context.Context, balanceId uuid.UUID, limit int64) (*models.Balance, error) {
 	balance, err := c.repo.GetBalanceById(ctx, balanceId)
 	if err != nil {
 		return nil, err
@@ -77,6 +60,7 @@ func (c *Core) FindAndVerifyBalance(ctx context.Context, balanceId uuid.UUID, li
 func (c *Core) verifyBalance(ctx context.Context, balance *models.Balance) (bool, error) {
 	var hasHistory bool
 	_, hashedBalance := helpers.GetEntityComputedHash(balance)
+	fmt.Println(balance.Hash, ":", hashedBalance)
 	if balance.Hash != hashedBalance {
 		return false, message.ErrInvalidBalance
 	}
@@ -123,20 +107,19 @@ func (c *Core) GetBalanceByID(ctx context.Context, balanceId uuid.UUID) (*models
 	return c.repo.GetBalanceById(ctx, balanceId)
 }
 
-func (c *Core) DebitBalanceToGl(ctx context.Context, balanceId, transactionId uuid.UUID, glSplit []models.GlAccountSplit, amount float64) (*models.BalanceTxnResponse, error) {
-	balance, err := c.FindAndVerifyBalance(ctx, balanceId, 10)
+func (c *Core) DebitBalanceToGl(ctx context.Context, balanceId, transactionId uuid.UUID, glSplit []models.GlAccountSplit, amount models.BigFloat) (*models.BalanceTxnResponse, error) {
+	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
 		return nil, err
 	}
-	bigAmount := models.BigFloat{}
-	bigAmount.SetFloat(amount)
+
 	// check for insufficient balance
-	if balance.AvailableBalance.Cmp(bigAmount.Float) > 1 {
+	if balance.AvailableBalance.Cmp(amount.Float) > 1 {
 		return nil, message.ErrInsufficientBalance
 	}
 
 	// decrement balance and update wallet ledger
-	latest, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balance.DecrementBalance(bigAmount, transactionId))
+	latest, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balance.DecrementBalance(amount, transactionId))
 	if err != nil {
 		return nil, err
 	}
@@ -155,15 +138,14 @@ func (c *Core) DebitBalanceToGl(ctx context.Context, balanceId, transactionId uu
 	return latest, nil
 }
 
-func (c *Core) CreditBalanceFromGl(ctx context.Context, balanceId, transactionId uuid.UUID, glSplit []models.GlAccountSplit, amount float64) (*models.BalanceTxnResponse, error) {
-	balance, err := c.FindAndVerifyBalance(ctx, balanceId, 10)
+func (c *Core) CreditBalanceFromGl(ctx context.Context, balanceId, transactionId uuid.UUID, glSplit []models.GlAccountSplit, amount models.BigFloat) (*models.BalanceTxnResponse, error) {
+	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
 		return nil, err
 	}
-	bigAmount := models.BigFloat{}
-	bigAmount.SetFloat(amount)
+
 	// increment balance
-	response, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balance.IncrementBalance(bigAmount, transactionId))
+	response, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balance.IncrementBalance(amount, transactionId))
 	if err != nil {
 		return nil, err
 	}
@@ -180,20 +162,18 @@ func (c *Core) CreditBalanceFromGl(ctx context.Context, balanceId, transactionId
 
 	return response, nil
 }
-func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitBalanceId, creditBalanceId uuid.UUID, amount float64, debitTransaction *models.Transaction) (*models.BalanceTxnResponse, error) {
-	debitBalance, err := c.FindAndVerifyBalance(ctx, debitBalanceId, 10)
+func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitBalanceId, creditBalanceId uuid.UUID, amount models.BigFloat, debitTransaction *models.Transaction) (*models.BalanceTxnResponse, error) {
+	debitBalance, err := c.findAndVerifyBalance(ctx, debitBalanceId, 10)
 	if err != nil {
 		return nil, err
 	}
 
-	bigAmount := models.BigFloat{}
-	bigAmount.SetFloat(amount)
 	// check for insufficient balance
-	if debitBalance.AvailableBalance.Cmp(bigAmount.Float) > 1 {
+	if debitBalance.AvailableBalance.Cmp(amount.Float) > 1 {
 		return nil, message.ErrInsufficientBalance
 	}
 
-	creditBalance, err := c.FindAndVerifyBalance(ctx, creditBalanceId, 10)
+	creditBalance, err := c.findAndVerifyBalance(ctx, creditBalanceId, 10)
 	if err != nil {
 		return nil, err
 	}
@@ -204,11 +184,11 @@ func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitBalanceId, cre
 		return nil, err
 	}
 
-	response, err := c.repo.UpdateBalanceLedger(ctx, debitBalanceId, debitBalance.DecrementBalance(bigAmount, debitTransaction.Id))
+	response, err := c.repo.UpdateBalanceLedger(ctx, debitBalanceId, debitBalance.DecrementBalance(amount, debitTransaction.Id))
 	if err != nil {
 		return nil, err
 	}
-	response, err = c.repo.UpdateBalanceLedger(ctx, creditBalanceId, creditBalance.IncrementBalance(bigAmount, creditTxn.Id))
+	response, err = c.repo.UpdateBalanceLedger(ctx, creditBalanceId, creditBalance.IncrementBalance(amount, creditTxn.Id))
 	if err != nil {
 		return nil, err
 	}
@@ -217,7 +197,7 @@ func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitBalanceId, cre
 
 }
 func (c *Core) DebitBalanceToLien(ctx context.Context, balanceId uuid.UUID, transaction *models.Transaction, amount float64) (*models.BalanceTxnResponse, error) {
-	balance, err := c.FindAndVerifyBalance(ctx, balanceId, 10)
+	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
 		return nil, err
 	}

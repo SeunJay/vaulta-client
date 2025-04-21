@@ -45,12 +45,11 @@ type Operations interface {
 	CreateAuditLog(ctx context.Context, auditLog *model.AuditLog) (*model.AuditLog, error)
 	GetAllAuditLogs(ctx context.Context, user *models.User, query *models.APIPagingDto) (*model.AuditLogsResponse, error)
 	// balance
-	CreateBalance(ctx context.Context, balance *models.Balance) (*models.Balance, error)
 	GetBalanceById(ctx context.Context, balanceId uuid.UUID) (*models.Balance, error)
 	GetSingleBalance(ctx context.Context, filter map[string]any) (*models.Balance, error)
 	GetBalanceHistory(ctx context.Context, filter map[string]any, sort string, limit ...int) ([]*models.BalanceHistory, error)
 	CreateBalanceWithHistory(ctx context.Context, balance models.Balance) (*models.Balance, error)
-	UpdateBalanceLedger(ctx context.Context, balanceId uuid.UUID, balanceFields helpers.Map) (*models.BalanceTxnResponse, error)
+	UpdateBalanceLedger(ctx context.Context, balanceId uuid.UUID, balanceFields map[string]interface{}) (*models.BalanceTxnResponse, error)
 	// biometrics user
 	CreateBiometricUser(ctx context.Context, biometricUser *models.BiometricsUser) (*models.BiometricsUser, error)
 	GetBiometricUser(ctx context.Context, filter map[string]interface{}) (*models.BiometricsUser, error)
@@ -89,6 +88,8 @@ type Operations interface {
 	GetAllEntities(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.EntityWithSharesResponse, error)
 	CountEntities(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error)
 
+	// gl account
+	GetSingleGlAccount(ctx context.Context, filter map[string]any) (*models.GlAccount, error)
 	// lien
 	CreateLien(ctx context.Context, lien *models.Lien) (*models.Lien, error)
 

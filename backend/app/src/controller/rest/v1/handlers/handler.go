@@ -42,6 +42,7 @@ type Operations interface {
 	ChangePassword(c *gin.Context)
 	Me(c *gin.Context)
 
+	TestDebitBalance(c *gin.Context)
 	// kyb
 	SubmitCompanyInformation(c *gin.Context)
 	ReSubmitCompanyInformation(c *gin.Context)
