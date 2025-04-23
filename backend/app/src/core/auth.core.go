@@ -165,6 +165,7 @@ func (c *Core) sendEmailConfirmedNotification(ctx context.Context, user *models.
 		"password":     password,
 		"businessName": business.CompanyName,
 		"subject":      "Business Email Confirmed",
+		"baseUrl":      c.Config.WebAppDomain,
 	}
 	emailUser := &models.NotificationUser{
 		Email: business.Email,
