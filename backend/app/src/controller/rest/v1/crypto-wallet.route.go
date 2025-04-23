@@ -10,7 +10,7 @@ func CryptoWalletRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	cryptoWallet := server.Group("/crypto-wallet", handler.AuthenticatedUserMiddleware())
 	{
 		cryptoWallet.POST("",
-			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
 			handler.CreateCryptoWallet)
 	}
 }

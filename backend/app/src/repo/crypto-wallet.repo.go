@@ -41,7 +41,7 @@ func (r *Repo) GetCryptoWallet(ctx context.Context, filter map[string]interface{
 
 	// means no record was found
 	if cryptoWallet.Id == uuid.Nil {
-		return nil, message.ErrTransactionNotFound
+		return nil, message.ErrCryptoWalletNotFound
 	}
 
 	return &cryptoWallet, nil
