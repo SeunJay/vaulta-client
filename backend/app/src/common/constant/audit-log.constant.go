@@ -65,6 +65,9 @@ const (
 	AuditActionCommissionRepCreated AuditAction = "commission-rep.created"
 	AuditActionCommissionRepUpdated AuditAction = "commission-rep.updated"
 
+	// crypto wallet
+	AuditActionCryptoWalletCreated AuditAction = "crypto-wallet.created"
+
 	// directors
 	AuditActionDirectorSubmitted   AuditAction = "director.director-info-submitted"
 	AuditActionDirectorReSubmitted AuditAction = "director.director-info-re-submitted"

@@ -110,4 +110,7 @@ var (
 	ErrTooManyPasswordRetries               = errors.New("too many password retries, user deactivated")
 	ErrAuthHeaderNotProvided                = errors.New("authorization header is not provided")
 	ErrUnauthorized                         = errors.New("unauthorized")
+	ErrBusinessNotActive                    = errors.New("business is not yet activated")
+	ErrCryptoAssetsOnlyAllowed              = errors.New("only crypto assets are allowed")
+	ErrCryptoAssetNotSupported              = errors.New("asset is not supported. please contact support")
 )
