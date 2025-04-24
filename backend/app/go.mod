@@ -5,7 +5,7 @@ go 1.23.7
 require (
 	firebase.google.com/go v3.13.0+incompatible
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	github.com/Vaulta-Inc/go-internals v0.0.0-20250423152857-ba9ef475f007
+	github.com/Vaulta-Inc/go-internals v0.0.0-20250424075307-c469f1e58177
 	github.com/aws/aws-sdk-go v1.51.11
 	github.com/gin-contrib/cors v1.7.1
 	github.com/gin-gonic/gin v1.9.1
@@ -23,6 +23,7 @@ require (
 	github.com/swaggo/files v1.0.1
 	github.com/swaggo/gin-swagger v1.6.0
 	github.com/swaggo/swag v1.8.12
+	go.uber.org/mock v0.5.1
 	golang.org/x/net v0.34.0
 	golang.org/x/time v0.5.0
 	google.golang.org/api v0.181.0
@@ -82,7 +83,7 @@ require (
 	golang.org/x/crypto v0.36.0 // indirect
 	golang.org/x/oauth2 v0.20.0 // indirect
 	golang.org/x/sync v0.12.0 // indirect
-	golang.org/x/tools v0.21.1-0.20240508182429-e35e4ccd0d2d // indirect
+	golang.org/x/tools v0.22.0 // indirect
 	google.golang.org/appengine v1.6.8 // indirect
 	google.golang.org/genproto v0.0.0-20240401170217-c3f982113cda // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20240506185236-b8a5c65736ae // indirect

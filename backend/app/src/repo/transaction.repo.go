@@ -27,7 +27,7 @@ func (r *Repo) CreateTransaction(ctx context.Context, transaction *models.Transa
 		if strings.Contains(db.Error.Error(), "duplicate key value") {
 			return nil, errors.New("an error occured")
 		}
-		return nil, errors.New("an error occured")
+		return nil, errors.New("an error occurred")
 	}
 	return transaction, nil
 }

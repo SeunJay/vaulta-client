@@ -5,6 +5,9 @@ import (
 	"errors"
 	"time"
 
+	"github.com/go-co-op/gocron"
+	"github.com/google/uuid"
+
 	"backend.app/config"
 	"backend.app/database"
 	"backend.app/integrations/email"
@@ -20,8 +23,6 @@ import (
 	api "github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
-	"github.com/go-co-op/gocron"
-	"github.com/google/uuid"
 )
 
 type Core struct {
@@ -34,7 +35,7 @@ type Core struct {
 	uploadService     upload.Uploader
 	emailService      map[string]email.EmailService
 	pushService       map[string]push.PushService
-	fireblocksService *api.FireblocksService
+	fireblocksService api.FireblocksService
 	cron              *gocron.Scheduler
 	log               *logger.Logger
 	slack             *slack.Slack
@@ -60,6 +61,9 @@ type Operations interface {
 	ChangePassword(ctx context.Context, data *dtos.ChangePasswordDto, user *models.User) *response.Response
 	ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response
 	RefreshTokens(ctx context.Context, user *models.User) *response.Response
+
+	// crypto-wallet
+	CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response
 
 	TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response
 
@@ -105,7 +109,6 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 	fireblocksService, err := api.NewFireblocks(config.FireblocksBaseURL, config.FireblocksPrivateKeyBase64, config.FireblocksApiKey)
 	if err != nil {
 		log.Fatal("failed to initialize fireblocks service: %v", err)
-		return nil
 	}
 
 	c := Core{
