@@ -65,6 +65,7 @@ func (c *Core) uploadKybDocument(ctx context.Context, business *models.Business,
 		documentUpload := kybData.DocumentsUpload
 		documentUpload = c.setUploadedField(documentUpload, docType, constants.KYBDecisionSubmitted, user)
 		kybData.DocumentsUpload = documentUpload
+		kybData = startKyb(kybData)
 		update.KYB = kybData
 
 		if business.Status != constants.BusinessStatusUndergoingKYB.ToString() {
