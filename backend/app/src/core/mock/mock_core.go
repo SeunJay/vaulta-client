@@ -185,6 +185,34 @@ func (mr *MockOperationsMockRecorder) GetBioMetricVerification(ctx, user any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBioMetricVerification", reflect.TypeOf((*MockOperations)(nil).GetBioMetricVerification), ctx, user)
 }
 
+// GetCryptoWallets mocks base method.
+func (m *MockOperations) GetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCryptoWallets", ctx, user, query)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetCryptoWallets indicates an expected call of GetCryptoWallets.
+func (mr *MockOperationsMockRecorder) GetCryptoWallets(ctx, user, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCryptoWallets", reflect.TypeOf((*MockOperations)(nil).GetCryptoWallets), ctx, user, query)
+}
+
+// GetSingleCryptoWallet mocks base method.
+func (m *MockOperations) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId, businessId uuid.UUID) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetSingleCryptoWallet", ctx, cryptoWalletId, businessId)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetSingleCryptoWallet indicates an expected call of GetSingleCryptoWallet.
+func (mr *MockOperationsMockRecorder) GetSingleCryptoWallet(ctx, cryptoWalletId, businessId any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleCryptoWallet", reflect.TypeOf((*MockOperations)(nil).GetSingleCryptoWallet), ctx, cryptoWalletId, businessId)
+}
+
 // GetSingleDirector mocks base method.
 func (m *MockOperations) GetSingleDirector(ctx context.Context, user *models.User, directorId uuid.UUID) *response.Response {
 	m.ctrl.T.Helper()

@@ -64,6 +64,8 @@ type Operations interface {
 
 	// crypto-wallet
 	CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response
+	GetSingleCryptoWallet(ctx context.Context, cryptoWalletId, businessId uuid.UUID) *response.Response
+	GetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 
 	TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response
 

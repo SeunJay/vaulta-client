@@ -44,6 +44,8 @@ type Operations interface {
 
 	// crypto-wallet
 	CreateCryptoWallet(c *gin.Context)
+	GetSingleCryptoWallet(c *gin.Context)
+	GetAllCryptoWallets(c *gin.Context)
 
 	TestDebitBalance(c *gin.Context)
 	// kyb

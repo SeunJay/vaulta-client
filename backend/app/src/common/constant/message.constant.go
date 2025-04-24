@@ -8,7 +8,7 @@ const (
 	UserRegistrationCompletedSuccessfully      = "user registration completed successfully"
 	PasswordResetEmailSent                     = "password reset email successfully sent"
 	PasswordResetSuccessful                    = "password reset successful"
-	PasswordChangedSuccessfully                = "password change successfully"
+	PasswordChangedSuccessfully                = "password changed successfully"
 	TokenRefreshSuccessful                     = "user tokens successfully refreshed"
 	TokenSuccessfullySent                      = "user token successfully sent"
 	SuccessfullyFetchedUsers                   = "successfully fetched users"
