@@ -122,7 +122,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 			"sendgrid": email.NewSendGrid(config),
 			"postmark": email.NewPostMark(config),
 		},
-		fireblocksService: &fireblocksService,
+		fireblocksService: fireblocksService,
 		cron:              gocron.NewScheduler(time.UTC),
 		log:               log,
 		slack:             slack.NewSlack(config, log),
