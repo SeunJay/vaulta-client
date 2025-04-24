@@ -48,6 +48,7 @@ type ConfigType struct {
 	FireblocksBaseURL                 string `validate:"required"`
 	FireblocksPrivateKeyBase64        string `validate:"required"`
 	FireblocksApiKey                  string `validate:"required"`
+	FireBlocksWebhookPrivateKey       string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -95,6 +96,7 @@ func GetConfig() *ConfigType {
 		FireblocksBaseURL:                 os.Getenv("FIREBLOCKS_BASE_URL"),
 		FireblocksPrivateKeyBase64:        os.Getenv("FIREBLOCKS_PRIVATE_KEY_BASE64"),
 		FireblocksApiKey:                  os.Getenv("FIREBLOCKS_API_KEY"),
+		FireBlocksWebhookPrivateKey:       os.Getenv("FIREBLOCKS_WEBHOOK_PRIVATE_KEY"),
 	}
 
 	validate := validator.New()

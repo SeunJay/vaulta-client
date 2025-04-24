@@ -33,3 +33,13 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 
 	return response.BadRequest(errors.New("invalid flow id"))
 }
+
+// HandleFireBlockTransaction handles the fire blocks transactions
+func (c *Core) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionData) *response.Response {
+
+	if event.EventType == constant.MetaMapEventVerificationCompleted.String() {
+		//return c.handleVerificationCompleted(ctx, event)
+	}
+
+	return response.BadRequest(errors.New("event not yet implemented"))
+}

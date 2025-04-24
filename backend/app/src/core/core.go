@@ -92,6 +92,7 @@ type Operations interface {
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
+	HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionData) *response.Response
 }
 
 func New(db *database.Database, config *config.ConfigType, middleware *middleware.Middleware, log *logger.Logger) Operations {
@@ -118,7 +119,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 			"sendgrid": email.NewSendGrid(config),
 			"postmark": email.NewPostMark(config),
 		},
-		fireblocksService: fireblocksService,
+		fireblocksService: &fireblocksService,
 		cron:              gocron.NewScheduler(time.UTC),
 		log:               log,
 		slack:             slack.NewSlack(config, log),
