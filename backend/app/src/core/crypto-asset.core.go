@@ -33,12 +33,13 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 
 	// check if we already have this created on db
 	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"display_symbol": data.Token.ToString(), "network": data.Network.String()})
-	if err != nil {
+	if err != nil && !errors.Is(err, message.ErrCryptoWalletNotFound) {
 		return response.ServerError(err)
 	}
-	if cryptoWallet.Id != uuid.Nil {
-		return response.ServerError(message.ErrCryptoWalletExists)
+	if cryptoWallet != nil {
+		return response.BadRequest(message.ErrCryptoWalletExists)
 	}
+
 	// find asset details in supported assets
 	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
 	if err != nil {
@@ -134,13 +135,10 @@ func (c *Core) createVaultAccount(ctx context.Context, companyName string) (*mod
 // createWalletIfNotExists creates a wallet if it doesn't exist, on fireblocks
 func (c *Core) createWalletIfNotExists(ctx context.Context, vaultAccountId, assetId string) error {
 	_, err := c.fireblocksService.CreateVaultWallet(ctx, vaultAccountId, assetId, models.CreateVaultWalletRequest{}, uuid.NewString())
-	if err != nil {
-		// check if error is because wallet already exists
-		if !errors.As(err, &message.ErrAssetWalletAlreadyExists) {
-			return err
-		}
-		// wallet already exists, continue
+	if err != nil && !errors.As(err, &message.ErrAssetWalletAlreadyExists) {
+		return err
 	}
+	// wallet already exists, continue
 	return nil
 }
 
