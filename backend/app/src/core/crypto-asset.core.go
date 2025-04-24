@@ -64,7 +64,7 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	}
 
 	// build and save crypto wallet object
-	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, user, vaultAccount.Id, assetDetails, depositAddress, data.Network.String())
+	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, user, vaultAccount.Id, *assetDetails, depositAddress, data.Network.String())
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -96,14 +96,14 @@ func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UU
 }
 
 // findSupportedAsset finds asset details from supported assets
-func (c *Core) findSupportedAsset(ctx context.Context, token, network string) (models.AssetDetails, error) {
+func (c *Core) findSupportedAsset(ctx context.Context, token, network string) (*models.AssetDetails, error) {
 	deprecated := false
 	supportedAssetsPaginated, err := c.fireblocksService.GetSupportedAssetsPaginated(ctx, &models.GetPagedSupportedAssetsRequest{
 		Symbol:     &token,
 		Deprecated: &deprecated, // we only want to deal with non-deprecated assets
 	}, uuid.NewString())
 	if err != nil {
-		return models.AssetDetails{}, err
+		return nil, err
 	}
 
 	// let's build a map for faster lookup
@@ -118,10 +118,10 @@ func (c *Core) findSupportedAsset(ctx context.Context, token, network string) (m
 	assetDetails, found := assetByStandard[network]
 	if !found {
 		// we don't want to continue when the asset is not supported
-		return models.AssetDetails{}, message.ErrCryptoAssetNotSupported
+		return nil, message.ErrCryptoAssetNotSupported
 	}
 
-	return assetDetails, nil
+	return &assetDetails, nil
 }
 
 // createVaultAccount creates a vault account on fireblocks
