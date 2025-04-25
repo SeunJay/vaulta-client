@@ -38,12 +38,7 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	}
 
 	if cryptoWallet != nil {
-		// TODO: should we return an error or the existing crypto wallet details alongside the balance?
-		existingCryptoWallet, err := c.fetchCryptoWalletWithBalance(ctx, cryptoWallet)
-		if err != nil {
-			return response.ServerError(err)
-		}
-		return response.Success(constants.CryptoWalletSuccessfullyCreated, existingCryptoWallet)
+		return response.BadRequest(message.ErrCryptoWalletExists)
 	}
 
 	// find asset details in supported assets
