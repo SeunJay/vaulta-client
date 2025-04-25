@@ -87,6 +87,8 @@ type Operations interface {
 	HandleMetaMapBiometricsVerification(c *gin.Context)
 	HandleMetaMapBusinessVerification(c *gin.Context)
 	HandleMetaMapDirectorVerification(c *gin.Context)
+
+	HandleFireBlockTransaction(c *gin.Context)
 }
 
 func NewHandler(db *database.Database, config *config.ConfigType, log *logger.Logger) Operations {

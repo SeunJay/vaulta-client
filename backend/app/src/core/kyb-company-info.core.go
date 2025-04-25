@@ -56,6 +56,7 @@ func (c *Core) SubmitCompanyInformation(ctx context.Context, data *dtos.CompanyI
 			},
 		},
 	}
+	kybData = startKyb(kybData)
 
 	update := models.Business{
 		RegistrationType:       data.RegistrationType.ToString(),
@@ -213,6 +214,7 @@ func (c *Core) SubmitCompanyTransactionProfile(ctx context.Context, data *dtos.T
 			},
 		},
 	}
+	kybData = startKyb(kybData)
 
 	update := models.Business{
 		PurposeOfAccount:              data.PurposeOfAccount,
@@ -237,6 +239,14 @@ func (c *Core) SubmitCompanyTransactionProfile(ctx context.Context, data *dtos.T
 		c.log.Debug(">>>>> ERROR ADDING TRANSACTION PROFILE SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
 	return response.Success(constant.TransactionProfileSuccessfullySubmitted, nil)
+}
+
+func startKyb(kybData models.BusinessKYB) models.BusinessKYB {
+	if kybData.StartedAt == nil {
+		now := time.Now().UTC()
+		kybData.StartedAt = &now
+	}
+	return kybData
 }
 
 // ReSubmitTransactionProfile used to re-submit a company's transaction profile
@@ -346,7 +356,7 @@ func (c *Core) SubmitEntityAddress(ctx context.Context, data *dtos.EntityAddress
 			},
 		},
 	}
-
+	kybData = startKyb(kybData)
 	update := models.Business{
 		CountryOfIncorporation: data.CountryOfOperation,
 		FullBusinessAddress:    data.FullBusinessAddress,
@@ -484,6 +494,7 @@ func (c *Core) SubmitContactPerson(ctx context.Context, data *dtos.ContactPerson
 			},
 		},
 	}
+	kybData = startKyb(kybData)
 	dob := helpers.StringToDate(data.DateOfBirth, constant.TimeLayout1)
 	update := models.Business{
 		ContactPersonFirstName:                data.FirstName,

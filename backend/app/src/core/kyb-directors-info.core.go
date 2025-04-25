@@ -135,6 +135,7 @@ func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto
 
 	directorInformation.History = append(directorInformation.History, decision)
 	kybData.DirectorsInformation.DirectorsInformation = directorInformation
+	kybData = startKyb(kybData)
 	update.KYB = kybData
 
 	if business.Status != constants.BusinessStatusUndergoingKYB.ToString() {
@@ -477,6 +478,7 @@ func (c *Core) SubmitEntityWithShares(ctx context.Context, data *models.CreateEn
 	}
 	entityWithShares.History = append(entityWithShares.History, decision)
 	kybData.DirectorsInformation.EntitiesWithShares = entityWithShares
+	kybData = startKyb(kybData)
 	update.KYB = kybData
 
 	// update business KYB
@@ -716,6 +718,7 @@ func (c *Core) SendBiometricVerification(ctx context.Context, user *models.User,
 	}
 	biometricUserData.History = append(biometricUserData.History, decision)
 	kybData.DirectorsInformation.BiometricVerification = biometricUserData
+	kybData = startKyb(kybData)
 	update.KYB = kybData
 
 	// update business
