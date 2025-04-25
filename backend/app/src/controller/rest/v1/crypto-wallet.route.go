@@ -12,5 +12,11 @@ func CryptoWalletRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		cryptoWallet.POST("",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
 			handler.CreateCryptoWallet)
+		cryptoWallet.GET("/:id",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
+			handler.GetSingleCryptoWallet)
+		cryptoWallet.GET("",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
+			handler.GetAllCryptoWallets)
 	}
 }

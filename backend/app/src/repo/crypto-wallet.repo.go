@@ -65,7 +65,7 @@ func (r *Repo) UpdateCryptoWalletByID(ctx context.Context, id uuid.UUID, data ma
 }
 
 // GetAllCryptoWallets gets multiple crypto wallets with pagination
-func (r *Repo) GetAllCryptoWallets(ctx context.Context, query *models.APIPagingDto) (*models.CryptoWalletsResponse, error) {
+func (r *Repo) GetAllCryptoWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.CryptoWalletsResponse, error) {
 	var cryptoWallets []*models.CryptoWallet
 	var count, queryCount int64
 	queryInfo, _ := getPaginationInfo(query)
@@ -73,7 +73,7 @@ func (r *Repo) GetAllCryptoWallets(ctx context.Context, query *models.APIPagingD
 	isFirstPage := query.Cursor == ""
 	pointsNext := false
 
-	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.CryptoWallet{}).Where(cryptoWallets)
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.CryptoWallet{}).Where("business_id = ?", businessId)
 	filters := getFilterFromQuery(query.Filter)
 
 	if query.Cursor != "" {
@@ -90,9 +90,7 @@ func (r *Repo) GetAllCryptoWallets(ctx context.Context, query *models.APIPagingD
 		}
 	}
 
-	for _, filter := range filters {
-		db = db.Where(fmt.Sprintf("%s %s ?", filter.field, filter.condition), filter.value)
-	}
+	db = buildWhere(db, query.Logic, filters)
 	// then do counting of all
 	db.Count(&count)
 

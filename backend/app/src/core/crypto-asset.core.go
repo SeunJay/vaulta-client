@@ -3,8 +3,8 @@ package core
 import (
 	"context"
 	"errors"
-
 	"github.com/google/uuid"
+	"sync"
 
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
@@ -26,16 +26,17 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 		return response.BadRequest(message.ErrBusinessNotActive)
 	}
 
-	// confirm that only crypto tokens are allowed
+	// assert that only crypto tokens are allowed
 	if !data.Token.IsCrypto() {
 		return response.ServerError(message.ErrCryptoAssetsOnlyAllowed)
 	}
 
 	// check if we already have this created on db
-	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": user.BusinessId, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil && !errors.Is(err, message.ErrCryptoWalletNotFound) {
 		return response.ServerError(err)
 	}
+
 	if cryptoWallet != nil {
 		return response.BadRequest(message.ErrCryptoWalletExists)
 	}
@@ -43,7 +44,7 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	// find asset details in supported assets
 	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
 	if err != nil {
-		return response.ServerError(err)
+		return response.BadRequest(err)
 	}
 
 	// create vault account and wallet
@@ -77,22 +78,106 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	return response.Success(constants.CryptoWalletSuccessfullyCreated, cryptoWallet)
 }
 
-// GetCryptoWallets gets all crypto wallets
-func (c *Core) GetCryptoWallets(ctx context.Context, query *models.APIPagingDto) *response.Response {
-	result, err := c.repo.GetAllCryptoWallets(ctx, query)
+func (c *Core) GetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	result, err := c.repo.GetAllCryptoWallets(ctx, user.BusinessId, query)
 	if err != nil {
 		return response.ServerError(err)
 	}
-	return response.Success(constants.CryptoWalletsSuccessfullyFetched, result)
+
+	walletsWithBalances := make([]*dtos.CryptoWalletResponseDto, 0, len(result.CryptoWallets))
+
+	var (
+		wg sync.WaitGroup
+		mu sync.Mutex
+	)
+
+	for _, wallet := range result.CryptoWallets {
+		wg.Add(1)
+
+		// create a localized copy of wallet
+		currentWallet := wallet
+
+		// fetch balance for each crypto wallet
+		go func() {
+			defer wg.Done()
+
+			walletWithBalance, err := c.fetchCryptoWalletWithBalance(ctx, currentWallet)
+			if err != nil {
+				c.log.Debug("Error fetching balance for wallet %s: %v", currentWallet.Id, err)
+				return
+			}
+
+			mu.Lock()
+			walletsWithBalances = append(walletsWithBalances, walletWithBalance)
+			mu.Unlock()
+		}()
+	}
+
+	// wait for all goroutines
+	wg.Wait()
+
+	results := dtos.CryptoWalletsResponseDto{
+		CryptoWallets: walletsWithBalances,
+		PageInfo:      result.PageInfo,
+	}
+
+	return response.Success(constants.CryptoWalletsSuccessfullyFetched, results)
 }
 
 // GetSingleCryptoWallet gets a single crypto wallet by its id
-func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID) *response.Response {
-	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId})
+func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId, businessId uuid.UUID) *response.Response {
+	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId, "business_id": businessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
-	return response.Success(constants.CryptoWalletSuccessfullyFetched, cryptoWallet)
+
+	cryptoWalletWithBalance, err := c.fetchCryptoWalletWithBalance(ctx, cryptoWallet)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	return response.Success(constants.CryptoWalletSuccessfullyFetched, cryptoWalletWithBalance)
+}
+
+// fetchCryptoWalletWithBalance retrieves wallet details with balance from Fireblocks
+func (c *Core) fetchCryptoWalletWithBalance(ctx context.Context, cryptoWallet *models.CryptoWallet) (*dtos.CryptoWalletResponseDto, error) {
+	// fetch the balance from fireblocks
+	vaultAssetBalance, err := c.fireblocksService.GetVaultAssetBalance(
+		ctx,
+		cryptoWallet.ProviderReference,
+		cryptoWallet.AssetId,
+		uuid.NewString(),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	// extract to balance dto
+	balance := dtos.Balance{
+		Total:        helpers.StringToFloat64(vaultAssetBalance.Total),
+		Balance:      helpers.StringToFloat64(vaultAssetBalance.Balance),
+		LockedAmount: helpers.StringToFloat64(vaultAssetBalance.LockedAmount),
+		Available:    helpers.StringToFloat64(vaultAssetBalance.Available),
+		Pending:      helpers.StringToFloat64(vaultAssetBalance.Pending),
+	}
+
+	// build response dto
+	result := &dtos.CryptoWalletResponseDto{
+		Id:                cryptoWallet.Id,
+		BusinessId:        cryptoWallet.BusinessId,
+		ProviderReference: cryptoWallet.ProviderReference,
+		AssetId:           cryptoWallet.AssetId,
+		Provider:          cryptoWallet.Provider,
+		WalletAddress:     cryptoWallet.WalletAddress,
+		DisplayName:       cryptoWallet.DisplayName,
+		DisplaySymbol:     cryptoWallet.DisplaySymbol,
+		Network:           cryptoWallet.Network,
+		Status:            cryptoWallet.Status,
+		Balance:           balance,
+		CreatedAt:         cryptoWallet.CreatedAt,
+		UpdatedAt:         cryptoWallet.UpdatedAt,
+	}
+
+	return result, nil
 }
 
 // findSupportedAsset finds asset details from supported assets
@@ -143,13 +228,13 @@ func (c *Core) createWalletIfNotExists(ctx context.Context, vaultAccountId, asse
 }
 
 // getOrCreateDepositAddress gets or creates a deposit address on fireblocks
-func (c *Core) getOrCreateDepositAddress(ctx context.Context, vaultAccountId, assetId string, business *models.Business) (*models.FbAddress, error) {
+func (c *Core) getOrCreateDepositAddress(ctx context.Context, vaultAccountId, assetId string, business *models.Business) (*models.DepositAddress, error) {
 	assetDepositAddresses, err := c.fireblocksService.GetAssetDepositAddressesPaginated(ctx, vaultAccountId, assetId, nil, uuid.NewString())
 	if err != nil {
 		return nil, err
 	}
 
-	var depositAddress models.FbAddress
+	var depositAddress models.DepositAddress
 
 	// if no existing deposit address, we create one
 	if len(assetDepositAddresses.Addresses) == 0 {
@@ -161,7 +246,7 @@ func (c *Core) getOrCreateDepositAddress(ctx context.Context, vaultAccountId, as
 			return nil, err
 		}
 
-		depositAddress = models.FbAddress{
+		depositAddress = models.DepositAddress{
 			Address:           newAddress.Address,
 			LegacyAddress:     newAddress.LegacyAddress,
 			EnterpriseAddress: newAddress.EnterpriseAddress,
@@ -177,7 +262,7 @@ func (c *Core) getOrCreateDepositAddress(ctx context.Context, vaultAccountId, as
 
 // buildAndSaveCryptoWallet builds and saves a crypto wallet
 func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, user *models.User,
-	providerReference string, assetDetails models.AssetDetails, depositAddress *models.FbAddress, network string) (*models.CryptoWallet, error) {
+	providerReference string, assetDetails models.AssetDetails, depositAddress *models.DepositAddress, network string) (*models.CryptoWallet, error) {
 
 	var legacyAddress *string
 	if depositAddress.LegacyAddress != "" {

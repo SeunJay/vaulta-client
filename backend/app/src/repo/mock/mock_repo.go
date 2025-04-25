@@ -312,18 +312,18 @@ func (mr *MockOperationsMockRecorder) GetAllAuditLogs(ctx, user, query any) *gom
 }
 
 // GetAllCryptoWallets mocks base method.
-func (m *MockOperations) GetAllCryptoWallets(ctx context.Context, query *models.APIPagingDto) (*models.CryptoWalletsResponse, error) {
+func (m *MockOperations) GetAllCryptoWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.CryptoWalletsResponse, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAllCryptoWallets", ctx, query)
+	ret := m.ctrl.Call(m, "GetAllCryptoWallets", ctx, businessId, query)
 	ret0, _ := ret[0].(*models.CryptoWalletsResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetAllCryptoWallets indicates an expected call of GetAllCryptoWallets.
-func (mr *MockOperationsMockRecorder) GetAllCryptoWallets(ctx, query any) *gomock.Call {
+func (mr *MockOperationsMockRecorder) GetAllCryptoWallets(ctx, businessId, query any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllCryptoWallets", reflect.TypeOf((*MockOperations)(nil).GetAllCryptoWallets), ctx, query)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllCryptoWallets", reflect.TypeOf((*MockOperations)(nil).GetAllCryptoWallets), ctx, businessId, query)
 }
 
 // GetAllDirectors mocks base method.
