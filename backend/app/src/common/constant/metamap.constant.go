@@ -16,8 +16,9 @@ const (
 	MetaMapStepFaceMatch           MetaMapStep = "facematch"
 	MetaMapStepAlterationDetection MetaMapStep = "alteration-detection"
 
-	MetaMapEventStepCompleted         MetaMapEvent = "step_completed"
-	MetaMapEventVerificationCompleted MetaMapEvent = "verification_completed"
+	MetaMapEventStepCompleted              MetaMapEvent = "step_completed"
+	MetaMapEventVerificationInputCompleted MetaMapEvent = "verification_inputs_completed"
+	MetaMapEventVerificationCompleted      MetaMapEvent = "verification_completed"
 )
 
 // String converts MetaMapStep enum to string
