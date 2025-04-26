@@ -61,6 +61,44 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 	return response.Success(constant.Success, nil)
 }
 
+func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
+	// get biometrics user
+	bioMetricsUser, err := c.repo.GetBiometricUser(ctx, helpers.Map{"id": event.Metadata.ObjectId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// check if user is verified
+	if bioMetricsUser.Status == constant.KYBDecisionApproved.ToString() {
+		return response.BadRequest(message.ErrUserBiometricsAlreadyVerified)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": bioMetricsUser.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// approve company info
+	var update models.Business
+	kybData := business.KYB
+	biometricsInfo := kybData.DirectorsInformation.BiometricVerification
+	biometricsInfo.Status = constant.KYBDecisionVerificationStarted.ToString()
+	decision := models.DecisionData{
+		Decision:    constant.KYBDecisionVerificationStarted.ToString(),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: "meta map webhook",
+	}
+	biometricsInfo.History = append(biometricsInfo.History, decision)
+	kybData.DirectorsInformation.BiometricVerification = biometricsInfo
+	update.KYB = kybData
+
+	// submit company info proper
+	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &update); err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
 func (c *Core) sendBiometricsVerifiedNotification(ctx context.Context, status string, user *models.BiometricsUser, business *models.Business) error {
 	content := map[string]interface{}{
 		"status":  status,
@@ -126,8 +164,28 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 	return response.Success(constant.Success, nil)
 }
 
-func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID) error {
+func (c *Core) processDirectorVerificationInputCompleted(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
+	// get director
+	director, err := c.repo.GetDirector(ctx, helpers.Map{"id": event.Metadata.ObjectId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// check if user is verified
+	if director.Status == constant.KYBDecisionApproved.ToString() {
+		return response.BadRequest(message.ErrDirectorAlreadyVerified)
+	}
 
+	var directorUpdate models.Director
+	directorUpdate.Status = constant.KYBDecisionVerificationStarted.ToString()
+	// update biometrics user
+	if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID) error {
 	// if director is the last to be approved, approve the sub section
 	existingDirectors, err := c.repo.GetMultipleDirectors(ctx, helpers.Map{"business_id": businessId})
 	if err != nil && err != message.ErrDirectorNotFound {
