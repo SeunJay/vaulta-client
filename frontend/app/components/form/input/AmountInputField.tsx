@@ -1,0 +1,59 @@
+import React from "react";
+import CurrencyInput, { CurrencyInputProps } from "react-currency-input-field";
+
+interface IAmountInputFieldProps extends Partial<CurrencyInputProps> {
+    placeholder?: string;
+    name: string;
+    value?: string | number;
+    className?: string;
+    disabled?: boolean;
+    error?: boolean | string;
+    hint?: string; // Optional hint text
+}
+
+const AmountInputField = ({
+    name,
+    value,
+    className,
+    placeholder,
+    disabled = false,
+    error = false,
+    hint = "",
+    onValueChange,
+    prefix,
+    suffix,
+    autoComplete,
+}: IAmountInputFieldProps) => {
+    return (
+        <div
+            className={`relative h-[48px] w-full rounded-lg border border-gray-200 ${error ? "!border-red-400" : ""}`}
+        >
+            <CurrencyInput
+                name={name}
+                placeholder={placeholder}
+                value={value}
+                onValueChange={(value, name) => {
+                    onValueChange?.(value ?? "", name);
+                }}
+                className={`h-full w-full px-[10px] focus:outline-none ${disabled && "cursor-not-allowed bg-gray-100"}`}
+                disabled={disabled}
+                autoComplete={autoComplete}
+                prefix={prefix}
+                suffix={suffix}
+                allowNegativeValue={false}
+            />
+            {/* Optional Hint Text */}
+            {hint && error && (
+                <p
+                    className={`absolute mt-0.5 text-xs ${
+                        error ? "text-error-500" : "text-gray-500"
+                    }`}
+                >
+                    {hint}
+                </p>
+            )}
+        </div>
+    );
+};
+
+export default AmountInputField;
