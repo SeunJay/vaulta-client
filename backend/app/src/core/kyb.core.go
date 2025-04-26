@@ -72,6 +72,13 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 		return response.BadRequest(message.ErrUserBiometricsAlreadyVerified)
 	}
 
+	var updateBioMetrics models.BiometricsUser
+	updateBioMetrics.Status = constant.KYBDecisionApproved.ToString()
+	// update biometrics user
+	if err = c.repo.UpdateBiometricUserById(ctx, bioMetricsUser.Id, &updateBioMetrics); err != nil {
+		return response.ServerError(err)
+	}
+
 	// get business
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": bioMetricsUser.BusinessId})
 	if err != nil {
