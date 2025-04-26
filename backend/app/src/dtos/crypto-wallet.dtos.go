@@ -15,6 +15,14 @@ type (
 		Network constants.Network  `json:"network" validate:"required,is_enum"`
 	}
 
+	TransferCryptoFundsDto struct {
+		DestinationBusinessID uuid.UUID          `json:"destination_business_id" validate:"required,uuid"`
+		Token                 constants.Currency `json:"token" validate:"required,is_enum"`
+		Network               constants.Network  `json:"network" validate:"required,is_enum"`
+		Amount                float64            `json:"amount" validate:"required"`
+		Notes                 string             `json:"notes" validate:"required"`
+	}
+
 	Balance struct {
 		Total        models.BigFloat `json:"total"`
 		Balance      models.BigFloat `json:"balance"`

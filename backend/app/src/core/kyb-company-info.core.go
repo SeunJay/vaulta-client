@@ -242,10 +242,10 @@ func (c *Core) SubmitCompanyTransactionProfile(ctx context.Context, data *dtos.T
 }
 
 func startKyb(kybData models.BusinessKYB) models.BusinessKYB {
-	if kybData.StartedAt == nil {
-		now := time.Now().UTC()
-		kybData.StartedAt = &now
-	}
+	//if kybData.StartedAt == nil {
+	//	now := time.Now().UTC()
+	//	kybData.StartedAt = &now
+	//}
 	return kybData
 }
 

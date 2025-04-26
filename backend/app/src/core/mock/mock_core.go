@@ -241,6 +241,20 @@ func (mr *MockOperationsMockRecorder) GetSingleEntity(ctx, entityId, user any) *
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleEntity", reflect.TypeOf((*MockOperations)(nil).GetSingleEntity), ctx, entityId, user)
 }
 
+// HandleFireBlockTransaction mocks base method.
+func (m *MockOperations) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionData) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleFireBlockTransaction", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleFireBlockTransaction indicates an expected call of HandleFireBlockTransaction.
+func (mr *MockOperationsMockRecorder) HandleFireBlockTransaction(ctx, event any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleFireBlockTransaction", reflect.TypeOf((*MockOperations)(nil).HandleFireBlockTransaction), ctx, event)
+}
+
 // HandleMetaMapVerification mocks base method.
 func (m *MockOperations) HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -589,6 +603,20 @@ func (m *MockOperations) TestDebitBalance(ctx context.Context, data *dtos.Transf
 func (mr *MockOperationsMockRecorder) TestDebitBalance(ctx, data, user any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TestDebitBalance", reflect.TypeOf((*MockOperations)(nil).TestDebitBalance), ctx, data, user)
+}
+
+// TransferCryptoFunds mocks base method.
+func (m *MockOperations) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCryptoFundsDto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "TransferCryptoFunds", ctx, data, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// TransferCryptoFunds indicates an expected call of TransferCryptoFunds.
+func (mr *MockOperationsMockRecorder) TransferCryptoFunds(ctx, data, user, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TransferCryptoFunds", reflect.TypeOf((*MockOperations)(nil).TransferCryptoFunds), ctx, data, user, source)
 }
 
 // UploadDocument mocks base method.

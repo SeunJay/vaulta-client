@@ -159,3 +159,8 @@ func (c *Core) logDocumentReUploaded(ctx context.Context, actor *models.User, ob
 func (c *Core) logCryptoWalletCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionCryptoWalletCreated, "crypto-wallet", data, actor, objectId, source)
 }
+
+// logCryptoWalletTransactionCreated logs all crypto wallet transaction created actions
+func (c *Core) logCryptoWalletTransactionCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionCryptoWalletTransactionCreated, "crypto-wallet", data, actor, objectId, source)
+}
