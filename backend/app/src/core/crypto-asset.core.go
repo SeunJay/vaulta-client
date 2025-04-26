@@ -153,11 +153,11 @@ func (c *Core) fetchCryptoWalletWithBalance(ctx context.Context, cryptoWallet *m
 
 	// extract to balance dto
 	balance := dtos.Balance{
-		Total:        helpers.StringToFloat64(vaultAssetBalance.Total),
-		Balance:      helpers.StringToFloat64(vaultAssetBalance.Balance),
-		LockedAmount: helpers.StringToFloat64(vaultAssetBalance.LockedAmount),
-		Available:    helpers.StringToFloat64(vaultAssetBalance.Available),
-		Pending:      helpers.StringToFloat64(vaultAssetBalance.Pending),
+		Total:        models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Total)},
+		Balance:      models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Balance)},
+		LockedAmount: models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.LockedAmount)},
+		Available:    models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Available)},
+		Pending:      models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Pending)},
 	}
 
 	// build response dto

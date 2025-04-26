@@ -16,11 +16,11 @@ type (
 	}
 
 	Balance struct {
-		Total        float64 `json:"total"`
-		Balance      float64 `json:"balance"`
-		LockedAmount float64 `json:"lockedAmount"`
-		Available    float64 `json:"available"`
-		Pending      float64 `json:"pending"`
+		Total        models.BigFloat `json:"total"`
+		Balance      models.BigFloat `json:"balance"`
+		LockedAmount models.BigFloat `json:"lockedAmount"`
+		Available    models.BigFloat `json:"available"`
+		Pending      models.BigFloat `json:"pending"`
 	}
 
 	CryptoWalletResponseDto struct {
