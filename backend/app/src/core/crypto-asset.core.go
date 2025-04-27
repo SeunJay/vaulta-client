@@ -295,10 +295,20 @@ func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, user *models.User,
 
 // TransferCryptoFunds creates a new crypto wallet
 func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCryptoFundsDto, user *models.User, source *models.AuditSource) *response.Response {
+	// check if business id exists on record
+	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that source business has been activated
+	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
 	// you cannot transfer to self
 	if data.DestinationBusinessID == user.BusinessId {
 		c.log.Debug("destination business_id is equal to source business_id")
-		return response.BadRequest(fmt.Errorf("destination details is equal to source details"))
+		return response.BadRequest(message.ErrTransferToSelfNotAllowed)
 	}
 	// assert that only crypto tokens are allowed
 	if !data.Token.IsCrypto() {
@@ -311,24 +321,10 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		return response.BadRequest(err)
 	}
 
-	// check if business id exists on record
-	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
-	if err != nil {
-		return response.ServerError(err)
-	}
-	// confirm that source business has been activated
-	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
-		return response.BadRequest(message.ErrBusinessNotActive)
-	}
-
 	// get destination business details
 	destBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": data.DestinationBusinessID})
 	if err != nil {
 		return response.ServerError(err)
-	}
-	// confirm that dest business has been activated
-	if destBusiness.Status != constants.BusinessStatusActive.ToString() {
-		return response.BadRequest(message.ErrBusinessNotActive)
 	}
 
 	// using the token and network, search if we have the crypto wallet already created for business
