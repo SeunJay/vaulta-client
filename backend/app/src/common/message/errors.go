@@ -117,4 +117,5 @@ var (
 	ErrCryptoWalletNotFound                 = errors.New("crypto wallet not found")
 	ErrAssetWalletAlreadyExists             = errors.New("api error code - 1026: Asset wallet already exists in the vault account")
 	ErrTransferToSelfNotAllowed             = errors.New("transfer to self not allowed")
+	ErrProcessorDataNotFound                = errors.New("processor data not found")
 )

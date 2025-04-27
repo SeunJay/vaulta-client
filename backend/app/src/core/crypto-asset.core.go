@@ -3,10 +3,8 @@ package core
 import (
 	"context"
 	"errors"
-	"fmt"
 	"math/big"
 	"sync"
-	"time"
 
 	"github.com/google/uuid"
 
@@ -338,7 +336,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	if err != nil {
 		return response.ServerError(err)
 	}
-	externalTrxRef := fmt.Sprintf("%s_%d", sourceCryptoWallet.Id.String(), time.Now().Unix())
+	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 
 	amount := models.BigFloat{Float: big.NewFloat(data.Amount)}
 	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
@@ -359,15 +357,17 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		return response.ServerError(err)
 	}
 
+	destination := constants.TransactionSourceCryptoWallet
+
 	// create a transactions record internally - the debit first
 	network := data.Network.String()
 	internalTransaction := models.Transaction{
 		BusinessId:      sourceBusiness.Id,
 		Source:          constants.TransactionSourceCryptoWallet,
 		SourceId:        sourceCryptoWallet.Id,
-		Destination:     constants.TransactionSourceCryptoWallet,
+		Destination:     &destination,
 		DestinationId:   &destCryptoWallet.Id,
-		Reference:       transactionResponse.Id,
+		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelCrypto.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoInternal.ToString(),
@@ -385,6 +385,21 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	if err != nil {
 		return response.ServerError(err)
 	}
+
+	// let's send it in the background
+	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
+		// send to processor-data table
+		processorData := &models.ProcessorData{
+			Object:       "transaction",
+			ObjectRef:    transactionId.String(),
+			Processor:    constants.CryptoWalletProviderFireblocks.String(),
+			ProcessorRef: processorReference,
+		}
+		processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+		if err != nil {
+			return
+		}
+	}(ctx, transaction.Id, transactionResponse.Id)
 
 	// add to audit log
 	if err = c.logCryptoWalletTransactionCreated(ctx, user, data, sourceCryptoWallet.Id, source); err != nil {

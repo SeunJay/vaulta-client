@@ -1,9 +1,15 @@
 -- +goose Up
 -- +goose StatementBegin
+
+-- rename column
+alter table transactions
+    rename column collection_account_id to source_id;
+alter table transactions
+    alter column source_id set not null;
+
 -- let's add the new columns
 ALTER TABLE transactions
     ADD COLUMN source varchar,
-    ADD COLUMN source_id uuid,
     ADD COLUMN destination varchar,
     ADD COLUMN destination_id uuid,
     ADD COLUMN from_network varchar,
@@ -28,15 +34,21 @@ alter table transactions
 
 -- +goose Down
 -- +goose StatementBegin
+
 -- restore currency column types
 ALTER TABLE transactions
     ALTER COLUMN from_currency TYPE varchar(3) USING substring(from_currency from 1 for 3),
     ALTER COLUMN to_currency TYPE varchar(3) USING substring(to_currency from 1 for 3);
 
+-- reverse column renaming
+alter table transactions
+    rename column source_id to collection_account_id;
+alter table transactions
+    alter column collection_account_id drop not null;
+
 -- drop the new columns
 ALTER TABLE transactions
     DROP COLUMN IF EXISTS source,
-    DROP COLUMN IF EXISTS source_id,
     DROP COLUMN IF EXISTS destination,
     DROP COLUMN IF EXISTS destination_id,
     DROP COLUMN IF EXISTS from_network,
