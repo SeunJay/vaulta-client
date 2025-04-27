@@ -20,7 +20,7 @@ type (
 		Token                 constants.Currency `json:"token" validate:"required,is_enum"`
 		Network               constants.Network  `json:"network" validate:"required,is_enum"`
 		Amount                float64            `json:"amount" validate:"required"`
-		Notes                 string             `json:"notes" validate:"required"`
+		Narration             string             `json:"narration" validate:"required"`
 	}
 
 	Balance struct {

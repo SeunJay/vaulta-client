@@ -352,7 +352,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 			Id:   destCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		},
-		Note:         data.Notes,
+		Note:         data.Narration,
 		ExternalTxId: &externalTrxRef,
 	}, uuid.NewString())
 	if err != nil {
@@ -378,7 +378,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		ToAmount:        amount,
 		ToCurrency:      data.Token.ToString(),
 		ToNetwork:       &network,
-		Notes:           &data.Notes,
+		Narration:       &data.Narration,
 	}
 
 	transaction, err := c.repo.CreateTransaction(ctx, &internalTransaction)
