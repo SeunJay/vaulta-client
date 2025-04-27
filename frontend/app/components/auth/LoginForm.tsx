@@ -28,7 +28,7 @@ const LoginForm = () => {
                                     : false
                             }
                             hint={loginValues?.errors?.email}
-                            placeholder="Enter your name"
+                            placeholder="Enter your email"
                             type="type"
                         />
                     </div>
