@@ -14,6 +14,7 @@ const SignupForm = () => {
     const [selectedBusinessType, setSelectedBusinessType] = useState("");
 
     const { signUpValues, loading } = useSignupFormController();
+
     return (
         <form className="w-full" onSubmit={signUpValues.handleSubmit}>
             <div className="flex w-full flex-col gap-[20px]">
@@ -63,8 +64,8 @@ const SignupForm = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-col items-center gap-5 lg:flex-row">
-                    <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
+                <div className="flex flex-col items-center gap-5 xl:flex-row">
+                    <div className="flex w-full flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
                             Legal Business Name
                             <span className="ml-1 text-[#CA8504]">*</span>{" "}
@@ -86,7 +87,7 @@ const SignupForm = () => {
                         />
                     </div>
 
-                    <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
+                    <div className="flex w-full flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
                             Business Email{" "}
                             <span className="ml-1 text-[#CA8504]">*</span>{" "}
@@ -109,8 +110,8 @@ const SignupForm = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-col items-center gap-5 lg:flex-row">
-                    <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
+                <div className="flex flex-col items-center gap-5 xl:flex-row">
+                    <div className="flex w-full flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
                             Phone Number
                             <span className="ml-1 text-[#CA8504]">*</span>{" "}
@@ -131,7 +132,7 @@ const SignupForm = () => {
                         />
                     </div>
 
-                    <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
+                    <div className="flex w-full flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
                             Country
                             <span className="ml-1 text-[#CA8504]">*</span>{" "}
@@ -153,8 +154,8 @@ const SignupForm = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-col items-center gap-5 lg:flex-row">
-                    <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
+                <div className="flex flex-col items-center gap-5 xl:flex-row">
+                    <div className="flex w-full flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
                             Business Type
                             <span className="ml-1 text-[#CA8504]">*</span>{" "}
@@ -176,7 +177,7 @@ const SignupForm = () => {
                         />
                     </div>
 
-                    <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
+                    <div className="flex w-full flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
                             Website
                             <span className="ml-1 text-[#CA8504]">*</span>{" "}
@@ -203,13 +204,13 @@ const SignupForm = () => {
                     <Checkbox
                         id="isChecked"
                         name={`is_ubo`}
-                        className="border-gray-300"
+                        className="!accent-yellow-300 data-[state=checked]:border-[#EAAA08] data-[state=checked]:bg-[#EAAA08] data-[state=checked]:text-white"
                         checked={signUpValues.values.isChecked}
                         onCheckedChange={checked => {
                             signUpValues.setFieldValue(`isChecked`, checked);
                         }}
                     />
-                    <p className="mt-3 text-[14px] leading-[20px] text-[#535862]">
+                    <p className="mt-3 text-[13px] leading-[20px] text-[#535862] lg:text-[14px]">
                         By clicking sign up, you agree to Vaulta’s
                         <span className="ml-1 text-[#A15C07]">
                             Terms of Service
@@ -225,8 +226,8 @@ const SignupForm = () => {
                     disabled={
                         !signUpValues.dirty ||
                         loading ||
-                        (Object.values(signUpValues.errors).length > 0 &&
-                            !signUpValues.values.isChecked)
+                        Object.values(signUpValues.errors).length > 0 ||
+                        !signUpValues.values.isChecked
                     }
                 >
                     Sign Up

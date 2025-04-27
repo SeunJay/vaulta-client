@@ -4,13 +4,13 @@ import React from "react";
 
 const Login = () => {
     return (
-        <main className="flex h-full w-full flex-col">
-            <section className="mx-auto mt-25 flex h-auto w-full flex-col gap-[32px] lg:w-[500px]">
+        <main className="no-scrollbar flex h-full w-full flex-col overflow-y-auto md:h-[600px] lg:h-[400px] xl:h-full">
+            <section className="mx-auto mt-25 flex h-auto w-full flex-col gap-[32px] lg:mt-10 lg:w-[90%] xl:mt-25 xl:w-[500px]">
                 <div className="flex w-full flex-col items-center gap-[12px]">
-                    <h2 className="text-center text-[24px] leading-[30px] font-semibold text-[#181D27] lg:text-[36px] lg:leading-[44px]">
+                    <h2 className="text-center text-[24px] leading-[30px] font-semibold text-[#181D27] lg:text-[27px] lg:leading-[30px] xl:text-[36px] xl:leading-[44px]">
                         Login to your account
                     </h2>
-                    <p className="text-center text-[14px] leading-[16px] font-normal text-[#535862] lg:text-[14px] lg:leading-[24px]">
+                    <p className="text-center text-[14px] leading-[20px] font-normal text-[#535862] lg:text-[14px] lg:leading-[24px]">
                         Welcome back! Please enter your details.
                     </p>
                 </div>

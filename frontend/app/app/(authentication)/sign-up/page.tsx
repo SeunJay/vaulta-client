@@ -1,16 +1,17 @@
+import LoginForm from "@/components/auth/LoginForm";
 import SignupForm from "@/components/auth/SignupForm";
 import Link from "next/link";
 import React from "react";
 
 const Signup = () => {
     return (
-        <main className="flex h-full w-full flex-col">
-            <section className="mx-auto mt-9 flex h-auto w-full flex-col gap-[32px] lg:w-[500px]">
+        <main className="no-scrollbar flex h-full w-full flex-col overflow-y-auto md:h-[900px] lg:h-full">
+            <section className="mx-auto mt-4 flex w-full flex-col gap-[32px] lg:mt-5 lg:h-auto lg:w-[90%] xl:w-[500px]">
                 <div className="flex w-full flex-col items-center gap-[12px]">
-                    <h2 className="text-center text-[24px] leading-[30px] font-semibold text-[#181D27] lg:text-[36px] lg:leading-[44px]">
+                    <h2 className="text-center text-[24px] leading-[30px] font-semibold text-[#181D27] lg:text-[27px] lg:leading-[30px] xl:text-[36px] xl:leading-[44px]">
                         Sign up
                     </h2>
-                    <p className="text-center text-[14px] leading-[16px] font-normal text-[#535862] lg:text-[14px] lg:leading-[24px]">
+                    <p className="text-center text-[14px] leading-[20px] font-normal text-[#535862] lg:text-[14px] lg:leading-[24px]">
                         Unlock smarter, faster cross-border payments for your
                         business
                     </p>
