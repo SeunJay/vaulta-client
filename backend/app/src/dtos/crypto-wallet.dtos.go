@@ -15,12 +15,20 @@ type (
 		Network constants.Network  `json:"network" validate:"required,is_enum"`
 	}
 
+	TransferCryptoFundsDto struct {
+		DestinationBusinessID uuid.UUID          `json:"destination_business_id" validate:"required,uuid"`
+		Token                 constants.Currency `json:"token" validate:"required,is_enum"`
+		Network               constants.Network  `json:"network" validate:"required,is_enum"`
+		Amount                float64            `json:"amount" validate:"required"`
+		Narration             string             `json:"narration" validate:"required"`
+	}
+
 	Balance struct {
-		Total        float64 `json:"total"`
-		Balance      float64 `json:"balance"`
-		LockedAmount float64 `json:"lockedAmount"`
-		Available    float64 `json:"available"`
-		Pending      float64 `json:"pending"`
+		Total        models.BigFloat `json:"total"`
+		Balance      models.BigFloat `json:"balance"`
+		LockedAmount models.BigFloat `json:"lockedAmount"`
+		Available    models.BigFloat `json:"available"`
+		Pending      models.BigFloat `json:"pending"`
 	}
 
 	CryptoWalletResponseDto struct {

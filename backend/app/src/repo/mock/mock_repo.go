@@ -238,6 +238,21 @@ func (mr *MockOperationsMockRecorder) CreateNotification(ctx, notification any) 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateNotification", reflect.TypeOf((*MockOperations)(nil).CreateNotification), ctx, notification)
 }
 
+// CreateProcessorData mocks base method.
+func (m *MockOperations) CreateProcessorData(ctx context.Context, processorData *models.ProcessorData) (*models.ProcessorData, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateProcessorData", ctx, processorData)
+	ret0, _ := ret[0].(*models.ProcessorData)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateProcessorData indicates an expected call of CreateProcessorData.
+func (mr *MockOperationsMockRecorder) CreateProcessorData(ctx, processorData any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateProcessorData", reflect.TypeOf((*MockOperations)(nil).CreateProcessorData), ctx, processorData)
+}
+
 // CreateTransaction mocks base method.
 func (m *MockOperations) CreateTransaction(ctx context.Context, transaction *models.Transaction) (*models.Transaction, error) {
 	m.ctrl.T.Helper()
@@ -384,6 +399,21 @@ func (m *MockOperations) GetAllNotifications(ctx context.Context, query *models.
 func (mr *MockOperationsMockRecorder) GetAllNotifications(ctx, query, userId any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllNotifications", reflect.TypeOf((*MockOperations)(nil).GetAllNotifications), ctx, query, userId)
+}
+
+// GetAllProcessorData mocks base method.
+func (m *MockOperations) GetAllProcessorData(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.ProcessorDataResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllProcessorData", ctx, businessId, query)
+	ret0, _ := ret[0].(*models.ProcessorDataResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllProcessorData indicates an expected call of GetAllProcessorData.
+func (mr *MockOperationsMockRecorder) GetAllProcessorData(ctx, businessId, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllProcessorData", reflect.TypeOf((*MockOperations)(nil).GetAllProcessorData), ctx, businessId, query)
 }
 
 // GetAllUsers mocks base method.
@@ -584,6 +614,21 @@ func (m *MockOperations) GetNotification(ctx context.Context, filter map[string]
 func (mr *MockOperationsMockRecorder) GetNotification(ctx, filter any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetNotification", reflect.TypeOf((*MockOperations)(nil).GetNotification), ctx, filter)
+}
+
+// GetProcessorData mocks base method.
+func (m *MockOperations) GetProcessorData(ctx context.Context, filter map[string]any) (*models.ProcessorData, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetProcessorData", ctx, filter)
+	ret0, _ := ret[0].(*models.ProcessorData)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetProcessorData indicates an expected call of GetProcessorData.
+func (mr *MockOperationsMockRecorder) GetProcessorData(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProcessorData", reflect.TypeOf((*MockOperations)(nil).GetProcessorData), ctx, filter)
 }
 
 // GetSingleBalance mocks base method.

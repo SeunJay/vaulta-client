@@ -685,6 +685,66 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/crypto-wallet/transfer": {
+            "post": {
+                "description": "Transfers from crypto wallet to the other",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Crypto Wallet"
+                ],
+                "summary": "Transfer Crypto Funds",
+                "parameters": [
+                    {
+                        "description": "data to transfer crypto funds",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.TransferCryptoFundsDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.Transaction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/crypto-wallet/{id}": {
             "get": {
                 "description": "Gets a Single crypto wallet",
@@ -2151,6 +2211,19 @@ const docTemplate = `{
                 "SourceOfFundsBusiness"
             ]
         },
+        "constants.TransactionSource": {
+            "type": "string",
+            "enum": [
+                "crypto-wallet",
+                "card",
+                "account"
+            ],
+            "x-enum-varnames": [
+                "TransactionSourceCryptoWallet",
+                "TransactionSourceCard",
+                "TransactionSourceAccount"
+            ]
+        },
         "dtos.AcceptInviteDto": {
             "type": "object",
             "required": [
@@ -2826,6 +2899,33 @@ const docTemplate = `{
                 }
             }
         },
+        "dtos.TransferCryptoFundsDto": {
+            "type": "object",
+            "required": [
+                "amount",
+                "destination_business_id",
+                "narration",
+                "network",
+                "token"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "destination_business_id": {
+                    "type": "string"
+                },
+                "narration": {
+                    "type": "string"
+                },
+                "network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "token": {
+                    "$ref": "#/definitions/constants.Currency"
+                }
+            }
+        },
         "dtos.UploadDocumentDto": {
             "type": "object",
             "required": [
@@ -2893,6 +2993,9 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
+        },
+        "models.BigFloat": {
+            "type": "object"
         },
         "models.CreateEntityWithSharesDto": {
             "type": "object",
@@ -3054,6 +3157,127 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 2
+                }
+            }
+        },
+        "models.Transaction": {
+            "type": "object",
+            "properties": {
+                "account_type": {
+                    "type": "string"
+                },
+                "agreed_rate": {
+                    "type": "number"
+                },
+                "business_id": {
+                    "type": "string"
+                },
+                "channel": {
+                    "description": "otc//",
+                    "type": "string"
+                },
+                "collection_account_id": {
+                    "description": "for non-otc transactions",
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "current_stage": {
+                    "type": "integer"
+                },
+                "destination": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "destination_id": {
+                    "type": "string"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "from_amount": {
+                    "$ref": "#/definitions/models.BigFloat"
+                },
+                "from_currency": {
+                    "type": "string"
+                },
+                "from_network": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mode": {
+                    "description": "debit or credit",
+                    "type": "string"
+                },
+                "narration": {
+                    "type": "string"
+                },
+                "reference": {
+                    "type": "string"
+                },
+                "source": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "source_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "pending, success, failure",
+                    "type": "string"
+                },
+                "system_rate_id": {
+                    "description": "for crypto txns, we don't need this",
+                    "type": "string"
+                },
+                "to_account_name": {
+                    "type": "string"
+                },
+                "to_account_number": {
+                    "type": "string"
+                },
+                "to_amount": {
+                    "$ref": "#/definitions/models.BigFloat"
+                },
+                "to_bank_address": {
+                    "type": "string"
+                },
+                "to_bank_name": {
+                    "type": "string"
+                },
+                "to_country_account_type": {
+                    "description": "wire, ach",
+                    "type": "string"
+                },
+                "to_country_code": {
+                    "type": "string"
+                },
+                "to_country_transfer_code": {
+                    "type": "string"
+                },
+                "to_country_transfer_code_type": {
+                    "description": "bank-code, routing number",
+                    "type": "string"
+                },
+                "to_currency": {
+                    "type": "string"
+                },
+                "to_intl_transfer_code": {
+                    "type": "string"
+                },
+                "to_intl_transfer_code_type": {
+                    "type": "string"
+                },
+                "to_network": {
+                    "type": "string"
+                },
+                "transaction_type": {
+                    "description": "local, intl transfer, funding",
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
                 }
             }
         },

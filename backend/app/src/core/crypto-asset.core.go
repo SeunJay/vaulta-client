@@ -3,8 +3,10 @@ package core
 import (
 	"context"
 	"errors"
-	"github.com/google/uuid"
+	"math/big"
 	"sync"
+
+	"github.com/google/uuid"
 
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
@@ -153,11 +155,11 @@ func (c *Core) fetchCryptoWalletWithBalance(ctx context.Context, cryptoWallet *m
 
 	// extract to balance dto
 	balance := dtos.Balance{
-		Total:        helpers.StringToFloat64(vaultAssetBalance.Total),
-		Balance:      helpers.StringToFloat64(vaultAssetBalance.Balance),
-		LockedAmount: helpers.StringToFloat64(vaultAssetBalance.LockedAmount),
-		Available:    helpers.StringToFloat64(vaultAssetBalance.Available),
-		Pending:      helpers.StringToFloat64(vaultAssetBalance.Pending),
+		Total:        models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Total)},
+		Balance:      models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Balance)},
+		LockedAmount: models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.LockedAmount)},
+		Available:    models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Available)},
+		Pending:      models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Pending)},
 	}
 
 	// build response dto
@@ -287,4 +289,122 @@ func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, user *models.User,
 		return nil, err
 	}
 	return cryptoWallet, nil
+}
+
+// TransferCryptoFunds creates a new crypto wallet
+func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCryptoFundsDto, user *models.User, source *models.AuditSource) *response.Response {
+	// check if business id exists on record
+	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that source business has been activated
+	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// you cannot transfer to self
+	if data.DestinationBusinessID == user.BusinessId {
+		c.log.Debug("destination business_id is equal to source business_id")
+		return response.BadRequest(message.ErrTransferToSelfNotAllowed)
+	}
+	// assert that only crypto tokens are allowed
+	if !data.Token.IsCrypto() {
+		return response.ServerError(message.ErrCryptoAssetsOnlyAllowed)
+	}
+
+	// find asset details in supported assets, if not available, fail fast
+	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// get destination business details
+	destBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": data.DestinationBusinessID})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// using the token and network, search if we have the crypto wallet already created for business
+	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// using the token and network, search if we have the crypto wallet already created for destination business
+	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": destBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+
+	amount := models.BigFloat{Float: big.NewFloat(data.Amount)}
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: assetDetails.LegacyId,
+		Amount:  amount.String(),
+		Source: models.TransactionSource{
+			Id:   sourceCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination: models.TransactionDestination{
+			Id:   destCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Note:         data.Narration,
+		ExternalTxId: &externalTrxRef,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	destination := constants.TransactionSourceCryptoWallet
+
+	// create a transactions record internally - the debit first
+	network := data.Network.String()
+	internalTransaction := models.Transaction{
+		BusinessId:      sourceBusiness.Id,
+		Source:          constants.TransactionSourceCryptoWallet,
+		SourceId:        sourceCryptoWallet.Id,
+		Destination:     &destination,
+		DestinationId:   &destCryptoWallet.Id,
+		Reference:       externalTrxRef,
+		Channel:         constants.TransactionChannelCrypto.ToString(),
+		Mode:            constants.TransactionModeDebit.ToString(),
+		TransactionType: constants.TransactionTypeCryptoInternal.ToString(),
+		Status:          constants.TransactionStatusPending.ToString(),
+		FromAmount:      amount,
+		FromCurrency:    data.Token.ToString(),
+		FromNetwork:     &network,
+		ToAmount:        amount,
+		ToCurrency:      data.Token.ToString(),
+		ToNetwork:       &network,
+		Narration:       &data.Narration,
+	}
+
+	transaction, err := c.repo.CreateTransaction(ctx, &internalTransaction)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// let's send it in the background
+	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
+		// send to processor-data table
+		processorData := &models.ProcessorData{
+			Object:       "transaction",
+			ObjectRef:    transactionId.String(),
+			Processor:    constants.CryptoWalletProviderFireblocks.String(),
+			ProcessorRef: processorReference,
+		}
+		processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+		if err != nil {
+			return
+		}
+	}(ctx, transaction.Id, transactionResponse.Id)
+
+	// add to audit log
+	if err = c.logCryptoWalletTransactionCreated(ctx, user, data, sourceCryptoWallet.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING CRYPTO WALLET TRANSACTION CREATED ACTION TO AUDIT LOG: %v", err)
+	}
+
+	return response.Success(constants.CryptoWalletTransactionSuccessfullyCreated, transaction)
 }

@@ -77,3 +77,31 @@ func (h *Handler) GetSingleCryptoWallet(c *gin.Context) {
 	result := h.core.GetSingleCryptoWallet(c, id, user.BusinessId)
 	c.JSON(result.Code, result)
 }
+
+// @Tags Crypto Wallet
+// @Summary Transfer Crypto Funds
+// @Description Transfers from crypto wallet to the other
+// @Accept  json
+// @Produce  json
+// @Param   request   body     dtos.TransferCryptoFundsDto   true  "data to transfer crypto funds"
+// @Success 201 {object} response.Response{data=models.Transaction} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/crypto-wallet/transfer [post]
+func (h *Handler) TransferCryptoFunds(c *gin.Context) {
+	var input dtos.TransferCryptoFundsDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.TransferCryptoFunds(c, &input, user, getSource(c))
+	c.JSON(result.Code, result)
+}
