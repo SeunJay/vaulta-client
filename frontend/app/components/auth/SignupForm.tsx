@@ -8,15 +8,50 @@ import useSignupFormController from "./useSignupFormController";
 import CustomPhoneInput from "../form/CustomPhoneInput";
 import SearchableSelect from "../form/input/SearchableSelect";
 import { businessTypes, countries } from "@/constants";
+import useVerifyEmailFormik from "@/hooks/auth/useVerifyEmailFormik";
+import VerifyEmailModal from "../modals/auth/VerifyEmailModal";
 
 const SignupForm = () => {
     const [selectedCountry, setSelectedCountry] = useState("");
     const [selectedBusinessType, setSelectedBusinessType] = useState("");
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const { signUpValues, loading } = useSignupFormController();
 
+    const handleModalVisibility = (status: boolean) => {
+        setIsModalOpen(status);
+    };
+
+    const {
+        verifyEmailValues,
+        verifyLoading,
+        verifySuccessful,
+        handleSuccessUpdate,
+    } = useVerifyEmailFormik({
+        email: signUpValues.values.business_email,
+    });
+
+    // VerifyEmailModal
+    const renderVerifyEmailModal = () => {
+        const modal = (
+            <VerifyEmailModal
+                isOpen={isModalOpen}
+                email="seunjay@gmail.com"
+                loading={verifyLoading}
+                isSuccessful={verifySuccessful}
+                handleSuccessUpdate={handleSuccessUpdate}
+                verifyEmailFormik={verifyEmailValues}
+                onSubmit={verifyEmailValues.handleSubmit}
+                handleModalVisibility={handleModalVisibility}
+            />
+        );
+
+        return modal;
+    };
+
     return (
         <form className="w-full" onSubmit={signUpValues.handleSubmit}>
+            {renderVerifyEmailModal()}
             <div className="flex w-full flex-col gap-[20px]">
                 <div className="flex flex-row items-center gap-5">
                     <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
