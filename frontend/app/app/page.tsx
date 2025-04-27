@@ -1,7 +1,11 @@
-export default function Home() {
+import React from "react";
+
+const Home = () => {
     return (
-        <div className="">
-            <h1 className="">Home</h1>
-        </div>
+        <main className="no-scrollbar flex h-full w-full flex-col overflow-y-auto md:h-[600px] lg:h-[400px] xl:h-full">
+            Home
+        </main>
     );
-}
+};
+
+export default Home;

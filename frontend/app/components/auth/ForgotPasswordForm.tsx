@@ -13,7 +13,7 @@ const ForgotPasswordForm = () => {
     return (
         <form
             onSubmit={forgotPasswordValues.handleSubmit}
-            className="flex h-auto w-full flex-col gap-[32px] rounded-[16px] border border-none px-[25px] py-[32px] shadow-none md:border md:px-[40px] md:shadow-[0px_1px_3px_0px_rgba(10,13,18,0.10),0px_1px_2px_-1px_rgba(10,13,18,0.10)] md:w-[554px]"
+            className="flex h-auto w-full flex-col gap-[32px] rounded-[16px] border border-none px-[25px] py-[32px] shadow-none md:w-[554px] md:border md:px-[40px] md:shadow-[0px_1px_3px_0px_rgba(10,13,18,0.10),0px_1px_2px_-1px_rgba(10,13,18,0.10)]"
         >
             <div className="flex flex-col items-center gap-[24px]">
                 <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[12px] border border-[#D5D7DA]">
@@ -52,7 +52,7 @@ const ForgotPasswordForm = () => {
                             type="type"
                         />
                     </div>
-                    <p className="mt-3 text-[13px] md:text-[14px] leading-[20px] text-[#535862]">
+                    <p className="mt-3 text-[13px] leading-[20px] text-[#535862] md:text-[14px]">
                         An OTP will be sent here for confirmation
                     </p>
                 </div>
@@ -66,7 +66,7 @@ const ForgotPasswordForm = () => {
                         Object.values(forgotPasswordValues.errors).length > 0
                     }
                 >
-                    Reset password
+                    Submit
                 </Button>
             </div>
 

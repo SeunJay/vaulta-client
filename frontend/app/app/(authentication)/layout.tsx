@@ -11,7 +11,7 @@ export default function AuthenticationLayout({
     const currentYear = new Date().getFullYear();
 
     return (
-        <div className="flex h-auto w-full gap-4 bg-[#0A0D12] px-3 py-5 lg:h-screen xl:h-screen">
+        <div className="flex h-auto w-full gap-4 bg-[#fff] lg:bg-[#0A0D12] px-3 py-5 lg:h-screen xl:h-screen">
             <div className="mx-auto flex h-full w-full items-center gap-5 lg:w-[95%] xl:w-[90%]">
                 <div className="hidden h-[90%] w-[50%] rounded-4xl lg:block lg:h-[94.5%] xl:h-[91%]">
                     <div className="relative h-full w-full overflow-hidden rounded-2xl">
