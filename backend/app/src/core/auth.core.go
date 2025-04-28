@@ -149,8 +149,8 @@ func (c *Core) VerifyBusinessEmail(ctx context.Context, data *dtos.EmailTokenDto
 
 	// activate user
 	var updateUser models.User
-	password := helpers.GenerateUniqueReferenceId(8)
-	passwordHash := helpers.Hash(strings.ToLower(password))
+	password := strings.ToLower(helpers.GenerateUniqueReferenceId(8))
+	passwordHash := helpers.Hash(password)
 	updateUser.Status = constant.UserStatusActive.ToString()
 	updateUser.PasswordHash = &passwordHash
 
