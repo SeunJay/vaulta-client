@@ -170,6 +170,7 @@ definitions:
     - GBP
     - EUR
     - USDT
+    - USDC
     type: string
     x-enum-varnames:
     - CurrencyNGN
@@ -177,6 +178,7 @@ definitions:
     - CurrencyGBP
     - CurrencyEUR
     - CurrencyUSDT
+    - CurrencyUSDC
   constants.Gender:
     enum:
     - male
@@ -231,6 +233,18 @@ definitions:
     - IdentityTypeBVN
     - IdentityTypeIntlPassport
     - IdentityTypeDriversLicense
+  constants.Network:
+    enum:
+    - ERC20
+    - TRC20
+    - BEP20
+    - Unknown
+    type: string
+    x-enum-varnames:
+    - NetworkERC20
+    - NetworkTRC20
+    - NetworkBEP20
+    - NetworkUnknown
   constants.SourceOfFunds:
     enum:
     - personal
@@ -239,6 +253,16 @@ definitions:
     x-enum-varnames:
     - SourceOfFundsPersonal
     - SourceOfFundsBusiness
+  constants.TransactionSource:
+    enum:
+    - crypto-wallet
+    - card
+    - account
+    type: string
+    x-enum-varnames:
+    - TransactionSourceCryptoWallet
+    - TransactionSourceCard
+    - TransactionSourceAccount
   dtos.AcceptInviteDto:
     properties:
       first_name:
@@ -412,6 +436,16 @@ definitions:
     - government_issued_id_type
     - last_name
     - phone_number
+    type: object
+  dtos.CreateCryptoWalletDto:
+    properties:
+      network:
+        $ref: '#/definitions/constants.Network'
+      token:
+        $ref: '#/definitions/constants.Currency'
+    required:
+    - network
+    - token
     type: object
   dtos.EmailDto:
     properties:
@@ -722,6 +756,25 @@ definitions:
     - purpose_of_account
     - source_of_fund
     type: object
+  dtos.TransferCryptoFundsDto:
+    properties:
+      amount:
+        type: number
+      destination_business_id:
+        type: string
+      narration:
+        type: string
+      network:
+        $ref: '#/definitions/constants.Network'
+      token:
+        $ref: '#/definitions/constants.Currency'
+    required:
+    - amount
+    - destination_business_id
+    - narration
+    - network
+    - token
+    type: object
   dtos.UploadDocumentDto:
     properties:
       document:
@@ -766,6 +819,8 @@ definitions:
         type: array
       sort:
         type: string
+    type: object
+  models.BigFloat:
     type: object
   models.CreateEntityWithSharesDto:
     properties:
@@ -817,6 +872,38 @@ definitions:
     - shares_held
     - state
     type: object
+  models.CryptoWallet:
+    properties:
+      asset_id:
+        type: string
+      business_id:
+        type: string
+      created_at:
+        type: string
+      display_name:
+        type: string
+      display_symbol:
+        type: string
+      id:
+        type: string
+      legacy_address:
+        description: legacy address if there is.
+        type: string
+      network:
+        type: string
+      provider:
+        type: string
+      provider_reference:
+        description: another name for vaultAccountId
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+      wallet_address:
+        description: crypto address
+        type: string
+    type: object
   models.ReSubmitEntityWithSharesDto:
     properties:
       address:
@@ -854,6 +941,89 @@ definitions:
       state:
         maxLength: 50
         minLength: 2
+        type: string
+    type: object
+  models.Transaction:
+    properties:
+      account_type:
+        type: string
+      agreed_rate:
+        type: number
+      business_id:
+        type: string
+      channel:
+        description: otc//
+        type: string
+      collection_account_id:
+        description: for non-otc transactions
+        type: string
+      created_at:
+        type: string
+      current_stage:
+        type: integer
+      destination:
+        $ref: '#/definitions/constants.TransactionSource'
+      destination_id:
+        type: string
+      expires_at:
+        type: string
+      from_amount:
+        $ref: '#/definitions/models.BigFloat'
+      from_currency:
+        type: string
+      from_network:
+        type: string
+      id:
+        type: string
+      mode:
+        description: debit or credit
+        type: string
+      narration:
+        type: string
+      reference:
+        type: string
+      source:
+        $ref: '#/definitions/constants.TransactionSource'
+      source_id:
+        type: string
+      status:
+        description: pending, success, failure
+        type: string
+      system_rate_id:
+        description: for crypto txns, we don't need this
+        type: string
+      to_account_name:
+        type: string
+      to_account_number:
+        type: string
+      to_amount:
+        $ref: '#/definitions/models.BigFloat'
+      to_bank_address:
+        type: string
+      to_bank_name:
+        type: string
+      to_country_account_type:
+        description: wire, ach
+        type: string
+      to_country_code:
+        type: string
+      to_country_transfer_code:
+        type: string
+      to_country_transfer_code_type:
+        description: bank-code, routing number
+        type: string
+      to_currency:
+        type: string
+      to_intl_transfer_code:
+        type: string
+      to_intl_transfer_code_type:
+        type: string
+      to_network:
+        type: string
+      transaction_type:
+        description: local, intl transfer, funding
+        type: string
+      updated_at:
         type: string
     type: object
   models.UpdatePersonalInfoDto:
@@ -1085,7 +1255,7 @@ paths:
       summary: Resend Business Email Confirmation
       tags:
       - Auth
-  /auth/resend-password:
+  /auth/reset-password:
     patch:
       consumes:
       - application/json
@@ -1285,6 +1455,142 @@ paths:
       summary: Sign Up Business
       tags:
       - Auth
+  /v1/crypto-wallet:
+    get:
+      consumes:
+      - application/json
+      description: Gets all Crypto Wallets
+      parameters:
+      - description: 'data to query for all '
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.APIPagingDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets All Crypto Wallets
+      tags:
+      - Crypto Wallet
+    post:
+      consumes:
+      - application/json
+      description: Creates a new crypto wallet
+      parameters:
+      - description: data to create a crypto wallet
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CreateCryptoWalletDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.CryptoWallet'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create Crypto Wallet
+      tags:
+      - Crypto Wallet
+  /v1/crypto-wallet/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Gets a Single crypto wallet
+      parameters:
+      - description: Crypto Wallet Id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Single Crypto Wallet
+      tags:
+      - Crypto Wallet
+  /v1/crypto-wallet/transfer:
+    post:
+      consumes:
+      - application/json
+      description: Transfers from crypto wallet to the other
+      parameters:
+      - description: data to transfer crypto funds
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.TransferCryptoFundsDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Transaction'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Transfer Crypto Funds
+      tags:
+      - Crypto Wallet
   /v1/kyb/biometrics-info:
     get:
       consumes:

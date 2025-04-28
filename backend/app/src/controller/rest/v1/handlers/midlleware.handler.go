@@ -54,7 +54,6 @@ func (h *Handler) PermissionMiddleware(permissions []constant.UserRole) gin.Hand
 		_, ok := permMap[constant.UserRole(user.Role)]
 		if ok || user.Role == string(constant.UserRoleAdmin) {
 			exists = true
-
 		}
 		if !exists {
 			result := response.Unauthorized(message.ErrAccessDenied, constants.HttpStatusAccessDenied)

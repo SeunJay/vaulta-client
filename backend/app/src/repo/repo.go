@@ -64,7 +64,7 @@ type Operations interface {
 	CreateCryptoWallet(ctx context.Context, cryptoAsset *models.CryptoWallet) (*models.CryptoWallet, error)
 	GetCryptoWallet(ctx context.Context, filter map[string]interface{}) (*models.CryptoWallet, error)
 	UpdateCryptoWalletByID(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
-	GetAllCryptoWallets(ctx context.Context, query *models.APIPagingDto) (*models.CryptoWalletsResponse, error)
+	GetAllCryptoWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.CryptoWalletsResponse, error)
 
 	// director
 	CreateDirector(ctx context.Context, director *models.Director) (*models.Director, error)
@@ -105,6 +105,11 @@ type Operations interface {
 	UpdateNotificationByID(ctx context.Context, id uuid.UUID, notification map[string]any) error
 	UpdateManyNotificationsByID(ctx context.Context, ids []string, notification map[string]any) error
 	GetAllNotifications(ctx context.Context, query *models.APIPagingDto, userId uuid.UUID) (*models.NotificationsResponse, error)
+
+	// processor-data
+	CreateProcessorData(ctx context.Context, processorData *models.ProcessorData) (*models.ProcessorData, error)
+	GetProcessorData(ctx context.Context, filter map[string]interface{}) (*models.ProcessorData, error)
+	GetAllProcessorData(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.ProcessorDataResponse, error)
 
 	// transaction
 	CreateTransaction(ctx context.Context, transaction *models.Transaction) (*models.Transaction, error)

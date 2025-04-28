@@ -12,7 +12,7 @@ func AuthRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		auth.PATCH("/resend-confirmation-email", handler.ResendBusinessEmailConfirmation)
 		auth.PATCH("/confirm-email", handler.VerifyBusinessEmail)
 		auth.PATCH("/reset-password", handler.SendResetPasswordToken)
-		auth.PUT("/reset-password", handler.SendResetPasswordToken)
+		auth.PUT("/reset-password", handler.ResetPassword)
 		auth.PATCH("/change-password", handler.AuthenticatedUserMiddleware(), handler.ChangePassword)
 		auth.POST("/invite-user", handler.AuthenticatedUserMiddleware(),
 			handler.InviteUser)

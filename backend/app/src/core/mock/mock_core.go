@@ -185,6 +185,34 @@ func (mr *MockOperationsMockRecorder) GetBioMetricVerification(ctx, user any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBioMetricVerification", reflect.TypeOf((*MockOperations)(nil).GetBioMetricVerification), ctx, user)
 }
 
+// GetCryptoWallets mocks base method.
+func (m *MockOperations) GetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCryptoWallets", ctx, user, query)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetCryptoWallets indicates an expected call of GetCryptoWallets.
+func (mr *MockOperationsMockRecorder) GetCryptoWallets(ctx, user, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCryptoWallets", reflect.TypeOf((*MockOperations)(nil).GetCryptoWallets), ctx, user, query)
+}
+
+// GetSingleCryptoWallet mocks base method.
+func (m *MockOperations) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId, businessId uuid.UUID) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetSingleCryptoWallet", ctx, cryptoWalletId, businessId)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetSingleCryptoWallet indicates an expected call of GetSingleCryptoWallet.
+func (mr *MockOperationsMockRecorder) GetSingleCryptoWallet(ctx, cryptoWalletId, businessId any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleCryptoWallet", reflect.TypeOf((*MockOperations)(nil).GetSingleCryptoWallet), ctx, cryptoWalletId, businessId)
+}
+
 // GetSingleDirector mocks base method.
 func (m *MockOperations) GetSingleDirector(ctx context.Context, user *models.User, directorId uuid.UUID) *response.Response {
 	m.ctrl.T.Helper()
@@ -211,6 +239,20 @@ func (m *MockOperations) GetSingleEntity(ctx context.Context, entityId uuid.UUID
 func (mr *MockOperationsMockRecorder) GetSingleEntity(ctx, entityId, user any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleEntity", reflect.TypeOf((*MockOperations)(nil).GetSingleEntity), ctx, entityId, user)
+}
+
+// HandleFireBlockTransaction mocks base method.
+func (m *MockOperations) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionData) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleFireBlockTransaction", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleFireBlockTransaction indicates an expected call of HandleFireBlockTransaction.
+func (mr *MockOperationsMockRecorder) HandleFireBlockTransaction(ctx, event any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleFireBlockTransaction", reflect.TypeOf((*MockOperations)(nil).HandleFireBlockTransaction), ctx, event)
 }
 
 // HandleMetaMapVerification mocks base method.
@@ -561,6 +603,20 @@ func (m *MockOperations) TestDebitBalance(ctx context.Context, data *dtos.Transf
 func (mr *MockOperationsMockRecorder) TestDebitBalance(ctx, data, user any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TestDebitBalance", reflect.TypeOf((*MockOperations)(nil).TestDebitBalance), ctx, data, user)
+}
+
+// TransferCryptoFunds mocks base method.
+func (m *MockOperations) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCryptoFundsDto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "TransferCryptoFunds", ctx, data, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// TransferCryptoFunds indicates an expected call of TransferCryptoFunds.
+func (mr *MockOperationsMockRecorder) TransferCryptoFunds(ctx, data, user, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TransferCryptoFunds", reflect.TypeOf((*MockOperations)(nil).TransferCryptoFunds), ctx, data, user, source)
 }
 
 // UploadDocument mocks base method.

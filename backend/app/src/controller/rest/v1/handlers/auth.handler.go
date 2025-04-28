@@ -116,7 +116,7 @@ func (h *Handler) VerifyBusinessEmail(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Success 200 {object} response.Response{} "desc"
-// @Router /auth/resend-password [patch]
+// @Router /auth/reset-password [patch]
 func (h *Handler) SendResetPasswordToken(c *gin.Context) {
 	var input dtos.EmailDto
 	var result *response.Response
@@ -146,7 +146,7 @@ func (h *Handler) SendResetPasswordToken(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Success 200 {object} response.Response{} "desc"
-// @Router /auth/resend-password [put]
+// @Router /auth/reset-password [put]
 func (h *Handler) ResetPassword(c *gin.Context) {
 	var input dtos.ResetPasswordDto
 	var result *response.Response
