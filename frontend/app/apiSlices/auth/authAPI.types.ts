@@ -39,6 +39,24 @@ export interface ResetPasswordPayload {
     token: string;
 }
 
+export interface AuthUser {
+    id: string;
+    business_id: string;
+    first_name: string;
+    last_name: string;
+    role: string;
+    pin_exists: boolean;
+    password_changed: boolean;
+    email: string;
+    status: string;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface LoggedInUserResponse extends BaseAPIResponse {
-    data: any;
+    data: {
+        access_token: string;
+        refresh_token: string;
+        user: AuthUser;
+    };
 }

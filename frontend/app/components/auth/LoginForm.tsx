@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 const LoginForm = () => {
-    const { loading, loginValues } = useLoginFormController();
-    
+    const { isLoading, loginValues } = useLoginFormController();
+
     return (
         <form className="w-full" onSubmit={loginValues.handleSubmit}>
             <div className="flex w-full flex-col gap-[20px]">
@@ -72,11 +72,11 @@ const LoginForm = () => {
                     type="submit"
                     disabled={
                         !loginValues.dirty ||
-                        loading ||
+                        isLoading ||
                         Object.values(loginValues.errors).length > 0
                     }
                 >
-                    Login
+                    {isLoading ? "loading..." : "Login"}
                 </Button>
             </div>
         </form>

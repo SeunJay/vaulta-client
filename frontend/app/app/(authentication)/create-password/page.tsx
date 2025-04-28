@@ -5,7 +5,7 @@ import React from "react";
 const CreatePassword = () => {
     return (
         <main className="no-scrollbar flex h-[740px] w-full flex-col overflow-y-auto md:h-[900px] lg:h-full">
-            <section className="mx-auto mt-8 md:mt-10 lg:mt-25 flex h-auto w-full flex-col gap-[32px] lg:w-[500px]">
+            <section className="mx-auto mt-8 md:mt-10 lg:mt-5 flex h-auto w-full flex-col gap-[32px] lg:w-[500px]">
                 <div className="flex flex-col items-center gap-[24px]">
                     <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[12px] border border-[#D5D7DA]">
                         <LockIcon />

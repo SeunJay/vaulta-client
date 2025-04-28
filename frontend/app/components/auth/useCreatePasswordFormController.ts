@@ -1,15 +1,19 @@
+import { useChangePasswordMutation } from "@/apiSlices/auth/authAPISlice";
+import { APIStatus } from "@/types";
 import { useFormik } from "formik";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
 const initialValues = {
-    password: "",
+    old_password: "",
+    new_password: "",
     confirmPassword: "",
 };
 
 const validationSchema = Yup.object({
-    password: Yup.string().required("Password is required"),
+    old_password: Yup.string().required("Old password is required"),
+    new_password: Yup.string().required("New password is required"),
     // .min(8, "Password must be at least 8 characters long")
     // .test(
     //     "has-alphanumeric",
@@ -32,33 +36,50 @@ const validationSchema = Yup.object({
     //     value => /[a-z]/.test(value),
     // ),
     confirmPassword: Yup.string()
-        .oneOf([Yup.ref("password"), ""], "Passwords must match")
+        .oneOf([Yup.ref("new_password"), ""], "Passwords must match")
         .required("Confirm Password is required"),
 });
 
 const useCreatePasswordFormController = () => {
-    const [loading, setLoading] = useState(false);
+    const [changePassword, { isLoading }] = useChangePasswordMutation();
+    const router = useRouter();
 
     const createPasswordValues = useFormik({
         initialValues,
         validationSchema,
-        onSubmit: async values => {},
+        onSubmit: async values => {
+            const payload = {
+                old_password: values.old_password,
+                new_password: values.new_password,
+            };
+            try {
+                const response = await changePassword(payload).unwrap();
+
+                if (response.status === APIStatus.Success) {
+                    router.push("/password-created");
+                }
+            } catch (error: any) {
+                toast.error(error.data.message, {
+                    position: "top-left",
+                });
+            }
+        },
     });
 
     const passwordValidator = {
-        hasOneNumber: /[0-9]/.test(createPasswordValues.values.password),
-        hasUpperCase: /[A-Z]/.test(createPasswordValues.values.password),
+        hasOneNumber: /[0-9]/.test(createPasswordValues.values.new_password),
+        hasUpperCase: /[A-Z]/.test(createPasswordValues.values.new_password),
         hasSpecialCharacter: /^(?=.*[!@#$%^&*()_+{}\\[\]:;<>,.?~\\/\\|])/g.test(
-            createPasswordValues.values.password,
+            createPasswordValues.values.new_password,
         ),
-        hasMinLength: createPasswordValues.values.password.length >= 8,
-        hasLowerCase: /[a-z]/.test(createPasswordValues.values.password),
+        hasMinLength: createPasswordValues.values.new_password.length >= 8,
+        hasLowerCase: /[a-z]/.test(createPasswordValues.values.new_password),
     };
 
     return {
         createPasswordValues,
-        loading,
-        passwordValidator
+        isLoading,
+        passwordValidator,
     };
 };
 

@@ -22,7 +22,7 @@ export const authAPISlice = apiService
                 }),
                 invalidatesTags: ["Users"],
             }),
-            login: build.mutation<BaseAPIResponse, LoginPayload>({
+            login: build.mutation<LoggedInUserResponse, LoginPayload>({
                 query: data => ({
                     method: "POST",
                     url: "/auth/login",

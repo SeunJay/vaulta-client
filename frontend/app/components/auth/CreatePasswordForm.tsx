@@ -7,7 +7,7 @@ import useCreatePasswordFormController from "./useCreatePasswordFormController";
 import CheckMarkIcon from "../svg_components/CheckMarkIcon";
 
 const CreatePasswordForm = () => {
-    const { loading, createPasswordValues, passwordValidator } =
+    const { isLoading, createPasswordValues, passwordValidator } =
         useCreatePasswordFormController();
 
     const passwordRequirements = [
@@ -35,21 +35,47 @@ const CreatePasswordForm = () => {
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
-                            Password
+                            Old Password
                             <span className="ml-1 text-[#CA8504]">*</span>{" "}
                         </Label>
 
                         <Input
-                            name="password"
-                            value={createPasswordValues.values.password}
+                            name="old_password"
+                            value={createPasswordValues.values.old_password}
                             onChange={createPasswordValues.handleChange}
                             error={
-                                createPasswordValues?.errors?.password?.length
-                                    ? createPasswordValues?.errors?.password
+                                createPasswordValues?.errors?.old_password
+                                    ?.length
+                                    ? createPasswordValues?.errors?.old_password
                                           ?.length > 0
                                     : false
                             }
-                            hint={createPasswordValues?.errors?.password}
+                            hint={createPasswordValues?.errors?.old_password}
+                            placeholder="Enter your name"
+                            type="password"
+                        />
+                    </div>
+                </div>
+
+                <div className="flex flex-col items-center gap-5 lg:flex-row">
+                    <div className="flex w-full flex-col gap-[6px]">
+                        <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
+                            New Password
+                            <span className="ml-1 text-[#CA8504]">*</span>{" "}
+                        </Label>
+
+                        <Input
+                            name="new_password"
+                            value={createPasswordValues.values.new_password}
+                            onChange={createPasswordValues.handleChange}
+                            error={
+                                createPasswordValues?.errors?.new_password
+                                    ?.length
+                                    ? createPasswordValues?.errors?.new_password
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={createPasswordValues?.errors?.new_password}
                             placeholder="Enter your name"
                             type="password"
                         />
@@ -99,7 +125,7 @@ const CreatePasswordForm = () => {
                     type="submit"
                     disabled={
                         !createPasswordValues.dirty ||
-                        loading ||
+                        isLoading ||
                         Object.values(createPasswordValues.errors).length > 0
                     }
                 >
