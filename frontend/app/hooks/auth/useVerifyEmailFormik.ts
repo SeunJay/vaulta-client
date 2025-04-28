@@ -1,3 +1,4 @@
+import { useConfirmEmailMutation } from "@/apiSlices/auth/authAPISlice";
 import { useFormik } from "formik";
 import { useState } from "react";
 import { toast } from "react-toastify";
@@ -27,10 +28,29 @@ const useVerifyEmailFormik = ({ email }: Params) => {
         setVerifySuccessful(status);
     };
 
+    const [confirmEmail] = useConfirmEmailMutation();
+
     const verifyEmailValues = useFormik({
         initialValues,
         validationSchema,
-        onSubmit: async values => {},
+        onSubmit: async values => {
+            try {
+                setVerifyLoading(true);
+                const payload = {
+                    email,
+                    ...values,
+                };
+
+                const response = await confirmEmail(payload).unwrap();
+                if (response) {
+                    setVerifyLoading(false);
+                    setVerifySuccessful(true);
+                }
+            } catch (error: any) {
+                setVerifyLoading(false);
+                toast.error(error.data.message);
+            }
+        },
     });
 
     return {

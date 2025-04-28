@@ -15,14 +15,19 @@ import {
 } from "@/components/ui/input-otp";
 import KeyIcon from "@/components/svg_components/KeyIcon";
 import { FormikProps } from "formik";
+import { useResendConfirmationEmailMutation } from "@/apiSlices/auth/authAPISlice";
+import { toast } from "react-toastify";
+import { APIStatus } from "@/types";
+import SuccessIcon from "@/components/svg_components/SuccessIcon";
+import ConfirmationModal from "../confirmation/ConfirmationModal";
 
 interface IVerifyEmailFormik {
     token: string;
 }
 
-export interface IApproveBusinessInfoModal {
+export interface IVerifyEmailProps {
     header?: string;
-    email?: string;
+    email: string;
     isOpen: boolean;
     loading: boolean;
     isSuccessful: boolean;
@@ -42,18 +47,34 @@ const VerifyEmailModal = ({
     onSubmit,
     handleModalVisibility,
     handleSuccessUpdate,
-}: IApproveBusinessInfoModal) => {
+}: IVerifyEmailProps) => {
     const [confirmModal, setConfirmModal] = useState(false);
     const [resendInTimer, setResendInTimer] = useState(60);
     const [resendIn, setResendIn] = useState(true);
 
+    const [resendConfirmationEmail] = useResendConfirmationEmailMutation();
+
+    const handleResendConfirmationEmail = async () => {
+        try {
+            const response = await resendConfirmationEmail({ email }).unwrap();
+            if (response.status === APIStatus.Success) {
+                setResendInTimer(60);
+                toast.success("Confirmation mail resent successfully", {
+                    position: "top-right",
+                });
+            }
+        } catch (error: any) {
+            toast.error(error.response.data.error);
+        }
+    };
+
     useEffect(() => {
         // timer for resending password
         let interval: NodeJS.Timeout;
-        if (resendIn) {
+        if (isOpen) {
             if (resendInTimer === 0) {
                 // if resend time is reached, reset timer
-                setResendInTimer(60);
+                // setResendInTimer(60);
                 setResendIn(false);
             } else {
                 interval = setInterval(() => {
@@ -67,7 +88,7 @@ const VerifyEmailModal = ({
         return () => {
             clearInterval(interval);
         };
-    }, [resendIn, resendInTimer]);
+    }, [resendIn, resendInTimer, isOpen]);
 
     const handleConfirmModalVisibility = (status: boolean) => {
         setConfirmModal(status);
@@ -82,11 +103,27 @@ const VerifyEmailModal = ({
 
         return () => {
             handleSuccessUpdate && handleSuccessUpdate(false);
+            verifyEmailFormik.resetForm();
         };
     }, [isSuccessful]);
 
+    // const renderConfirmModal = () => {
+    //     const modal = (
+    //         <ConfirmationModal
+    //             isOpen={confirmModal}
+    //             title={`Email Verification`}
+    //             description={`Email verified successfully`}
+    //             iconBgColor="#DCFAE6"
+    //             Icon={SuccessIcon}
+    //             handleModalVisibility={handleConfirmModalVisibility}
+    //         />
+    //     );
+
+    //     return modal;
+    // };
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
+            {/* {renderConfirmModal()} */}
             <DialogContent className="max-w-[488px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px]">
                 <DialogHeader className="flex flex-col items-center gap-[16px] md:items-start">
                     <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] border border-[#D5D7DA]">
@@ -166,9 +203,11 @@ const VerifyEmailModal = ({
 
                         <p className="m-0 mx-auto text-[14px] text-[#535862]">
                             Didn’t receive code?{" "}
-                            <span className="cursor-pointer text-[#A15C07]">
-                                {/* Resend in 0:57 */}
-                                {resendIn
+                            <span
+                                className="cursor-pointer text-[#A15C07]"
+                                onClick={() => handleResendConfirmationEmail()}
+                            >
+                                {resendInTimer > 0
                                     ? `Resend in ${resendInTimer}s`
                                     : "Resend code"}
                             </span>

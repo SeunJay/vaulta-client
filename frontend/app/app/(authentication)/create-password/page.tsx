@@ -1,6 +1,5 @@
 import CreatePasswordForm from "@/components/auth/CreatePasswordForm";
 import LockIcon from "@/components/svg_components/LockIcon";
-import Link from "next/link";
 import React from "react";
 
 const CreatePassword = () => {

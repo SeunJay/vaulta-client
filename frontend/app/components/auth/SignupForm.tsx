@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,17 +10,20 @@ import SearchableSelect from "../form/input/SearchableSelect";
 import { businessTypes, countries } from "@/constants";
 import useVerifyEmailFormik from "@/hooks/auth/useVerifyEmailFormik";
 import VerifyEmailModal from "../modals/auth/VerifyEmailModal";
+import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
+import SuccessIcon from "../svg_components/SuccessIcon";
 
 const SignupForm = () => {
     const [selectedCountry, setSelectedCountry] = useState("");
     const [selectedBusinessType, setSelectedBusinessType] = useState("");
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
-    const { signUpValues, loading } = useSignupFormController();
-
-    const handleModalVisibility = (status: boolean) => {
-        setIsModalOpen(status);
+    const handleConfirmModalVisibility = (status: boolean) => {
+        setIsConfirmModalOpen(status);
     };
+
+    const { signUpValues, isLoading, isModalOpen, handleModalVisibility } =
+        useSignupFormController();
 
     const {
         verifyEmailValues,
@@ -36,7 +39,7 @@ const SignupForm = () => {
         const modal = (
             <VerifyEmailModal
                 isOpen={isModalOpen}
-                email="seunjay@gmail.com"
+                email={signUpValues.values.business_email}
                 loading={verifyLoading}
                 isSuccessful={verifySuccessful}
                 handleSuccessUpdate={handleSuccessUpdate}
@@ -49,9 +52,31 @@ const SignupForm = () => {
         return modal;
     };
 
+    useEffect(() => {
+        if (verifySuccessful) {
+            setIsConfirmModalOpen(true);
+        }
+    }, [verifySuccessful]);
+
+    const renderConfirmModal = () => {
+        const modal = (
+            <ConfirmationModal
+                isOpen={isConfirmModalOpen}
+                title={`Email Verification`}
+                description={`Email verified successfully`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleConfirmModalVisibility}
+            />
+        );
+
+        return modal;
+    };
+
     return (
         <form className="w-full" onSubmit={signUpValues.handleSubmit}>
             {renderVerifyEmailModal()}
+            {renderConfirmModal()}
             <div className="flex w-full flex-col gap-[20px]">
                 <div className="flex flex-row items-center gap-5">
                     <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
@@ -260,12 +285,12 @@ const SignupForm = () => {
                     type="submit"
                     disabled={
                         !signUpValues.dirty ||
-                        loading ||
+                        isLoading ||
                         Object.values(signUpValues.errors).length > 0 ||
                         !signUpValues.values.isChecked
                     }
                 >
-                    Sign Up
+                    {isLoading ? "loading..." : "Sign Up"}
                 </Button>
             </div>
         </form>

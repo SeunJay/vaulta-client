@@ -1,3 +1,9 @@
+import {
+    useResendConfirmationEmailMutation,
+    useSignUpMutation,
+} from "@/apiSlices/auth/authAPISlice";
+import { countryNameToCodeMap } from "@/constants/maps";
+import { APIStatus } from "@/types";
 import { useFormik } from "formik";
 import { useState } from "react";
 import { toast } from "react-toastify";
@@ -34,17 +40,59 @@ const validationSchema = Yup.object().shape({
 });
 
 const useSignupFormController = () => {
-    const [loading, setLoading] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const handleModalVisibility = (status: boolean) => {
+        setIsModalOpen(status);
+    };
+
+    const [resendConfirmationEmail] = useResendConfirmationEmailMutation();
+
+    const [signUp, { isLoading }] = useSignUpMutation();
 
     const signUpValues = useFormik({
         initialValues,
         validationSchema,
-        onSubmit: async values => {},
+        onSubmit: async values => {
+            const payload = {
+                first_name: values.first_name,
+                last_name: values.last_name,
+                business_name: values.business_name,
+                email: values.business_email,
+                phone_number: values.phone_number,
+                country: countryNameToCodeMap[values.country],
+                business_type: values.business_type,
+                website: values.website,
+            };
+
+            try {
+                const response = await signUp(payload).unwrap();
+
+                if (response.status === APIStatus.Success) {
+                    setIsModalOpen(true);
+                }
+            } catch (error: any) {
+                if (error.data.status === "business-email-exists") {
+                    const response = await resendConfirmationEmail({
+                        email: values.business_email,
+                    }).unwrap();
+                    if (response.status === APIStatus.Success) {
+                        setIsModalOpen(true);
+                    }
+                } else {
+                    toast.error(error.data.message, {
+                        position: "top-left",
+                    });
+                }
+            }
+        },
     });
 
     return {
         signUpValues,
-        loading,
+        isLoading,
+        isModalOpen,
+        handleModalVisibility,
     };
 };
 
