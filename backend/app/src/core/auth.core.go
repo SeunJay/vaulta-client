@@ -38,7 +38,7 @@ func (c *Core) SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto)
 	}
 
 	if businessWithName != nil {
-		return response.BadRequest(message.ErrBusinessNameAlreadyExists, constants.HttpStatusBusinessEmailExists)
+		return response.BadRequest(message.ErrBusinessNameAlreadyExists, constants.HttpStatusBusinessWithNameExists)
 	}
 
 	// create new business
