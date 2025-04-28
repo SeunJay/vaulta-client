@@ -23,7 +23,14 @@ func (c *Core) SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto)
 		return response.ServerError(err)
 	}
 	if businessWithEmail != nil {
-		return response.BadRequest(message.ErrBusinessEmailAlreadyExists, constants.HttpStatusBusinessEmailExists)
+		if !businessWithEmail.KYB.EmailConfirmed {
+			return response.BadRequest(message.ErrBusinessEmailAlreadyExists, constants.HttpStatusBusinessEmailExists)
+		}
+
+		if businessWithEmail.KYB.EmailConfirmed {
+			return response.BadRequest(message.ErrBusinessEmailAlreadyConfirmed, constants.HttpStatusBusinessEmailConfirmed)
+		}
+
 	}
 	businessWithName, err := c.repo.GetBusiness(ctx, helpers.Map{"slug": helpers.ToSlug(data.BusinessName)})
 	if err != nil && err != message.ErrBusinessNotFound {
