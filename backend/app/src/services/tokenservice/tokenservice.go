@@ -52,7 +52,7 @@ func (t *TokenService) SetToken(ctx context.Context, key string, ttl *time.Durat
 		ttl = &d
 	}
 	code := helpers.GenerateRandomNumber(6)
-	if t.config.AppEnv == "dev" {
+	if t.config.AppEnv != "prod" {
 		code = "123456"
 	}
 	// hash code
