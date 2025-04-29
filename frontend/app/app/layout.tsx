@@ -3,7 +3,9 @@ import { Inter } from "next/font/google";
 
 import ReduxProvider from "@/providers/ReduxProvider";
 import ToastProvider from "@/providers/ToastProvider";
+import ReactQueryProvider from "@/providers/ReactQueryProvider";
 
+import { ThemeProvider } from "@/context/ThemeContext";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -29,7 +31,11 @@ export default function RootLayout({
         <html lang="en">
             <body className={`${inter.className} dark:bg-gray-900`}>
                 <ToastProvider>
-                    <ReduxProvider>{children}</ReduxProvider>
+                    <ReduxProvider>
+                        <ReactQueryProvider>
+                            <ThemeProvider>{children}</ThemeProvider>
+                        </ReactQueryProvider>
+                    </ReduxProvider>
                 </ToastProvider>
             </body>
         </html>
