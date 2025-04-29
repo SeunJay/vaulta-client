@@ -7,6 +7,7 @@ CREATE TABLE external_wallets
     currency           VARCHAR(50)  NOT NULL,
     network            VARCHAR(50)  NOT NULL,
     wallet_name        VARCHAR(255) NOT NULL,
+    internal_wallet_name        VARCHAR(255) NOT NULL,
     wallet_address     TEXT         NOT NULL,
     wallet_tag         VARCHAR(255),
     asset_id           VARCHAR(255),

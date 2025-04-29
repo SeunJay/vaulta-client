@@ -30,7 +30,7 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 
 	// assert that only supported crypto tokens are allowed
 	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
-		return response.ServerError(err)
+		return response.BadRequest(err)
 	}
 
 	// check if we already have this created on db
@@ -310,7 +310,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	}
 	// assert that only supported crypto tokens are allowed
 	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
-		return response.ServerError(err)
+		return response.BadRequest(err)
 	}
 
 	// find asset details in supported assets, if not available, fail fast

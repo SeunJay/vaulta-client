@@ -13,8 +13,8 @@ type (
 	CreateExternalWalletDto struct {
 		Token         constants.Currency `json:"token" validate:"required,is_enum"`
 		Network       constants.Network  `json:"network" validate:"required,is_enum"`
-		WalletName    *string            `json:"wallet_name"` // user-defined or system generated?
-		WalletAddress string             `json:"wallet_address"`
+		WalletName    string             `json:"wallet_name" validate:"required"` // user-defined
+		WalletAddress string             `json:"wallet_address" validate:"required"`
 		WalletTag     *string            `json:"wallet_tag,omitempty"` // required for xrp based wallets
 	}
 

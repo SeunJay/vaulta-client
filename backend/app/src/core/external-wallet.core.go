@@ -3,8 +3,9 @@ package core
 import (
 	"context"
 	"errors"
-
+	"fmt"
 	"github.com/google/uuid"
+	"time"
 
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
@@ -28,15 +29,13 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 
 	// assert that only supported crypto tokens and networks are allowed
 	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
-		return response.ServerError(err)
+		return response.BadRequest(err)
 	}
 
-	// let's generate a unique wallet name for this business if none was provided
-	if data.WalletName == nil {
-		data.WalletName = helpers.PointerString(helpers.GenerateUniqueReferenceId(16))
-	}
+	// let's generate a unique wallet name for this business
+	internalWalletName := fmt.Sprintf("%s-%s-%s", time.Now().UTC().Unix(), data.WalletName, helpers.GenerateUniqueReferenceId(8))
 	// check if we already have this on db
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.Token.ToString(), "network": data.Network.String()})
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.Token.ToString(), "network": data.Network.String(), "wallet_name": data.WalletName})
 	if err != nil && !errors.Is(err, message.ErrExternalWalletNotFound) {
 		return response.ServerError(err)
 	}
@@ -52,14 +51,15 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 
 	// build and save an external wallet object
 	externalWallet = &models.ExternalWallet{
-		BusinessId:    user.BusinessId,
-		Currency:      data.Token.ToString(),
-		Network:       data.Network.String(),
-		WalletName:    *data.WalletName,
-		WalletAddress: data.WalletAddress,
-		WalletTag:     data.WalletTag,
-		AssetId:       &assetDetails.LegacyId,
-		Provider:      constants.CryptoWalletProviderFireblocks.String(),
+		BusinessId:         user.BusinessId,
+		Currency:           data.Token.ToString(),
+		Network:            data.Network.String(),
+		WalletName:         data.WalletName,
+		InternalWalletName: internalWalletName,
+		WalletAddress:      data.WalletAddress,
+		WalletTag:          data.WalletTag,
+		AssetId:            &assetDetails.LegacyId,
+		Provider:           constants.CryptoWalletProviderFireblocks.String(),
 	}
 	externalWallet, err = c.repo.CreateExternalWallet(ctx, externalWallet)
 	if err != nil {
@@ -69,7 +69,7 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 	// now call fireblocks to whitelist the wallet details
 	customerRefID := externalWallet.Id.String()
 	whitelistWalletResponse, err := c.fireblocksService.WhitelistWalletAddress(ctx, models.WhitelistWalletAddressRequest{
-		WalletName:    *data.WalletName,
+		WalletName:    internalWalletName,
 		CustomerRefID: &customerRefID,
 		AssetID:       assetDetails.LegacyId,
 		WalletAddress: data.WalletAddress,
