@@ -192,6 +192,7 @@ definitions:
     - bad-request
     - too-many-request
     - business-email-exists
+    - business-email-confirmed
     - user-email-exists
     - business-with-name-exists
     - invalid-input
@@ -209,6 +210,7 @@ definitions:
     - HttpStatusBadRequest
     - HttpStatusTooManyRequest
     - HttpStatusBusinessEmailExists
+    - HttpStatusBusinessEmailConfirmed
     - HttpStatusUserEmailExists
     - HttpStatusBusinessWithNameExists
     - HttpStatusInvalidInput
@@ -954,9 +956,6 @@ definitions:
       channel:
         description: otc//
         type: string
-      collection_account_id:
-        description: for non-otc transactions
-        type: string
       created_at:
         type: string
       current_stage:
@@ -985,6 +984,7 @@ definitions:
       source:
         $ref: '#/definitions/constants.TransactionSource'
       source_id:
+        description: for all transactions
         type: string
       status:
         description: pending, success, failure
@@ -1455,6 +1455,31 @@ paths:
       summary: Sign Up Business
       tags:
       - Auth
+  /v1/business:
+    get:
+      consumes:
+      - application/json
+      description: Gets Single Business
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Single Business
+      tags:
+      - Business
   /v1/crypto-wallet:
     get:
       consumes:

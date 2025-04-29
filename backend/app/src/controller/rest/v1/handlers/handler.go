@@ -42,6 +42,9 @@ type Operations interface {
 	ChangePassword(c *gin.Context)
 	Me(c *gin.Context)
 
+	// business
+	GetBusiness(c *gin.Context)
+
 	// crypto-wallet
 	CreateCryptoWallet(c *gin.Context)
 	GetSingleCryptoWallet(c *gin.Context)

@@ -62,6 +62,9 @@ type Operations interface {
 	ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response
 	RefreshTokens(ctx context.Context, user *models.User) *response.Response
 
+	// business
+	GetBusiness(ctx context.Context, user *models.User) *response.Response
+
 	// crypto-wallet
 	CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response
 	GetSingleCryptoWallet(ctx context.Context, cryptoWalletId, businessId uuid.UUID) *response.Response
