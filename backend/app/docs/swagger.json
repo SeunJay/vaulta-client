@@ -567,6 +567,43 @@
                 }
             }
         },
+        "/v1/business": {
+            "get": {
+                "description": "Gets Single Business",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Business"
+                ],
+                "summary": "Gets Single Business",
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/crypto-wallet": {
             "get": {
                 "description": "Gets all Crypto Wallets",
@@ -2127,6 +2164,7 @@
                 "bad-request",
                 "too-many-request",
                 "business-email-exists",
+                "business-email-confirmed",
                 "user-email-exists",
                 "business-with-name-exists",
                 "invalid-input",
@@ -2144,6 +2182,7 @@
                 "HttpStatusBadRequest",
                 "HttpStatusTooManyRequest",
                 "HttpStatusBusinessEmailExists",
+                "HttpStatusBusinessEmailConfirmed",
                 "HttpStatusUserEmailExists",
                 "HttpStatusBusinessWithNameExists",
                 "HttpStatusInvalidInput",
@@ -3164,10 +3203,6 @@
                     "description": "otc//",
                     "type": "string"
                 },
-                "collection_account_id": {
-                    "description": "for non-otc transactions",
-                    "type": "string"
-                },
                 "created_at": {
                     "type": "string"
                 },
@@ -3209,6 +3244,7 @@
                     "$ref": "#/definitions/constants.TransactionSource"
                 },
                 "source_id": {
+                    "description": "for all transactions",
                     "type": "string"
                 },
                 "status": {
