@@ -1,6 +1,7 @@
 import { apiService } from "../index";
 import { BaseAPIResponse } from "@/types";
 import {
+    AuthUserResponse,
     ChangePasswordPayload,
     ConfirmEmailPayload,
     LoggedInUserResponse,
@@ -77,7 +78,7 @@ export const authAPISlice = apiService
                 }),
                 invalidatesTags: ["Users"],
             }),
-            fetchAuthUser: build.query<LoggedInUserResponse, null>({
+            fetchAuthUser: build.query<AuthUserResponse, null>({
                 query: () => ({
                     method: "GET",
                     url: "/auth/self",
