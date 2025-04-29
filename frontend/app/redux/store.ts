@@ -4,13 +4,13 @@ import storage from "redux-persist/lib/storage";
 import { persistReducer } from "redux-persist";
 import persistStore from "redux-persist/es/persistStore";
 
-// import signinReducer from "../redux/user/userSlice";
+import authReducer from "../redux/auth/authSlice";
 // import kybReducer from "../redux/kyb/kybSlice";
 import { apiService } from "@/apiSlices";
 
 const reducers = combineReducers({
     [apiService.reducerPath]: apiService.reducer,
-    // signin: signinReducer,
+    auth: authReducer,
     // kyb: kybReducer,
 });
 

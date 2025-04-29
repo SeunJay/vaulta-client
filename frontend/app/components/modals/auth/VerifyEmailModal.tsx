@@ -90,10 +90,6 @@ const VerifyEmailModal = ({
         };
     }, [resendIn, resendInTimer, isOpen]);
 
-    const handleConfirmModalVisibility = (status: boolean) => {
-        setConfirmModal(status);
-    };
-
     useEffect(() => {
         if (isSuccessful) {
             setConfirmModal(true);
@@ -107,23 +103,8 @@ const VerifyEmailModal = ({
         };
     }, [isSuccessful]);
 
-    // const renderConfirmModal = () => {
-    //     const modal = (
-    //         <ConfirmationModal
-    //             isOpen={confirmModal}
-    //             title={`Email Verification`}
-    //             description={`Email verified successfully`}
-    //             iconBgColor="#DCFAE6"
-    //             Icon={SuccessIcon}
-    //             handleModalVisibility={handleConfirmModalVisibility}
-    //         />
-    //     );
-
-    //     return modal;
-    // };
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            {/* {renderConfirmModal()} */}
             <DialogContent className="max-w-[488px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px]">
                 <DialogHeader className="flex flex-col items-center gap-[16px] md:items-start">
                     <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] border border-[#D5D7DA]">

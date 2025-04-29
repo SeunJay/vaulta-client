@@ -1,6 +1,4 @@
-import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 import React from "react";
-import { Button } from "@/components/ui/button";
 import CheckedCircleIcon from "@/components/svg_components/CheckedCircleIcon";
 import Link from "next/link";
 

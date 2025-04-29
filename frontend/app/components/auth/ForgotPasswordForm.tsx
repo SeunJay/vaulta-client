@@ -9,7 +9,7 @@ import ArrowLeftIcon from "../svg_components/ArrowLeftIcon";
 import KeyIcon from "../svg_components/KeyIcon";
 
 const ForgotPasswordForm = () => {
-    const { loading, forgotPasswordValues } = useForgotPasswordController();
+    const { isLoading, forgotPasswordValues } = useForgotPasswordController();
     return (
         <form
             onSubmit={forgotPasswordValues.handleSubmit}
@@ -62,11 +62,11 @@ const ForgotPasswordForm = () => {
                     type="submit"
                     disabled={
                         !forgotPasswordValues.dirty ||
-                        loading ||
+                        isLoading ||
                         Object.values(forgotPasswordValues.errors).length > 0
                     }
                 >
-                    Submit
+                    {isLoading ? "loading..." : "Submit"}
                 </Button>
             </div>
 

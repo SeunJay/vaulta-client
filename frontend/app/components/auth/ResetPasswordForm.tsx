@@ -3,12 +3,12 @@ import React from "react";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
-import useCreatePasswordFormController from "./useCreatePasswordFormController";
 import CheckMarkIcon from "../svg_components/CheckMarkIcon";
+import useResetPasswordFormController from "./useResetPasswordFormController";
 
 const ResetPasswordForm = () => {
-    const { loading, createPasswordValues, passwordValidator } =
-        useCreatePasswordFormController();
+    const { isLoading, resetPasswordValues, passwordValidator } =
+        useResetPasswordFormController();
 
     const passwordRequirements = [
         {
@@ -30,7 +30,7 @@ const ResetPasswordForm = () => {
     ];
 
     return (
-        <form className="w-full" onSubmit={createPasswordValues.handleSubmit}>
+        <form className="w-full" onSubmit={resetPasswordValues.handleSubmit}>
             <div className="flex w-full flex-col gap-[20px]">
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[6px]">
@@ -41,15 +41,15 @@ const ResetPasswordForm = () => {
 
                         <Input
                             name="password"
-                            value={createPasswordValues.values.password}
-                            onChange={createPasswordValues.handleChange}
+                            value={resetPasswordValues.values.password}
+                            onChange={resetPasswordValues.handleChange}
                             error={
-                                createPasswordValues?.errors?.password?.length
-                                    ? createPasswordValues?.errors?.password
+                                resetPasswordValues?.errors?.password?.length
+                                    ? resetPasswordValues?.errors?.password
                                           ?.length > 0
                                     : false
                             }
-                            hint={createPasswordValues?.errors?.password}
+                            hint={resetPasswordValues?.errors?.password}
                             placeholder="Enter your name"
                             type="password"
                         />
@@ -65,16 +65,16 @@ const ResetPasswordForm = () => {
 
                         <Input
                             name="confirmPassword"
-                            value={createPasswordValues.values.confirmPassword}
-                            onChange={createPasswordValues.handleChange}
+                            value={resetPasswordValues.values.confirmPassword}
+                            onChange={resetPasswordValues.handleChange}
                             error={
-                                createPasswordValues?.errors?.confirmPassword
+                                resetPasswordValues?.errors?.confirmPassword
                                     ?.length
-                                    ? createPasswordValues?.errors
+                                    ? resetPasswordValues?.errors
                                           ?.confirmPassword?.length > 0
                                     : false
                             }
-                            hint={createPasswordValues?.errors?.confirmPassword}
+                            hint={resetPasswordValues?.errors?.confirmPassword}
                             placeholder="Enter your password"
                             type="password"
                         />
@@ -98,12 +98,12 @@ const ResetPasswordForm = () => {
                     className="mt-2.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] hover:bg-[#EAAA08]"
                     type="submit"
                     disabled={
-                        !createPasswordValues.dirty ||
-                        loading ||
-                        Object.values(createPasswordValues.errors).length > 0
+                        !resetPasswordValues.dirty ||
+                        isLoading ||
+                        Object.values(resetPasswordValues.errors).length > 0
                     }
                 >
-                    Reset Password
+                    {isLoading ? "loading..." : "Reset Password"}
                 </Button>
             </div>
         </form>
