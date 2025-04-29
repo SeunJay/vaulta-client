@@ -1,7 +1,7 @@
-export default function Home() {
-    return (
-        <div className="">
-            <h1 className="">Home</h1>
-        </div>
-    );
-}
+import { redirect } from "next/navigation";
+
+const Home = () => {
+    redirect("/login");
+};
+
+export default Home;
