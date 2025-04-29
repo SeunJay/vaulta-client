@@ -68,6 +68,9 @@ type Operations interface {
 	GetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 	TransferCryptoFunds(ctx context.Context, data *dtos.TransferCryptoFundsDto, user *models.User, source *models.AuditSource) *response.Response
 
+	// external account
+	CreateExternalWallet(ctx context.Context, data *dtos.CreateExternalWalletDto, user *models.User, source *models.AuditSource) *response.Response
+
 	TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response
 
 	// kyb

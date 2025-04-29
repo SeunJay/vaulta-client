@@ -1,0 +1,110 @@
+package core
+
+import (
+	"context"
+	"errors"
+
+	"github.com/google/uuid"
+
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/response"
+)
+
+// CreateExternalWallet creates a new external wallet
+func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExternalWalletDto, user *models.User, source *models.AuditSource) *response.Response {
+	// check if business id exists on record
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that business has been activated
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// assert that only supported crypto tokens and networks are allowed
+	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
+		return response.ServerError(err)
+	}
+
+	// let's generate a unique wallet name for this business if none was provided
+	if data.WalletName == nil {
+		data.WalletName = helpers.PointerString(helpers.GenerateUniqueReferenceId(16))
+	}
+	// check if we already have this on db
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil && !errors.Is(err, message.ErrExternalWalletNotFound) {
+		return response.ServerError(err)
+	}
+	if externalWallet != nil {
+		return response.BadRequest(message.ErrCExternalWalletAlreadyExists)
+	}
+
+	// find asset details in supported assets
+	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// build and save an external wallet object
+	externalWallet = &models.ExternalWallet{
+		BusinessId:    user.BusinessId,
+		Currency:      data.Token.ToString(),
+		Network:       data.Network.String(),
+		WalletName:    *data.WalletName,
+		WalletAddress: data.WalletAddress,
+		WalletTag:     data.WalletTag,
+		AssetId:       &assetDetails.LegacyId,
+		Provider:      constants.CryptoWalletProviderFireblocks.String(),
+	}
+	externalWallet, err = c.repo.CreateExternalWallet(ctx, externalWallet)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// now call fireblocks to whitelist the wallet details
+	customerRefID := externalWallet.Id.String()
+	whitelistWalletResponse, err := c.fireblocksService.WhitelistWalletAddress(ctx, models.WhitelistWalletAddressRequest{
+		WalletName:    *data.WalletName,
+		CustomerRefID: &customerRefID,
+		AssetID:       assetDetails.LegacyId,
+		WalletAddress: data.WalletAddress,
+		WalletTag:     data.WalletTag,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	if err = c.logExternalWalletCreated(ctx, user, data, externalWallet.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING EXTERNAL WALLET CREATED ACTION TO AUDIT LOG: %v", err)
+	}
+	// TODO: transform whitelistWalletResponse to dto
+	c.log.Debug("the response gotten from external wallet whitelisting: %v", whitelistWalletResponse)
+
+	return response.Success(constants.ExternalWalletSuccessfullyCreated, externalWallet)
+}
+
+// GetExternalAccounts gets multiple external wallets with pagination
+func (c *Core) GetExternalAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	result, err := c.repo.GetAllExternalWallets(ctx, user.BusinessId, query)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constants.ExternalWalletsSuccessfullyFetched, result)
+}
+
+// GetSingleExternalWallet gets a single external wallet by its id
+func (c *Core) GetSingleExternalWallet(ctx context.Context, externalWalletId, businessId uuid.UUID) *response.Response {
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": externalWalletId, "business_id": businessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constants.ExternalWalletSuccessfullyFetched, externalWallet)
+}

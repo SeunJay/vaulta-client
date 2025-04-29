@@ -94,6 +94,12 @@ type Operations interface {
 	GetAllEntities(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.EntityWithSharesResponse, error)
 	CountEntities(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error)
 
+	// external wallets
+	CreateExternalWallet(ctx context.Context, externalWallet *models.ExternalWallet) (*models.ExternalWallet, error)
+	GetExternalWallet(ctx context.Context, filter map[string]any) (*models.ExternalWallet, error)
+	GetAllExternalWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.ExternalWalletsResponse, error)
+	UpdateExternalWalletByID(ctx context.Context, id, businessId uuid.UUID, data map[string]interface{}) error
+
 	// gl account
 	GetSingleGlAccount(ctx context.Context, filter map[string]any) (*models.GlAccount, error)
 	// lien

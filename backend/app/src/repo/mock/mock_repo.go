@@ -208,6 +208,21 @@ func (mr *MockOperationsMockRecorder) CreateEntityWithShares(ctx, entity any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateEntityWithShares", reflect.TypeOf((*MockOperations)(nil).CreateEntityWithShares), ctx, entity)
 }
 
+// CreateExternalWallet mocks base method.
+func (m *MockOperations) CreateExternalWallet(ctx context.Context, externalWallet *models.ExternalWallet) (*models.ExternalWallet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateExternalWallet", ctx, externalWallet)
+	ret0, _ := ret[0].(*models.ExternalWallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateExternalWallet indicates an expected call of CreateExternalWallet.
+func (mr *MockOperationsMockRecorder) CreateExternalWallet(ctx, externalWallet any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateExternalWallet", reflect.TypeOf((*MockOperations)(nil).CreateExternalWallet), ctx, externalWallet)
+}
+
 // CreateLien mocks base method.
 func (m *MockOperations) CreateLien(ctx context.Context, lien *models.Lien) (*models.Lien, error) {
 	m.ctrl.T.Helper()
@@ -386,6 +401,21 @@ func (mr *MockOperationsMockRecorder) GetAllEntities(ctx, businessId, query any)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllEntities", reflect.TypeOf((*MockOperations)(nil).GetAllEntities), ctx, businessId, query)
 }
 
+// GetAllExternalWallets mocks base method.
+func (m *MockOperations) GetAllExternalWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.ExternalWalletsResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllExternalWallets", ctx, businessId, query)
+	ret0, _ := ret[0].(*models.ExternalWalletsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllExternalWallets indicates an expected call of GetAllExternalWallets.
+func (mr *MockOperationsMockRecorder) GetAllExternalWallets(ctx, businessId, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllExternalWallets", reflect.TypeOf((*MockOperations)(nil).GetAllExternalWallets), ctx, businessId, query)
+}
+
 // GetAllNotifications mocks base method.
 func (m *MockOperations) GetAllNotifications(ctx context.Context, query *models.APIPagingDto, userId uuid.UUID) (*models.NotificationsResponse, error) {
 	m.ctrl.T.Helper()
@@ -554,6 +584,21 @@ func (m *MockOperations) GetEntityWithShares(ctx context.Context, filter map[str
 func (mr *MockOperationsMockRecorder) GetEntityWithShares(ctx, filter any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetEntityWithShares", reflect.TypeOf((*MockOperations)(nil).GetEntityWithShares), ctx, filter)
+}
+
+// GetExternalWallet mocks base method.
+func (m *MockOperations) GetExternalWallet(ctx context.Context, filter map[string]any) (*models.ExternalWallet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetExternalWallet", ctx, filter)
+	ret0, _ := ret[0].(*models.ExternalWallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetExternalWallet indicates an expected call of GetExternalWallet.
+func (mr *MockOperationsMockRecorder) GetExternalWallet(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetExternalWallet", reflect.TypeOf((*MockOperations)(nil).GetExternalWallet), ctx, filter)
 }
 
 // GetMultipleDirectors mocks base method.
@@ -848,6 +893,20 @@ func (m *MockOperations) UpdateEntityWithSharesByID(ctx context.Context, id uuid
 func (mr *MockOperationsMockRecorder) UpdateEntityWithSharesByID(ctx, id, entity any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateEntityWithSharesByID", reflect.TypeOf((*MockOperations)(nil).UpdateEntityWithSharesByID), ctx, id, entity)
+}
+
+// UpdateExternalWalletByID mocks base method.
+func (m *MockOperations) UpdateExternalWalletByID(ctx context.Context, id, businessId uuid.UUID, data map[string]any) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateExternalWalletByID", ctx, id, businessId, data)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateExternalWalletByID indicates an expected call of UpdateExternalWalletByID.
+func (mr *MockOperationsMockRecorder) UpdateExternalWalletByID(ctx, id, businessId, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateExternalWalletByID", reflect.TypeOf((*MockOperations)(nil).UpdateExternalWalletByID), ctx, id, businessId, data)
 }
 
 // UpdateManyNotificationsByID mocks base method.
