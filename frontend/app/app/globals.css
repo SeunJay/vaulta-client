@@ -119,7 +119,7 @@
         @apply border-border outline-ring/50;
     }
     body {
-        @apply text-foreground bg-[#fff] h-screen;
+        @apply text-foreground h-screen bg-[#fff] dark:bg-[#0C0E12];
     }
 }
 
@@ -164,4 +164,36 @@
         -ms-overflow-style: none; /* IE and Edge */
         scrollbar-width: none; /* Firefox */
     }
+}
+
+/* Custom Skeuomorphic Box Styles */
+.skeuomorphic-box {
+    @apply rounded-md border-2;
+
+    border-color: var(
+        --Gradient-skeuemorphic-gradient-border,
+        rgba(255, 255, 255, 0.12)
+    );
+    background: var(
+        --gradient-gray-90070045-deg,
+        linear-gradient(
+            45deg,
+            var(--colors-gray-light-mode-900, #181d27) 0%,
+            var(--colors-gray-light-mode-700, #414651) 100%
+        )
+    );
+
+    box-shadow:
+        inset 0px 0px 0px 1px
+            var(
+                --Colors-Effects-Shadows-shadow-skeumorphic-inner-border,
+                rgba(10, 13, 18, 0.18)
+            ),
+        inset 0px -2px 0px 0px
+            var(
+                --Colors-Effects-Shadows-shadow-skeumorphic-inner,
+                rgba(10, 13, 18, 0.05)
+            ),
+        0px 1px 2px 0px
+            var(--Colors-Effects-Shadows-shadow-xs, rgba(10, 13, 18, 0.05));
 }

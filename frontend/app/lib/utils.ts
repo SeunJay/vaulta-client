@@ -12,3 +12,11 @@ export const truncateText = (text: string, limit = 10) => {
 export const formatNumberWithCommas = (num: number | string): string => {
     return num.toLocaleString("en-US");
 };
+
+export const getNameInitials = (name: string) => {
+    const nameParts = name.split(" ");
+
+    return `${nameParts[0]
+        .charAt(0)
+        .toUpperCase()}${nameParts.length > 1 ? nameParts[1].charAt(0).toUpperCase() : ""}`;
+};
