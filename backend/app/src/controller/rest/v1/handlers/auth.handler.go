@@ -164,7 +164,7 @@ func (h *Handler) ResetPassword(c *gin.Context) {
 		return
 	}
 	// send to core
-	result = h.core.SendResetPasswordToken(c, input.Email)
+	result = h.core.ResetPassword(c, &input)
 	c.JSON(result.Code, result)
 }
 
