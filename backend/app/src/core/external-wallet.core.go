@@ -92,8 +92,8 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 	return response.Success(constants.ExternalWalletSuccessfullyCreated, externalWallet)
 }
 
-// GetExternalAccounts gets multiple external wallets with pagination
-func (c *Core) GetExternalAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+// GetExternalWallets gets multiple external wallets with pagination
+func (c *Core) GetExternalWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	result, err := c.repo.GetAllExternalWallets(ctx, user.BusinessId, query)
 	if err != nil {
 		return response.ServerError(err)

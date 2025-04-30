@@ -16,7 +16,8 @@ type (
 	}
 
 	TransferCryptoFundsDto struct {
-		DestinationBusinessID uuid.UUID          `json:"destination_business_id" validate:"required,uuid"`
+		DestinationBusinessId *uuid.UUID         `json:"destination_business_id" validate:"required_without=ExternalWalletId,excluded_with=ExternalWalletId,omitempty,uuid"`
+		ExternalWalletId      *uuid.UUID         `json:"external_wallet_id" validate:"required_without=DestinationBusinessId,excluded_with=DestinationBusinessId,omitempty"`
 		Token                 constants.Currency `json:"token" validate:"required,is_enum"`
 		Network               constants.Network  `json:"network" validate:"required,is_enum"`
 		Amount                float64            `json:"amount" validate:"required"`

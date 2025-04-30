@@ -48,6 +48,11 @@ type Operations interface {
 	GetAllCryptoWallets(c *gin.Context)
 	TransferCryptoFunds(c *gin.Context)
 
+	// external-wallet
+	CreateExternalWallet(c *gin.Context)
+	GetSingleExternalWallet(c *gin.Context)
+	GetAllExternalWallets(c *gin.Context)
+
 	TestDebitBalance(c *gin.Context)
 	// kyb
 	SubmitCompanyInformation(c *gin.Context)
