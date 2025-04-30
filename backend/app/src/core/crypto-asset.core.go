@@ -28,9 +28,9 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 		return response.BadRequest(message.ErrBusinessNotActive)
 	}
 
-	// assert that only crypto tokens are allowed
-	if !data.Token.IsCrypto() {
-		return response.ServerError(message.ErrCryptoAssetsOnlyAllowed)
+	// assert that only supported crypto tokens are allowed
+	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
+		return response.BadRequest(err)
 	}
 
 	// check if we already have this created on db
@@ -193,7 +193,7 @@ func (c *Core) findSupportedAsset(ctx context.Context, token, network string) (*
 		return nil, err
 	}
 
-	// let's build a map for faster lookup
+	// let's build a map for a faster lookup
 	assetByStandard := make(map[string]models.AssetDetails)
 	for _, asset := range supportedAssetsPaginated.Data {
 		for _, standard := range asset.Onchain.Standards {
@@ -308,9 +308,9 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		c.log.Debug("destination business_id is equal to source business_id")
 		return response.BadRequest(message.ErrTransferToSelfNotAllowed)
 	}
-	// assert that only crypto tokens are allowed
-	if !data.Token.IsCrypto() {
-		return response.ServerError(message.ErrCryptoAssetsOnlyAllowed)
+	// assert that only supported crypto tokens are allowed
+	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
+		return response.BadRequest(err)
 	}
 
 	// find asset details in supported assets, if not available, fail fast
