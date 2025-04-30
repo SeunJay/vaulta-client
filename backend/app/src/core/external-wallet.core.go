@@ -1,18 +1,16 @@
 package core
 
 import (
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 	"context"
 	"errors"
 	"fmt"
-	"github.com/google/uuid"
-	"time"
-
-	"backend.app/src/common/message"
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/google/uuid"
 )
 
 // CreateExternalWallet creates a new external wallet
@@ -32,16 +30,18 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 		return response.BadRequest(err)
 	}
 
-	// let's generate a unique wallet name for this business
-	internalWalletName := fmt.Sprintf("%s-%s-%s", time.Now().UTC().Unix(), data.WalletName, helpers.GenerateUniqueReferenceId(8))
-	// check if we already have this on db
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.Token.ToString(), "network": data.Network.String(), "wallet_name": data.WalletName})
+	slug := helpers.ToSlug(data.WalletName)
+
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"slug": slug})
 	if err != nil && !errors.Is(err, message.ErrExternalWalletNotFound) {
 		return response.ServerError(err)
 	}
 	if externalWallet != nil {
-		return response.BadRequest(message.ErrCExternalWalletAlreadyExists)
+		return response.BadRequest(message.ErrExternalWalletSlugAlreadyExists)
 	}
+
+	// let's generate a unique wallet name for this business
+	internalWalletName := fmt.Sprintf("%s-%s-%s", slug, business.Slug, helpers.GenerateUniqueReferenceId(8))
 
 	// find asset details in supported assets
 	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
@@ -49,13 +49,30 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 		return response.BadRequest(err)
 	}
 
+	// now call fireblocks to whitelist the wallet details
+	reference := helpers.GenerateUniqueReferenceId(16)
+	whitelistWalletResponse, err := c.fireblocksService.WhitelistWalletAddress(ctx, models.WhitelistWalletAddressRequest{
+		WalletName:    internalWalletName,
+		CustomerRefID: &reference,
+		AssetID:       assetDetails.LegacyId,
+		WalletAddress: data.WalletAddress,
+		WalletTag:     data.WalletTag,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	c.log.Debug("external wallet whitelisting response: %v", whitelistWalletResponse)
+
 	// build and save an external wallet object
 	externalWallet = &models.ExternalWallet{
 		BusinessId:         user.BusinessId,
 		Currency:           data.Token.ToString(),
 		Network:            data.Network.String(),
 		WalletName:         data.WalletName,
-		InternalWalletName: internalWalletName,
+		ProviderWalletName: internalWalletName,
+		Slug:               slug,
+		Reference:          reference,
 		WalletAddress:      data.WalletAddress,
 		WalletTag:          data.WalletTag,
 		AssetId:            &assetDetails.LegacyId,
@@ -66,25 +83,11 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 		return response.ServerError(err)
 	}
 
-	// now call fireblocks to whitelist the wallet details
-	customerRefID := externalWallet.Id.String()
-	whitelistWalletResponse, err := c.fireblocksService.WhitelistWalletAddress(ctx, models.WhitelistWalletAddressRequest{
-		WalletName:    internalWalletName,
-		CustomerRefID: &customerRefID,
-		AssetID:       assetDetails.LegacyId,
-		WalletAddress: data.WalletAddress,
-		WalletTag:     data.WalletTag,
-	}, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
-
 	// add to audit log
 	if err = c.logExternalWalletCreated(ctx, user, data, externalWallet.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING EXTERNAL WALLET CREATED ACTION TO AUDIT LOG: %v", err)
 	}
 	// TODO: transform whitelistWalletResponse to dto
-	c.log.Debug("the response gotten from external wallet whitelisting: %v", whitelistWalletResponse)
 
 	return response.Success(constants.ExternalWalletSuccessfullyCreated, externalWallet)
 }

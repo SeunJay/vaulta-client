@@ -119,5 +119,6 @@ var (
 	ErrTransferToSelfNotAllowed             = errors.New("transfer to self not allowed")
 	ErrProcessorDataNotFound                = errors.New("processor data not found")
 	ErrExternalWalletNotFound               = errors.New("external account wallet not found")
-	ErrCExternalWalletAlreadyExists         = errors.New("external account wallet already exists")
+	ErrExternalWalletAlreadyExists          = errors.New("external account wallet already exists")
+	ErrExternalWalletSlugAlreadyExists      = errors.New("external account wallet with slug already exists")
 )
