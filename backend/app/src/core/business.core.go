@@ -12,6 +12,16 @@ import (
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
+// GetBusiness gets a single business
+func (c *Core) GetBusiness(ctx context.Context, user *models.User) *response.Response {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constant.Success, business)
+}
+
 func (c *Core) processCompanyInfoVerificationVerified(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
 	// get business
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": event.Metadata.ObjectId})

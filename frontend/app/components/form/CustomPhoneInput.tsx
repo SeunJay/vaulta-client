@@ -1,0 +1,74 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import { PhoneInput } from "react-international-phone";
+import "react-international-phone/style.css";
+
+interface PhoneInputProps {
+    name: string;
+    placeholder?: string;
+    defaultValue?: string;
+    defaultCountry?: string;
+    handleChange?: (event: { target: { name: string; value: string } }) => void;
+    // handleChange?: (field: string, value: any) => void;
+    onChange?: (phoneNumber: string) => void;
+    hint?: string; // Optional hint text
+    error?: boolean | string;
+    disabled?: boolean;
+}
+
+const CustomPhoneInput = ({
+    name,
+    defaultCountry = "ng",
+    handleChange,
+    defaultValue = "",
+    hint,
+    disabled,
+    error,
+}: PhoneInputProps) => {
+    const [phone, setPhone] = useState("");
+
+    useEffect(() => {
+        if (defaultValue !== phone) {
+            setPhone(defaultValue);
+            handleChange?.({ target: { value: defaultValue, name } });
+        }
+    }, [defaultValue]);
+
+    return (
+        <div className="relative !h-[45px] !w-full">
+            <PhoneInput
+                defaultCountry={defaultCountry}
+                value={phone}
+                onChange={value => {
+                    if (value !== phone) {
+                        setPhone(value);
+                        handleChange?.({ target: { value, name } });
+                    }
+                }}
+                className="h-full w-full"
+                inputStyle={{
+                    width: "100%",
+                    height: "100%",
+                    borderTopRightRadius: "10px",
+                    borderBottomRightRadius: "10px",
+                    // border: `${error && '1px solid red'}`
+                }}
+                disabled={disabled}
+                name={name}
+            />
+
+            {/* Optional Hint Text */}
+            {hint && (
+                <p
+                    className={`absolute text-xs ${
+                        error ? "text-red-500" : "text-gray-500"
+                    }`}
+                >
+                    {hint}
+                </p>
+            )}
+        </div>
+    );
+};
+
+export default CustomPhoneInput;

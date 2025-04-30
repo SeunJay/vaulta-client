@@ -105,6 +105,11 @@ func (c *Core) ResendBusinessEmailConfirmation(ctx context.Context, data *dtos.E
 	if err != nil {
 		return response.ServerError(err)
 	}
+
+	if business.KYB.EmailConfirmed {
+		return response.BadRequest(message.ErrBusinessEmailAlreadyConfirmed, constants.HttpStatusBusinessEmailConfirmed)
+	}
+
 	user, err := c.repo.GetSingleUser(ctx, helpers.Map{"email": data.Email, "business_id": business.Id})
 	if err != nil {
 		return response.ServerError(err)
@@ -124,6 +129,10 @@ func (c *Core) VerifyBusinessEmail(ctx context.Context, data *dtos.EmailTokenDto
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"email": data.Email})
 	if err != nil {
 		return response.ServerError(err)
+	}
+
+	if business.KYB.EmailConfirmed {
+		return response.BadRequest(message.ErrBusinessEmailAlreadyConfirmed, constants.HttpStatusBusinessEmailConfirmed)
 	}
 
 	user, err := c.repo.GetSingleUser(ctx, helpers.Map{"email": data.Email, "business_id": business.Id})
