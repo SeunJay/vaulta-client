@@ -22,12 +22,8 @@ const CompanyInfo = () => {
     const { isEditMode } = useAppSelector(getKybEditMode);
     const dispatch = useAppDispatch();
 
-    const {
-        submitCompanyInfoValues,
-        companyInfoLoading,
-        kybStatus,
-        approvalStatus,
-    } = useCompanyInfoController();
+    const { submitCompanyInfoValues, companyInfoLoading, approvalStatus } =
+        useCompanyInfoController();
 
     return (
         <div className="mt-[32px] h-auto w-full xl:max-w-[700px] 2xl:max-w-[900px]">
