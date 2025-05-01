@@ -8,7 +8,6 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
-import KeyIcon from "@/components/svg_components/KeyIcon";
 import { DialogDescription } from "@radix-ui/react-dialog";
 
 interface ModalProps {
@@ -32,7 +31,7 @@ const ConfirmationModal = ({
 }: ModalProps) => {
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="!max-w-[400px] overflow-hidden pb-[25px]">
+            <DialogContent className="!max-w-[400px] overflow-hidden pb-[25px] dark:border dark:border-[#fff]">
                 {" "}
                 <DialogHeader className="flex flex-col gap-[16px]">
                     <div
@@ -42,11 +41,11 @@ const ConfirmationModal = ({
                         <Icon />
                     </div>
                     <div className="flex flex-col gap-[4px]">
-                        <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27]">
+                        <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-[#fff]">
                             {title}
                         </DialogTitle>
 
-                        <DialogDescription className="m-0 text-[14px] leading-[20px] font-normal text-[#535862]">
+                        <DialogDescription className="m-0 text-[14px] leading-[20px] font-normal text-[#535862] dark:text-[#76797f]">
                             {description}
                         </DialogDescription>
                     </div>

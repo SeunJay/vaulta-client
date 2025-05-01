@@ -7,6 +7,7 @@ import CheckIcon from "@/components/svg_components/CheckIcon";
 import CompanyInfo from "./company-info/CompanyInfo";
 import TransactionProfile from "./transaction-profile/TransactionProfile";
 import EntityAddress from "./entity-address/EntityAddress";
+import ContactPersonInfo from "./contact-person-info/ContactPersonInfo";
 
 const percentage = 40;
 
@@ -185,6 +186,12 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                             className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
                         >
                             <EntityAddress />
+                        </TabsContent>
+                        <TabsContent
+                            value="contact-info"
+                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
+                        >
+                            <ContactPersonInfo />
                         </TabsContent>
                     </Tabs>
                 </section>
