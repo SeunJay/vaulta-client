@@ -61,10 +61,6 @@ const AuthBackgroundSlider = () => {
         setCurrentIndex(newIndex);
     };
 
-    const goToSlide = slideIndex => {
-        setCurrentIndex(slideIndex);
-    };
-
     // let previousSlide = () => {
     //     if (current === 0) setCurrent(images.length - 1);
     //     else setCurrent(current - 1);
