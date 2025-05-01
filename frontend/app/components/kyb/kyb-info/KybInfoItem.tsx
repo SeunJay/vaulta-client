@@ -14,7 +14,7 @@ const KybInfoItem = ({ name, value, isCountry }: Props) => {
             <h2 className="m-0 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
                 {name}
             </h2>
-            {Array.isArray(value) ? (
+            {value && Array.isArray(value) ? (
                 <>
                     <h2 className="m-0 flex items-center gap-3 text-[14px] font-medium text-[#181D27]">
                         {value.map((item, i) => {
@@ -32,7 +32,10 @@ const KybInfoItem = ({ name, value, isCountry }: Props) => {
                                             className="h-[24px] w-[24px] rounded-full"
                                         />
                                     )}
-                                    <span key={item} className="dark:text-[#fff]">
+                                    <span
+                                        key={item}
+                                        className="dark:text-[#fff]"
+                                    >
                                         {item}
                                     </span>
                                 </div>
@@ -42,7 +45,7 @@ const KybInfoItem = ({ name, value, isCountry }: Props) => {
                 </>
             ) : (
                 <div className="flex items-center gap-2.5">
-                    {isCountry && (
+                    {isCountry && value && (
                         <Image
                             src={`data:image/png;base64,${countryNameToFlagMap[value]}`}
                             alt="country flag"

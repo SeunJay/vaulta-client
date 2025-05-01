@@ -5,6 +5,7 @@ import { useTheme } from "@/context/ThemeContext";
 import MobileTabSelect from "@/components/form/MobileTabSelect";
 import CheckIcon from "@/components/svg_components/CheckIcon";
 import CompanyInfo from "./company-info/CompanyInfo";
+import TransactionProfile from "./transaction-profile/TransactionProfile";
 
 const percentage = 40;
 
@@ -139,7 +140,7 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                                     <TabsTrigger
                                         key={key}
                                         value={key}
-                                        className="flex h-[40px] w-fit cursor-pointer justify-start gap-[24px] rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:data-[state=active]:border-b-[#CA8504]"
+                                        className="flex h-[40px] w-fit cursor-pointer justify-start gap-[24px] rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
                                     >
                                         {label}
                                         {tabStatus[key] === "approved" ? (
@@ -171,6 +172,12 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                             className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
                         >
                             <CompanyInfo />
+                        </TabsContent>
+                        <TabsContent
+                            value="transaction-info"
+                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
+                        >
+                            <TransactionProfile />
                         </TabsContent>
                     </Tabs>
                 </section>

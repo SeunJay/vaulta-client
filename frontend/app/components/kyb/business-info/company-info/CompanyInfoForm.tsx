@@ -3,7 +3,6 @@ import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import useCompanyInfoController from "./useCompanyInfoController";
-import ArrowLeftIcon from "@/components/svg_components/ArrowLeftIcon";
 import { useAppDispatch } from "@/redux/hook";
 import { updateKybEditMode } from "@/redux/kyb/kybSlice";
 import SearchableSelect from "@/components/form/input/SearchableSelect";
