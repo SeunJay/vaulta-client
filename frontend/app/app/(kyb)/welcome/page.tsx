@@ -1,17 +1,9 @@
-"use client";
-
 import PlusIcon from "@/components/svg_components/PlusIcon";
-import dynamic from "next/dynamic";
 import WelcomeHeader from "@/components/welcome/WelcomeHeader";
 import WelcomeHeading from "@/components/welcome/WelcomeHeading";
+import KybSummary from "@/components/welcome/KybSummary";
 import Link from "next/link";
-import React, { Suspense } from "react";
-
-// Lazy load KYB summary (improves LCP by deferring below-the-fold content)
-const KybSummary = dynamic(() => import("@/components/welcome/KybSummary"), {
-    ssr: false,
-    loading: () => <div className="min-h-[220px] w-full bg-transparent" />, // fallback
-});
+import React from "react";
 
 const KybWelcome = () => {
     const currentYear = new Date().getFullYear();
@@ -39,7 +31,7 @@ const KybWelcome = () => {
                         </div>
 
                         <Link
-                            href="#"
+                            href="/kyb"
                             className="flex h-[40px] w-[120px] items-center justify-center rounded-[8px] bg-[#EAAA08] px-[14px] py-[10px] text-[14px] leading-[20px] text-white lg:w-auto"
                         >
                             Start KYB
@@ -70,13 +62,7 @@ const KybWelcome = () => {
                             </div>
                         </div>
 
-                        <Suspense
-                            fallback={
-                                <div className="min-h-[280px] w-full md:w-[50%]" />
-                            }
-                        >
-                            <KybSummary />
-                        </Suspense>
+                        <KybSummary />
                     </section>
                 </div>
             </div>

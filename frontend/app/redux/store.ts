@@ -5,13 +5,13 @@ import { persistReducer } from "redux-persist";
 import persistStore from "redux-persist/es/persistStore";
 
 import authReducer from "../redux/auth/authSlice";
-// import kybReducer from "../redux/kyb/kybSlice";
+import kybReducer from "../redux/kyb/kybSlice";
 import { apiService } from "@/apiSlices";
 
 const reducers = combineReducers({
     [apiService.reducerPath]: apiService.reducer,
     auth: authReducer,
-    // kyb: kybReducer,
+    kyb: kybReducer,
 });
 
 const persistConfig = {

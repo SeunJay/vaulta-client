@@ -42,7 +42,7 @@ const CustomDatepicker = ({
                 disabled={disabled}
                 className="w-full"
                 aria-label={name}
-                containerClassName="!w-full !rounded-lg h-[50px]"
+                containerClassName="!w-full !rounded-[5px] !h-[40px]"
                 containerStyle={{
                     width: "100%",
                     position: "relative",
@@ -56,7 +56,7 @@ const CustomDatepicker = ({
             {hint && (
                 <p
                     className={`absolute mt-1 text-xs ${
-                        error ? "text-error-500" : "text-gray-500"
+                        error ? "text-red-500" : "text-gray-500"
                     }`}
                 >
                     {hint}

@@ -1,4 +1,5 @@
 import { useTheme } from "@/context/ThemeContext";
+import Link from "next/link";
 import React from "react";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
@@ -13,7 +14,10 @@ interface Props {
 const KybSummaryCard = ({ title, description, percentage, icon }: Props) => {
     const { theme } = useTheme();
     return (
-        <div className="flex h-auto w-full items-center justify-start gap-[5px] rounded-[8px] border border-[#D5D7DA] p-[10px] md:gap-[24px] md:p-[14px]">
+        <Link
+            href={"/kyb"}
+            className="flex h-auto w-full items-center justify-start gap-[5px] rounded-[8px] border border-[#D5D7DA] p-[10px] md:gap-[24px] md:p-[14px]"
+        >
             <section className="flex w-[75%] items-center gap-2 md:w-[85%]">
                 {icon}
 
@@ -49,7 +53,7 @@ const KybSummaryCard = ({ title, description, percentage, icon }: Props) => {
                     })}
                 />
             </div>
-        </div>
+        </Link>
     );
 };
 
