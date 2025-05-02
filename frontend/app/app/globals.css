@@ -170,17 +170,11 @@
 .skeuomorphic-box {
     @apply rounded-md border-2;
 
-    border-color: var(
-        --Gradient-skeuemorphic-gradient-border,
-        rgba(255, 255, 255, 0.12)
-    );
-    background: var(
-        --gradient-gray-90070045-deg,
-        linear-gradient(
-            45deg,
-            var(--colors-gray-light-mode-900, #181d27) 0%,
-            var(--colors-gray-light-mode-700, #414651) 100%
-        )
+    border-color: rgba(255, 255, 255, 0.12);
+    background: linear-gradient(
+        45deg,
+        var(--colors-gray-light-mode-900, #181d27) 0%,
+        var(--colors-gray-light-mode-700, #414651) 100%
     );
 
     box-shadow:

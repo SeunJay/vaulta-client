@@ -45,7 +45,7 @@ const CustomPhoneInput = ({
                         handleChange?.({ target: { value, name } });
                     }
                 }}
-                className="h-full w-full"
+                className="h-full w-full dark:bg-[#000]"
                 inputStyle={{
                     width: "100%",
                     height: "100%",

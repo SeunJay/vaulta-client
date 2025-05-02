@@ -5,13 +5,13 @@ import { toast } from "react-toastify";
 
 // Axios client configuration
 export const axiosClient = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_NEXUSPAY_STG_BASE_API_URL,
+    baseURL: process.env.NEXT_PUBLIC_BUSINESS_STG_BASE_API_URL,
     timeout: 10000,
     timeoutErrorMessage: "Request timeout",
 });
 
 const frontendBaseUrl =
-    process.env.NEXT_PUBLIC_NEXUSPAY_STG_FRONTEND_BASE_URL || "";
+    process.env.NEXT_PUBLIC_BUSINESS_STG_FRONTEND_BASE_URL || "";
 
 /**
  * Utility to safely get item from localStorage

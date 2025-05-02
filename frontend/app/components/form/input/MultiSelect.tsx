@@ -68,10 +68,10 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
         value => options.find(option => option.value === value)?.label || "",
     );
 
-    let inputClasses = `shadow-theme-xs focus:border-brand-300 focus:shadow-focus-ring dark:focus:border-brand-300 mb-2 flex h-auto min-h-[45px] rounded-lg border border-gray-300 py-1.5 pr-3 pl-3 outline-hidden transition dark:border-gray-700 dark:bg-gray-900`;
+    let inputClasses = `shadow-theme-xs focus:border-brand-300 focus:shadow-focus-ring dark:focus:border-brand-300 mb-2 flex h-auto min-h-[45px] rounded-lg border border-gray-300 py-1.5 pr-3 pl-3 outline-hidden transition dark:border-gray-700 dark:bg-[#0C0E12]`;
 
     if (disabled) {
-        inputClasses += `shadow-theme-xs focus:border-brand-300 focus:shadow-focus-ring dark:focus:border-brand-300 mb-2 flex h-auto min-h-[45px] rounded-lg border border-gray-300 bg-gray-100 cursor-not-allowed py-1.5 pr-3 pl-3 outline-hidden transition dark:border-gray-700 dark:bg-gray-900`;
+        inputClasses += `shadow-theme-xs focus:border-brand-300 focus:shadow-focus-ring dark:focus:border-brand-300 mb-2 flex h-auto min-h-[45px] rounded-lg border border-gray-300 bg-gray-100 cursor-not-allowed py-1.5 pr-3 pl-3 outline-hidden transition dark:border-gray-700 dark:bg-[#0C0E12]`;
     } else if (error) {
         inputClasses += `shadow-theme-xs flex h-auto min-h-[45px] rounded-lg py-1.5 pr-3 pl-3 outline-hidden transition  border-error-500 focus:ring-3 focus:ring-error-500/10  dark:text-error-400 dark:border-error-500`;
     }
