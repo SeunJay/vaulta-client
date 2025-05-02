@@ -11,7 +11,7 @@ export const axiosClient = axios.create({
 });
 
 const frontendBaseUrl =
-    process.env.NEXT_PUBLIC_NEXUSPAY_STG_FRONTEND_BASE_URL || "";
+    process.env.NEXT_PUBLIC_BUSINESS_STG_FRONTEND_BASE_URL || "";
 
 /**
  * Utility to safely get item from localStorage
