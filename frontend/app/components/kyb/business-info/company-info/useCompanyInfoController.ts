@@ -166,8 +166,6 @@ const useCompanyInfoController = () => {
         },
     });
 
-    console.log(submitCompanyInfoValues.values, " values");
-
     return {
         submitCompanyInfoValues,
         loading,

@@ -152,6 +152,12 @@
     .rmdp-input {
         @apply !h-[45px] !w-full !rounded-lg !px-3 disabled:!bg-gray-100;
     }
+
+    .CircularProgressbar-text {
+        dominant-baseline: middle;
+        text-anchor: middle;
+        text-align: center;
+    }
 }
 
 @layer utilities {

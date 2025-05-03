@@ -11,6 +11,7 @@ interface KybTabItemProps {
     description: string;
     activeTab: string;
     isSignedOff: boolean;
+    isLastItem?: boolean;
 }
 
 const KybTabItem = ({
@@ -19,6 +20,7 @@ const KybTabItem = ({
     description,
     activeTab,
     isSignedOff,
+    isLastItem,
 }: KybTabItemProps) => {
     return (
         <TabsTrigger
@@ -40,10 +42,11 @@ const KybTabItem = ({
                             )}
                         </span>
                     )}
-
-                    <VerticalSeparator
-                        fillColor={`${isSignedOff ? "#EAAA08" : "#E9EAEB"}`}
-                    />
+                    {!isLastItem && (
+                        <VerticalSeparator
+                            fillColor={`${isSignedOff ? "#EAAA08" : "#E9EAEB"}`}
+                        />
+                    )}
                 </div>
 
                 <div className="flex flex-col gap-1">
