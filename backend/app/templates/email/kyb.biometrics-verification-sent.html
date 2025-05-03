@@ -1,0 +1,44 @@
+<p>Dear {{.name}},</p>
+
+<p>To finalize your onboarding with <span class="vaulta-brand">Vaulta</span> and gain full access to our global payment
+    services, we need to verify your identity through a quick biometric verification process. Please complete your
+    verification by clicking the link below:</p>
+
+<!-- Interactive Button - will be displayed in clients that support interactivity -->
+<div class="button-container">
+    <!-- Fallback button for email clients that don't support JavaScript -->
+    <div>
+        <a class="fallback-button" href="{{.url}}&metadata=%7B%22object_id%22%3A%20%22{{.objectId}}%22%7D">Verify My Identity</a>
+    </div>
+</div>
+
+<p>This step is essential to:</p>
+<!-- Updated list with built-in icons and animations -->
+<ul class="icon-list">
+    <li>
+        <span class="icon-custom">&#128274;</span>
+        <span>Ensure the security of your account</span>
+    </li>
+    <li>
+        <span class="icon-custom">&#128196;</span>
+        <span>Comply with regulatory requirements</span>
+    </li>
+    <li>
+        <span class="icon-custom">&#127760;</span>
+        <span>Enable seamless transactions across 120+ countries</span>
+    </li>
+</ul>
+
+<!-- Troubleshooting section moved below bullet points -->
+<div class="troubleshooting">
+    <p>If you're having trouble with the button above, copy and paste the URL below into your web browser:</p>
+    <p>{{.metaDataUrl}}</p>
+</div>
+
+<p>This process only takes a few minutes. If you have any questions or need assistance, feel free to contact our support
+    team at <a href="mailto:support@usevaulta.com" class="backup-link">support@usevaulta.com</a>.</p>
+
+<p>We look forward to welcoming you to <span class="vaulta-brand">Vaulta</span>!</p>
+
+<p><strong>Best regards,<br>
+The <span class="vaulta-brand">Vaulta</span> Team</strong></p>
