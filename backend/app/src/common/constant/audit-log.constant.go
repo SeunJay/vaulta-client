@@ -92,6 +92,10 @@ const (
 	AuditActionSendBiometricsVerification   AuditAction = "director.send-biometrics-verification"
 	AuditActionReSendBiometricsVerification AuditAction = "director.resend-biometrics-verification"
 
+	// external wallet
+	AuditActionExternalWalletCreated AuditAction = "external-wallet.created"
+	AuditActionExternalWalletUpdated AuditAction = "external-wallet.updated"
+
 	// role
 	AuditActionRoleCreated AuditAction = "role.created"
 	AuditActionRoleUpdated AuditAction = "role.updated"

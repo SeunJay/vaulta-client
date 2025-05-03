@@ -16,6 +16,7 @@ type (
 		WalletName    string             `json:"wallet_name" validate:"required"` // user-defined
 		WalletAddress string             `json:"wallet_address" validate:"required"`
 		WalletTag     *string            `json:"wallet_tag,omitempty"` // required for xrp based wallets
+		Description   *string            `json:"description,omitempty"`
 	}
 
 	ExternalWalletResponseDto struct {

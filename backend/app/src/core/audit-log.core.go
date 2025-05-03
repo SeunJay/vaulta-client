@@ -167,5 +167,10 @@ func (c *Core) logCryptoWalletTransactionCreated(ctx context.Context, actor *mod
 
 // logExternalWalletCreated logs all external wallet created actions
 func (c *Core) logExternalWalletCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
-	return c.createLog(ctx, constant.AuditActionCryptoWalletCreated, "external-wallet", data, actor, objectId, source)
+	return c.createLog(ctx, constant.AuditActionExternalWalletCreated, "external-wallet", data, actor, objectId, source)
+}
+
+// logExternalWalletUpdated logs all external wallet updated actions
+func (c *Core) logExternalWalletUpdated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionExternalWalletUpdated, "external-wallet", data, actor, objectId, source)
 }
