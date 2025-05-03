@@ -980,6 +980,52 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/external-wallet/{id}/toggle": {
+            "patch": {
+                "description": "Toggles a External Wallet Status",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "External Wallet"
+                ],
+                "summary": "Toggle External Wallet Status",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "External Wallet Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/kyb/biometrics-info": {
             "get": {
                 "description": "Gets Biometric Info",
@@ -2671,6 +2717,9 @@ const docTemplate = `{
                 "wallet_name"
             ],
             "properties": {
+                "description": {
+                    "type": "string"
+                },
                 "network": {
                     "$ref": "#/definitions/constants.Network"
                 },
