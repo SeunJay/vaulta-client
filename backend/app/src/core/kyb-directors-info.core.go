@@ -804,16 +804,16 @@ func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.Use
 // sendBiometricsVerificationUrlNotification sends the biometrics verification url
 func (c *Core) sendBiometricsVerificationUrlNotification(ctx context.Context, userId uuid.UUID, email, name string, user *models.User) error {
 	metaData := helpers.Map{
-		"object_ref": "biometric-user",
-		"object_id":  userId,
+		`object_id`: userId,
 	}
 	jsonString, _ := json.Marshal(metaData)
 	content := map[string]any{
-		"url":     fmt.Sprintf("%s&metadata=%s", c.Config.MetamapBiometricsLink, jsonString),
-		"name":    name,
-		"email":   email,
-		"sentBy":  fmt.Sprintf("%s %s", user.FirstName, user.LastName),
-		"subject": "Biometrics Verification ",
+		"metaDataUrl": fmt.Sprintf("%s&metadata=%s", c.Config.MetamapBiometricsLink, string(jsonString)),
+		"url":         c.Config.MetamapBiometricsLink,
+		"name":        name,
+		"email":       email,
+		"objectId":    userId,
+		"subject":     "Biometrics Verification ",
 	}
 	emailUser := &models.NotificationUser{
 		Email: email,
