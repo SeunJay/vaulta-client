@@ -739,12 +739,14 @@ func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.Use
 		return response.ServerError(err)
 	}
 
-	if business.KYB.DirectorsInformation.BiometricVerification.Status == constant.KYBDecisionApproved.ToString() {
-		return response.BadRequest(message.BiometricsInfoAlreadyApproved)
-	}
 	if business.KYB.DirectorsInformation.BiometricVerification == nil {
 		return response.BadRequest(message.BiometricsLinkHadNeverBeenSent)
 	}
+
+	if business.KYB.DirectorsInformation.BiometricVerification.Status == constant.KYBDecisionApproved.ToString() {
+		return response.BadRequest(message.BiometricsInfoAlreadyApproved)
+	}
+
 	biometricUser, err := c.repo.GetBiometricUser(ctx, helpers.Map{"business_id": business.Id})
 	if err != nil {
 		return response.ServerError(err)
