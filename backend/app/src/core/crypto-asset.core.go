@@ -118,6 +118,8 @@ func (c *Core) GetCryptoWallets(ctx context.Context, user *models.User, query *m
 	// wait for all goroutines
 	wg.Wait()
 
+	// let's update the pagination count based on the final results
+	result.PageInfo.TotalCount = int64(len(walletsWithBalances))
 	results := dtos.CryptoWalletsResponseDto{
 		CryptoWallets: walletsWithBalances,
 		PageInfo:      result.PageInfo,

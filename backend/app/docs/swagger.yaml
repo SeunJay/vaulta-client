@@ -451,6 +451,8 @@ definitions:
     type: object
   dtos.CreateExternalWalletDto:
     properties:
+      description:
+        type: string
       network:
         $ref: '#/definitions/constants.Network'
       token:
@@ -945,6 +947,8 @@ definitions:
         description: crypto_tokens
         type: string
       deactivated_at:
+        type: string
+      description:
         type: string
       id:
         type: string
@@ -1781,6 +1785,37 @@ paths:
             additionalProperties: true
             type: object
       summary: Gets Single External Wallet
+      tags:
+      - External Wallet
+  /v1/external-wallet/{id}/toggle:
+    patch:
+      consumes:
+      - application/json
+      description: Toggles a External Wallet Status
+      parameters:
+      - description: External Wallet Id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Toggle External Wallet Status
       tags:
       - External Wallet
   /v1/kyb/biometrics-info:

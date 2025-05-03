@@ -55,6 +55,7 @@ type Operations interface {
 	CreateExternalWallet(c *gin.Context)
 	GetSingleExternalWallet(c *gin.Context)
 	GetAllExternalWallets(c *gin.Context)
+	ToggleExternalWalletStatus(c *gin.Context)
 
 	TestDebitBalance(c *gin.Context)
 	// kyb
