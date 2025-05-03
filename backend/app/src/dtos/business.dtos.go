@@ -56,10 +56,10 @@ type ReSubmitCompanyInformationDto struct {
 // TransactionProfileDto data object to submit transaction profile
 type TransactionProfileDto struct {
 	PurposeOfAccount              string                     `json:"purpose_of_account" validate:"required,min=2,max=100"`
-	ExpectedTransactionCurrencies []constants.Currency       `json:"expected_transaction_currencies" validate:"required,is_enum"`
-	ExpectedMontlyTurnover        constant.Turnover          `json:"expected_monthly_turnover" validate:"required,is_amount"`
-	ExpectedAnnualTurnover        constant.Turnover          `json:"expected_annual_turnover" validate:"required,is_amount"`
-	NumberOfMonthlyTransactions   constant.NumOfTransactions `json:"number_of_monthly_transaction" validate:"required,is_amount"`
+	ExpectedTransactionCurrencies []constants.Currency       `json:"expected_transaction_currencies" validate:"required,dive,is_enum"`
+	ExpectedMontlyTurnover        constant.Turnover          `json:"expected_monthly_turnover" validate:"required,is_enum"`
+	ExpectedAnnualTurnover        constant.Turnover          `json:"expected_annual_turnover" validate:"required,is_enum"`
+	NumberOfMonthlyTransactions   constant.NumOfTransactions `json:"number_of_monthly_transaction" validate:"required,is_enum"`
 	SourceOfFund                  constants.SourceOfFunds    `json:"source_of_fund" validate:"required,is_enum"`
 }
 
