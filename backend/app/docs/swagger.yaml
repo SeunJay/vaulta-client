@@ -948,6 +948,8 @@ definitions:
         type: string
       deactivated_at:
         type: string
+      description:
+        type: string
       id:
         type: string
       network:

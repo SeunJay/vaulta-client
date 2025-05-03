@@ -3405,6 +3405,9 @@ const docTemplate = `{
                 "deactivated_at": {
                     "type": "string"
                 },
+                "description": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
