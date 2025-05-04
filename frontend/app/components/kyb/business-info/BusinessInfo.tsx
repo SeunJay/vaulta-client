@@ -8,8 +8,7 @@ import CompanyInfo from "./company-info/CompanyInfo";
 import TransactionProfile from "./transaction-profile/TransactionProfile";
 import EntityAddress from "./entity-address/EntityAddress";
 import ContactPersonInfo from "./contact-person-info/ContactPersonInfo";
-
-const percentage = 40;
+import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
 
 interface Props {
     updateActiveTab: (tab: string) => void;
@@ -34,22 +33,22 @@ const tabConfig = [
     {
         key: "company-info",
         label: "Company Information",
-        // component: CompanyInfo,
+        component: CompanyInfo,
     },
     {
         key: "transaction-info",
         label: "Transaction Information",
-        // component: TransactionProfile,
+        component: TransactionProfile,
     },
     {
         key: "entity-address",
         label: "Entity Address",
-        // component: EntityAddress,
+        component: EntityAddress,
     },
     {
         key: "contact-info",
         label: "Contact Information",
-        // component: ContactPersonInfo,
+        component: ContactPersonInfo,
     },
 ];
 
@@ -57,30 +56,28 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
     const [activeTab, setActiveTab] = useState("company-info");
     const { theme } = useTheme();
 
+    const { businessInfo, businessInfoProgress } = useFetchKybProgress();
+
     const handleActiveTabChange = (tab: string) => {
         setActiveTab(tab);
     };
 
     const tabStatus: Record<string, string> = useMemo(
         () => ({
-            // "company-info":
-            //     businessInfo?.kyb?.business_information?.company_information
-            //         ?.status || "",
-            // "transaction-info":
-            //     businessInfo?.kyb?.business_information?.transaction_profile
-            //         ?.status || "",
-            // "entity-address":
-            //     businessInfo?.kyb?.business_information?.entity_address
-            //         ?.status || "",
-            // "contact-info":
-            //     businessInfo?.kyb?.business_information
-            //         ?.contact_person_information?.status || "",
-            "company-info": "",
-            "transaction-info": "",
-            "entity-address": "",
-            "contact-info": "",
+            "company-info":
+                businessInfo?.data?.kyb?.business_information
+                    ?.company_information?.status || "",
+            "transaction-info":
+                businessInfo?.data?.kyb?.business_information
+                    ?.transaction_profile?.status || "",
+            "entity-address":
+                businessInfo?.data?.kyb?.business_information?.entity_address
+                    ?.status || "",
+            "contact-info":
+                businessInfo?.data?.kyb?.business_information
+                    ?.contact_person_information?.status || "",
         }),
-        [],
+        [businessInfo],
     );
 
     return (
@@ -106,19 +103,14 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
 
                         <div className="h-[58px] w-[58px] self-start lg:mr-10 2xl:mr-0">
                             <CircularProgressbar
-                                value={0}
-                                text={`${0}%`}
+                                value={businessInfoProgress}
+                                text={`${businessInfoProgress}%`}
                                 strokeWidth={10}
                                 className="text-center"
                                 styles={buildStyles({
-                                    rotation: 100,
-                                    // Whether to use rounded or flat corners on the ends - can use 'butt' or 'round'
+                                    rotation: 0,
                                     strokeLinecap: "round",
-
-                                    // Text size
                                     textSize: "18px",
-
-                                    // How long animation takes to go from one percentage to another, in seconds
                                     pathTransitionDuration: 0.5,
                                     pathColor: "#CA8504",
                                     textColor:
@@ -169,30 +161,15 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                             </div>
                         </TabsList>
 
-                        <TabsContent
-                            value="company-info"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
-                        >
-                            <CompanyInfo />
-                        </TabsContent>
-                        <TabsContent
-                            value="transaction-info"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
-                        >
-                            <TransactionProfile />
-                        </TabsContent>
-                        <TabsContent
-                            value="entity-address"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
-                        >
-                            <EntityAddress />
-                        </TabsContent>
-                        <TabsContent
-                            value="contact-info"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
-                        >
-                            <ContactPersonInfo />
-                        </TabsContent>
+                        {tabConfig.map(({ key, component: Component }) => (
+                            <TabsContent
+                                key={key}
+                                value={key}
+                                className="text-dark400_light900 mt-5 flex w-full flex-col gap-6"
+                            >
+                                <Component />
+                            </TabsContent>
+                        ))}
                     </Tabs>
                 </section>
             </div>

@@ -95,8 +95,8 @@ const useContactPersonInfoController = () => {
 
     const approvalStatus = useMemo(() => {
         if (!businessInfo) return "";
-        return businessInfo?.data.kyb?.business_information?.company_information
-            ?.status;
+        return businessInfo?.data.kyb?.business_information
+            ?.contact_person_information?.status;
     }, [businessInfo]);
 
     // -------------------- Memoized Initial Values --------------------
@@ -111,12 +111,18 @@ const useContactPersonInfoController = () => {
             email: businessInfo.data?.contact_person_email || "",
             gender: businessInfo.data?.contact_person_gender || "",
             phone_number:
-                businessInfo.data?.contact_person_phone_number.replace("+", "") || "",
-            date_of_birth: businessInfo.data?.contact_person_date_of_birth || "",
+                businessInfo.data?.contact_person_phone_number.replace(
+                    "+",
+                    "",
+                ) || "",
+            date_of_birth:
+                businessInfo.data?.contact_person_date_of_birth || "",
             government_issued_id_number:
-                businessInfo.data?.contact_person_government_issued_id_number || "",
+                businessInfo.data?.contact_person_government_issued_id_number ||
+                "",
             government_issued_id_type:
-                businessInfo.data?.contact_person_government_issued_id_type || "",
+                businessInfo.data?.contact_person_government_issued_id_type ||
+                "",
         };
     }, [businessInfo]);
 

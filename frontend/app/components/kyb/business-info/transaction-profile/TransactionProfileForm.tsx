@@ -62,7 +62,7 @@ const TransactionProfileForm = () => {
             {renderConfirmModal()}
 
             <form
-                className="mt-4 h-auto w-full p-4"
+                className="mt-4 h-auto w-full"
                 onSubmit={transactionProfileValues.handleSubmit}
             >
                 <div className="flex flex-col gap-6">

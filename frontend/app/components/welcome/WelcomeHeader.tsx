@@ -24,7 +24,7 @@ const WelcomeHeader = () => {
     }, [data]);
 
     return (
-        <header className="sticky top-0 z-30 flex h-[90px] w-full items-center justify-between bg-[#fff] px-[15px] md:h-[72px] md:px-[32] dark:bg-[#0C0E12]">
+        <header className="sticky top-0 z-30 flex h-[90px] w-full items-center justify-between border-b border-b-[#F5F5F5] bg-[#fff] px-[15px] md:h-[72px] md:px-[32] dark:bg-[#0C0E12]">
             <div className="h-[32px] w-[85px]">
                 <Image
                     src={vaultaLogo}

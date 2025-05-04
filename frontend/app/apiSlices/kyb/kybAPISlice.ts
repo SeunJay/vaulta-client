@@ -1,11 +1,16 @@
 import { apiService } from "../index";
 import { BaseAPIResponse } from "@/types";
 import {
+    BiometricsVerificationPayload,
     CompanyInfoPayload,
     ContactPersonInfoPayload,
     EntityAddressPayload,
     TransactionProfilePayload,
 } from "./kybAPI.types";
+import {
+    BiometricsInfoResponse,
+    BusinessDocumentsResponse,
+} from "@/types/business";
 
 export const kybAPISlice = apiService
     .enhanceEndpoints({
@@ -44,7 +49,13 @@ export const kybAPISlice = apiService
                     url: `/kyb/submit-txn-profile`,
                     data: { ...data },
                 }),
-                invalidatesTags: ["Business"],
+                invalidatesTags: (result, error) => {
+                    if (error) {
+                        // Do not invalidate if there was an error
+                        return [];
+                    }
+                    return ["Business"];
+                },
             }),
             resubmitTransactionProfile: build.mutation<
                 BaseAPIResponse,
@@ -101,6 +112,60 @@ export const kybAPISlice = apiService
                 }),
                 invalidatesTags: ["Business"],
             }),
+
+            // Upload docs
+            fetchAllDocuments: build.query<BusinessDocumentsResponse, null>({
+                query: data => ({
+                    method: "GET",
+                    url: `/kyb/documents`,
+                }),
+                providesTags: ["Business"],
+            }),
+            // Bio Verification
+            fetchBiometricsInfo: build.query<BiometricsInfoResponse, null>({
+                query: data => ({
+                    method: "GET",
+                    url: `/kyb/biometrics-info`,
+                }),
+                providesTags: ["Business"],
+            }),
+
+            sendBiometricsVerification: build.mutation<
+                BaseAPIResponse,
+                BiometricsVerificationPayload
+            >({
+                query: data => ({
+                    method: "PATCH",
+                    url: `/kyb/biometrics-verification`,
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Business"],
+            }),
+            resendBiometricsVerification: build.mutation<
+                BaseAPIResponse,
+                BiometricsVerificationPayload
+            >({
+                query: data => ({
+                    method: "PATCH",
+                    url: `/kyb/resend-biometrics-verification`,
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Business"],
+            }),
+
+            // Upload docs
+            uploadDocument: build.mutation<BaseAPIResponse, FormData>({
+                query: data => {
+                    return {
+                        method: "PATCH",
+                        url: `/kyb/upload-document`,
+                        data,
+                        headers: { "Content-Type": "multipart/form-data" },
+                        formData: true,
+                    };
+                },
+                invalidatesTags: ["Business"],
+            }),
         }),
     });
 
@@ -112,5 +177,10 @@ export const {
     useSubmitEntityAddressMutation,
     useResubmitEntityAddressMutation,
     useSubmitContactPersonInfoMutation,
-    useResubmitContactPersonInfoMutation
+    useResubmitContactPersonInfoMutation,
+    useFetchAllDocumentsQuery,
+    useUploadDocumentMutation,
+    useFetchBiometricsInfoQuery,
+    useSendBiometricsVerificationMutation,
+    useResendBiometricsVerificationMutation,
 } = kybAPISlice;

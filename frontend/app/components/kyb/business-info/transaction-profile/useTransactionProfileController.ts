@@ -91,7 +91,7 @@ const useTransactionProfileController = () => {
 
     const approvalStatus = useMemo(() => {
         if (!businessInfo) return "";
-        return businessInfo?.data.kyb?.business_information?.company_information
+        return businessInfo?.data.kyb?.business_information?.transaction_profile
             ?.status;
     }, [businessInfo]);
 

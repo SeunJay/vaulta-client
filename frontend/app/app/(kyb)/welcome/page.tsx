@@ -39,7 +39,7 @@ const KybWelcome = () => {
                     </section>
 
                     <section className="flex flex-col gap-[24px] md:flex-row">
-                        <div className="flex min-h-[280px] w-full flex-col justify-between gap-[12px] rounded-[16px] border border-[#D5D7DA] p-[20px] md:w-[50%]">
+                        <div className="flex h-auto w-full flex-col justify-between gap-[12px] rounded-[16px] border border-[#D5D7DA] p-[20px] md:w-[50%] md:h-[220px]">
                             <div className="flex flex-col gap-[8px]">
                                 <h2 className="text-[14px] leading-[20px] font-medium text-[#181D27] dark:text-white">
                                     Invite Collaborator

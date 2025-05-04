@@ -51,7 +51,7 @@ const CreatePasswordForm = () => {
                                     : false
                             }
                             hint={createPasswordValues?.errors?.old_password}
-                            placeholder="Enter your name"
+                            placeholder="Enter your password"
                             type="password"
                         />
                     </div>
@@ -76,7 +76,7 @@ const CreatePasswordForm = () => {
                                     : false
                             }
                             hint={createPasswordValues?.errors?.new_password}
-                            placeholder="Enter your name"
+                            placeholder="Enter your password"
                             type="password"
                         />
                     </div>

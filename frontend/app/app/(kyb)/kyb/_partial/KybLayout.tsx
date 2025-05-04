@@ -1,11 +1,14 @@
 "use client";
 import React, { useState } from "react";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 import { Tabs, TabsContent, TabsList } from "@/components/ui/tabs";
 import KybTabItem from "./KybTabItem";
 import BusinessInfo from "@/components/kyb/business-info/BusinessInfo";
 import DirectorsInfo from "@/components/kyb/directors-info/DirectorsInfo";
 import UploadDocuments from "@/components/kyb/upload-documents/UploadDocuments";
 import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
+import { getNameInitials } from "@/lib/utils";
 
 const KybLayout = () => {
     const [activeTab, setActiveTab] = useState("business-info");
@@ -14,7 +17,7 @@ const KybLayout = () => {
         setActiveTab(tab);
     };
 
-    const { signedOffStatus } = useFetchKybProgress();
+    const { signedOffStatus, businessInfo, isFetching } = useFetchKybProgress();
 
     return (
         <div className="mx-auto mt-[30px] w-[90%] md:mt-[47px] lg:w-full 2xl:w-[85%] dark:bg-[#0C0E12]">
@@ -31,7 +34,7 @@ const KybLayout = () => {
                     >
                         <div className="">
                             <div className="hidden h-[72px] w-full items-center gap-[12px] rounded-[15px] border border-[#E9EAEB] bg-[#FAFAFA] px-4 py-2 md:w-[272px] xl:flex dark:bg-[#0C0E12]">
-                                {/* <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5]">
+                                <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5]">
                                     {isFetching ? (
                                         <Skeleton
                                             circle
@@ -42,43 +45,36 @@ const KybLayout = () => {
                                     ) : (
                                         <span className="text-[15px] font-semibold text-[#717680]">
                                             {getNameInitials(
-                                                businessInfo?.company_name ||
-                                                    "",
+                                                businessInfo?.data
+                                                    .company_name || "",
                                             )}
                                         </span>
                                     )}
-                                </div> */}
-
-                                <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] text-[15px] font-semibold text-[#717680] dark:bg-[#000] dark:text-[#fff]">
-                                    XP
-                                </span>
+                                </div>
 
                                 <div className="gap-0.2 flex flex-1 flex-col">
-                                    {/* {isFetching ? (
+                                    {isFetching ? (
                                         <>
                                             <Skeleton height={20} width={100} />
                                             <Skeleton height={20} width={100} />
                                         </>
                                     ) : (
                                         <>
-                                            <h2 className="m-0 text-[13px] font-medium text-[#181D27]">
-                                                {businessInfo?.company_name}
+                                            <h2 className="m-0 text-[13px] font-medium text-[#181D27] dark:text-[#fff]">
+                                                {
+                                                    businessInfo?.data
+                                                        .company_name
+                                                }
                                             </h2>
                                             <h2 className="m-0 text-[13px] font-normal text-[#535862]">
-                                                {businessInfo?.email}
+                                                {businessInfo?.data.email}
                                             </h2>
                                         </>
-                                    )} */}
-                                    <h2 className="m-0 text-[13px] font-medium text-[#181D27] dark:text-[#fff]">
-                                        Xpat Importation
-                                    </h2>
-                                    <h2 className="m-0 text-[13px] font-normal text-[#535862] dark:text-[#fff]">
-                                        olumide@xpat.com
-                                    </h2>
+                                    )}
                                 </div>
                             </div>
 
-                            <h2 className="mt-[32px] hidden text-[13px] font-medium text-[#181D27] dark:text-[#fff] xl:block">
+                            <h2 className="mt-[32px] hidden text-[13px] font-medium text-[#181D27] xl:block dark:text-[#fff]">
                                 KYB Verification
                             </h2>
 
@@ -105,6 +101,7 @@ const KybLayout = () => {
                                     isSignedOff={
                                         signedOffStatus.documentsUpload
                                     }
+                                    isLastItem
                                 />
                             </TabsList>
                         </div>
@@ -117,15 +114,17 @@ const KybLayout = () => {
                         </TabsContent>
                         <TabsContent
                             value="directors-info"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
+                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
                         >
-                            <DirectorsInfo />
+                            <DirectorsInfo updateActiveTab={updateActiveTab} />
                         </TabsContent>
                         <TabsContent
                             value="upload-docs"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
+                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
                         >
-                            <UploadDocuments />
+                            <UploadDocuments
+                                updateActiveTab={updateActiveTab}
+                            />
                         </TabsContent>
                     </Tabs>
                 </section>

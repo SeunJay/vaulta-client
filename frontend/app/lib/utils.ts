@@ -45,3 +45,35 @@ export const capitalizeFirstLetter = (str: string): string => {
 export const formatDateAsText = (date: string) => {
     return format(parseISO(date), "MMMM do yyyy");
 };
+
+export const fetchFileFromUrl = async (url: string) => {
+    if (!url) return null;
+    try {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        return new File([blob], url.split("/").pop() || "file", {
+            type: blob.type,
+        });
+    } catch (error) {
+        console.error("Error fetching file:", error);
+        return null;
+    }
+};
+
+export const getFileExtension = (url: string): string => {
+    try {
+        const pathname = new URL(url).pathname;
+        const lastSegment = pathname.split("/").pop();
+        const extension = lastSegment?.split(".").pop();
+
+        // Ensure there's an extension and it's not the full filename
+        if (extension && extension !== lastSegment) {
+            return extension.toLowerCase();
+        }
+
+        return "";
+    } catch (error) {
+        console.error("Invalid URL:", error);
+        return "";
+    }
+};

@@ -26,7 +26,7 @@ const EntityAddress = () => {
         useEntityAddressController();
 
     return (
-        <div className="mt-[32px] h-auto w-full xl:max-w-[700px] 2xl:max-w-[900px]">
+        <div className="mt-[0px] h-auto w-full xl:max-w-[700px] 2xl:max-w-[900px]">
             <section className="flex w-full flex-col">
                 {!isEditMode ? (
                     <>

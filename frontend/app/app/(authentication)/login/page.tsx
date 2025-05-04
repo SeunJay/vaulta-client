@@ -5,7 +5,7 @@ import React from "react";
 const Login = () => {
     return (
         <main className="no-scrollbar flex h-full w-full flex-col overflow-y-auto md:h-[600px] lg:h-[400px] xl:h-full">
-            <section className="mx-auto mt-25 flex h-auto w-full flex-col gap-[32px] lg:mt-10 lg:w-[90%] xl:mt-25 xl:w-[500px]">
+            <section className="mx-auto mt-[12px] flex h-auto w-full flex-col gap-[32px] lg:mt-10 lg:w-[90%] xl:mt-25 xl:w-[500px]">
                 <div className="flex w-full flex-col items-center gap-[12px]">
                     <h2 className="text-center text-[24px] leading-[30px] font-semibold text-[#181D27] lg:text-[27px] lg:leading-[30px] xl:text-[36px] xl:leading-[44px]">
                         Login to your account
