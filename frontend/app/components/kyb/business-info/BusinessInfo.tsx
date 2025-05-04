@@ -10,8 +10,6 @@ import EntityAddress from "./entity-address/EntityAddress";
 import ContactPersonInfo from "./contact-person-info/ContactPersonInfo";
 import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
 
-const percentage = 40;
-
 interface Props {
     updateActiveTab: (tab: string) => void;
 }

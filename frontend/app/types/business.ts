@@ -1,5 +1,32 @@
 import { BaseAPIResponse } from ".";
 
+export interface BiometricsInfo {
+    id: string;
+    business_id: string;
+    email: string;
+    name: string;
+    city: string;
+    status: string;
+    date_of_birth: string;
+    document_number: string;
+    document_type: string;
+    emission_date: string;
+    expiration_date: string;
+    issue_country: string;
+    nationality: string;
+    personal_number: string;
+    sex: string;
+    selfie_photo_url: string;
+    verification_provider: string;
+    verification_id: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface BiometricsInfoResponse extends BaseAPIResponse {
+    data: BiometricsInfo;
+}
+
 export interface BusinessDocument {
     id: string;
     business_id: string;

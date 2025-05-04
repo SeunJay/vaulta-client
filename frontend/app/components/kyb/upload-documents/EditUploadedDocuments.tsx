@@ -62,12 +62,12 @@ const EditUploadedDocuments = ({ updateEditMode }: Props) => {
     const docTypeToUrlMap = formDocTypeToUrlMap(kybDocuments);
 
     return (
-        <div className="mt-[0px] w-full pt-0 pb-6 xl:max-w-[700px] 2xl:max-w-[900px]">
+        <div className="mx-auto mt-[0px] w-full pt-0 pb-6 lg:w-[90%] xl:max-w-[700px] 2xl:max-w-[900px]">
             <button
-                className="m-0 flex items-center gap-1.5 text-[15px] font-medium text-[#181D27]"
+                className="m-0 flex items-center gap-1.5 text-[15px] font-medium text-[#181D27] dark:text-[#fff] cursor-pointer"
                 onClick={() => updateEditMode(false)}
             >
-                <ArrowLeftIcon /> Edit Document Uploads
+                <ArrowLeftIcon /> Upload Documents
             </button>
 
             <div className="mt-4 flex flex-col gap-5.5">

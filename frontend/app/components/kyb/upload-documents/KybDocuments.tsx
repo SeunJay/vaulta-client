@@ -55,10 +55,10 @@ const KybDocuments = ({ updateEditMode }: Props) => {
     const docTypeToUrlMap = formDocTypeToUrlMap(kybDocuments);
 
     return (
-        <div className="mt-2 h-auto w-full">
+        <div className="mx-auto mt-2 h-auto w-full lg:w-[90%] xl:w-full">
             <section className="flex w-full flex-col">
-                <div className="flex h-[44px] items-center justify-between bg-[#FAFAFA] px-3">
-                    <h2 className="flex gap-2 text-sm font-medium text-[#181D27]">
+                <div className="w-ful flex h-[44px] items-center justify-between bg-[#FAFAFA] px-3 dark:border dark:border-[#fff] dark:bg-[#0C0E12]">
+                    <h2 className="flex gap-2 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                         Documents
                         <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#E9EAEB] text-xs">
                             {documentsList.length}
@@ -70,7 +70,7 @@ const KybDocuments = ({ updateEditMode }: Props) => {
                             onClick={() => updateEditMode(true)}
                         >
                             <EditIcon />
-                            <span className="text-sm font-medium text-[#535862]">
+                            <span className="cursor-pointer text-[14px] font-medium text-[#535862] dark:text-[#fff]">
                                 Edit
                             </span>
                         </button>

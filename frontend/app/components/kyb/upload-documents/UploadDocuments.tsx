@@ -1,45 +1,69 @@
-import { useFetchBusinessQuery } from "@/apiSlices/business/businessAPISlice";
 import { useTheme } from "@/context/ThemeContext";
 import React, { useState } from "react";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import KybDocuments from "./KybDocuments";
 import EditUploadedDocuments from "./EditUploadedDocuments";
+import MobileTabSelect from "@/components/form/MobileTabSelect";
+import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
+
+const options = [
+    {
+        value: "business-info",
+        label: "Business Information",
+    },
+    {
+        value: "directors-info",
+        label: "Directors Information",
+    },
+    {
+        value: "upload-docs",
+        label: "Upload Documents",
+    },
+];
 
 interface Props {
     updateActiveTab: (tab: string) => void;
 }
 
-const UploadDocuments = ({}: Props) => {
+const UploadDocuments = ({ updateActiveTab }: Props) => {
     const [isEditMode, setIsEditMode] = useState(false);
     const { theme } = useTheme();
+
+    const { uploadedDocsProgress } = useFetchKybProgress();
 
     const updateEditMode = (status: boolean) => {
         setIsEditMode(status);
     };
-    const { data: businessInfo, isFetching } = useFetchBusinessQuery(null);
+
     return (
-        <div className="mt-[0px] h-auto w-full xl:max-w-[700px] 2xl:max-w-[900px]">
+        <div className="mt-[0px] h-auto w-full xl:max-w-[700px] 2xl:max-w-[900px] dark:bg-[#0C0E12]">
             <section className="flex w-full flex-col gap-10">
                 {!isEditMode ? (
                     <>
-                        <div className="flex items-center justify-between">
+                        <div className="mx-auto flex w-full items-center justify-between lg:w-[90%] xl:w-full">
                             <section className="flex h-auto w-full flex-col gap-6">
                                 {" "}
                                 <div className="flex w-full flex-col gap-[8px]">
-                                    <h2 className="m-0 text-[18px] font-medium text-[#181D27]">
+                                    <h2 className="m-0 hidden text-[18px] font-medium text-[#181D27] xl:block dark:text-[#fff]">
                                         Upload Document
                                     </h2>
 
-                                    <p className="m-0 text-[13px] font-normal text-[#535862]">
+                                    <MobileTabSelect
+                                        options={options}
+                                        onSelect={updateActiveTab}
+                                        value={"upload-docs"}
+                                    />
+
+                                    <p className="mt-3 text-[14px] font-normal text-[#535862] md:mt-0">
                                         Tell us about your Business
                                     </p>
                                 </div>
                             </section>
 
-                            <div className="h-[58px] w-[58px] self-start lg:mr-10 2xl:mr-0">
+                            <div className="h-[58px] w-[58px] self-start lg:mr-0 2xl:mr-0">
                                 <CircularProgressbar
-                                    value={0}
-                                    text={`${0}%`}
+                                    value={uploadedDocsProgress}
+                                    text={`${uploadedDocsProgress}%`}
                                     strokeWidth={10}
                                     className="text-center"
                                     styles={buildStyles({

@@ -25,10 +25,10 @@ const DocumentPreviewModal = ({
 }: Props) => {
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="!max-w-[620px] overflow-hidden pb-[20px]">
+            <DialogContent className="w-[90%] !max-w-[620px] overflow-hidden">
                 {" "}
                 <DialogHeader className="flex flex-col gap-[16px]">
-                    <DialogTitle className="m-0 text-[15px] leading-[24px] font-semibold text-[#181D27]">
+                    <DialogTitle className="m-0 text-[15px] leading-[24px] font-semibold text-[#181D27] dark:text-[#fff]">
                         Document Preview
                     </DialogTitle>
 
@@ -36,12 +36,13 @@ const DocumentPreviewModal = ({
                         {name}
                     </DialogDescription>
                 </DialogHeader>
-                <div className="mx-auto h-[700px] w-full overflow-y-auto">
+                <div className="mx-auto h-[600px] w-full overflow-y-auto md:h-auto">
                     {fileExtension === "pdf" ? (
                         <iframe
                             src={`https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`}
                             width="100%"
-                            height="600px"
+                            // height="600px"
+                            className="h-[90%] md:h-[600px]"
                         ></iframe>
                     ) : (
                         <Image

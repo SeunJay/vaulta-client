@@ -120,14 +120,14 @@ const CustomFileInput = ({
             <div className="flex flex-1 flex-col gap-2">
                 <div className="flex items-center gap-2.5">
                     {iconComponent}
-                    <h2 className="m-0 text-[14px] font-medium text-[#414651]">
+                    <h2 className="m-0 text-[14px] font-medium text-[#414651] dark:text-[#fff]">
                         {label}
                     </h2>
                 </div>
                 {isLoading && (
                     <div className="w-[80%]">
                         <UploadProgressBar
-                            fillColor="#525252"
+                            fillColor="#CA8504"
                             totalSteps={240}
                             currentStep={isUploadCompleted ? 250 : 250 - time}
                             isComplete={isUploadCompleted}
@@ -139,7 +139,7 @@ const CustomFileInput = ({
             {!uploadSignoffStatus && (
                 <label className="flex h-[22px] w-[70px] cursor-pointer items-center gap-0.5 rounded-[5px] border border-[#D5D7DA] px-1.5">
                     <ArrowUpIcon />
-                    <span className="text-[12px] font-medium text-[#414651]">
+                    <span className="text-[12px] font-medium text-[#414651] dark:text-[#fff]">
                         {fileUrl ? "Change" : "Upload"}
                     </span>
                     <input

@@ -39,3 +39,9 @@ export interface ContactPersonInfoPayload {
     last_name: string;
     phone_number: string;
 }
+
+export interface BiometricsVerificationPayload {
+    name: string;
+    email: string;
+    city: string;
+}

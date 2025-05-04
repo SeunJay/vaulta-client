@@ -29,7 +29,7 @@ const calculateDocumentsProgress = (
     const uploadedCount = Object.values(cleanedDocs).filter(Boolean).length;
     const TOTAL_DOCS = 11;
 
-    return (uploadedCount / TOTAL_DOCS) * 100;
+    return Math.ceil((uploadedCount / TOTAL_DOCS) * 100);
 };
 
 const useFetchKybProgress = () => {

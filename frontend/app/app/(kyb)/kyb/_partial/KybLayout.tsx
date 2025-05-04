@@ -60,7 +60,7 @@ const KybLayout = () => {
                                         </>
                                     ) : (
                                         <>
-                                            <h2 className="m-0 text-[13px] font-medium text-[#181D27]">
+                                            <h2 className="m-0 text-[13px] font-medium text-[#181D27] dark:text-[#fff]">
                                                 {
                                                     businessInfo?.data
                                                         .company_name
@@ -114,13 +114,13 @@ const KybLayout = () => {
                         </TabsContent>
                         <TabsContent
                             value="directors-info"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
+                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
                         >
-                            <DirectorsInfo />
+                            <DirectorsInfo updateActiveTab={updateActiveTab} />
                         </TabsContent>
                         <TabsContent
                             value="upload-docs"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6"
+                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
                         >
                             <UploadDocuments
                                 updateActiveTab={updateActiveTab}

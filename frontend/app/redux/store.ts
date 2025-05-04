@@ -1,8 +1,7 @@
 import { configureStore, ThunkAction, Action } from "@reduxjs/toolkit";
 import { combineReducers } from "redux";
 import storage from "redux-persist/lib/storage";
-import { persistReducer } from "redux-persist";
-import persistStore from "redux-persist/es/persistStore";
+import { persistReducer, persistStore } from "redux-persist";
 
 import authReducer from "../redux/auth/authSlice";
 import kybReducer from "../redux/kyb/kybSlice";
@@ -17,7 +16,7 @@ const reducers = combineReducers({
 const persistConfig = {
     key: "root",
     storage,
-    whitelist: [""],
+    whitelist: ["kyb"],
 };
 
 const persistedReducer = persistReducer(persistConfig, reducers);

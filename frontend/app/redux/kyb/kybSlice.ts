@@ -1,20 +1,21 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store";
 
+interface BioInfo {
+    name: string;
+    email: string;
+    city: string;
+}
+
 interface KybSlice {
     activeBusinessInfoTab: string;
     activeDirectorsInfoTab: string;
     isEditMode: boolean;
     isDirectorsEditMode: boolean;
     isEntitiesEditMode: boolean;
-    isDirectorApprovalModalOpen: boolean;
-    isEntityApprovalModalOpen: boolean;
-    isDirectorReviewModalOpen: boolean;
-    isEntityReviewModalOpen: boolean;
-    isDirectorInfoApprovalSuccessful: boolean;
-    isDirectorInfoReviewSuccessful: boolean;
     activeDirectorId: string;
     activeEntityId: string;
+    bioVerificationInfo: BioInfo;
 }
 const initialState: KybSlice = {
     activeBusinessInfoTab: "company-info",
@@ -22,14 +23,13 @@ const initialState: KybSlice = {
     isEditMode: false,
     isDirectorsEditMode: false,
     isEntitiesEditMode: false,
-    isDirectorApprovalModalOpen: false,
-    isEntityApprovalModalOpen: false,
-    isDirectorReviewModalOpen: false,
-    isEntityReviewModalOpen: false,
-    isDirectorInfoApprovalSuccessful: false,
-    isDirectorInfoReviewSuccessful: false,
     activeDirectorId: "",
     activeEntityId: "",
+    bioVerificationInfo: {
+        name: "",
+        email: "",
+        city: "",
+    },
 };
 
 export const kybSlice = createSlice({
@@ -42,42 +42,7 @@ export const kybSlice = createSlice({
         ) => {
             state.isEditMode = action.payload;
         },
-        updateDirectorApprovalModalStatus: (
-            state: KybSlice,
-            action: PayloadAction<boolean>,
-        ) => {
-            state.isDirectorApprovalModalOpen = action.payload;
-        },
-        updateDirectorReviewModalStatus: (
-            state: KybSlice,
-            action: PayloadAction<boolean>,
-        ) => {
-            state.isDirectorReviewModalOpen = action.payload;
-        },
-        updateEntityApprovalModalStatus: (
-            state: KybSlice,
-            action: PayloadAction<boolean>,
-        ) => {
-            state.isEntityApprovalModalOpen = action.payload;
-        },
-        updateEntityReviewModalStatus: (
-            state: KybSlice,
-            action: PayloadAction<boolean>,
-        ) => {
-            state.isEntityReviewModalOpen = action.payload;
-        },
-        updateDirectorInfoReviewStatus: (
-            state: KybSlice,
-            action: PayloadAction<boolean>,
-        ) => {
-            state.isDirectorInfoReviewSuccessful = action.payload;
-        },
-        updateDirectorInfoApprovalStatus: (
-            state: KybSlice,
-            action: PayloadAction<boolean>,
-        ) => {
-            state.isDirectorInfoApprovalSuccessful = action.payload;
-        },
+
         updateDirectorsInfoKybEditMode: (
             state: KybSlice,
             action: PayloadAction<boolean>,
@@ -114,6 +79,17 @@ export const kybSlice = createSlice({
         ) => {
             state.activeEntityId = action.payload;
         },
+        updatedBioVerificationInfo: (
+            state: KybSlice,
+            action: PayloadAction<BioInfo>,
+        ) => {
+            const {
+                payload: { name, email, city },
+            } = action;
+            state.bioVerificationInfo.name = name;
+            state.bioVerificationInfo.email = email;
+            state.bioVerificationInfo.city = city;
+        },
     },
 });
 const { actions, reducer } = kybSlice;
@@ -123,14 +99,9 @@ export const {
     updateDirectorsInfoActiveTab,
     updateDirectorsInfoKybEditMode,
     updatedActiveDirectorId,
-    updateDirectorApprovalModalStatus,
-    updateDirectorInfoReviewStatus,
-    updateDirectorInfoApprovalStatus,
-    updateDirectorReviewModalStatus,
     updateEntitiesKybEditMode,
     updatedActiveEntityId,
-    updateEntityApprovalModalStatus,
-    updateEntityReviewModalStatus,
+    updatedBioVerificationInfo,
 } = actions;
 export const getKybEditMode = (state: RootState): KybSlice => state.kyb;
 export const getBusinessInfoActiveTab = (state: RootState): string =>
@@ -141,17 +112,7 @@ export const getActiveDirectorId = (state: RootState): string =>
     state.kyb.activeDirectorId;
 export const getActiveEntityId = (state: RootState): string =>
     state.kyb.activeEntityId;
-export const getDirectorApprovalModalStatus = (state: RootState): boolean =>
-    state.kyb.isDirectorApprovalModalOpen;
-export const getDirectorReviewModalStatus = (state: RootState): boolean =>
-    state.kyb.isDirectorReviewModalOpen;
-export const getEntityApprovalModalStatus = (state: RootState): boolean =>
-    state.kyb.isEntityApprovalModalOpen;
-export const getEntityReviewModalStatus = (state: RootState): boolean =>
-    state.kyb.isEntityReviewModalOpen;
-export const getDirectorReviewStatus = (state: RootState): boolean =>
-    state.kyb.isDirectorInfoReviewSuccessful;
-export const getDirectorInfoApprovalStatus = (state: RootState): boolean =>
-    state.kyb.isDirectorInfoApprovalSuccessful;
+export const getBioVerificationInfo = (state: RootState): BioInfo =>
+    state.kyb.bioVerificationInfo;
 
 export default reducer;

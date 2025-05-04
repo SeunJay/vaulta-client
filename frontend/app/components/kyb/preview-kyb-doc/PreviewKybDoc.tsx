@@ -42,7 +42,7 @@ const PreviewKybDoc = ({ name, value }: Props) => {
     return (
         <div className="flex w-full items-center justify-between">
             {renderModal()}
-            <h2 className="m-0 text-[14px] font-normal text-[#535862]">
+            <h2 className="m-0 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
                 {name}
             </h2>
 
@@ -53,7 +53,7 @@ const PreviewKybDoc = ({ name, value }: Props) => {
                     onClick={() => handleDocPreview(value)}
                 >
                     <span
-                        className={`m-0 flex items-center gap-2 text-[14px] font-medium text-[#181D27] ${value === "" ? "text-[#b7b9bf]" : "text-[#181D27]"}`}
+                        className={`m-0 flex items-center gap-2 text-[14px] font-medium text-[#181D27] dark:text-[#fff] ${value === "" ? "text-[#b7b9bf]" : "text-[#181D27]"}`}
                     >
                         Preview
                     </span>

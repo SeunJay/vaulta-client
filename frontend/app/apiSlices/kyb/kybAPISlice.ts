@@ -1,12 +1,16 @@
 import { apiService } from "../index";
 import { BaseAPIResponse } from "@/types";
 import {
+    BiometricsVerificationPayload,
     CompanyInfoPayload,
     ContactPersonInfoPayload,
     EntityAddressPayload,
     TransactionProfilePayload,
 } from "./kybAPI.types";
-import { BusinessDocumentsResponse } from "@/types/business";
+import {
+    BiometricsInfoResponse,
+    BusinessDocumentsResponse,
+} from "@/types/business";
 
 export const kybAPISlice = apiService
     .enhanceEndpoints({
@@ -117,6 +121,37 @@ export const kybAPISlice = apiService
                 }),
                 providesTags: ["Business"],
             }),
+            // Bio Verification
+            fetchBiometricsInfo: build.query<BiometricsInfoResponse, null>({
+                query: data => ({
+                    method: "GET",
+                    url: `/kyb/biometrics-info`,
+                }),
+                providesTags: ["Business"],
+            }),
+
+            sendBiometricsVerification: build.mutation<
+                BaseAPIResponse,
+                BiometricsVerificationPayload
+            >({
+                query: data => ({
+                    method: "PATCH",
+                    url: `/kyb/biometrics-verification`,
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Business"],
+            }),
+            resendBiometricsVerification: build.mutation<
+                BaseAPIResponse,
+                BiometricsVerificationPayload
+            >({
+                query: data => ({
+                    method: "PATCH",
+                    url: `/kyb/resend-biometrics-verification`,
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Business"],
+            }),
 
             // Upload docs
             uploadDocument: build.mutation<BaseAPIResponse, FormData>({
@@ -145,4 +180,7 @@ export const {
     useResubmitContactPersonInfoMutation,
     useFetchAllDocumentsQuery,
     useUploadDocumentMutation,
+    useFetchBiometricsInfoQuery,
+    useSendBiometricsVerificationMutation,
+    useResendBiometricsVerificationMutation,
 } = kybAPISlice;

@@ -1,13 +1,20 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import useLoginFormController from "./useLoginFormController";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { persistor } from "@/redux/store";
 
 const LoginForm = () => {
     const { isLoading, loginValues } = useLoginFormController();
+
+    useEffect(() => {
+        return () => {
+            persistor.purge();
+        };
+    }, []);
 
     return (
         <form className="w-full" onSubmit={loginValues.handleSubmit}>
