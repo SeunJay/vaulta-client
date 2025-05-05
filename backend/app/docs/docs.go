@@ -2150,6 +2150,100 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/v1/transaction": {
+            "get": {
+                "description": "Gets all transactions",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Transaction"
+                ],
+                "summary": "Gets All Transactions",
+                "parameters": [
+                    {
+                        "description": "data to query for all ",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.APIPagingDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/transaction/{id}": {
+            "get": {
+                "description": "Gets a single transaction",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Transaction"
+                ],
+                "summary": "Gets Single Transaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Transaction Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -2201,7 +2295,7 @@ const docTemplate = `{
         "constant.NumOfTransactions": {
             "type": "string",
             "enum": [
-                "less than 10",
+                "less-than-10",
                 "11-25",
                 "26-50",
                 "51-75",
@@ -2229,13 +2323,13 @@ const docTemplate = `{
         "constant.Turnover": {
             "type": "string",
             "enum": [
-                "0 - $49k",
-                "$50k - $99k",
-                "$100k - $249k",
-                "$250k - $499k",
-                "$500k - $999k",
-                "$1m - $10m",
-                "more than $10m"
+                "0-$49k",
+                "$50k-$99k",
+                "$100k-$249k",
+                "$250k-$499k",
+                "$500k-$999k",
+                "$1m-$10m",
+                "more-than-$10m"
             ],
             "x-enum-varnames": [
                 "Turnover0To49",
