@@ -36,7 +36,7 @@ const DocumentPreviewModal = ({
                         {name}
                     </DialogDescription>
                 </DialogHeader>
-                <div className="mx-auto h-[600px] w-full overflow-y-auto md:h-auto">
+                <div className="mx-auto h-[300px] w-full overflow-y-auto md:h-auto">
                     {fileExtension === "pdf" ? (
                         <iframe
                             src={`https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`}

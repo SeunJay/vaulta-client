@@ -1,13 +1,9 @@
 import { useFormik } from "formik";
 import { useMemo, useState } from "react";
-import {
-    useFetchSingleDirectorQuery,
-    useVerifyDirectorInfoMutation,
-} from "@/apiSlices/kyb/kybAPISlice";
-import { useParams } from "next/navigation";
+import { useFetchSingleDirectorQuery } from "@/apiSlices/kyb/kybAPISlice";
 import { toast } from "react-toastify";
 
-import { APIStatus, BaseAPIResponse } from "@/types";
+import { APIStatus } from "@/types";
 import {
     useSubmitDirectorInfoMutation,
     useResubmitDirectorInfoMutation,
@@ -22,28 +18,18 @@ interface Params {
 }
 
 const useSingleDirectorInfoController = ({ directorId }: Params) => {
-    const params = useParams();
-    const id = params.id as string;
-
     const [loading, setLoading] = useState(false);
     const [deletionSuccessful, setDeletionSuccessful] = useState(false);
-    const [verifySuccessful, setVerifySuccessful] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
 
     const { data: singleDirector, isFetching } = useFetchSingleDirectorQuery(
         {
-            id,
             director_id: directorId,
         },
         {
             skip: !directorId,
         },
     );
-
-    const [
-        verifyBusinessDirectorInfo,
-        { isLoading: verifyDirectorInfoLoading },
-    ] = useVerifyDirectorInfoMutation();
 
     const initialFormValues = singleDirector
         ? {
@@ -88,11 +74,9 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
         validationSchema,
         enableReinitialize: true,
         onSubmit: async values => {
-            let response: BaseAPIResponse;
             const formData = new FormData();
 
             const isPep = values.pep.toLowerCase() === "yes" ? true : false;
-            formData.append("id", id);
             formData.append("title", values.title);
             formData.append("full_name", values.full_name);
             formData.append("email", values.email);
@@ -149,7 +133,6 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
     const removeDirectorInfo = async (directorId: string) => {
         if (directorId !== "") {
             const response = await deleteDirectorInfo({
-                id,
                 director_id: directorId,
             }).unwrap();
 
@@ -157,23 +140,6 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
                 setDeletionSuccessful(true);
             }
         } else {
-        }
-    };
-
-    const verifyDirectorInfo = async (director_id: string) => {
-        try {
-            const response = await verifyBusinessDirectorInfo({
-                id,
-                director_id,
-            }).unwrap();
-            setVerifySuccessful(true);
-            if (response)
-                toast.success("Director verified successfully", {
-                    position: "top-right",
-                });
-        } catch (error: any) {
-            setVerifySuccessful(false);
-            toast.error(error.data.message);
         }
     };
 
@@ -187,9 +153,6 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
         handleConfirmModalVisibility,
         isFetching,
         singleDirector,
-        verifyDirectorInfoLoading,
-        verifySuccessful,
-        verifyDirectorInfo,
     };
 };
 

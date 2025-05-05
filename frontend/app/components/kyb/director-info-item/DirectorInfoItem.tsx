@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
     Accordion,
     AccordionContent,
     AccordionItem,
     AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { useAppDispatch } from "@/redux/hook";
 import {
     updatedActiveDirectorId,
@@ -15,34 +14,13 @@ import EditIcon from "@/components/svg_components/EditIcon";
 import { DefaultDirector } from "../directors-info/director-info/validationSchema";
 import KybInfoItem from "../kyb-info/KybInfoItem";
 import { capitalizeFirstLetter, formatDateAsText } from "@/lib/utils";
-import { useParams } from "next/navigation";
-import { APIStatus } from "@/types";
-import { toast } from "react-toastify";
-import { decisionOptions } from "@/constants";
 import PreviewKybDoc from "../preview-kyb-doc/PreviewKybDoc";
-import useSingleDirectorInfoController from "../directors-info/director-info/useSingleDirectorInfoController";
-import SuccessIcon from "@/components/svg_components/SuccessIcon";
-import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModal";
-import RefreshIcon from "@/components/svg_components/RefreshIcon";
 
 interface Props {
     director: DefaultDirector;
-    approvalStatus: string;
-    handleApprovalModalVisibility: (status: boolean) => void;
-    handleReviewModalVisibility: (status: boolean) => void;
 }
 
-export default function DirectorInfoItem({
-    director,
-    approvalStatus,
-    handleApprovalModalVisibility,
-    handleReviewModalVisibility,
-}: Props) {
-    const [confirmModal, setConfirmModal] = useState(false);
-    const [directorId, setDirectorId] = useState("");
-
-    const params = useParams();
-    const businessId = params.id as string;
+export default function DirectorInfoItem({ director }: Props) {
     const [openItem, setOpenItem] = useState<string | undefined>("");
 
     const firstName = director.full_name.split(" ")[0];
@@ -51,22 +29,6 @@ export default function DirectorInfoItem({
     const fullName = `${capitalizeFirstLetter(firstName)} ${capitalizeFirstLetter(lastName)}`;
 
     const dispatch = useAppDispatch();
-
-    const { verifyDirectorInfo, verifyDirectorInfoLoading, verifySuccessful } =
-        useSingleDirectorInfoController({
-            directorId: director.id,
-        });
-
-
-    const handleConfirmModalVisibility = (status: boolean) => {
-        setConfirmModal(status);
-    };
-
-    useEffect(() => {
-        if (verifySuccessful) {
-            setConfirmModal(true);
-        }
-    }, [verifySuccessful]);
 
     return (
         <Accordion
@@ -152,31 +114,10 @@ export default function DirectorInfoItem({
                         value={director?.valid_id_type || "-"}
                     />
 
-                    <div className="flex w-full items-center justify-between">
-                        <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                            ID Number
-                        </h2>
-
-                        <div className="flex items-center gap-2.5">
-                            <button
-                                className="flex h-[22px] w-auto items-center justify-center gap-1 rounded-[8px] border border-[#D5D7DA] px-2 py-2 text-[12px]"
-                                onClick={() => {
-                                    verifyDirectorInfo(director.id);
-                                }}
-                            >
-                                <span>
-                                    <RefreshIcon />
-                                </span>{" "}
-                                {verifyDirectorInfoLoading
-                                    ? "loading..."
-                                    : "Verify"}
-                            </button>
-
-                            <h2 className="m-0 flex items-center gap-2 text-[14px] font-medium text-[#181D27]">
-                                {director?.valid_id_number || "-"}
-                            </h2>
-                        </div>
-                    </div>
+                    <KybInfoItem
+                        name="ID Number"
+                        value={director?.valid_id_number || "-"}
+                    />
                     <KybInfoItem
                         name="Country of Residence"
                         value={director?.country_of_residence || "-"}
