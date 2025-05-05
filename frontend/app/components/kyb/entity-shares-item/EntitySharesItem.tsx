@@ -38,19 +38,19 @@ export default function EntitySharesItem({ entity }: Props) {
             onValueChange={setOpenItem}
         >
             <AccordionItem value="item-1">
-                <AccordionTrigger className="h-[56px] rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline">
+                <AccordionTrigger className="h-[56px] cursor-pointer rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline dark:border dark:border-[#FAFAFA] dark:bg-[#000]">
                     <div className="flex w-full items-center justify-between">
                         {openItem ? (
-                            <h2 className="m-0 font-medium text-[#181D27]">
+                            <h2 className="m-0 font-medium text-[#181D27] dark:text-[#fff]">
                                 Entity with 25% Shares or More
                             </h2>
                         ) : (
                             <div className="flex items-center gap-3">
-                                <h2 className="m-0 font-medium text-[#181D27]">
+                                <h2 className="m-0 font-medium text-[#181D27] dark:text-[#fff]">
                                     {fullName}
                                 </h2>
 
-                                <span className="flex h-[22px] w-auto items-center justify-center rounded-[13px] border px-1.5 py-0.5 text-[11px] font-medium text-[#414651]">
+                                <span className="flex h-[22px] w-auto items-center justify-center rounded-[13px] border dark:border dark:border-gray-300 px-1.5 py-0.5 text-[11px] font-medium text-[#414651] dark:text-[#fff]">
                                     {entity.shares_held}%
                                 </span>
                             </div>
