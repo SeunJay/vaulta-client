@@ -120,7 +120,6 @@ type Operations interface {
 	// transaction
 	CreateTransaction(ctx context.Context, transaction *models.Transaction) (*models.Transaction, error)
 	GetAllTransactions(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.TransactionsResponse, error)
-	GetSingleTransaction(ctx context.Context, filter *models.Transaction) (*models.Transaction, error)
 	GetTransaction(ctx context.Context, filter map[string]interface{}) (*models.Transaction, error)
 
 	// user repo

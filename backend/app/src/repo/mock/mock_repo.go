@@ -721,21 +721,6 @@ func (mr *MockOperationsMockRecorder) GetSingleGlAccount(ctx, filter any) *gomoc
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleGlAccount", reflect.TypeOf((*MockOperations)(nil).GetSingleGlAccount), ctx, filter)
 }
 
-// GetSingleTransaction mocks base method.
-func (m *MockOperations) GetSingleTransaction(ctx context.Context, filter *models.Transaction) (*models.Transaction, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetSingleTransaction", ctx, filter)
-	ret0, _ := ret[0].(*models.Transaction)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetSingleTransaction indicates an expected call of GetSingleTransaction.
-func (mr *MockOperationsMockRecorder) GetSingleTransaction(ctx, filter any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleTransaction", reflect.TypeOf((*MockOperations)(nil).GetSingleTransaction), ctx, filter)
-}
-
 // GetSingleUser mocks base method.
 func (m *MockOperations) GetSingleUser(ctx context.Context, filter map[string]any) (*models.User, error) {
 	m.ctrl.T.Helper()
