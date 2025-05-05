@@ -297,11 +297,6 @@ func (c *Core) Login(ctx context.Context, data dtos.SignInDto, source *models.Au
 		return response.BadRequest(message.ErrInactiveUser, constants.HttpStatusInactiveUser)
 	}
 
-	// bId, err := c.createBalance(ctx, constants.CurrencyNGN, true)
-	// if err != nil {
-	// 	return response.ServerError(err)
-	// }
-	// fmt.Println(bId.String())
 	// validate password
 	if !helpers.CompareHash(*user.PasswordHash, data.Password) {
 		return response.BadRequest(message.ErrIncorrectLogin)

@@ -17,7 +17,7 @@ func AuthRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		auth.POST("/invite-user", handler.AuthenticatedUserMiddleware(),
 			handler.InviteUser)
 		auth.POST("/invite-collaborator", handler.AuthenticatedUserMiddleware(),
-			handler.InviteUser)
+			handler.InviteCollaborator)
 		auth.PATCH("/accept-invite", handler.StateTokenMiddleware(), handler.AcceptInvitation)
 		auth.POST("/login", handler.Login)
 		auth.GET("/self", handler.AuthenticatedUserMiddleware(), handler.Me)
