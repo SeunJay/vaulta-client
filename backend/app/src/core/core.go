@@ -106,6 +106,10 @@ type Operations interface {
 	UploadDocument(ctx context.Context, data *dtos.UploadDocumentDto, user *models.User, source *models.AuditSource) *response.Response
 	GetAllUploadedDocuments(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 
+	// transactions
+	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+	GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response
+
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
 	HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionData) *response.Response

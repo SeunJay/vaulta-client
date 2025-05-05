@@ -1,0 +1,49 @@
+package handlers
+
+import (
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/response"
+)
+
+// @Tags Transaction
+// @Summary Gets All Transactions
+// @Description Gets all transactions
+// @Accept  json
+// @Produce  json
+// @Param   request   body     models.APIPagingDto   true  "data to query for all "
+// @Success 200 {string} {object} response.Response{data=models.TransactionsResponse} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/transaction [get]
+func (h *Handler) GetAllTransactions(c *gin.Context) {
+	query := getPagingInfo(c)
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.GetAllTransactions(c, user, &query)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Transaction
+// @Summary Gets Single Transaction
+// @Description Gets a single transaction
+// @Accept  json
+// @Produce  json
+// @Param   id   path     string   true  "Transaction Id"
+// @Success 200 {string} {object} response.Response{data=models.Transaction} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/transaction/{id} [get]
+func (h *Handler) GetSingleTransaction(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.GetSingleTransaction(c, id, user.BusinessId)
+	c.JSON(result.Code, result)
+}

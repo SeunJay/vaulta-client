@@ -157,6 +157,20 @@ func (mr *MockOperationsMockRecorder) GetAllEntities(ctx, user, query any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllEntities", reflect.TypeOf((*MockOperations)(nil).GetAllEntities), ctx, user, query)
 }
 
+// GetAllTransactions mocks base method.
+func (m *MockOperations) GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllTransactions", ctx, user, query)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetAllTransactions indicates an expected call of GetAllTransactions.
+func (mr *MockOperationsMockRecorder) GetAllTransactions(ctx, user, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllTransactions", reflect.TypeOf((*MockOperations)(nil).GetAllTransactions), ctx, user, query)
+}
+
 // GetAllUploadedDocuments mocks base method.
 func (m *MockOperations) GetAllUploadedDocuments(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -295,6 +309,20 @@ func (m *MockOperations) GetSingleExternalWallet(ctx context.Context, externalWa
 func (mr *MockOperationsMockRecorder) GetSingleExternalWallet(ctx, externalWalletId, businessId any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleExternalWallet", reflect.TypeOf((*MockOperations)(nil).GetSingleExternalWallet), ctx, externalWalletId, businessId)
+}
+
+// GetSingleTransaction mocks base method.
+func (m *MockOperations) GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetSingleTransaction", ctx, transactionId, businessId)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetSingleTransaction indicates an expected call of GetSingleTransaction.
+func (mr *MockOperationsMockRecorder) GetSingleTransaction(ctx, transactionId, businessId any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleTransaction", reflect.TypeOf((*MockOperations)(nil).GetSingleTransaction), ctx, transactionId, businessId)
 }
 
 // HandleFireBlockTransaction mocks base method.

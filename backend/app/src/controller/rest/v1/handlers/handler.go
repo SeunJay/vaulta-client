@@ -93,6 +93,10 @@ type Operations interface {
 	PermissionMiddleware(permissions []constant.UserRole) gin.HandlerFunc
 	RateLimiter() gin.HandlerFunc
 
+	// transaction
+	GetAllTransactions(c *gin.Context)
+	GetSingleTransaction(c *gin.Context)
+
 	// webhook
 	HandleMetaMapBiometricsVerification(c *gin.Context)
 	HandleMetaMapBusinessVerification(c *gin.Context)
