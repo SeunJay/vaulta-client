@@ -1,0 +1,25 @@
+import React from "react";
+
+const RefreshIcon = () => {
+    return (
+        <div>
+            <svg
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <path
+                    d="M10.5 5C10.5 5 9.49751 3.63411 8.68308 2.81912C7.86866 2.00413 6.7432 1.5 5.5 1.5C3.01472 1.5 1 3.51472 1 6C1 8.48528 3.01472 10.5 5.5 10.5C7.55155 10.5 9.28244 9.12714 9.82412 7.25M10.5 5V2M10.5 5H7.5"
+                    stroke="#717680"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                />
+            </svg>
+        </div>
+    );
+};
+
+export default RefreshIcon;
