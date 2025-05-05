@@ -699,7 +699,7 @@ func (c *Core) SendBiometricVerification(ctx context.Context, user *models.User,
 
 	// send verification link
 	if err = c.sendBiometricsVerificationUrlNotification(ctx, business.Id, newBiometricUser.Email, newBiometricUser.Name, user); err != nil {
-		return response.ServerError(err)
+		c.log.Debug(">>>>> sendBiometricsVerificationUrlNotification err :%v", err)
 	}
 
 	// approve company info
