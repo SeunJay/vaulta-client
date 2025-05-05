@@ -119,7 +119,7 @@
         @apply border-border outline-ring/50;
     }
     body {
-        @apply text-foreground h-screen bg-[#fff] dark:bg-[#0C0E12];
+        @apply text-foreground bg-[#fff] dark:bg-[#0C0E12];
     }
 }
 

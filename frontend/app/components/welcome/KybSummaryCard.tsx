@@ -1,5 +1,8 @@
 import { useTheme } from "@/context/ThemeContext";
+import { useAppDispatch } from "@/redux/hook";
+import { updateKybTab } from "@/redux/kyb/kybSlice";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
@@ -7,16 +10,32 @@ import "react-circular-progressbar/dist/styles.css";
 interface Props {
     title: string;
     description: string;
+    tab: string;
     percentage: number;
     icon: React.ReactNode;
 }
 
-const KybSummaryCard = ({ title, description, percentage, icon }: Props) => {
+const KybSummaryCard = ({
+    title,
+    description,
+    percentage,
+    icon,
+    tab,
+}: Props) => {
     const { theme } = useTheme();
+
+    const router = useRouter();
+    const dispatch = useAppDispatch();
+
+    const handleClick = () => {
+        dispatch(updateKybTab(tab));
+        router.push("/kyb");
+    };
+
     return (
-        <Link
-            href={"/kyb"}
-            className="flex h-auto w-full items-center justify-start gap-[5px] rounded-[8px] border border-[#D5D7DA] p-[10px] md:gap-[24px] md:p-[14px]"
+        <div
+            onClick={handleClick}
+            className="flex h-auto w-full cursor-pointer items-center justify-start gap-[5px] rounded-[8px] border border-[#D5D7DA] p-[10px] md:gap-[24px] md:p-[14px]"
         >
             <section className="flex w-[75%] items-center gap-2 md:w-[85%]">
                 {icon}
@@ -53,7 +72,7 @@ const KybSummaryCard = ({ title, description, percentage, icon }: Props) => {
                     })}
                 />
             </div>
-        </Link>
+        </div>
     );
 };
 

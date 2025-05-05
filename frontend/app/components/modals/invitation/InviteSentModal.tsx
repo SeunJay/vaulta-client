@@ -46,7 +46,7 @@ const InviteSentModal = ({
                         <Button
                             type="button"
                             className="w-full flex-1 rounded-[5px] bg-[#EAAA08] text-[14px] !text-[#fff] hover:bg-[#EAAA08]"
-                            onClick={() => router.push("/")}
+                            onClick={() => router.push("/kyb")}
                         >
                             Back To KYB
                         </Button>

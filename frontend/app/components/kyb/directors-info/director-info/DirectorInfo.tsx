@@ -13,6 +13,7 @@ import {
 } from "@/redux/kyb/kybSlice";
 import DirectorInfoItem from "../../director-info-item/DirectorInfoItem";
 import EditDirector from "./EditDirector";
+import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
 
 const SkeletonItem = () => (
     <div className="flex w-full items-center justify-between">
@@ -30,9 +31,11 @@ interface Props {
     isFetching: boolean;
 }
 
-const DirectorInfo = ({ isFetching, directors, businessInfo }: Props) => {
+const DirectorInfo = ({ isFetching, directors }: Props) => {
     const clickedDirectorId = useAppSelector(getActiveDirectorId);
     const { isDirectorsEditMode } = useAppSelector(getKybEditMode);
+
+    const { signedOffStatus } = useFetchKybProgress();
 
     const dispatch = useAppDispatch();
 
@@ -57,21 +60,24 @@ const DirectorInfo = ({ isFetching, directors, businessInfo }: Props) => {
                                 })}
                             </>
                         )}
-
-                        <div className="mt-2 flex h-auto items-center justify-between gap-5">
-                            <Button
-                                type="button"
-                                className="flex h-[42px] flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] hover:bg-[#EAAA08]"
-                                onClick={() => {
-                                    dispatch(updatedActiveDirectorId(""));
-                                    dispatch(
-                                        updateDirectorsInfoKybEditMode(true),
-                                    );
-                                }}
-                            >
-                                Add Director
-                            </Button>
-                        </div>
+                        {!signedOffStatus.directorInfo && (
+                            <div className="mt-2 flex h-auto items-center justify-between gap-5">
+                                <Button
+                                    type="button"
+                                    className="flex h-[42px] flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] hover:bg-[#EAAA08]"
+                                    onClick={() => {
+                                        dispatch(updatedActiveDirectorId(""));
+                                        dispatch(
+                                            updateDirectorsInfoKybEditMode(
+                                                true,
+                                            ),
+                                        );
+                                    }}
+                                >
+                                    Add Director
+                                </Button>
+                            </div>
+                        )}
                     </>
                 ) : (
                     <EditDirector

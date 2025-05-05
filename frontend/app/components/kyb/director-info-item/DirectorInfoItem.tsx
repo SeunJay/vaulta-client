@@ -38,14 +38,14 @@ export default function DirectorInfoItem({ director }: Props) {
             onValueChange={setOpenItem}
         >
             <AccordionItem value="item-1">
-                <AccordionTrigger className="h-[56px] rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline">
+                <AccordionTrigger className="h-[56px] cursor-pointer rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline dark:border dark:border-[#FAFAFA] dark:bg-[#000]">
                     <div className="flex w-full items-center justify-between">
                         {openItem ? (
-                            <h2 className="m-0 font-medium text-[#181D27]">
+                            <h2 className="m-0 font-medium text-[#181D27] dark:text-[#fff]">
                                 Director’s Information
                             </h2>
                         ) : (
-                            <h2 className="m-0 font-medium text-[#181D27]">
+                            <h2 className="m-0 font-medium text-[#181D27] dark:text-[#fff]">
                                 {fullName}
                             </h2>
                         )}

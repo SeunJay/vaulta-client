@@ -46,7 +46,7 @@ const AmountInputField = ({
             {hint && error && (
                 <p
                     className={`absolute mt-0.5 text-xs ${
-                        error ? "text-error-500" : "text-gray-500"
+                        error ? "text-red-500" : "text-gray-500"
                     }`}
                 >
                     {hint}

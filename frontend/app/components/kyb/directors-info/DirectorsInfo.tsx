@@ -11,6 +11,7 @@ import BioVerification from "./bio-verification/BioVerification";
 import useDirectorInfoController from "./director-info/useDirectorInfoController";
 import { useAppSelector } from "@/redux/hook";
 import { getKybEditMode } from "@/redux/kyb/kybSlice";
+import useEntitySharesController from "./entity-shares/useEntitySharesController";
 
 const options = [
     {
@@ -33,7 +34,11 @@ const tabConfig = [
         label: "Directors Information",
         component: DirectorInfo,
     },
-    { key: "entity", label: "Entity With Shares", component: EntityShares },
+    {
+        key: "entity-shares",
+        label: "Entity With Shares",
+        component: EntityShares,
+    },
     {
         key: "bio-verification",
         label: "Biometrics Verification",
@@ -59,6 +64,12 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
         isFetching: directorsLoading,
         isSignedOff,
     } = useDirectorInfoController();
+
+    const {
+        entityWithSharesValues,
+        entitiesWithShares,
+        isFetching: entitiesLoading,
+    } = useEntitySharesController();
 
     const handleActiveTabChange = (tab: string) => {
         setActiveTab(tab);
@@ -178,8 +189,15 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
                                 isFetching={directorsLoading}
                             />
                         </TabsContent>
-                        <TabsContent value="entity">
-                            <EntityShares />
+                        <TabsContent value="entity-shares">
+                            <EntityShares
+                                entities={
+                                    entitiesWithShares.length > 0
+                                        ? entityWithSharesValues.values.entities
+                                        : []
+                                }
+                                isFetching={entitiesLoading}
+                            />
                         </TabsContent>
                         <TabsContent value="bio-verification">
                             <BioVerification />

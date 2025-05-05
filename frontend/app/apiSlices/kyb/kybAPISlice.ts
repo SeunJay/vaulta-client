@@ -11,8 +11,12 @@ import {
     BiometricsInfoResponse,
     BusinessDirectorsResponse,
     BusinessDocumentsResponse,
+    EntityWithSharesResponse,
     FormattedBusinessDirector,
     FormattedBusinessDirectorsResponse,
+    FormattedEntityWithSharesResponse,
+    FormattedSingleEntityWithShares,
+    FormattedSingleEntityWithSharesResponse,
     SingleDirectorResponse,
 } from "@/types/business";
 import { fetchFileFromUrl } from "@/lib/utils";
@@ -279,6 +283,90 @@ export const kybAPISlice = apiService
                     return director;
                 },
             }),
+            //Entity shares
+            submitEntityWithShares: build.mutation<BaseAPIResponse, FormData>({
+                query: data => {
+                    return {
+                        method: "PATCH",
+                        url: `/kyb/submit-entity-with-shares`,
+                        data,
+                        headers: { "Content-Type": "multipart/form-data" },
+                        formData: true,
+                    };
+                },
+                invalidatesTags: ["Business"],
+            }),
+            resubmitEntityWithShares: build.mutation<BaseAPIResponse, FormData>(
+                {
+                    query: data => {
+                        const entity_id = data.get("entity_id") as string;
+
+                        return {
+                            method: "PATCH",
+                            url: `/kyb/resubmit-entity-with-shares/${entity_id}`,
+                            data,
+                            headers: { "Content-Type": "multipart/form-data" },
+                            formData: true,
+                        };
+                    },
+                    invalidatesTags: ["Business"],
+                },
+            ),
+            deleteEntityWithShares: build.mutation<
+                BaseAPIResponse,
+                { entity_id: string }
+            >({
+                query: data => ({
+                    method: "DELETE",
+                    url: `/kyb/entities-with-shares/${data.entity_id}`,
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Business"],
+            }),
+            fetchAllEntitiesWithShares: build.query<
+                FormattedEntityWithSharesResponse,
+                null
+            >({
+                query: data => ({
+                    method: "GET",
+                    url: `/kyb/entity-with-shares`,
+                }),
+                providesTags: ["Business"],
+                transformResponse: (response: EntityWithSharesResponse) => {
+                    const entities = response.data.entities;
+                    return {
+                        entities,
+                        pageInfo: response.data.pageInfo,
+                    };
+                },
+            }),
+            fetchSingleEntityWithShares: build.query<
+                FormattedSingleEntityWithShares,
+                { entity_id: string }
+            >({
+                query: data => ({
+                    method: "GET",
+                    url: `/kyb/entity-with-shares/${data.entity_id}`,
+                }),
+                providesTags: ["Business"],
+                transformResponse: async (
+                    response: FormattedSingleEntityWithSharesResponse,
+                ) => {
+                    const incorporation_certificate = (await fetchFileFromUrl(
+                        response.data.incorporation_certificate_url,
+                    )) as File;
+
+                    const shareholding_details = (await fetchFileFromUrl(
+                        response.data.shareholding_details_url,
+                    )) as File;
+                    const entities = response.data;
+                    return {
+                        ...entities,
+                        incorporation_certificate,
+                        shareholding_details,
+                    };
+                },
+            }),
 
             // Upload docs
             uploadDocument: build.mutation<BaseAPIResponse, FormData>({
@@ -317,6 +405,11 @@ export const {
     useDeleteDirectorInfoMutation,
     useFetchAllDirectorsQuery,
     useFetchSingleDirectorQuery,
+    useSubmitEntityWithSharesMutation,
+    useResubmitEntityWithSharesMutation,
+    useDeleteEntityWithSharesMutation,
+    useFetchAllEntitiesWithSharesQuery,
+    useFetchSingleEntityWithSharesQuery,
     useFetchAllDocumentsQuery,
     useUploadDocumentMutation,
     useFetchBiometricsInfoQuery,
