@@ -1,9 +1,8 @@
-import PlusIcon from "@/components/svg_components/PlusIcon";
 import WelcomeHeader from "@/components/welcome/WelcomeHeader";
 import WelcomeHeading from "@/components/welcome/WelcomeHeading";
-import KybSummary from "@/components/welcome/KybSummary";
 import Link from "next/link";
 import React from "react";
+import InviteCollaboratorCard from "@/components/welcome/InviteCollaboratorCard";
 
 const KybWelcome = () => {
     const currentYear = new Date().getFullYear();
@@ -38,32 +37,7 @@ const KybWelcome = () => {
                         </Link>
                     </section>
 
-                    <section className="flex flex-col gap-[24px] md:flex-row">
-                        <div className="flex h-auto w-full flex-col justify-between gap-[12px] rounded-[16px] border border-[#D5D7DA] p-[20px] md:w-[50%] md:h-[220px]">
-                            <div className="flex flex-col gap-[8px]">
-                                <h2 className="text-[14px] leading-[20px] font-medium text-[#181D27] dark:text-white">
-                                    Invite Collaborator
-                                </h2>
-                                <p className="max-w-[600px] text-[12px] leading-[18px] text-[#717680]">
-                                    Invite trusted parties from your
-                                    organization to upload required personal or
-                                    business information (such as ID, address,
-                                    and ownership details). Collaborators can
-                                    help complete your verification faster and
-                                    more accurately.
-                                </p>
-                            </div>
-
-                            <div className="flex h-[40px] w-[180px] cursor-pointer items-center justify-center gap-[5px] rounded-[8px] border border-[#D5D7DA] px-[14px] py-[10px]">
-                                <PlusIcon />
-                                <span className="text-[14px] leading-[20px] font-medium text-[#414651] dark:text-white">
-                                    Invite Collaborator
-                                </span>
-                            </div>
-                        </div>
-
-                        <KybSummary />
-                    </section>
+                    <InviteCollaboratorCard />
                 </div>
             </div>
 
