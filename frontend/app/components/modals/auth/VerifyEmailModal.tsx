@@ -18,8 +18,6 @@ import { FormikProps } from "formik";
 import { useResendConfirmationEmailMutation } from "@/apiSlices/auth/authAPISlice";
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
-import SuccessIcon from "@/components/svg_components/SuccessIcon";
-import ConfirmationModal from "../confirmation/ConfirmationModal";
 
 interface IVerifyEmailFormik {
     token: string;
