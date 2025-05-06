@@ -8,6 +8,10 @@ import CheckIcon from "@/components/svg_components/CheckIcon";
 import DirectorInfo from "./director-info/DirectorInfo";
 import EntityShares from "./entity-shares/EntityShares";
 import BioVerification from "./bio-verification/BioVerification";
+import useDirectorInfoController from "./director-info/useDirectorInfoController";
+import { useAppSelector } from "@/redux/hook";
+import { getKybEditMode } from "@/redux/kyb/kybSlice";
+import useEntitySharesController from "./entity-shares/useEntitySharesController";
 
 const options = [
     {
@@ -30,7 +34,11 @@ const tabConfig = [
         label: "Directors Information",
         component: DirectorInfo,
     },
-    { key: "entity", label: "Entity With Shares", component: EntityShares },
+    {
+        key: "entity-shares",
+        label: "Entity With Shares",
+        component: EntityShares,
+    },
     {
         key: "bio-verification",
         label: "Biometrics Verification",
@@ -46,7 +54,22 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
     const [activeTab, setActiveTab] = useState("director-info");
     const { theme } = useTheme();
 
+    const { isDirectorsEditMode } = useAppSelector(getKybEditMode);
+
     const { businessInfo, directorsInfoProgress } = useFetchKybProgress();
+
+    const {
+        directorInfoValues,
+        directors,
+        isFetching: directorsLoading,
+        isSignedOff,
+    } = useDirectorInfoController();
+
+    const {
+        entityWithSharesValues,
+        entitiesWithShares,
+        isFetching: entitiesLoading,
+    } = useEntitySharesController();
 
     const handleActiveTabChange = (tab: string) => {
         setActiveTab(tab);
@@ -71,92 +94,114 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
         <div className="mx-auto h-auto w-full lg:w-[90%] xl:w-full dark:bg-[#0C0E12]">
             <div className="flex w-full flex-col gap-10">
                 <section className="flex h-[600px] w-full flex-col gap-[32px]">
-                    <div className="flex items-center justify-between">
-                        <div className="flex w-full flex-col gap-[8px]">
-                            <h2 className="m-0 hidden text-[18px] font-medium text-[#181D27] xl:block dark:text-[#fff]">
-                                Business Information
-                            </h2>
+                    {!isDirectorsEditMode && (
+                        <div className="flex items-center justify-between">
+                            <div className="flex w-full flex-col gap-[8px]">
+                                <h2 className="m-0 hidden text-[18px] font-medium text-[#181D27] xl:block dark:text-[#fff]">
+                                    Directors Information
+                                </h2>
 
-                            <MobileTabSelect
-                                options={options}
-                                onSelect={updateActiveTab}
-                                value={"directors-info"}
-                            />
+                                <MobileTabSelect
+                                    options={options}
+                                    onSelect={updateActiveTab}
+                                    value={"directors-info"}
+                                />
 
-                            <p className="mt-3 text-[14px] font-normal text-[#535862] md:mt-0">
-                                Tell us about your Business
-                            </p>
+                                <p className="mt-3 text-[14px] font-normal text-[#535862] md:mt-0">
+                                    Tell us about your Business
+                                </p>
+                            </div>
+
+                            <div className="h-[58px] w-[58px] self-start lg:mr-10 2xl:mr-0">
+                                <CircularProgressbar
+                                    value={directorsInfoProgress}
+                                    text={`${directorsInfoProgress}%`}
+                                    strokeWidth={10}
+                                    className="text-center"
+                                    styles={buildStyles({
+                                        rotation: 0,
+                                        strokeLinecap: "round",
+                                        textSize: "18px",
+                                        pathTransitionDuration: 0.5,
+                                        pathColor: "#CA8504",
+                                        textColor:
+                                            theme === "dark"
+                                                ? "#fff"
+                                                : "#181D27",
+                                        trailColor: "#d6d6d6",
+                                        backgroundColor: "#CA8504",
+                                    })}
+                                />
+                            </div>
                         </div>
-
-                        <div className="h-[58px] w-[58px] self-start lg:mr-10 2xl:mr-0">
-                            <CircularProgressbar
-                                value={directorsInfoProgress}
-                                text={`${directorsInfoProgress}%`}
-                                strokeWidth={10}
-                                className="text-center"
-                                styles={buildStyles({
-                                    rotation: 0,
-                                    strokeLinecap: "round",
-                                    textSize: "18px",
-                                    pathTransitionDuration: 0.5,
-                                    pathColor: "#CA8504",
-                                    textColor:
-                                        theme === "dark" ? "#fff" : "#181D27",
-                                    trailColor: "#d6d6d6",
-                                    backgroundColor: "#CA8504",
-                                })}
-                            />
-                        </div>
-                    </div>
+                    )}
 
                     <Tabs
                         value={activeTab}
                         onValueChange={handleActiveTabChange}
                         className="flex w-auto md:mt-0"
                     >
-                        {/* no-scrollbar mx-auto mt-[-2px] flex h-auto w-full gap-4 overflow-auto bg-white md:w-full md:gap-2 */}
-                        <TabsList className="w-full max-w-[950px] bg-white dark:bg-[#0C0E12]">
-                            <div className="no-scrollbar dark:bg-[#0C0E12] mx-auto mt-[-2px] flex h-auto w-full gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px]">
-                                {tabConfig.map(({ key, label }) => (
-                                    <TabsTrigger
-                                        key={key}
-                                        value={key}
-                                        className="flex h-[40px] cursor-pointer justify-start gap-[24px] rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
-                                    >
-                                        {label}
-                                        {tabStatus[key] === "approved" ? (
-                                            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FEEE95] bg-[#FEFBE8]">
-                                                <CheckIcon strokeColor="#EAAA08" />
-                                            </span>
-                                        ) : tabStatus[key] === "disputed" ? (
-                                            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FEDF89] bg-[#FFFAEB]">
-                                                <CheckIcon strokeColor="#B54708" />
-                                            </span>
-                                        ) : tabStatus[key] === "rejected" ? (
-                                            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FECDCA] bg-[#FEF3F2]">
-                                                <CheckIcon strokeColor="#B42318" />
-                                            </span>
-                                        ) : (
-                                            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#E5E5E5]">
-                                                <CheckIcon
-                                                    strokeColor={`${theme === "dark" ? "#fff" : "#141414"}`}
-                                                />
-                                            </span>
-                                        )}
-                                    </TabsTrigger>
-                                ))}
-                            </div>
-                        </TabsList>
+                        {!isDirectorsEditMode && (
+                            <TabsList className="w-full max-w-[950px] bg-white dark:bg-[#0C0E12]">
+                                <div className="no-scrollbar mx-auto mt-[-2px] flex h-auto w-full gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px] dark:bg-[#0C0E12]">
+                                    {tabConfig.map(({ key, label }) => (
+                                        <TabsTrigger
+                                            key={key}
+                                            value={key}
+                                            className="flex h-[40px] cursor-pointer justify-start gap-[24px] rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
+                                        >
+                                            {label}
+                                            {tabStatus[key] === "approved" ? (
+                                                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FEEE95] bg-[#FEFBE8]">
+                                                    <CheckIcon strokeColor="#EAAA08" />
+                                                </span>
+                                            ) : tabStatus[key] ===
+                                              "disputed" ? (
+                                                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FEDF89] bg-[#FFFAEB]">
+                                                    <CheckIcon strokeColor="#B54708" />
+                                                </span>
+                                            ) : tabStatus[key] ===
+                                              "rejected" ? (
+                                                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FECDCA] bg-[#FEF3F2]">
+                                                    <CheckIcon strokeColor="#B42318" />
+                                                </span>
+                                            ) : (
+                                                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#E5E5E5]">
+                                                    <CheckIcon
+                                                        strokeColor={`${theme === "dark" ? "#fff" : "#141414"}`}
+                                                    />
+                                                </span>
+                                            )}
+                                        </TabsTrigger>
+                                    ))}
+                                </div>
+                            </TabsList>
+                        )}
 
-                        {tabConfig.map(({ key, component: Component }) => (
-                            <TabsContent
-                                key={key}
-                                value={key}
-                                className="text-dark400_light900 mt-5 flex w-full flex-col gap-6"
-                            >
-                                <Component />
-                            </TabsContent>
-                        ))}
+                        <TabsContent value="director-info">
+                            <DirectorInfo
+                                directors={
+                                    directors.length > 0
+                                        ? directorInfoValues.values.directors
+                                        : []
+                                }
+                                businessInfo={businessInfo?.data}
+                                isFetching={directorsLoading}
+                            />
+                        </TabsContent>
+                        <TabsContent value="entity-shares">
+                            <EntityShares
+                                entities={
+                                    entitiesWithShares.length > 0
+                                        ? entityWithSharesValues.values.entities
+                                        : []
+                                }
+                                isFetching={entitiesLoading}
+                            />
+                        </TabsContent>
+                        <TabsContent value="bio-verification">
+                            <BioVerification />
+                        </TabsContent>
                     </Tabs>
                 </section>
             </div>

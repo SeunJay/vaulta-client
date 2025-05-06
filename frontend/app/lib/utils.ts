@@ -1,4 +1,5 @@
 import { format, formatDistanceToNow, parseISO } from "date-fns";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { GenericObject } from "@/types";
@@ -75,5 +76,15 @@ export const getFileExtension = (url: string): string => {
     } catch (error) {
         console.error("Invalid URL:", error);
         return "";
+    }
+};
+
+export const getCountryByPhoneNumber = (phoneNumber: string): string | null => {
+    try {
+        const phone = parsePhoneNumberFromString(phoneNumber);
+        return phone?.country ?? null;
+    } catch (error) {
+        console.error("Invalid phone number:", error);
+        return null;
     }
 };

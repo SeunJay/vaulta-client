@@ -9,12 +9,16 @@ import DirectorsInfo from "@/components/kyb/directors-info/DirectorsInfo";
 import UploadDocuments from "@/components/kyb/upload-documents/UploadDocuments";
 import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
 import { getNameInitials } from "@/lib/utils";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import { getKybActiveTab, updateKybTab } from "@/redux/kyb/kybSlice";
 
 const KybLayout = () => {
-    const [activeTab, setActiveTab] = useState("business-info");
+    const activeTab = useAppSelector(getKybActiveTab);
+
+    const dispatch = useAppDispatch();
 
     const updateActiveTab = (tab: string) => {
-        setActiveTab(tab);
+        dispatch(updateKybTab(tab));
     };
 
     const { signedOffStatus, businessInfo, isFetching } = useFetchKybProgress();
@@ -29,7 +33,7 @@ const KybLayout = () => {
                     <Tabs
                         defaultValue="business-info"
                         value={activeTab}
-                        onValueChange={setActiveTab}
+                        onValueChange={updateActiveTab}
                         className="mt-7 flex h-auto w-full flex-1 flex-col gap-3 md:mt-0 md:flex-row md:gap-0 xl:justify-around xl:gap-5 2xl:justify-start 2xl:gap-30"
                     >
                         <div className="">

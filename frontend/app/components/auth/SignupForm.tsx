@@ -15,7 +15,6 @@ import SuccessIcon from "../svg_components/SuccessIcon";
 
 const SignupForm = () => {
     const [selectedCountry, setSelectedCountry] = useState("");
-    const [selectedBusinessType, setSelectedBusinessType] = useState("");
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
     const handleConfirmModalVisibility = (status: boolean) => {

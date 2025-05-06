@@ -85,7 +85,7 @@ const FileInput: FC<FileInputProps> = ({
             {hint && error && (
                 <p
                     className={`absolute text-xs ${
-                        error ? "text-error-500" : "text-gray-500"
+                        error ? "text-red-500" : "text-gray-500"
                     }`}
                 >
                     {hint}

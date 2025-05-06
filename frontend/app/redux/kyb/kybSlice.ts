@@ -8,6 +8,7 @@ interface BioInfo {
 }
 
 interface KybSlice {
+    activeKybTab: string;
     activeBusinessInfoTab: string;
     activeDirectorsInfoTab: string;
     isEditMode: boolean;
@@ -17,7 +18,10 @@ interface KybSlice {
     activeEntityId: string;
     bioVerificationInfo: BioInfo;
 }
+
+
 const initialState: KybSlice = {
+    activeKybTab: "business-info",
     activeBusinessInfoTab: "company-info",
     activeDirectorsInfoTab: "director-info",
     isEditMode: false,
@@ -42,7 +46,9 @@ export const kybSlice = createSlice({
         ) => {
             state.isEditMode = action.payload;
         },
-
+        updateKybTab: (state: KybSlice, action: PayloadAction<string>) => {
+            state.activeKybTab = action.payload;
+        },
         updateDirectorsInfoKybEditMode: (
             state: KybSlice,
             action: PayloadAction<boolean>,
@@ -102,8 +108,11 @@ export const {
     updateEntitiesKybEditMode,
     updatedActiveEntityId,
     updatedBioVerificationInfo,
+    updateKybTab,
 } = actions;
 export const getKybEditMode = (state: RootState): KybSlice => state.kyb;
+export const getKybActiveTab = (state: RootState): string =>
+    state.kyb.activeKybTab;
 export const getBusinessInfoActiveTab = (state: RootState): string =>
     state.kyb.activeBusinessInfoTab;
 export const getDirectorsInfoActiveTab = (state: RootState): string =>

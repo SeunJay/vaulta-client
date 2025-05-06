@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en">
-            <body className={`${inter.className} dark:bg-gray-900`}>
+            <body className={`${inter.className} bg-white dark:bg-[#0C0E12]`}>
                 <ToastProvider>
                     <ReduxProvider>
                         <ReactQueryProvider>

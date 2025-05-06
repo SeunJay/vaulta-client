@@ -1,0 +1,159 @@
+import { useFormik } from "formik";
+import { useMemo, useState } from "react";
+import { useFetchSingleDirectorQuery } from "@/apiSlices/kyb/kybAPISlice";
+import { toast } from "react-toastify";
+
+import { APIStatus } from "@/types";
+import {
+    useSubmitDirectorInfoMutation,
+    useResubmitDirectorInfoMutation,
+    useDeleteDirectorInfoMutation,
+} from "@/apiSlices/kyb/kybAPISlice";
+import { defaultDirector, validationSchema } from "./validationSchema";
+
+import { countryCodeToNameMap, countryNameToCodeMap } from "@/constants/maps";
+
+interface Params {
+    directorId: string;
+}
+
+const useSingleDirectorInfoController = ({ directorId }: Params) => {
+    const [loading, setLoading] = useState(false);
+    const [deletionSuccessful, setDeletionSuccessful] = useState(false);
+    const [confirmModal, setConfirmModal] = useState(false);
+
+    const { data: singleDirector, isFetching } = useFetchSingleDirectorQuery(
+        {
+            director_id: directorId,
+        },
+        {
+            skip: !directorId,
+        },
+    );
+
+    const initialFormValues = singleDirector
+        ? {
+              ...singleDirector,
+              country_of_residence:
+                  countryCodeToNameMap[singleDirector.country_of_residence] ??
+                  "",
+              citizenship:
+                  countryCodeToNameMap[singleDirector.citizenship] ?? "",
+              phone_number: singleDirector.phone_number?.startsWith("+")
+                  ? singleDirector.phone_number
+                  : `+${singleDirector.phone_number}`,
+          }
+        : defaultDirector;
+
+    const initialValues = useMemo(() => {
+        if (!singleDirector) return defaultDirector;
+
+        return {
+            ...singleDirector,
+            country_of_residence:
+                countryCodeToNameMap[singleDirector.country_of_residence] ?? "",
+            citizenship: countryCodeToNameMap[singleDirector.citizenship] ?? "",
+            phone_number: singleDirector.phone_number?.startsWith("+")
+                ? singleDirector.phone_number
+                : `+${singleDirector.phone_number}`,
+        };
+    }, [singleDirector]);
+
+    const [submitDirectorInfo] = useSubmitDirectorInfoMutation();
+    const [resubmitDirectorInfo] = useResubmitDirectorInfoMutation();
+
+    const [deleteDirectorInfo, { isLoading: deleteDirectorLoading }] =
+        useDeleteDirectorInfoMutation();
+
+    const handleConfirmModalVisibility = (status: boolean) => {
+        setConfirmModal(status);
+    };
+
+    const singleDirectorInfoValues = useFormik({
+        initialValues,
+        validationSchema,
+        enableReinitialize: true,
+        onSubmit: async values => {
+            const formData = new FormData();
+
+            const isPep = values.pep.toLowerCase() === "yes" ? true : false;
+            formData.append("title", values.title);
+            formData.append("full_name", values.full_name);
+            formData.append("email", values.email);
+            formData.append("address", values.address);
+            formData.append("gender", values.gender);
+            formData.append("phone_number", values.phone_number);
+            values.bvn !== "" && formData.append("bvn", values.bvn);
+            formData.append(
+                "date_of_birth",
+                values.date_of_birth.split("T")[0],
+            );
+            formData.append(
+                "country_of_residence",
+                countryNameToCodeMap[values.country_of_residence],
+            );
+            formData.append(
+                "citizenship",
+                countryNameToCodeMap[values.citizenship],
+            );
+            formData.append("city", values.city);
+            formData.append("state", values.state);
+            formData.append("postal_code", values.postal_code);
+            formData.append("pep", isPep.toString());
+            formData.append("shares", values.shares.toString());
+            formData.append("is_ubo", String(values.is_ubo));
+            formData.append("valid_id_number", values.valid_id_number);
+            formData.append("valid_id_type", values.valid_id_type);
+            values.valid_id_file &&
+                formData.append("valid_id_file", values.valid_id_file);
+            values.proof_of_address_file &&
+                formData.append(
+                    "proof_of_address_file",
+                    values.proof_of_address_file,
+                );
+            directorId !== "" && formData.append("directorId", directorId);
+
+            const mutation =
+                directorId !== "" ? resubmitDirectorInfo : submitDirectorInfo;
+
+            try {
+                setLoading(true);
+                const response = await mutation(formData).unwrap();
+                if (response.status === APIStatus.Success) {
+                    setLoading(false);
+                    setConfirmModal(true);
+                }
+            } catch (error: any) {
+                setLoading(false);
+                toast.error(error.data.message);
+            }
+        },
+    });
+
+    const removeDirectorInfo = async (directorId: string) => {
+        if (directorId !== "") {
+            const response = await deleteDirectorInfo({
+                director_id: directorId,
+            }).unwrap();
+
+            if (response) {
+                setDeletionSuccessful(true);
+            }
+        } else {
+        }
+    };
+
+    return {
+        singleDirectorInfoValues,
+        removeDirectorInfo,
+        loading,
+        deleteDirectorLoading,
+        confirmModal,
+        deletionSuccessful,
+        handleConfirmModalVisibility,
+        isFetching,
+        singleDirector,
+    };
+};
+
+export default useSingleDirectorInfoController;

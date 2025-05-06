@@ -82,7 +82,7 @@ const AlertModal = ({
                         </Button>
                         <Button
                             type="submit"
-                            className="w-full flex-1 rounded-[5px] !bg-[#141414] text-[14px] !text-[#fff]"
+                            className="w-full flex-1 rounded-[5px] bg-[#EAAA08] hover:bg-[#EAAA08] text-[14px] !text-[#fff]"
                             onClick={() => {
                                 handler();
                                 callback && callback();

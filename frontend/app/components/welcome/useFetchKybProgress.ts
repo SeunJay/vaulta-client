@@ -8,7 +8,7 @@ const calculateProgress = (data: any, totalFields: number): number => {
     const approvedCount = Object.values(data).filter(
         (item: any) => item?.status === "approved",
     ).length;
-    return (approvedCount / totalFields) * 100;
+    return Math.ceil((approvedCount / totalFields) * 100);
 };
 
 // Removes irrelevant keys from documents

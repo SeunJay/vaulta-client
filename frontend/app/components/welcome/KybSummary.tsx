@@ -1,4 +1,3 @@
-"use client";
 import React from "react";
 import KybSummaryCard from "./KybSummaryCard";
 import BuildingIcon from "../svg_components/BuildingIcon";
@@ -20,18 +19,21 @@ const KybSummary = () => {
                 description="Tell us about your company—basic details to help us verify your business."
                 percentage={businessInfoProgress}
                 icon={<BuildingIcon />}
+                tab="business-info"
             />
             <KybSummaryCard
                 title="Directors Information"
                 description="Share details of your directors or key individuals associated with the business."
                 percentage={directorsInfoProgress}
                 icon={<UsersIcon />}
+                tab="directors-info"
             />
             <KybSummaryCard
                 title="Upload Documents"
                 description="Upload the required documents so we can complete your verification."
                 percentage={uploadedDocsProgress}
                 icon={<FilePlusIcon />}
+                tab="upload-docs"
             />
         </div>
     );
