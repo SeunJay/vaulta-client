@@ -1,3 +1,4 @@
+import AppHeader from "@/layout/AppHeader";
 import AppSidebar from "@/layout/AppSidebar";
 
 export default function DashboardLayout({
@@ -8,7 +9,10 @@ export default function DashboardLayout({
     return (
         <div className="flex min-h-screen">
             <AppSidebar />
-            {children}
+            <main className="scrollbar-hide h-auto w-full overflow-auto py-0 lg:px-[32px] xl:pt-[32px]">
+                <AppHeader />
+                {children}
+            </main>
         </div>
     );
 }

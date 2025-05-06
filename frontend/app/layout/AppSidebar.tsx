@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import {
     Popover,
     PopoverContent,
@@ -92,13 +92,13 @@ const AppSidebar = () => {
                             Tunde Dada
                         </h2>
 
-                        <span className="cursor-pointer">
+                        <span className="mr-2.5 cursor-pointer">
                             <ChevronRightIcon />
                         </span>
                     </PopoverTrigger>
                     <PopoverContent
                         side="right"
-                        className="mb-2.5 ml-[15px] h-auto w-[236px] p-0"
+                        className="mb-2.5 ml-[0px] h-auto w-[236px] p-0"
                     >
                         {" "}
                         <section className="flex flex-col">

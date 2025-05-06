@@ -197,3 +197,38 @@
         0px 1px 2px 0px
             var(--Colors-Effects-Shadows-shadow-xs, rgba(10, 13, 18, 0.05));
 }
+
+.custom-modal-overlay {
+    background-color: rgba(9, 3, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+@keyframes fadeInRight {
+    0% {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.animate-fadeInRight {
+    animation: fadeInRight 0.4s ease-out forwards;
+}
+
+.scrollbar-custom::-webkit-scrollbar {
+    width: 8px;
+}
+.scrollbar-custom::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 4px;
+}
+.scrollbar-custom::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.dark-wavy-bg {
+    background: linear-gradient(45deg, #181d27 0%, #414651 100%);
+}
