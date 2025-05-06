@@ -232,7 +232,7 @@ func (c *Core) ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *
 	key := fmt.Sprintf("%s:%s", constant.RedisKeyPasswordResetToken, user.Email)
 	valid := c.TokenService.ValidateToken(ctx, key, data.Token)
 	if !valid {
-		return response.BadRequest(err, constants.HttpStatusInvalidToken)
+		return response.BadRequest(message.ErrInvalidToken, constants.HttpStatusInvalidToken)
 	}
 	passwordHash := helpers.Hash(data.Password)
 	updateUser := &models.User{PasswordHash: &passwordHash}
