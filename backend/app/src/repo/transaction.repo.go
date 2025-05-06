@@ -7,13 +7,13 @@ import (
 	"strings"
 	"time"
 
-	"backend.app/src/common/message"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/models"
-
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 	"gorm.io/datatypes"
+
+	"backend.app/src/common/message"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
 )
 
 // CreateTransaction creates a new transaction
@@ -49,7 +49,7 @@ func (r *Repo) GetTransactionByReference(ctx context.Context, reference string) 
 	var transaction models.Transaction
 	db := r.Repo.BusinessDb.WithContext(ctx).Where("reference = ?", reference).Find(&transaction)
 	if db.Error != nil {
-		log.Err(db.Error).Msgf("Basic::GetTransactionById error: %v, (%v)", "record not found", db.Error)
+		log.Err(db.Error).Msgf("Basic::GetTransactionByReference error: %v, (%v)", "record not found", db.Error)
 		return &transaction, errors.New("record not found")
 	}
 	if transaction.Id == uuid.Nil {
@@ -62,7 +62,7 @@ func (r *Repo) GetTransactionFromJsonB(ctx context.Context, field, key, value st
 	var transaction models.Transaction
 	db := r.Repo.BusinessDb.WithContext(ctx).Where(datatypes.JSONQuery(field).Equals(value, key)).Find(&transaction)
 	if db.Error != nil {
-		log.Err(db.Error).Msgf("Basic::GetTransactionById error: %v, (%v)", "record not found", db.Error)
+		log.Err(db.Error).Msgf("Basic::GetTransactionFromJsonB error: %v, (%v)", "record not found", db.Error)
 		return &transaction, errors.New("record not found")
 	}
 	if transaction.Id == uuid.Nil {
@@ -75,7 +75,7 @@ func (r *Repo) GetSingleTransaction(ctx context.Context, filter *models.Transact
 	var transaction models.Transaction
 	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&transaction)
 	if db.Error != nil {
-		log.Err(db.Error).Msgf("Basic::GetTransactionById error: %v, (%v)", "record not found", db.Error)
+		log.Err(db.Error).Msgf("Basic::GetSingleTransaction error: %v, (%v)", "record not found", db.Error)
 		return &transaction, errors.New("record not found")
 	}
 	if transaction.Id == uuid.Nil {
@@ -133,7 +133,7 @@ func (r *Repo) GetAllTransactions(ctx context.Context, businessId uuid.UUID, que
 		Find(&transactions)
 	db.Count(&queryCount)
 	if db.Error != nil {
-		r.log.Error("Basic::GetAll error: %v, (%v)", "record not found", db.Error)
+		r.log.Error("Basic::GetAllTransactions error: %v, (%v)", "record not found", db.Error)
 		return nil, errors.New("record not found")
 	}
 
@@ -166,11 +166,28 @@ func (r *Repo) GetAllTransactions(ctx context.Context, businessId uuid.UUID, que
 
 }
 
+// GetTransaction gets a single transaction by the set field(s)
+func (r *Repo) GetTransaction(ctx context.Context, filter map[string]interface{}) (*models.Transaction, error) {
+	var transaction models.Transaction
+	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&transaction)
+	if db.Error != nil {
+		r.log.Error("Basic::GetTransaction error: %v, (%v)", "record not found", db.Error)
+		return &transaction, errors.New("something went wrong")
+	}
+
+	// means no record was found
+	if transaction.Id == uuid.Nil {
+		return nil, message.ErrTransactionNotFound
+	}
+
+	return &transaction, nil
+}
+
 func (r *Repo) GetTransactions(ctx context.Context, filter map[string]any) ([]*models.Transaction, error) {
 	var transactions []*models.Transaction
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).Where(filter).Find(&transactions)
 	if db.Error != nil {
-		log.Err(db.Error).Msgf("Basic::GetAll error: %v, (%v)", "record not found", db.Error)
+		log.Err(db.Error).Msgf("Basic::GetAllTransactions error: %v, (%v)", "record not found", db.Error)
 		return nil, errors.New("record not found")
 	}
 	return transactions, nil
