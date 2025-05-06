@@ -3,6 +3,9 @@ name: Build and Deploy to ECR
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'backend/app/**'
+     
 env:
   PERSONAL_GITHUB_TOKEN: '${{ secrets.PERSONAL_GITHUB_TOKEN }}'    
 

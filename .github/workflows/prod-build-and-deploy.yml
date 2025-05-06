@@ -3,7 +3,7 @@ name: Build and Deploy to ECR
 on:
   push:
      tags:
-      - v.*
+      - v.be.*
 env:
   PERSONAL_GITHUB_TOKEN: '${{ secrets.PERSONAL_GITHUB_TOKEN }}'    
 
