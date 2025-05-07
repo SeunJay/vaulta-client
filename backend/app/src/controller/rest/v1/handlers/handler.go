@@ -99,8 +99,9 @@ type Operations interface {
 
 	// webhook
 	HandleMetaMapBiometricsVerification(c *gin.Context)
-	HandleMetaMapBusinessVerification(c *gin.Context)
+	HandleMetaMapIncNumberVerification(c *gin.Context)
 	HandleMetaMapDirectorVerification(c *gin.Context)
+	HandleMetaMapTaxNumberVerification(c *gin.Context)
 
 	HandleFireBlockTransaction(c *gin.Context)
 }

@@ -46,10 +46,22 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
-func (h *Handler) HandleMetaMapBusinessVerification(c *gin.Context) {
+func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
 	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {
-		h.log.Debug(">>>>>> HandleMetaMapBiometricsVerification : %v", err)
+		h.log.Debug(">>>>>> HandleMetaMapIncNumberVerification : %v", err)
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	result := h.core.HandleMetaMapVerification(c, input)
+	c.JSON(result.Code, result)
+}
+
+func (h *Handler) HandleMetaMapTaxNumberVerification(c *gin.Context) {
+	input, err := h.verifyMetaMapVerification(c)
+	if err != nil {
+		h.log.Debug(">>>>>> HandleMetaMapTaxNumberVerification : %v", err)
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
