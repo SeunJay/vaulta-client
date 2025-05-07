@@ -387,8 +387,6 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	if err != nil {
 		return response.ServerError(err)
 	}
-
-	transactionResponse = &models.CreateVaultTransactionResponse{Id: uuid.NewString()}
 	trxDestination := constants.TransactionSourceCryptoWallet
 
 	// create a transaction record internally - the debit first
