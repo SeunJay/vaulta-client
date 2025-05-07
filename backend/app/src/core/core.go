@@ -122,7 +122,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 	tokenService := tokenservice.NewTokenService(&redis, repos, config)
 
 	// initialize fireblocks
-	fireblocksService, err := api.NewFireblocks(config.FireblocksBaseURL, config.FireblocksPrivateKeyBase64, config.FireblocksApiKey)
+	fireblocksService, err := api.NewFireblocks(config.FireblocksBaseURL, config.FireblocksPrivateKeyBase64, config.FireblocksApiKey, config.AppEnv)
 	if err != nil {
 		log.Fatal("failed to initialize fireblocks service: %v", err)
 	}
