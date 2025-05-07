@@ -13,9 +13,14 @@ import SupportedAssets from "./_partial/SupportedAssets";
 interface ModalProps {
     isOpen: boolean;
     handleModalVisibility: (status: boolean) => void;
+    handleConfirmModalVisibility: (status: boolean) => void;
 }
 
-const CreateAccountModal = ({ isOpen, handleModalVisibility }: ModalProps) => {
+const CreateAccountModal = ({
+    isOpen,
+    handleModalVisibility,
+    handleConfirmModalVisibility,
+}: ModalProps) => {
     const [activeTab, setActiveTab] = useState("currency");
 
     const handleActiveTabChange = (tab: string) => {
@@ -66,6 +71,9 @@ const CreateAccountModal = ({ isOpen, handleModalVisibility }: ModalProps) => {
                     >
                         <SupportedAssets
                             handleModalVisibility={handleModalVisibility}
+                            handleConfirmModalVisibility={
+                                handleConfirmModalVisibility
+                            }
                         />
                     </TabsContent>
                 </Tabs>

@@ -1,5 +1,7 @@
+import { useCreateCryptoWalletMutation } from "@/apiSlices/crypto-wallet/cryptoWalletAPISlice";
 import { APIStatus } from "@/types";
 import { useFormik } from "formik";
+import { toast } from "react-toastify";
 import * as Yup from "yup";
 
 const initialValues = {
@@ -12,17 +14,38 @@ const validationSchema = Yup.object({
     token: Yup.string().required("Token is required"),
 });
 
-const useCreateCryptoWalletController = () => {
+interface Params {
+    handleModalVisibility: (status: boolean) => void;
+    handleConfirmModalVisibility: (status: boolean) => void;
+}
+
+const useCreateCryptoWalletController = ({
+    handleModalVisibility,
+    handleConfirmModalVisibility,
+}: Params) => {
+    const [createCryptoWallet, { isLoading }] = useCreateCryptoWalletMutation();
     const createCryptoWalletValues = useFormik({
         initialValues,
         validationSchema,
         onSubmit: async values => {
-            console.log(values);
+            try {
+                const response = await createCryptoWallet(values).unwrap();
+
+                if (response.status === APIStatus.Success) {
+                    handleConfirmModalVisibility(true);
+                    handleModalVisibility(false);
+                }
+            } catch (error: any) {
+                toast.error(error.data.message, {
+                    position: "top-left",
+                });
+            }
         },
     });
 
     return {
         createCryptoWalletValues,
+        isLoading,
     };
 };
 

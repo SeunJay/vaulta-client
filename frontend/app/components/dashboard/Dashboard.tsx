@@ -15,9 +15,14 @@ const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
     const [isCreateAcctModalOpen, setIsCreateAcctModalOpen] = useState(false);
+    const [confirmModal, setConfirmModal] = useState(false);
 
     const handleModalVisibility = (status: boolean) => {
         setIsCreateAcctModalOpen(status);
+    };
+
+    const handleConfirmModalVisibility = (status: boolean) => {
+        setConfirmModal(status);
     };
 
     const isAcct = false;
@@ -28,6 +33,7 @@ const Dashboard = () => {
             <CreateAccountModal
                 isOpen={isCreateAcctModalOpen}
                 handleModalVisibility={handleModalVisibility}
+                handleConfirmModalVisibility={handleConfirmModalVisibility}
             />
         );
 

@@ -26,6 +26,7 @@ interface CryptoAssetState {
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;
+    handleConfirmModalVisibility: (status: boolean) => void;
 }
 
 const NETWORKS = [
@@ -33,11 +34,18 @@ const NETWORKS = [
     { code: "t", label: "TRC20", field: "isTRC20Selected" },
 ];
 
-const SupportedAssets = ({ handleModalVisibility }: Props) => {
+const SupportedAssets = ({
+    handleModalVisibility,
+    handleConfirmModalVisibility,
+}: Props) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [openItem, setOpenItem] = useState<string | undefined>("");
     const [cryptoAssets, setCryptoAssets] = useState<CryptoAssetState[]>([]);
-    const { createCryptoWalletValues } = useCreateCryptoWalletController();
+    const { createCryptoWalletValues, isLoading } =
+        useCreateCryptoWalletController({
+            handleModalVisibility,
+            handleConfirmModalVisibility,
+        });
 
     const initialAssets = useMemo(() => {
         return INITIAL_CRYPTO_ASSETS.map(asset => ({
@@ -67,7 +75,11 @@ const SupportedAssets = ({ handleModalVisibility }: Props) => {
                     isTRC20Selected: networkCode === "t",
                 };
             }
-            return asset;
+            return {
+                ...asset,
+                isERC20Selected: false,
+                isTRC20Selected: false,
+            };
         });
         setCryptoAssets(updated);
     };
@@ -92,48 +104,56 @@ const SupportedAssets = ({ handleModalVisibility }: Props) => {
                 onSearch={setSearchTerm}
                 placeholder="Search crypto asset"
             />
-            {cryptoAssets.map(asset => (
-                <Accordion
-                    key={asset.name}
-                    type="single"
-                    collapsible
-                    value={openItem}
-                    onValueChange={setOpenItem}
-                >
-                    <AccordionItem value={asset.name}>
-                        <AccordionTrigger className="flex h-[40px] cursor-pointer rounded-[10px] bg-white text-sm font-semibold text-[#717680] hover:no-underline">
-                            <div className="flex items-center gap-2">
-                                {asset.icon}
-                                {asset.name}
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="mt-2 flex flex-col gap-2 pb-0">
-                            {NETWORKS.map(({ label, code, field }) => (
-                                <div
-                                    key={label}
-                                    className="flex h-10 cursor-pointer items-center justify-between text-sm font-medium text-[#181D27] hover:bg-[#FAFAFA]"
-                                    onClick={() =>
-                                        handleNetworkClick(
-                                            asset.name,
-                                            label,
-                                            code,
-                                        )
-                                    }
-                                >
-                                    {label}
-                                    {asset[field as keyof CryptoAssetState] && (
-                                        <CheckIcon
-                                            strokeColor="#CA8504"
-                                            width="20"
-                                            height="20"
-                                        />
-                                    )}
+
+            <section className="flex h-auto w-full flex-col gap-[8px]">
+                <h2 className="text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
+                    Assets
+                </h2>
+                {cryptoAssets.map(asset => (
+                    <Accordion
+                        key={asset.name}
+                        type="single"
+                        collapsible
+                        value={openItem}
+                        onValueChange={setOpenItem}
+                    >
+                        <AccordionItem value={asset.name}>
+                            <AccordionTrigger className="flex h-[40px] cursor-pointer rounded-[10px] bg-white text-sm font-semibold text-[#717680] hover:no-underline">
+                                <div className="flex items-center gap-2">
+                                    {asset.icon}
+                                    {asset.name}
                                 </div>
-                            ))}
-                        </AccordionContent>
-                    </AccordionItem>
-                </Accordion>
-            ))}
+                            </AccordionTrigger>
+                            <AccordionContent className="mt-2 flex flex-col gap-2 pb-0">
+                                {NETWORKS.map(({ label, code, field }) => (
+                                    <div
+                                        key={label}
+                                        className="flex h-10 cursor-pointer items-center justify-between text-sm font-medium text-[#181D27] hover:bg-[#FAFAFA]"
+                                        onClick={() =>
+                                            handleNetworkClick(
+                                                asset.name,
+                                                label,
+                                                code,
+                                            )
+                                        }
+                                    >
+                                        {label}
+                                        {asset[
+                                            field as keyof CryptoAssetState
+                                        ] && (
+                                            <CheckIcon
+                                                strokeColor="#CA8504"
+                                                width="20"
+                                                height="20"
+                                            />
+                                        )}
+                                    </div>
+                                ))}
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                ))}
+            </section>
 
             <div className="mx-auto mt-3 flex w-full flex-col gap-4">
                 <div className="flex justify-start gap-2.5">
@@ -149,12 +169,13 @@ const SupportedAssets = ({ handleModalVisibility }: Props) => {
                         className="!h-[40px] w-full flex-1 cursor-pointer rounded-[8px] bg-[#EAAA08] text-[14px] !text-[#fff] hover:bg-[#EAAA08]"
                         disabled={
                             !createCryptoWalletValues.dirty ||
+                            isLoading ||
                             Object.values(createCryptoWalletValues.values).some(
                                 value => value === "",
                             )
                         }
                     >
-                        Create Account
+                        {isLoading ? "loading..." : "Create Account"}
                     </Button>
                 </div>
             </div>
