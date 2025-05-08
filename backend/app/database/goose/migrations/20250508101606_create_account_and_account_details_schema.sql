@@ -36,26 +36,21 @@ CREATE TABLE account_details
 
 -- add indexes for foreign keys
 CREATE INDEX idx_accounts_business_id ON accounts(business_id);
-CREATE INDEX idx_accounts_balance_id ON accounts(balance_id);
 CREATE INDEX idx_accounts_default_account_details_id ON accounts(default_account_details_id);
 
 -- add foreign keys with appropriate actions
 ALTER TABLE accounts ADD CONSTRAINT fk_accounts_business_id
     FOREIGN KEY (business_id) REFERENCES businesses (id) ON DELETE RESTRICT;
-ALTER TABLE accounts ADD CONSTRAINT fk_accounts_balance_id
-    FOREIGN KEY (balance_id) REFERENCES balances (id) ON DELETE RESTRICT;
 ALTER TABLE account_details ADD CONSTRAINT fk_account_details_account_id
     FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE;
 
 
 -- +goose Down
 ALTER TABLE account_details DROP CONSTRAINT IF EXISTS fk_account_details_account_id;
-ALTER TABLE accounts DROP CONSTRAINT IF EXISTS fk_accounts_balance_id;
 ALTER TABLE accounts DROP CONSTRAINT IF EXISTS fk_accounts_business_id;
 
 -- Drop indexes
 DROP INDEX IF EXISTS idx_accounts_business_id;
-DROP INDEX IF EXISTS idx_accounts_balance_id;
 DROP INDEX IF EXISTS idx_accounts_default_account_details_id;
 
 drop table if exists account_details;

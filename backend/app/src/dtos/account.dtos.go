@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/models"
 )
 
 type (
@@ -14,15 +15,16 @@ type (
 	}
 
 	AccountResponseDto struct {
-		Id                      uuid.UUID        `json:"id" gorm:"column:id;PRIMARY_KEY;type:uuid;default:gen_random_uuid()"`
-		BusinessId              uuid.UUID        `json:"business_id"`
-		BalanceId               uuid.UUID        `json:"balance_id"`
-		DefaultAccountDetailsId *uuid.UUID       `json:"default_account_details_id"`
-		Currency                string           `json:"currency"`
-		Status                  string           `json:"status"`
-		CreatedAt               time.Time        `json:"created_at"`
-		UpdatedAt               *time.Time       `json:"updated_at,omitempty"`
-		DefaultAccountDetails   AccountDetailDto `json:"default_account_details,omitempty"`
+		Id                      uuid.UUID         `json:"id" gorm:"column:id;PRIMARY_KEY;type:uuid;default:gen_random_uuid()"`
+		BusinessId              uuid.UUID         `json:"business_id"`
+		BalanceId               uuid.UUID         `json:"balance_id"`
+		DefaultAccountDetailsId *uuid.UUID        `json:"default_account_details_id"`
+		Currency                string            `json:"currency"`
+		Status                  string            `json:"status"`
+		CreatedAt               time.Time         `json:"created_at"`
+		UpdatedAt               *time.Time        `json:"updated_at,omitempty"`
+		DefaultAccountDetails   *AccountDetailDto `json:"default_account_details,omitempty"`
+		Balance                 *BalanceDto       `json:"balance"`
 	}
 	AccountDetailDto struct {
 		Id                      uuid.UUID  `json:"id"`
@@ -41,5 +43,19 @@ type (
 		IntlTransferCode        *string    `json:"intl_transfer_code,omitempty"`
 		CreatedAt               time.Time  `json:"created_at"`
 		UpdatedAt               *time.Time `json:"updated_at,omitempty"`
+	}
+
+	BalanceDto struct {
+		Id               uuid.UUID       `json:"id" gorm:"column:id;PRIMARY_KEY;type:uuid;default:gen_random_uuid()"`
+		Total            models.BigFloat `json:"total"`
+		AvailableBalance models.BigFloat `json:"available_balance"`
+		Pending          models.BigFloat `json:"pending"`
+		Frozen           models.BigFloat `json:"frozen"`
+		ChangeAmount     models.BigFloat `json:"change_amount"`
+		LockedAmount     models.BigFloat `json:"locked_amount"`
+		Currency         string          `json:"currency"`
+		HasMinor         bool            `json:"has_minor"`
+		Mode             string          `json:"mode"`
+		TransactionId    *uuid.UUID      `json:"transaction_id"`
 	}
 )
