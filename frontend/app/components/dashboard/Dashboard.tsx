@@ -10,6 +10,8 @@ import TiltedSendIcon from "../svg_components/TiltedSendIcon";
 import RefreshIcon from "../svg_components/RefreshIcon";
 import { countryNameToFlagMap } from "@/constants/maps";
 import CreateAccountModal from "../modals/dashboard/CreateAccountModal";
+import SuccessIcon from "../svg_components/SuccessIcon";
+import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
@@ -40,21 +42,39 @@ const Dashboard = () => {
         return modal;
     };
 
+    const renderConfirmModal = () => {
+        const modal = (
+            <ConfirmationModal
+                isOpen={confirmModal}
+                title={`Account Created`}
+                description={`Your virtual account has been successfully created.`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleConfirmModalVisibility}
+            />
+        );
+
+        return modal;
+    };
+
     return (
         <div className="flex h-full w-full flex-col gap-[24px]">
             {renderCreateAccountModal()}
+            {renderConfirmModal()}
             <section className="dark-wavy-bg flex h-[146px] w-full items-center justify-between rounded-[12px] border p-[15px] lg:p-[20px]">
                 <div className="flex h-[59px] flex-col gap-[12px]">
                     <div className="items-cent flex gap-[7px]">
-                        <span className="flex h-[20px] w-[20px] items-center justify-center rounded-full">
-                            <Image
-                                src={`data:image/png;base64,${countryNameToFlagMap[country]}`}
-                                alt="country flag"
-                                width={20}
-                                height={20}
-                                className="h-[20px] w-[20px] rounded-full"
-                            />
-                        </span>
+                        {isAcct && (
+                            <span className="flex h-[20px] w-[20px] items-center justify-center rounded-full">
+                                <Image
+                                    src={`data:image/png;base64,${countryNameToFlagMap[country]}`}
+                                    alt="country flag"
+                                    width={20}
+                                    height={20}
+                                    className="h-[20px] w-[20px] rounded-full"
+                                />
+                            </span>
+                        )}
                         <button
                             className="m-0 flex cursor-pointer items-center gap-2 text-[12px] font-normal text-[#D5D7DA]"
                             onClick={() => {
@@ -110,7 +130,7 @@ const Dashboard = () => {
                 ) : (
                     <Button
                         type="button"
-                        className="flex h-[50px] w-[150px] cursor-pointer items-center gap-[6px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] hover:bg-[#EAAA08] md:h-[42px] md:w-[175px]"
+                        className="flex h-[50px] w-[160px] cursor-pointer items-center gap-[6px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] hover:bg-[#EAAA08] md:h-[42px] md:w-[175px]"
                         onClick={() => setIsCreateAcctModalOpen(true)}
                     >
                         <PlusIcon strokeColor="#FDE272" />

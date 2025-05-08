@@ -29,10 +29,10 @@ const CreateAccountModal = ({
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="!max-w-[480px] overflow-hidden px-5 pb-[25px]">
+            <DialogContent className="!max-w-[480px] overflow-hidden px-5 pb-[25px] dark:border">
                 {" "}
                 <DialogHeader className="flex flex-col gap-[16px]">
-                    <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27]">
+                    <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-[#fff]">
                         Create Account
                     </DialogTitle>
                     <DialogDescription></DialogDescription>
@@ -40,12 +40,12 @@ const CreateAccountModal = ({
                 <Tabs
                     value={activeTab}
                     onValueChange={handleActiveTabChange}
-                    className="mt-[-20px] flex w-auto"
+                    className="mt-[-20px] flex w-auto dark:border-none dark:border-[#0C0E12]"
                 >
-                    <TabsList className="flex w-auto justify-start gap-[12px] border border-t-0 border-r-0 border-l-0 border-[#E9EAEB] bg-white dark:bg-[#0C0E12]">
+                    <TabsList className="flex w-auto justify-start gap-[12px] border border-t-0 border-r-0 border-l-0 border-[#E9EAEB] bg-white dark:border-none dark:bg-[#0C0E12]">
                         <TabsTrigger
                             value={"currency"}
-                            className="flex h-[40px] !w-[65px] flex-0 cursor-pointer justify-start gap-0 rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
+                            className="flex h-[40px] !w-[65px] flex-0 cursor-pointer justify-start gap-0 rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
                         >
                             Currency
                         </TabsTrigger>

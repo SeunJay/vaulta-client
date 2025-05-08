@@ -4,6 +4,7 @@ import SearchBar from "@/components/form/input/SearchBar";
 import Image from "next/image";
 import { countryNameToFlagMap } from "@/constants/maps";
 import CheckIcon from "@/components/svg_components/CheckIcon";
+import { useTheme } from "@/context/ThemeContext";
 
 const supportedCurrencies = ["USD", "NGN", "GBP"];
 
@@ -22,9 +23,11 @@ const SupportedCurrency = ({
     clickedCurrency,
     handleCurrencyChange,
 }: SupportedCurrencyProps) => {
+    const { theme } = useTheme();
+
     return (
         <div
-            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 hover:bg-[#FAFAFA] ${name === clickedCurrency && "bg-[#fafafa]"}`}
+            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 dark:bg-[#0c0d0f] hover:bg-[#FAFAFA] dark:hover:bg-[#181D27] ${name === clickedCurrency && theme === "dark" ? "bg-[#181D27]" : ""}`}
             onClick={() => handleCurrencyChange(name)}
         >
             {" "}

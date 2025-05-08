@@ -118,8 +118,8 @@ const SupportedAssets = ({
                         onValueChange={setOpenItem}
                     >
                         <AccordionItem value={asset.name}>
-                            <AccordionTrigger className="flex h-[40px] cursor-pointer rounded-[10px] bg-white text-sm font-semibold text-[#717680] hover:no-underline">
-                                <div className="flex items-center gap-2">
+                            <AccordionTrigger className="flex h-[40px] cursor-pointer rounded-[10px] bg-white text-sm font-semibold text-[#717680] hover:no-underline dark:bg-[#0C0E12]">
+                                <div className="flex items-center gap-2 dark:text-[#fff]">
                                     {asset.icon}
                                     {asset.name}
                                 </div>
@@ -128,7 +128,7 @@ const SupportedAssets = ({
                                 {NETWORKS.map(({ label, code, field }) => (
                                     <div
                                         key={label}
-                                        className="flex h-10 cursor-pointer items-center justify-between text-sm font-medium text-[#181D27] hover:bg-[#FAFAFA]"
+                                        className="flex h-10 cursor-pointer items-center justify-between text-sm font-medium text-[#181D27] hover:bg-[#FAFAFA] dark:text-[#fff] dark:hover:bg-[#181D27]"
                                         onClick={() =>
                                             handleNetworkClick(
                                                 asset.name,
