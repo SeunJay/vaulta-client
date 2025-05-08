@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"crypto"
-	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha256"
 	"crypto/sha512"
@@ -112,34 +111,35 @@ func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerifi
 }
 
 func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocksTransactionData, error) {
-	signature := c.GetHeader("signature")
+	signature := c.GetHeader("x-webhook-secret")
+	signatureByte, err := base64.StdEncoding.DecodeString(signature)
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)
-	_, err := io.Copy(buf, body)
+	_, err = io.Copy(buf, body)
 	if err != nil {
 		return nil, err
 	}
 
 	h.log.Debug(">>>>>>>> FireBlock BODY : %v", buf.String())
+
+	pemByte, err := helpers.Base64StringToByte(h.config.FireBlocksWebhookPrivateKey)
 	// Load the RSA private key
-	privateKey, err := helpers.LoadPrivateKey([]byte(h.config.FireBlocksWebhookPrivateKey))
+	// privateKey, err := helpers.LoadPrivateKey([]byte(h.config.FireBlocksWebhookPrivateKey))
 	if err != nil {
+		return nil, err
+	}
+	// Load the RSA private key
+	publicKey, err := helpers.LoadPublicKey(pemByte)
+	if err != nil {
+		h.log.Debug(">>>>>>>> LoadPublicKey Error : %v", err)
 		return nil, err
 	}
 
 	// Compute SHA-512 hash of the eventBody
 	hashed := sha512.Sum512([]byte(buf.String()))
-	// Sign the hash using RSA and PKCS#1 v1.5
-	hash, err := rsa.SignPKCS1v15(rand.Reader, privateKey, crypto.SHA512, hashed[:])
-	if err != nil {
-		return nil, err
-	}
 
-	// Base64 encode the signature
-	encodedSignature := base64.StdEncoding.EncodeToString(hash)
-	h.log.Debug(">>>>>>>> ENCODED SIGNATURE : %s", encodedSignature)
-	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
-	if encodedSignature != signature {
+	if err = rsa.VerifyPKCS1v15(publicKey, crypto.SHA512, hashed[:], signatureByte); err != nil {
+		h.log.Debug(">>>>>>>> VerifyPKCS1v15 Error : %v", err)
 		return nil, errors.New("invalid signature key")
 	}
 
