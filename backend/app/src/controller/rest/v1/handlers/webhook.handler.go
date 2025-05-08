@@ -45,10 +45,26 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
-func (h *Handler) HandleMetaMapBusinessVerification(c *gin.Context) {
+func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
+	// MetaMapCompanyInfo
+	var input dtos.MetaMapCompanyInfo
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	// !!! TODO verify using whitelisting
+	// input, err := h.verifyMetaMapVerification(c)
+
+	result := h.core.HandleMetaMapIncNumberVerification(c, &input)
+	c.JSON(result.Code, result)
+}
+
+func (h *Handler) HandleMetaMapTaxNumberVerification(c *gin.Context) {
 	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {
-		h.log.Debug(">>>>>> HandleMetaMapBiometricsVerification : %v", err)
+		h.log.Debug(">>>>>> HandleMetaMapTaxNumberVerification : %v", err)
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
@@ -105,7 +121,10 @@ func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocks
 	}
 
 	h.log.Debug(">>>>>>>> FireBlock BODY : %v", buf.String())
+
 	pemByte, err := helpers.Base64StringToByte(h.config.FireBlocksWebhookPrivateKey)
+	// Load the RSA private key
+	// privateKey, err := helpers.LoadPrivateKey([]byte(h.config.FireBlocksWebhookPrivateKey))
 	if err != nil {
 		return nil, err
 	}

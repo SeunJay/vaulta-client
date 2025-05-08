@@ -1,0 +1,127 @@
+import React, { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import SearchBar from "@/components/form/input/SearchBar";
+import Image from "next/image";
+import { countryNameToFlagMap } from "@/constants/maps";
+import CheckIcon from "@/components/svg_components/CheckIcon";
+import { useTheme } from "@/context/ThemeContext";
+
+const supportedCurrencies = ["USD", "NGN", "GBP"];
+
+interface Props {
+    handleModalVisibility: (status: boolean) => void;
+}
+
+interface SupportedCurrencyProps {
+    name: string;
+    clickedCurrency: string;
+    handleCurrencyChange: (currency: string) => void;
+}
+
+const SupportedCurrency = ({
+    name,
+    clickedCurrency,
+    handleCurrencyChange,
+}: SupportedCurrencyProps) => {
+    const { theme } = useTheme();
+
+    return (
+        <div
+            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 dark:bg-[#0c0d0f] hover:bg-[#FAFAFA] dark:hover:bg-[#181D27] ${name === clickedCurrency && theme === "dark" ? "bg-[#181D27]" : ""}`}
+            onClick={() => handleCurrencyChange(name)}
+        >
+            {" "}
+            <div className="flex items-center gap-[8px]">
+                <span className="flex h-[24px] w-[24px] items-center justify-center rounded-full">
+                    <Image
+                        src={`data:image/png;base64,${countryNameToFlagMap[name]}`}
+                        alt="country flag"
+                        width={24}
+                        height={24}
+                        className="h-[24px] w-[24px] rounded-full"
+                    />
+                </span>
+                <h2 className="m-0 text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
+                    {name}
+                </h2>
+            </div>
+            {name === clickedCurrency && (
+                <CheckIcon strokeColor="#CA8504" width="20" height="20" />
+            )}
+        </div>
+    );
+};
+
+const SupportedCurrencies = ({ handleModalVisibility }: Props) => {
+    const [clickedCurrency, setClickedCurrency] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
+    const originalCurrencies = supportedCurrencies; // ✅ no useState needed here
+    const [currencies, setCurrencies] = useState(originalCurrencies);
+
+    const handleSearch = (query: string) => {
+        setSearchTerm(query);
+    };
+
+    useEffect(() => {
+        if (!searchTerm) return setCurrencies(originalCurrencies);
+
+        const filteredCurrencies = originalCurrencies.filter(currency =>
+            currency.toLowerCase().includes(searchTerm.toLowerCase()),
+        );
+
+        setCurrencies(filteredCurrencies);
+    }, [searchTerm]);
+
+    const handleCurrencyChange = (currency: string) => {
+        setClickedCurrency(currency);
+    };
+
+    return (
+        <form className="flex w-full flex-col gap-[20px]">
+            <SearchBar
+                onSearch={handleSearch}
+                placeholder="Search currency"
+                className=""
+            />
+
+            <section className="flex h-auto w-full flex-col gap-[8px]">
+                <h2 className="text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
+                    Currencies
+                </h2>
+
+                <div className="flex flex-col gap-[12px]">
+                    {currencies.map(currency => (
+                        <SupportedCurrency
+                            name={currency}
+                            key={currency}
+                            clickedCurrency={clickedCurrency}
+                            handleCurrencyChange={handleCurrencyChange}
+                        />
+                    ))}
+                </div>
+            </section>
+
+            <div className="mx-auto mt-[12px] flex w-full flex-col gap-[18px]">
+                <div className="flex !justify-start gap-2.5">
+                    <Button
+                        type="button"
+                        className="!h-[40px] w-full flex-1 cursor-pointer rounded-[8px] border !bg-[#fff] text-[14px] !text-[#414651]"
+                        onClick={() => {
+                            handleModalVisibility(false);
+                        }}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        className="!h-[40px] w-full flex-1 cursor-pointer rounded-[8px] bg-[#EAAA08] text-[14px] !text-[#fff] hover:bg-[#EAAA08]"
+                    >
+                        Create Account
+                    </Button>
+                </div>
+            </div>
+        </form>
+    );
+};
+
+export default SupportedCurrencies;

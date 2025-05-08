@@ -277,7 +277,7 @@ func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, user *models.User,
 		BusinessId:        user.BusinessId,
 		ProviderReference: providerReference,
 		AssetId:           assetDetails.LegacyId,
-		Provider:          constants.CryptoWalletProviderFireblocks.String(),
+		Provider:          constants.ProviderFireblocks.String(),
 		WalletAddress:     depositAddress.Address,
 		LegacyAddress:     legacyAddress,
 		DisplayName:       assetDetails.DisplayName,
@@ -387,8 +387,6 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	if err != nil {
 		return response.ServerError(err)
 	}
-
-	transactionResponse = &models.CreateVaultTransactionResponse{Id: uuid.NewString()}
 	trxDestination := constants.TransactionSourceCryptoWallet
 
 	// create a transaction record internally - the debit first
@@ -424,7 +422,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		processorData := &models.ProcessorData{
 			Object:       "transaction",
 			ObjectRef:    transactionId.String(),
-			Processor:    constants.CryptoWalletProviderFireblocks.String(),
+			Processor:    constants.ProviderFireblocks.String(),
 			ProcessorRef: processorReference,
 		}
 		processorData, err = c.repo.CreateProcessorData(ctx, processorData)

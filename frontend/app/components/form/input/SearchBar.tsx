@@ -20,8 +20,13 @@ const SearchBar = ({
     const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
+        if (!query.trim()) {
+            onSearch("");
+            return;
+        }
+
         const handler = setTimeout(() => {
-            onSearch(query);
+            onSearch(query.trim());
         }, debounceTime);
 
         return () => clearTimeout(handler);
