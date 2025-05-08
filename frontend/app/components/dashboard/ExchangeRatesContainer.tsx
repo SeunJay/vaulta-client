@@ -31,11 +31,11 @@ const ExchangeRatesContainer = () => {
     };
 
     return (
-        <section className="w-full rounded-[12px] border border-[#E9EAEB] p-[15px] md:p-[18px]">
+        <section className="w-full rounded-[12px] border border-[#E9EAEB] p-[15px] md:p-[18px] dark:border-[#373A41]">
             <div className="flex w-full flex-col gap-[20px]">
                 <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-1">
-                        <h2 className="m-0 text-[14px] font-semibold text-[#181D27]">
+                        <h2 className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
                             Live Exchange Rate
                         </h2>
                         <p className="m-0 text-[12px] font-normal text-[#717680]">
@@ -43,13 +43,13 @@ const ExchangeRatesContainer = () => {
                         </p>
                     </div>
 
-                    <p className="m-0 text-[14px] font-medium text-[#414651]">
+                    <p className="m-0 text-[14px] font-medium text-[#414651] dark:text-[#fff]">
                         Last 7 Days
                     </p>
                 </div>
 
                 <div className="flex w-full flex-col items-start justify-between gap-[12px] lg:flex-row lg:items-center">
-                    <h2 className="m-0 text-[20px] font-semibold text-[#181D27]">
+                    <h2 className="m-0 text-[20px] font-semibold text-[#181D27] dark:text-[#fff]">
                         1 {referenceCurrencyCode} = 1,520.35 NGN
                     </h2>
 

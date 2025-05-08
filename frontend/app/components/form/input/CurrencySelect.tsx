@@ -42,7 +42,7 @@ const currencies = [
 interface Props {
     className?: string;
     selectedCurrency?: string;
-    amount?: number;
+    amount: number;
     handleCurrencyCodeChange: (currencyCode: string) => void;
 }
 
@@ -62,13 +62,13 @@ export default function CurrencyDropdown({
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <div
-                        className={`flex h-[37px] w-[200px] items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${className}`}
+                        className={`flex h-[37px] w-[200px] items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${className} dark:border-[#fff]`}
                     >
                         <div className="flex items-center gap-1.5">
-                            <span className="text-[14px] font-normal text-[#535862]">
+                            <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
                                 {selected?.symbol}
                             </span>
-                            <span className="text-[14px] font-normal text-[#181D27]">
+                            <span className="text-[14px] font-normal text-[#181D27] dark:text-[#fff]">
                                 {amount.toLocaleString()}
                             </span>
                         </div>
@@ -88,7 +88,7 @@ export default function CurrencyDropdown({
                                 />
                             </span>
                             <span className="flex items-center gap-1">
-                                <span className="text-[14px] font-normal text-[#535862]">
+                                <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
                                     {selected?.code}
                                 </span>
                                 <ChevronDown

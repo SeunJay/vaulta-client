@@ -1,3 +1,4 @@
+import { useTheme } from "@/context/ThemeContext";
 import React from "react";
 import {
     XAxis,
@@ -72,9 +73,15 @@ interface Props {
 }
 
 const ExchangeRatesGraph = ({ graphData }: Props) => {
+    const { theme } = useTheme();
+
     return (
         <div className="w-full">
-            <ResponsiveContainer width="100%" height={300} className={"!p-0"}>
+            <ResponsiveContainer
+                width="100%"
+                height={250}
+                className={"h-[300px] !p-0 lg:h-[200px] xl:h-[300px]"}
+            >
                 <AreaChart data={graphData}>
                     <Area
                         name="Amount"
@@ -82,7 +89,9 @@ const ExchangeRatesGraph = ({ graphData }: Props) => {
                         stroke="#CA8504"
                         strokeWidth={2}
                         enableBackground={200}
-                        fill="rgba(244, 238, 235, 0.28)"
+                        fill={
+                            theme === "dark" ? "" : "rgba(244, 238, 235, 0.28)"
+                        }
                     />
                     <XAxis
                         dataKey="day"
@@ -93,7 +102,7 @@ const ExchangeRatesGraph = ({ graphData }: Props) => {
                             paddingRight: "5px",
                             marginLeft: "10px",
                             border: "1px solid gray",
-                            color: "#535862",
+                            color: theme === "dark" ? "#fff" : "#535862",
                         }}
                     />
                     <YAxis
@@ -104,7 +113,7 @@ const ExchangeRatesGraph = ({ graphData }: Props) => {
                             paddingRight: "5px",
                             marginLeft: "10px",
                             border: "1px solid gray",
-                            color: "#535862",
+                            color: theme === "dark" ? "#fff" : "#535862",
                         }}
                     />
                     <Tooltip content={<CustomTooltip />} />

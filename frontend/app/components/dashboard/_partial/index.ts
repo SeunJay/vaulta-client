@@ -111,3 +111,62 @@ export const USDGraphData = [
         amount: 1,
     },
 ];
+
+export const transactions = [
+    {
+        category: "Inflow",
+        transactionType: "Wire Transfer",
+        amount: "+$3,500",
+        status: "Success",
+        dateCreated: "5 Feb, 2025",
+        dateCompleted: "5 Feb, 2025",
+    },
+    {
+        category: "Inflow",
+        transactionType: "Wire Transfer",
+        amount: "+$11,500",
+        status: "Success",
+        dateCreated: "5 Feb, 2025",
+        dateCompleted: "5 Feb, 2025",
+    },
+    {
+        category: "Outflow",
+        transactionType: "Bulk Payout",
+        amount: "-$122,500",
+        status: "Failed",
+        dateCreated: "5 Feb, 2025",
+        dateCompleted: "5 Feb, 2025",
+    },
+    {
+        category: "Inflow",
+        transactionType: "Local Transfer",
+        amount: "+₦500,000",
+        status: "Completed",
+        dateCreated: "5 Feb, 2025",
+        dateCompleted: "5 Feb, 2025",
+    },
+    {
+        category: "Inflow",
+        transactionType: "Refund",
+        amount: "+$1,700",
+        status: "Failed",
+        dateCreated: "5 Feb, 2025",
+        dateCompleted: "5 Feb, 2025",
+    },
+    {
+        category: "Outflow",
+        transactionType: "Single Payout",
+        amount: "-₦350,000",
+        status: "Completed",
+        dateCreated: "5 Feb, 2025",
+        dateCompleted: "5 Feb, 2025",
+    },
+];
+
+export const transactionStatusClassMap: Record<string, string> = {
+    success:
+        "border-[#ABEFC6] bg-[#ECFDF3] dark:bg-[#053321] text-[#067647] dark:text-[#75E0A7] dark:border[#085D3A]",
+    completed:
+        "border-[#ABEFC6] bg-[#ECFDF3] dark:bg-[#053321] text-[#067647] dark:text-[#75E0A7] dark:border[#085D3A]",
+    failed: "border-[#FECDCA] bg-[#FEF3F2] dark:bg-[#55160C] text-[#B42318] dark:text-[#FDA29B] dark:border-[#912018]",
+};
