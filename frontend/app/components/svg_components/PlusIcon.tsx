@@ -1,6 +1,10 @@
 import React from "react";
 
-const PlusIcon = () => {
+interface Props {
+    strokeColor?: string;
+}
+
+const PlusIcon = ({ strokeColor = "#A4A7AE" }: Props) => {
     return (
         <div>
             <svg
@@ -12,7 +16,7 @@ const PlusIcon = () => {
             >
                 <path
                     d="M10 4.1665V15.8332M4.16669 9.99984H15.8334"
-                    stroke="#A4A7AE"
+                    stroke={strokeColor}
                     strokeWidth="1.66667"
                     strokeLinecap="round"
                     strokeLinejoin="round"

@@ -119,9 +119,9 @@ const AppSidebar = () => {
                                     className="flex cursor-pointer items-center gap-2.5 pl-2"
                                     onClick={handleSignOut}
                                 >
-                                    <LogOutIcon color="#A4A7AE" size={17} />
+                                    <LogOutIcon color="#D92D20" size={17} />
 
-                                    <h2 className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
+                                    <h2 className="m-0 text-[14px] font-semibold text-[#D92D20]">
                                         Sign out
                                     </h2>
                                 </button>
