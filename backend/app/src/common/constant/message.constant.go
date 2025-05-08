@@ -34,7 +34,9 @@ const (
 	RoleSuccessfullyUpdated    = "role successfully updated"
 	RoleSuccessfullyDeleted    = "role successfully deleted"
 
-	MagicCashSuccessfullyGenerated                 = "magic cash successfully generated"
+	CompanyNameDoesNotMatch                        = "company name does not match"
+	CompanyNotActive                               = "company not active"
+	IncorporationDateDoesNotMatch                  = "incorporation date does not match"
 	RequestSuccessful                              = "request successful"
 	PermissionsFetchedSuccessfully                 = "permissions fetched successfully"
 	YourSavingsAccountHasBeenSuccessfullyActivated = "your education savings account has been opened and is now ready for use"
