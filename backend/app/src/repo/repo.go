@@ -46,6 +46,10 @@ type Operations interface {
 	GetAccount(ctx context.Context, filter map[string]any) (*models.Account, error)
 	GetAllAccounts(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.AccountsResponse, error)
 	UpdateAccountByID(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
+	CreateAccountDetail(ctx context.Context, accountDetail *models.AccountDetail) (*models.AccountDetail, error)
+	GetAccountDetail(ctx context.Context, filter map[string]any) (*models.AccountDetail, error)
+	UpdateAccountDetailByID(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
+	GetAllAccountDetails(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.AccountDetailsResponse, error)
 
 	// audit log
 	CreateAuditLog(ctx context.Context, auditLog *model.AuditLog) (*model.AuditLog, error)

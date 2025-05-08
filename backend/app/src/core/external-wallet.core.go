@@ -80,7 +80,7 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 		WalletAddress:      data.WalletAddress,
 		WalletTag:          data.WalletTag,
 		AssetId:            &assetDetails.LegacyId,
-		Provider:           constants.CryptoWalletProviderFireblocks.String(),
+		Provider:           constants.ProviderFireblocks.String(),
 		Status:             constants.ExternalWalletStatusPending.String(),
 	}
 	externalWallet, err = c.repo.CreateExternalWallet(ctx, externalWallet)

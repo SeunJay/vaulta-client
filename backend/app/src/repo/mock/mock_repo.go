@@ -88,6 +88,36 @@ func (mr *MockOperationsMockRecorder) CountEntities(ctx, businessId, queryFilter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountEntities", reflect.TypeOf((*MockOperations)(nil).CountEntities), ctx, businessId, queryFilter)
 }
 
+// CreateAccount mocks base method.
+func (m *MockOperations) CreateAccount(ctx context.Context, account *models.Account) (*models.Account, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateAccount", ctx, account)
+	ret0, _ := ret[0].(*models.Account)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateAccount indicates an expected call of CreateAccount.
+func (mr *MockOperationsMockRecorder) CreateAccount(ctx, account any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAccount", reflect.TypeOf((*MockOperations)(nil).CreateAccount), ctx, account)
+}
+
+// CreateAccountDetail mocks base method.
+func (m *MockOperations) CreateAccountDetail(ctx context.Context, accountDetail *models.AccountDetail) (*models.AccountDetail, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateAccountDetail", ctx, accountDetail)
+	ret0, _ := ret[0].(*models.AccountDetail)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateAccountDetail indicates an expected call of CreateAccountDetail.
+func (mr *MockOperationsMockRecorder) CreateAccountDetail(ctx, accountDetail any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAccountDetail", reflect.TypeOf((*MockOperations)(nil).CreateAccountDetail), ctx, accountDetail)
+}
+
 // CreateAuditLog mocks base method.
 func (m *MockOperations) CreateAuditLog(ctx context.Context, auditLog *model.AuditLog) (*model.AuditLog, error) {
 	m.ctrl.T.Helper()
@@ -324,6 +354,66 @@ func (m *MockOperations) DeleteEntityWithShares(ctx context.Context, entity *mod
 func (mr *MockOperationsMockRecorder) DeleteEntityWithShares(ctx, entity any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteEntityWithShares", reflect.TypeOf((*MockOperations)(nil).DeleteEntityWithShares), ctx, entity)
+}
+
+// GetAccount mocks base method.
+func (m *MockOperations) GetAccount(ctx context.Context, filter map[string]any) (*models.Account, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAccount", ctx, filter)
+	ret0, _ := ret[0].(*models.Account)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAccount indicates an expected call of GetAccount.
+func (mr *MockOperationsMockRecorder) GetAccount(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAccount", reflect.TypeOf((*MockOperations)(nil).GetAccount), ctx, filter)
+}
+
+// GetAccountDetail mocks base method.
+func (m *MockOperations) GetAccountDetail(ctx context.Context, filter map[string]any) (*models.AccountDetail, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAccountDetail", ctx, filter)
+	ret0, _ := ret[0].(*models.AccountDetail)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAccountDetail indicates an expected call of GetAccountDetail.
+func (mr *MockOperationsMockRecorder) GetAccountDetail(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAccountDetail", reflect.TypeOf((*MockOperations)(nil).GetAccountDetail), ctx, filter)
+}
+
+// GetAllAccountDetails mocks base method.
+func (m *MockOperations) GetAllAccountDetails(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.AccountDetailsResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllAccountDetails", ctx, businessId, query)
+	ret0, _ := ret[0].(*models.AccountDetailsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllAccountDetails indicates an expected call of GetAllAccountDetails.
+func (mr *MockOperationsMockRecorder) GetAllAccountDetails(ctx, businessId, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllAccountDetails", reflect.TypeOf((*MockOperations)(nil).GetAllAccountDetails), ctx, businessId, query)
+}
+
+// GetAllAccounts mocks base method.
+func (m *MockOperations) GetAllAccounts(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.AccountsResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllAccounts", ctx, businessId, query)
+	ret0, _ := ret[0].(*models.AccountsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllAccounts indicates an expected call of GetAllAccounts.
+func (mr *MockOperationsMockRecorder) GetAllAccounts(ctx, businessId, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllAccounts", reflect.TypeOf((*MockOperations)(nil).GetAllAccounts), ctx, businessId, query)
 }
 
 // GetAllAuditLogs mocks base method.
@@ -824,6 +914,34 @@ func (m *MockOperations) TotalEntityWithShares(ctx context.Context, field string
 func (mr *MockOperationsMockRecorder) TotalEntityWithShares(ctx, field, businessId any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TotalEntityWithShares", reflect.TypeOf((*MockOperations)(nil).TotalEntityWithShares), ctx, field, businessId)
+}
+
+// UpdateAccountByID mocks base method.
+func (m *MockOperations) UpdateAccountByID(ctx context.Context, id uuid.UUID, data map[string]any) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateAccountByID", ctx, id, data)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateAccountByID indicates an expected call of UpdateAccountByID.
+func (mr *MockOperationsMockRecorder) UpdateAccountByID(ctx, id, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAccountByID", reflect.TypeOf((*MockOperations)(nil).UpdateAccountByID), ctx, id, data)
+}
+
+// UpdateAccountDetailByID mocks base method.
+func (m *MockOperations) UpdateAccountDetailByID(ctx context.Context, id uuid.UUID, data map[string]any) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateAccountDetailByID", ctx, id, data)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateAccountDetailByID indicates an expected call of UpdateAccountDetailByID.
+func (mr *MockOperationsMockRecorder) UpdateAccountDetailByID(ctx, id, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAccountDetailByID", reflect.TypeOf((*MockOperations)(nil).UpdateAccountDetailByID), ctx, id, data)
 }
 
 // UpdateBalanceLedger mocks base method.
