@@ -47,7 +47,7 @@ const AppHeader = () => {
                 </div>
 
                 <section
-                    className="cursor-pointer md:hidden"
+                    className="cursor-pointer xl:hidden"
                     onClick={() => setIsMobileModalOpen(true)}
                 >
                     <MenuIcon />

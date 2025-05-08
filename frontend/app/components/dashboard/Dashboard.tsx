@@ -13,6 +13,7 @@ import CreateAccountModal from "../modals/dashboard/CreateAccountModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import AccountsContainer from "./AccountsContainer";
+import ExchangeRatesContainer from "./ExchangeRatesContainer";
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
@@ -159,6 +160,7 @@ const Dashboard = () => {
             </div>
 
             <AccountsContainer />
+            <ExchangeRatesContainer />
         </div>
     );
 };

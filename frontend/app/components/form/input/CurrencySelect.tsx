@@ -31,7 +31,7 @@ const currencies = [
         label: "US Dollar",
     },
     {
-        code: "EUR",
+        code: "GBP",
         symbol: "€",
         flag: "🇪🇺",
         label: "Euro",
@@ -39,10 +39,20 @@ const currencies = [
     // Add more as needed
 ];
 
-export default function CurrencyDropdown() {
-    const [selectedCurrency, setSelectedCurrency] = useState("NGN");
+interface Props {
+    className?: string;
+    selectedCurrency?: string;
+    amount?: number;
+    handleCurrencyCodeChange: (currencyCode: string) => void;
+}
+
+export default function CurrencyDropdown({
+    className,
+    selectedCurrency,
+    amount,
+    handleCurrencyCodeChange,
+}: Props) {
     const [open, setOpen] = useState(false);
-    const amount = 1560.35;
 
     const selected = currencies.find(cur => cur.code === selectedCurrency);
 
@@ -51,7 +61,9 @@ export default function CurrencyDropdown() {
             {/* Currency Dropdown */}
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
-                    <div className="flex h-[37px] w-[200px] items-center justify-between gap-1 rounded-[8px] border px-3 py-2">
+                    <div
+                        className={`flex h-[37px] w-[200px] items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${className}`}
+                    >
                         <div className="flex items-center gap-1.5">
                             <span className="text-[14px] font-normal text-[#535862]">
                                 {selected?.symbol}
@@ -96,7 +108,7 @@ export default function CurrencyDropdown() {
                                     key={currency.code}
                                     value={currency.code}
                                     onSelect={() => {
-                                        setSelectedCurrency(currency.code);
+                                        handleCurrencyCodeChange(currency.code);
                                         setOpen(false);
                                     }}
                                     className="flex items-center justify-between"

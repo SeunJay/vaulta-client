@@ -1,0 +1,117 @@
+import React from "react";
+import {
+    XAxis,
+    Tooltip,
+    YAxis,
+    ResponsiveContainer,
+    AreaChart,
+    Area,
+} from "recharts";
+
+export const graphData = [
+    {
+        day: "Mon",
+        dayAbbrev: "Mon",
+        amount: 1500,
+    },
+    {
+        day: "Tue",
+        dayAbbrev: "Tue",
+        amount: 1510,
+    },
+    {
+        day: "Wed",
+        dayAbbrev: "Wed",
+        amount: 1420,
+    },
+    {
+        day: "Thur",
+        dayAbbrev: "Thu",
+        amount: 1520,
+    },
+    {
+        day: "Fri",
+        dayAbbrev: "Fri",
+        amount: 1540,
+    },
+    {
+        day: "Sat",
+        dayAbbrev: "Sat",
+        amount: 1550,
+    },
+    {
+        day: "Sun",
+        dayAbbrev: "Sun",
+        amount: 1660,
+    },
+];
+
+const CustomTooltip = ({ active, payload }: any) => {
+    if (active) {
+        return (
+            <div className="flex h-auto w-fit flex-col justify-center gap-[1px] rounded-[2px] border border-[#f77129] bg-[#f77129] p-[4px]">
+                {/* <p className="m-0 text-[10px] text-[#535862]">
+                    {payload[0]?.payload?.day}
+                </p> */}
+                <p className="text-[11px] text-[#fff]">{payload[0]?.value}</p>
+            </div>
+        );
+    }
+
+    return null;
+};
+
+export interface ExchangeRateData {
+    day: string;
+    dayAbbrev: string;
+    amount: number;
+}
+
+interface Props {
+    graphData: ExchangeRateData[];
+}
+
+const ExchangeRatesGraph = ({ graphData }: Props) => {
+    return (
+        <div className="w-full">
+            <ResponsiveContainer width="100%" height={300} className={"!p-0"}>
+                <AreaChart data={graphData}>
+                    <Area
+                        name="Amount"
+                        dataKey="amount"
+                        stroke="#CA8504"
+                        strokeWidth={2}
+                        enableBackground={200}
+                        fill="rgba(244, 238, 235, 0.28)"
+                    />
+                    <XAxis
+                        dataKey="day"
+                        axisLine={false}
+                        tickLine={false}
+                        style={{
+                            fontSize: "11px",
+                            paddingRight: "5px",
+                            marginLeft: "10px",
+                            border: "1px solid gray",
+                            color: "#535862",
+                        }}
+                    />
+                    <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        style={{
+                            fontSize: "12px",
+                            paddingRight: "5px",
+                            marginLeft: "10px",
+                            border: "1px solid gray",
+                            color: "#535862",
+                        }}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                </AreaChart>
+            </ResponsiveContainer>
+        </div>
+    );
+};
+
+export default ExchangeRatesGraph;

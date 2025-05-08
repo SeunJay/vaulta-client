@@ -15,9 +15,9 @@ const AccountCard = ({ currencyCode, symbol, balance }: Props) => {
                 <Image
                     src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
                     alt="country flag"
-                    width={15}
-                    height={15}
-                    className="h-[15px] w-[15px] rounded-full"
+                    width={16}
+                    height={16}
+                    className="h-[16px] w-[16px] rounded-full"
                 />
 
                 <div className="flex flex-col gap-1">
