@@ -6,7 +6,11 @@ import {
     SheetHeader,
     SheetTitle,
 } from "@/components/ui/sheet";
-import AppSidebar from "../AppSidebar";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 import { useTheme } from "@/context/ThemeContext";
 import { usePathname, useRouter } from "next/navigation";
 import { useLogoutMutation } from "@/apiSlices/auth/authAPISlice";
@@ -19,6 +23,8 @@ import SendIcon from "@/components/svg_components/SendIcon";
 import GearIcon from "@/components/svg_components/GearIcon";
 import Image from "next/image";
 import SidebarItem from "./SidebarItem";
+import ChevronRightIcon from "@/components/svg_components/ChevronRightIcon";
+import { LogOutIcon } from "lucide-react";
 
 export interface Props {
     isOpen: boolean;
@@ -62,7 +68,7 @@ const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
                     <SheetTitle></SheetTitle>
                     <SheetDescription></SheetDescription>
                 </SheetHeader>
-                <div className="mt-[-30px]">
+                <div className="mt-[-30px] flex h-full flex-col justify-between pb-[30px]">
                     <section className="mt-[24px] flex flex-col gap-[16px]">
                         <div className="flex h-[32px] w-[85px] items-center gap-2 pl-[5px] lg:mx-0">
                             <Image
@@ -92,6 +98,59 @@ const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
                             })}
                         </div>
                     </section>
+
+                    <div className="relative mx-auto flex h-[48px] w-[200px] items-center gap-[8px] px-1">
+                        <Popover>
+                            <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] font-semibold text-[#717680] dark:text-[#fff]">
+                                TD
+                            </span>
+
+                            <PopoverTrigger className="flex flex-1 cursor-pointer items-center justify-between">
+                                <h2 className="text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
+                                    Tunde Dada
+                                </h2>
+
+                                <span className="mr-2.5 cursor-pointer">
+                                    <ChevronRightIcon />
+                                </span>
+                            </PopoverTrigger>
+                            <PopoverContent
+                                side="right"
+                                className="mb-2.5 ml-[0px] h-auto w-[236px] p-0"
+                            >
+                                {" "}
+                                <section className="flex flex-col">
+                                    <div className="flex items-center gap-2.5 border-b border-[#E9EAEB] p-2">
+                                        <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-[#717680] dark:text-[#fff]">
+                                            TD
+                                        </span>
+
+                                        <div className="flex h-[40px] w-auto items-center gap-1">
+                                            <h2 className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
+                                                Tunde Dada
+                                            </h2>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2.5 px-2 py-3">
+                                        <button
+                                            className="flex cursor-pointer items-center gap-2.5 pl-2"
+                                            onClick={handleSignOut}
+                                        >
+                                            <LogOutIcon
+                                                color="#D92D20"
+                                                size={17}
+                                            />
+
+                                            <h2 className="m-0 text-[14px] font-semibold text-[#D92D20]">
+                                                Sign out
+                                            </h2>
+                                        </button>
+                                    </div>
+                                </section>
+                            </PopoverContent>
+                        </Popover>
+                    </div>
                 </div>
             </SheetContent>
         </Sheet>

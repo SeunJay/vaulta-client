@@ -27,7 +27,7 @@ const calculateDocumentsProgress = (
 
     const cleanedDocs = getCleanDocumentsUpload(documentsUpload);
     const uploadedCount = Object.values(cleanedDocs).filter(Boolean).length;
-    const TOTAL_DOCS = 11;
+    const TOTAL_DOCS = 9;
 
     return Math.ceil((uploadedCount / TOTAL_DOCS) * 100);
 };

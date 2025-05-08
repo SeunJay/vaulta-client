@@ -8,6 +8,7 @@ import Image from "next/image";
 import vaultaLogo from "../public/images/vaulta-logo.png";
 import { routeHeaderTextsMap } from "./_partial";
 import MobileSidebarModal from "./_partial/MobileSidebarModal";
+import MenuIcon from "@/components/svg_components/MenuIcon";
 
 const AppHeader = () => {
     const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
@@ -34,10 +35,7 @@ const AppHeader = () => {
             {renderModal()}
             {/* Mobile Header */}
             <div className="flex h-[64px] w-full items-center justify-between border border-[#E9EAEB] px-[8px] lg:border-0 xl:hidden">
-                <div
-                    className="h-[32px] w-[85px] cursor-pointer"
-                    onClick={() => setIsMobileModalOpen(true)}
-                >
+                <div className="h-[32px] w-[85px] cursor-pointer">
                     <Image
                         src={vaultaLogo}
                         className="h-full w-full"
@@ -47,6 +45,13 @@ const AppHeader = () => {
                         priority
                     />
                 </div>
+
+                <section
+                    className="cursor-pointer md:hidden"
+                    onClick={() => setIsMobileModalOpen(true)}
+                >
+                    <MenuIcon />
+                </section>
             </div>
 
             <div className="mx-auto mt-[25px] flex w-[90%] items-center justify-between md:w-[95%] lg:w-[97%] xl:hidden">
