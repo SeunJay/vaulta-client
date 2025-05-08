@@ -25,6 +25,11 @@ type Handler struct {
 const API_END_POINT_STRING = "api/v1"
 
 type Operations interface {
+	// account
+	CreateAccount(c *gin.Context)
+	GetSingleAccount(c *gin.Context)
+	GetAllAccounts(c *gin.Context)
+
 	// audit logs
 	GetAllAuditLogs(c *gin.Context)
 
