@@ -147,3 +147,21 @@ type MetaMapDeviceInfo struct {
 	Vendor   string `json:"vendor,omitempty"`
 	Platform string `json:"platform,omitempty"`
 }
+
+// MetaMapCompanyInfo the meta map company info data object
+type MetaMapCompanyInfo struct {
+	Data  *MetaMapCompanyData `json:"data,omitempty"`
+	Error *MetaMapStepError   `json:"error,omitempty"`
+}
+
+// MetaMapCompanyInfo the meta map company data object
+type MetaMapCompanyData struct {
+	Id               string `json:"id,omitempty"`
+	Type             string `json:"type,omitempty"`
+	CompanyName      string `json:"companyName"`
+	CompanyAddress   string `json:"companyAddress"`
+	CompanyEmail     string `json:"companyEmail"`
+	CacNumber        string `json:"cacNumber"`
+	Status           string `json:"status"`
+	RegistrationDate string `json:"registrationDate"`
+}
