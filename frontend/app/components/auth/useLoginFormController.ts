@@ -43,19 +43,25 @@ const useLoginFormController = () => {
                     response.data.refresh_token,
                 );
 
-                if (
-                    status !== "active" &&
-                    !response.data.user.password_changed
-                ) {
+                if (!response.data.user.password_changed) {
                     router.push("/create-password");
-                } else if (
-                    status !== "active" &&
-                    response.data.user.password_changed
-                ) {
-                    router.push("/welcome");
                 } else {
-                    router.push("/dashboard");
+                    router.push("/welcome");
                 }
+
+                // if (
+                //     status !== "active" &&
+                //     !response.data.user.password_changed
+                // ) {
+                //     router.push("/create-password");
+                // } else if (
+                //     status !== "active" &&
+                //     response.data.user.password_changed
+                // ) {
+                //     router.push("/welcome");
+                // } else {
+                //     router.push("/dashboard");
+                // }
             } catch (error: any) {
                 toast.error(error.data.message, {
                     position: "top-left",
