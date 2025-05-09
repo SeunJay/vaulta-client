@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
     Sheet,
     SheetContent,
@@ -24,7 +24,8 @@ import GearIcon from "@/components/svg_components/GearIcon";
 import Image from "next/image";
 import SidebarItem from "./SidebarItem";
 import ChevronRightIcon from "@/components/svg_components/ChevronRightIcon";
-import { LogOutIcon } from "lucide-react";
+import { LogOutIcon, SunIcon } from "lucide-react";
+import MoonIcon from "@/components/svg_components/MoonIcon";
 
 export interface Props {
     isOpen: boolean;
@@ -41,10 +42,12 @@ const sidebarItems = [
 ];
 
 const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
-    const { theme } = useTheme();
+    const { theme, toggleTheme } = useTheme();
     const router = useRouter();
     const pathname = usePathname();
     const [logout] = useLogoutMutation();
+
+    const [isPopoverOpen, setPopoverOpen] = useState(false);
 
     const isActive = (path: string) => pathname === path;
     const activeColor = theme === "dark" ? "#fff" : "#CA8504";
@@ -62,7 +65,6 @@ const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
 
     return (
         <Sheet open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            {" "}
             <SheetContent side="left" className="!max-w-[232px] !gap-0">
                 <SheetHeader>
                     <SheetTitle></SheetTitle>
@@ -80,45 +82,51 @@ const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
                         </div>
 
                         <div className="flex flex-col items-center gap-1 px-[16px]">
-                            {sidebarItems.map(item => {
-                                return (
-                                    <SidebarItem
-                                        key={item.name}
-                                        name={item.name}
-                                        activePath={pathname}
-                                        path={item.path}
-                                        icon={React.cloneElement(item.icon, {
-                                            strokeColor: isActive(item.path)
-                                                ? activeColor
-                                                : defaultColor,
-                                        })}
-                                        handleClick={handleClick}
-                                    />
-                                );
-                            })}
+                            {sidebarItems.map(item => (
+                                <SidebarItem
+                                    key={item.name}
+                                    name={item.name}
+                                    activePath={pathname}
+                                    path={item.path}
+                                    icon={React.cloneElement(item.icon, {
+                                        strokeColor: isActive(item.path)
+                                            ? activeColor
+                                            : defaultColor,
+                                    })}
+                                    handleClick={handleClick}
+                                />
+                            ))}
                         </div>
                     </section>
 
                     <div className="relative mx-auto flex h-[48px] w-[200px] items-center gap-[8px] px-1">
-                        <Popover>
+                        <Popover
+                            open={isPopoverOpen}
+                            onOpenChange={setPopoverOpen}
+                        >
                             <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] font-semibold text-[#717680] dark:text-[#fff]">
                                 TD
                             </span>
 
-                            <PopoverTrigger className="flex flex-1 cursor-pointer items-center justify-between">
-                                <h2 className="text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
-                                    Tunde Dada
-                                </h2>
-
-                                <span className="mr-2.5 cursor-pointer">
-                                    <ChevronRightIcon />
-                                </span>
+                            <PopoverTrigger asChild>
+                                <button
+                                    type="button"
+                                    className="flex flex-1 cursor-pointer items-center justify-between border-none bg-transparent outline-none"
+                                >
+                                    <h2 className="text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
+                                        Tunde Dada
+                                    </h2>
+                                    <span className="mr-2.5 cursor-pointer">
+                                        <ChevronRightIcon />
+                                    </span>
+                                </button>
                             </PopoverTrigger>
+
                             <PopoverContent
-                                side="right"
-                                className="mb-2.5 ml-[0px] h-auto w-[236px] p-0"
+                                asChild={false}
+                                side="left"
+                                className="mb-2.5 ml-[0px] h-auto max-w-[236px] p-0"
                             >
-                                {" "}
                                 <section className="flex flex-col">
                                     <div className="flex items-center gap-2.5 border-b border-[#E9EAEB] p-2">
                                         <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-[#717680] dark:text-[#fff]">
@@ -132,10 +140,29 @@ const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
                                         </div>
                                     </div>
 
+                                    <div className="flex items-center justify-between gap-0 px-2 py-3">
+                                        <div
+                                            className="flex h-[36px] w-[40px] cursor-pointer items-center justify-center"
+                                            onClick={e => {
+                                                e.stopPropagation();
+                                                toggleTheme();
+                                            }}
+                                        >
+                                            {theme === "light" ? (
+                                                <MoonIcon />
+                                            ) : (
+                                                <SunIcon color="#A4A7AE" />
+                                            )}
+                                        </div>
+                                    </div>
+
                                     <div className="flex items-center gap-2.5 px-2 py-3">
                                         <button
                                             className="flex cursor-pointer items-center gap-2.5 pl-2"
-                                            onClick={handleSignOut}
+                                            onClick={e => {
+                                                e.stopPropagation();
+                                                handleSignOut();
+                                            }}
                                         >
                                             <LogOutIcon
                                                 color="#D92D20"

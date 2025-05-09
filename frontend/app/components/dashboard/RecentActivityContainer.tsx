@@ -161,8 +161,9 @@ const RecentActivityContainer = () => {
     return (
         <div className="w-full">
             <div className="lg:hidden">
-                {transactions.map(transaction => (
+                {transactions.map((transaction, i) => (
                     <MobileTableRow
+                        key={i}
                         category={transaction.category}
                         transactionType={transaction.transactionType}
                         amount={transaction.amount}
@@ -188,6 +189,7 @@ const RecentActivityContainer = () => {
                 hasNextPage={false}
                 onSelectItem={item => {}}
                 resource="Transactions"
+                isShowControls={false}
             />
         </div>
     );

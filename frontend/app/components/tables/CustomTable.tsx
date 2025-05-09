@@ -42,6 +42,7 @@ interface ICustomTableProps<T extends object> {
     searchTerm?: string;
     handleCursorChange: (cursor: string) => void;
     onSelectItem: (item: T) => void;
+    isShowControls?: boolean;
 }
 
 const CustomTable = <T extends object>({
@@ -57,6 +58,7 @@ const CustomTable = <T extends object>({
     isSearchMode,
     resource,
     searchTerm,
+    isShowControls = true,
 }: ICustomTableProps<T>) => {
     const [sorting, setSorting] = React.useState<SortingState>([]);
     const [columnFilters, setColumnFilters] =
@@ -175,7 +177,7 @@ const CustomTable = <T extends object>({
                     <section className="mb-[-10px] hidden h-[69px] w-full items-center rounded-b-lg border border-t-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]"></section>
                 </>
             )}
-            {data.length !== 0 && (
+            {data.length !== 0 ? (
                 <div className="mt-4 hidden items-center justify-end space-x-2 py-4 lg:flex">
                     <div className="text-muted-foreground flex-1 text-sm">
                         {table.getFilteredSelectedRowModel().rows.length} of{" "}
@@ -200,7 +202,7 @@ const CustomTable = <T extends object>({
                         </Button>
                     </div>
                 </div>
-            )}
+            ) : null}
         </>
     );
 };
