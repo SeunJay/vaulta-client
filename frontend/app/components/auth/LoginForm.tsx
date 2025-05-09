@@ -10,12 +10,6 @@ import { persistor } from "@/redux/store";
 const LoginForm = () => {
     const { isLoading, loginValues } = useLoginFormController();
 
-    useEffect(() => {
-        return () => {
-            persistor.purge();
-        };
-    }, []);
-
     return (
         <form className="w-full" onSubmit={loginValues.handleSubmit}>
             <div className="flex w-full flex-col gap-[20px]">

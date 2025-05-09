@@ -34,7 +34,6 @@ const useLoginFormController = () => {
                 const response = await login(payload).unwrap();
 
                 const status = response.data.user.status;
-                console.log(status, " status");
 
                 axiosClient.defaults.headers.common["Authorization"] =
                     `Bearer ${response.data.access_token}`;

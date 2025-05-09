@@ -29,7 +29,13 @@ export const authAPISlice = apiService
                     url: "/auth/login",
                     data: { ...data },
                 }),
-                invalidatesTags: ["Users"],
+                invalidatesTags: (result, error) => {
+                    if (error) {
+                        // Do not invalidate if there was an error
+                        return [];
+                    }
+                    return ["Users"];
+                },
             }),
             logout: build.mutation<BaseAPIResponse, null>({
                 query: data => ({

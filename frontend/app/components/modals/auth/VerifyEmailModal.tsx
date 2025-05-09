@@ -18,6 +18,7 @@ import { FormikProps } from "formik";
 import { useResendConfirmationEmailMutation } from "@/apiSlices/auth/authAPISlice";
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
+import { useRouter } from "next/navigation";
 
 interface IVerifyEmailFormik {
     token: string;
@@ -49,6 +50,8 @@ const VerifyEmailModal = ({
     const [confirmModal, setConfirmModal] = useState(false);
     const [resendInTimer, setResendInTimer] = useState(60);
     const [resendIn, setResendIn] = useState(true);
+
+    const router = useRouter();
 
     const [resendConfirmationEmail] = useResendConfirmationEmailMutation();
 
@@ -93,6 +96,7 @@ const VerifyEmailModal = ({
             setConfirmModal(true);
             verifyEmailFormik.resetForm();
             handleModalVisibility(false);
+            router.push("/login");
         }
 
         return () => {
