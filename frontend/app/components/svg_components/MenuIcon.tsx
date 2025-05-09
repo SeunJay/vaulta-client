@@ -1,6 +1,11 @@
 import React from "react";
 
-const MenuIcon = () => {
+interface Props {
+    fillColor?: string;
+    strokeColor?: string;
+}
+
+const MenuIcon = ({ fillColor = "#fff", strokeColor = "#414651" }: Props) => {
     return (
         <div>
             <svg
@@ -12,11 +17,11 @@ const MenuIcon = () => {
             >
                 <path
                     d="M0 8C0 3.58172 3.58172 0 8 0H32C36.4183 0 40 3.58172 40 8V32C40 36.4183 36.4183 40 32 40H8C3.58172 40 0 36.4183 0 32V8Z"
-                    fill="white"
+                    fill={fillColor}
                 />
                 <path
                     d="M11 20H23M11 14H29M11 26H29"
-                    stroke="#414651"
+                    stroke={strokeColor}
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
