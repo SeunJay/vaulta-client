@@ -48,6 +48,11 @@ type Operations interface {
 	// audit log
 	GetAuditLogs(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 
+	// account
+	CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response
+	GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response
+	GetAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto, source *models.AuditSource) *response.Response
+
 	// auth
 	InviteCollaborator(ctx context.Context, user *models.User, data *dtos.EmailDto, source *models.AuditSource) *response.Response
 	InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response

@@ -1,6 +1,11 @@
 package message
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+)
 
 type SystemError error
 
@@ -9,6 +14,7 @@ var (
 	ErrFundRaiserNotFound                   = errors.New("fund raiser not found")
 	ErrRecordNotFound                       = errors.New("record not found")
 	ErrAccountNotFound                      = errors.New("account not found")
+	ErrAccountDetailNotFound                = errors.New("account detail not found")
 	ErrCustomerNotFound                     = errors.New("customer not found")
 	ErrClientNotFound                       = errors.New("client not found")
 	ErrPaymentNotFound                      = errors.New("payment not found")
@@ -124,4 +130,32 @@ var (
 	ErrInvalidEventKey                      = errors.New("invalid event key")
 	ErrInvalidFlowId                        = errors.New("invalid flow id")
 	ErrInvalidTransaction                   = errors.New("invalid transaction")
+	ErrCountryTransferCodeEmpty             = errors.New("country transfer code can not be empty")
+	ErrCountryTransferCodeTypeEmpty         = errors.New("country transfer code type can not be empty")
+	ErrBankCodeEmpty                        = errors.New("bank code can not be empty")
+	ErrIntlTransferCodeTypeEmpty            = errors.New("intl transfer code type can not be empty")
+	ErrIntlTransferCodeEmpty                = errors.New("intl transfer code can not be empty")
+	ErrCountryAccountTypeEmpty              = errors.New("country account type can not be empty")
+	ErrAccountForCurrencyAlreadyExists      = errors.New("account for this currency already exists")
+	ErrLockedForDebitTransactions           = errors.New("account is locked for debit transactions")
 )
+
+// ErrInvalidCountry when a country is invalid for an operation
+func ErrInvalidCountry(country string) error {
+	return fmt.Errorf("invalid country: %s", country)
+}
+
+// ErrInvalidCountryTransferCodeType when a country transfer code type is invalid for an operation
+func ErrInvalidCountryTransferCodeType(countryTransferCodeType string) error {
+	return fmt.Errorf("invalid country transfer code type: %s", countryTransferCodeType)
+}
+
+// ErrInvalidConversionCorridor when a conversion corridor is invalid for an operation
+func ErrInvalidConversionCorridor(corridor string) error {
+	return fmt.Errorf("invalid transaction currency pair: %s", corridor)
+}
+
+// ErrGenerateMockAccountDetailsFailed when a generate mock account details failed for a currency by a provider
+func ErrGenerateMockAccountDetailsFailed(currency constants.Currency, provider constants.Provider) error {
+	return fmt.Errorf("failed to generate mock account details for %s by provider %s", currency.ToString(), provider.String())
+}

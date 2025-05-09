@@ -41,6 +41,16 @@ type Repo struct {
 
 //go:generate mockgen -source repo.go -destination ./mock/mock_repo.go -package mock_repo Operations
 type Operations interface {
+	// account
+	CreateAccount(ctx context.Context, account *models.Account) (*models.Account, error)
+	GetAccount(ctx context.Context, filter map[string]any) (*models.Account, error)
+	GetAllAccounts(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.AccountsResponse, error)
+	UpdateAccountByID(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
+	CreateAccountDetail(ctx context.Context, accountDetail *models.AccountDetail) (*models.AccountDetail, error)
+	GetAccountDetail(ctx context.Context, filter map[string]any) (*models.AccountDetail, error)
+	UpdateAccountDetailByID(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
+	GetAllAccountDetails(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.AccountDetailsResponse, error)
+
 	// audit log
 	CreateAuditLog(ctx context.Context, auditLog *model.AuditLog) (*model.AuditLog, error)
 	GetAllAuditLogs(ctx context.Context, user *models.User, query *models.APIPagingDto) (*model.AuditLogsResponse, error)

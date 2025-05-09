@@ -1,9 +1,7 @@
 import { axiosClient } from "@/apiSlices";
 import { useLoginMutation } from "@/apiSlices/auth/authAPISlice";
-import { APIStatus } from "@/types";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
@@ -35,6 +33,8 @@ const useLoginFormController = () => {
             try {
                 const response = await login(payload).unwrap();
 
+                const status = response.data.user.status;
+
                 axiosClient.defaults.headers.common["Authorization"] =
                     `Bearer ${response.data.access_token}`;
                 localStorage.setItem("accessToken", response.data.access_token);
@@ -43,10 +43,18 @@ const useLoginFormController = () => {
                     response.data.refresh_token,
                 );
 
-                if (!response.data.user.password_changed) {
+                if (
+                    status !== "active" &&
+                    !response.data.user.password_changed
+                ) {
                     router.push("/create-password");
-                } else {
+                } else if (
+                    status !== "active" &&
+                    response.data.user.password_changed
+                ) {
                     router.push("/welcome");
+                } else {
+                    router.push("/dashboard");
                 }
             } catch (error: any) {
                 toast.error(error.data.message, {

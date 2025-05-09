@@ -71,6 +71,7 @@ func (ro Routes) RegisterRoutes(server *gin.Engine, handler handlers.Operations)
 	BusinessRoutes(version, handler)
 	ExternalWalletRoutes(version, handler)
 	TransactionRoutes(version, handler)
+	AccountRoutes(version, handler)
 }
 
 func CheckRoutes(r *gin.Engine) {

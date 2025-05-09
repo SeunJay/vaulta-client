@@ -12,6 +12,9 @@ import { countryNameToFlagMap } from "@/constants/maps";
 import CreateAccountModal from "../modals/dashboard/CreateAccountModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
+import AccountsContainer from "./AccountsContainer";
+import ExchangeRatesContainer from "./ExchangeRatesContainer";
+import RecentActivityContainer from "./RecentActivityContainer";
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
@@ -138,6 +141,28 @@ const Dashboard = () => {
                     </Button>
                 )}
             </section>
+
+            <div className="flex w-full gap-[16px] lg:hidden">
+                <Button
+                    type="button"
+                    className="h-[50px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] border border-[#D5D7DA] bg-[#fff] p-0 px-[18px] py-[5px] text-right font-normal text-[#414651] hover:bg-[#fff] md:flex md:h-[55px] xl:h-[50px] dark:border-[#373A41] dark:bg-[#000] dark:text-[#fff]"
+                >
+                    <RefreshIcon />
+                    Swap Currency
+                </Button>
+
+                <Button
+                    type="button"
+                    className="h-[50px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] border border-[#D5D7DA] bg-[#fff] p-0 px-[18px] py-[5px] text-right font-normal text-[#414651] hover:bg-[#fff] md:flex md:h-[55px] xl:h-[50px] dark:border-[#373A41] dark:bg-[#000] dark:text-[#fff]"
+                >
+                    <TiltedSendIcon />
+                    Instant FX
+                </Button>
+            </div>
+
+            <AccountsContainer />
+            <ExchangeRatesContainer />
+            <RecentActivityContainer />
         </div>
     );
 };

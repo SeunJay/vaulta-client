@@ -34,7 +34,7 @@ const AppHeader = () => {
         <div className="relative h-[54px] w-full">
             {renderModal()}
             {/* Mobile Header */}
-            <div className="flex h-[64px] w-full items-center justify-between border border-[#E9EAEB] px-[8px] lg:border-0 xl:hidden">
+            <div className="flex h-[64px] w-full items-center justify-between border border-[#E9EAEB] px-[8px] lg:border-0 xl:hidden dark:border-[#373A41]">
                 <div className="h-[32px] w-[85px] cursor-pointer">
                     <Image
                         src={vaultaLogo}
@@ -47,10 +47,13 @@ const AppHeader = () => {
                 </div>
 
                 <section
-                    className="cursor-pointer md:hidden"
+                    className="cursor-pointer xl:hidden"
                     onClick={() => setIsMobileModalOpen(true)}
                 >
-                    <MenuIcon />
+                    <MenuIcon
+                        fillColor={`${theme === "dark" ? "#000" : "#fff"}`}
+                        strokeColor={`${theme === "dark" ? "#fff" : "#414651"}`}
+                    />
                 </section>
             </div>
 

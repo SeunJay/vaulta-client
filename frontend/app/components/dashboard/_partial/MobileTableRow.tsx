@@ -1,0 +1,57 @@
+import InflowIcon from "@/components/svg_components/InflowIcon";
+import OutFlowIcon from "@/components/svg_components/OutFlowIcon";
+import React from "react";
+import { transactionStatusClassMap } from ".";
+
+interface Props {
+    category: string;
+    transactionType: string;
+    amount: string;
+    status: string;
+    dateCreated: string;
+}
+
+const MobileTableRow = ({
+    category,
+    transactionType,
+    amount,
+    status,
+    dateCreated,
+}: Props) => {
+    const isInflow = category.toLowerCase() === "inflow";
+    const transactionStatus = status.toLowerCase();
+    return (
+        <div className="flex h-[72px] w-full items-center justify-between border border-t-0 border-r-0 border-l-0 border-b-[#E9EAEB] md:hidden dark:border-b-[#22262F]">
+            <div className="flex items-center gap-[12px]">
+                <span
+                    className={`flex h-[24px] w-[24px] items-center justify-center rounded-[4.8px] border ${isInflow ? "border-[#ABEFC6] bg-[#ECFDF3] dark:border-[#085D3A] dark:bg-[#053321]" : "border-[#FECDCA] bg-[#FEF3F2] dark:border-[#912018] dark:bg-[#55160C]"}`}
+                >
+                    {isInflow ? <InflowIcon /> : <OutFlowIcon />}
+                </span>
+
+                <div className="flex flex-col gap-1">
+                    <h2 className="m-0 text-[14px] font-normal text-[#181D27] dark:text-[#fff]">
+                        {transactionType}
+                    </h2>
+                    <h2 className="m-0 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
+                        {dateCreated}
+                    </h2>
+                </div>
+            </div>
+
+            <div className="flex flex-col gap-[4px]">
+                <h1 className="m-0 text-[14px] text-right font-semibold text-[#181D27] dark:text-[#fff]">
+                    {amount}
+                </h1>
+
+                <div
+                    className={`flex h-[23px] ml-auto w-fit items-center justify-center rounded-[30px] border px-4 py-1 text-center text-[10px] ${transactionStatusClassMap[transactionStatus]}`}
+                >
+                    {status}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default MobileTableRow;

@@ -3,6 +3,10 @@ package constant
 type AuditAction string
 
 const (
+	// account
+	AuditActionAccountCreated       AuditAction = "account.created"
+	AuditActionAccountDetailCreated AuditAction = "account-detail.created"
+
 	// admin
 	AuditActionAdminCreated            AuditAction = "admin.created"
 	AuditActionAdminInvitationAccepted AuditAction = "admin.invitation-accepted"

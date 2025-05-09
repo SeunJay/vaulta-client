@@ -174,3 +174,13 @@ func (c *Core) logExternalWalletCreated(ctx context.Context, actor *models.User,
 func (c *Core) logExternalWalletUpdated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionExternalWalletUpdated, "external-wallet", data, actor, objectId, source)
 }
+
+// logAccountCreated logs all account created actions
+func (c *Core) logAccountCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionAccountCreated, "account", data, actor, objectId, source)
+}
+
+// logAccountDetailCreated logs all account detail created actions
+func (c *Core) logAccountDetailCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionAccountDetailCreated, "account-detail", data, actor, objectId, source)
+}

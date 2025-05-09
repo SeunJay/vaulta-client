@@ -305,6 +305,11 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		return response.BadRequest(message.ErrBusinessNotActive)
 	}
 
+	// confirm we can post debit transactions to the initiating business
+	if sourceBusiness.Status == constants.AccountStatusPND.ToString() {
+		return response.BadRequest(message.ErrLockedForDebitTransactions)
+	}
+
 	// assert that only supported crypto tokens are allowed
 	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
 		return response.BadRequest(err)
@@ -421,7 +426,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		// send to processor-data table
 		processorData := &models.ProcessorData{
 			Object:       "transaction",
-			ObjectRef:    transactionId.String(),
+			ObjectRef:    transactionId,
 			Processor:    constants.ProviderFireblocks.String(),
 			ProcessorRef: processorReference,
 		}
