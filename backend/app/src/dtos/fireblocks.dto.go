@@ -1,24 +1,22 @@
 package dtos
 
-import "time"
-
-// FireBlocksEventData the fire blocks webhook event data
-type FireBlocksEventData struct {
-	Id           string    `json:"id"`
-	EventType    string    `json:"eventType"`
-	EventVersion int       `json:"eventVersion"`
-	ResourceId   string    `json:"resourceId"`
-	CreatedAt    time.Time `json:"createdAt"`
-	WorkSpaceId  string    `json:"workSpaceId"`
-}
-
-type FireBlocksTransactionData struct {
-	FireBlocksEventData
-	Data FireBlocksTransactionDetails `json:"data"`
-}
-
-type FireBlocksTransactionDetails struct {
-	Id           string `json:"id"`
-	ExternalTxId string `json:"externalTxId"`
-	Status       string `json:"status"`
+// FireBlocksTransactionEventDto the fireblocks transactions event data transfer object
+type FireBlocksTransactionEventDto struct {
+	Title               string `json:"title"`
+	Event               string `json:"event"`
+	Description         string `json:"description"`
+	Workspace           string `json:"workspace"`
+	Subject             string `json:"subject"`
+	User                string `json:"user"`
+	UserId              string `json:"userId"`
+	EventKey            string `json:"eventKey"`
+	NotificationSubject string `json:"notificationSubject"`
+	TxnId               string `json:"txnId"`
+	Asset               string `json:"asset"`
+	Amount              string `json:"amount"`
+	Note                string `json:"note"`
+	SourceName          string `json:"sourceName"`
+	DestName            string `json:"destName"`
+	DestType            string `json:"destType"`
+	Category            string `json:"category"`
 }

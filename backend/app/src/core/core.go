@@ -112,7 +112,7 @@ type Operations interface {
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
-	HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionData) *response.Response
+	HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionEventDto) *response.Response
 	HandleMetaMapIncNumberVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response
 }
 
