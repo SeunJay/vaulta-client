@@ -19,12 +19,21 @@ import TiltedSendIcon from "@/components/svg_components/TiltedSendIcon";
 import SendIcon from "@/components/svg_components/SendIcon";
 import GearIcon from "@/components/svg_components/GearIcon";
 import { useTheme } from "@/context/ThemeContext";
+import { useAppSelector } from "@/redux/hook";
+import { getAuthData } from "@/redux/auth/authSlice";
+import { getNameInitials } from "@/lib/utils";
 
 const AppSidebar = () => {
     const { theme } = useTheme();
     const router = useRouter();
     const pathname = usePathname();
     const [logout] = useLogoutMutation();
+
+    const {
+        authUser: { firstName, lastName },
+    } = useAppSelector(getAuthData);
+
+    const nameInitials = getNameInitials(`${firstName} ${lastName}`);
 
     const isActive = (path: string) => pathname === path;
     const activeColor = theme === "dark" ? "#fff" : "#CA8504";
@@ -84,12 +93,12 @@ const AppSidebar = () => {
             <div className="relative mx-auto flex h-[48px] w-[200px] items-center gap-[8px] px-1">
                 <Popover>
                     <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] font-semibold text-[#717680] dark:text-[#fff]">
-                        TD
+                        {nameInitials}
                     </span>
 
                     <PopoverTrigger className="flex flex-1 cursor-pointer items-center justify-between">
                         <h2 className="text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
-                            Tunde Dada
+                            {`${firstName} ${lastName}`}
                         </h2>
 
                         <span className="mr-2.5 cursor-pointer">
@@ -104,12 +113,12 @@ const AppSidebar = () => {
                         <section className="flex flex-col">
                             <div className="flex items-center gap-2.5 border-b border-[#E9EAEB] p-2">
                                 <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-[#717680] dark:text-[#fff]">
-                                    TD
+                                    {nameInitials}
                                 </span>
 
                                 <div className="flex h-[40px] w-auto items-center gap-1">
                                     <h2 className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
-                                        Tunde Dada
+                                        {`${firstName} ${lastName}`}
                                     </h2>
                                 </div>
                             </div>

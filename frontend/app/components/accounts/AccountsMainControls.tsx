@@ -1,0 +1,89 @@
+"use client";
+import React, { useState } from "react";
+import AccountCard from "./_partial/AccountCard";
+import { Button } from "@/components/ui/button";
+import MoneyNoteIcon from "../svg_components/MoneyNoteIcon";
+import PlusIcon from "../svg_components/PlusIcon";
+import CreateAccountModal from "../modals/dashboard/CreateAccountModal";
+import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
+import SuccessIcon from "../svg_components/SuccessIcon";
+
+const account = {
+    currencyCode: "USD",
+    symbol: "$",
+    balance: "27,050.35",
+};
+
+const AccountsMainControls = () => {
+    const [fundModal, setFundModal] = useState(false);
+    const [createAccountModal, setCreateAccountModal] = useState(false);
+    const [confirmModal, setConfirmModal] = useState(false);
+
+    const handleModalVisibility = (status: boolean) => {
+        setCreateAccountModal(status);
+    };
+
+    const handleConfirmModalVisibility = (status: boolean) => {
+        setConfirmModal(status);
+    };
+
+    const renderCreateAccountModal = () => {
+        const modal = (
+            <CreateAccountModal
+                isOpen={createAccountModal}
+                handleModalVisibility={handleModalVisibility}
+                handleConfirmModalVisibility={handleConfirmModalVisibility}
+            />
+        );
+
+        return modal;
+    };
+
+    const renderConfirmModal = () => {
+        const modal = (
+            <ConfirmationModal
+                isOpen={confirmModal}
+                title={`Account Created`}
+                description={`Your virtual account has been successfully created.`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleConfirmModalVisibility}
+            />
+        );
+
+        return modal;
+    };
+
+    return (
+        <section className="flex w-full flex-col items-center justify-between gap-[24px] md:flex-row">
+            {renderCreateAccountModal()}
+            {renderConfirmModal()}
+            <AccountCard
+                currencyCode={account.currencyCode}
+                symbol={account.symbol}
+                balance={account.balance}
+            />
+
+            <div className="flex w-full items-center gap-[16px] md:mx-0 md:w-[290px]">
+                <Button
+                    type="button"
+                    className="flex h-[50px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] hover:bg-[#EAAA08] md:h-[42px] md:w-[100px]"
+                >
+                    <MoneyNoteIcon />
+                    Fund
+                </Button>
+
+                <Button
+                    type="button"
+                    className="flex h-[50px] flex-1 cursor-pointer items-center gap-[6px] rounded-[7px] border border-[#D5D7DA] bg-[#fff] p-0 px-[10px] py-[5px] text-right font-normal text-[#414651] hover:bg-[#fff] md:h-[42px] md:w-[160px] dark:border-[#22262F] dark:bg-[#0C0E12] dark:text-[#fff]"
+                    onClick={() => setCreateAccountModal(true)}
+                >
+                    <PlusIcon strokeColor="#A4A7AE" />
+                    Create Account
+                </Button>
+            </div>
+        </section>
+    );
+};
+
+export default AccountsMainControls;

@@ -1,6 +1,10 @@
 import React from "react";
 
-const ChevronDownIcon = () => {
+interface Props {
+    strokeColor?: string;
+}
+
+const ChevronDownIcon = ({ strokeColor = "#A4A7AE" }: Props) => {
     return (
         <div>
             <svg
@@ -12,7 +16,7 @@ const ChevronDownIcon = () => {
             >
                 <path
                     d="M5 7.5L10 12.5L15 7.5"
-                    stroke="#A4A7AE"
+                    stroke={strokeColor}
                     strokeWidth="1.67"
                     strokeLinecap="round"
                     strokeLinejoin="round"
