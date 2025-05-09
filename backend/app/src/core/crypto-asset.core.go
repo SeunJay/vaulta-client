@@ -426,7 +426,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		// send to processor-data table
 		processorData := &models.ProcessorData{
 			Object:       "transaction",
-			ObjectRef:    transactionId.String(),
+			ObjectRef:    transactionId,
 			Processor:    constants.ProviderFireblocks.String(),
 			ProcessorRef: processorReference,
 		}
