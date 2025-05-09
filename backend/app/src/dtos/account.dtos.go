@@ -46,7 +46,7 @@ type (
 	}
 
 	BalanceDto struct {
-		Id               uuid.UUID       `json:"id" gorm:"column:id;PRIMARY_KEY;type:uuid;default:gen_random_uuid()"`
+		Id               uuid.UUID       `json:"id"`
 		Total            models.BigFloat `json:"total"`
 		AvailableBalance models.BigFloat `json:"available_balance"`
 		Pending          models.BigFloat `json:"pending"`
@@ -56,6 +56,5 @@ type (
 		Currency         string          `json:"currency"`
 		HasMinor         bool            `json:"has_minor"`
 		Mode             string          `json:"mode"`
-		TransactionId    *uuid.UUID      `json:"transaction_id"`
 	}
 )

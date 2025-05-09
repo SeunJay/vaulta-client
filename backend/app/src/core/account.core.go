@@ -147,7 +147,6 @@ func parseToAccountResponseDto(account *models.Account, accountDetail *models.Ac
 			Currency:         balance.Currency,
 			HasMinor:         balance.HasMinor,
 			Mode:             balance.Mode,
-			TransactionId:    balance.TransactionId,
 		},
 	}
 }
