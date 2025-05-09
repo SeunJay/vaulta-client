@@ -73,7 +73,7 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 	}
 
 	var updateBioMetrics models.BiometricsUser
-	updateBioMetrics.Status = constant.KYBDecisionApproved.ToString()
+	updateBioMetrics.Status = constant.KYBDecisionVerificationStarted.ToString()
 	// update biometrics user
 	if err = c.repo.UpdateBiometricUserById(ctx, bioMetricsUser.Id, &updateBioMetrics); err != nil {
 		return response.ServerError(err)
@@ -88,6 +88,12 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 	var update models.Business
 	kybData := business.KYB
 	biometricsInfo := kybData.DirectorsInformation.BiometricVerification
+
+	// check if user is verified
+	if biometricsInfo.Status == constant.KYBDecisionApproved.ToString() {
+		return response.BadRequest(message.ErrUserBiometricsAlreadyVerified)
+	}
+
 	biometricsInfo.Status = constant.KYBDecisionVerificationStarted.ToString()
 	decision := models.DecisionData{
 		Decision:    constant.KYBDecisionVerificationStarted.ToString(),
