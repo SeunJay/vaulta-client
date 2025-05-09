@@ -11,10 +11,10 @@ import SearchBar from "../form/input/SearchBar";
 import { ColumnDef } from "@tanstack/react-table";
 import { FormattedAllTransactions } from "@/apiSlices/transactions/transactionsAPI.types";
 import { transactions, transactionStatusClassMap } from "../dashboard/_partial";
-import MobileTableRow from "../dashboard/_partial/MobileTableRow";
 import CustomTable from "../tables/CustomTable";
 import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
+import MobileTableRow from "./_partial/MobileTableRow";
 
 const TransactionHistory = () => {
     const [isFilterOpen, setIsFilterOpen] = useState(false);

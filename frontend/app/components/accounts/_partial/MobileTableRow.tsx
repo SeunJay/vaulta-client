@@ -1,7 +1,7 @@
+import { transactionStatusClassMap } from "@/components/dashboard/_partial";
 import InflowIcon from "@/components/svg_components/InflowIcon";
 import OutFlowIcon from "@/components/svg_components/OutFlowIcon";
 import React from "react";
-import { transactionStatusClassMap } from ".";
 
 interface Props {
     category: string;
@@ -40,12 +40,12 @@ const MobileTableRow = ({
             </div>
 
             <div className="flex flex-col gap-[4px]">
-                <h1 className="m-0 text-[14px] text-right font-semibold text-[#181D27] dark:text-[#fff]">
+                <h1 className="m-0 text-right text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
                     {amount}
                 </h1>
 
                 <div
-                    className={`flex h-[23px] ml-auto w-fit items-center justify-center rounded-[30px] border px-4 py-1 text-center text-[10px] ${transactionStatusClassMap[transactionStatus]}`}
+                    className={`ml-auto flex h-[23px] w-fit items-center justify-center rounded-[30px] border px-4 py-1 text-center text-[10px] ${transactionStatusClassMap[transactionStatus]}`}
                 >
                     {status}
                 </div>

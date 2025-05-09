@@ -4,6 +4,7 @@ import { countryNameToFlagMap } from "@/constants/maps";
 import ChevronDownIcon from "@/components/svg_components/ChevronDownIcon";
 import EyeIcon from "@/components/svg_components/EyeIcon";
 import CrossedEyeIcon from "@/components/svg_components/CrossedEyeIcon";
+import ViewAccountModal from "@/components/modals/accounts/ViewAccountModal";
 
 interface Props {
     currencyCode: string;
@@ -14,9 +15,26 @@ interface Props {
 const AccountCard = ({ currencyCode, symbol, balance }: Props) => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
+    const [modalVisible, setModalVisible] = useState(false);
+
+    const handleModalVisibility = (status: boolean) => {
+        setModalVisible(status);
+    };
+
+    const renderViewAccountModal = () => {
+        const modal = (
+            <ViewAccountModal
+                isOpen={modalVisible}
+                handleModalVisibility={handleModalVisibility}
+            />
+        );
+
+        return modal;
+    };
 
     return (
         <div className="h-[100px] w-full rounded-[12px] border border-[#E9EAEB] p-[10px] md:mx-0 md:h-[140px] md:w-[230px] dark:border-[#373A41]">
+            {renderViewAccountModal()}
             <div className="flex flex-col gap-[12px]">
                 <div className="flex items-center gap-[2px]">
                     <Image
@@ -60,7 +78,10 @@ const AccountCard = ({ currencyCode, symbol, balance }: Props) => {
                         )}
                     </div>
 
-                    <button className="flex w-fit cursor-pointer items-center justify-center rounded-[16px] border border-[#E9EAEB] px-[6px] py-[2px] md:w-[90px] md:px-[8px] md:py-[4px] dark:border-[#373A41]">
+                    <button
+                        className="flex w-fit cursor-pointer items-center justify-center rounded-[16px] border border-[#E9EAEB] px-[6px] py-[2px] md:w-[90px] md:px-[8px] md:py-[4px] dark:border-[#373A41]"
+                        onClick={() => setModalVisible(true)}
+                    >
                         <span className="text-[12px] font-normal text-[#717680]">
                             View Details
                         </span>
