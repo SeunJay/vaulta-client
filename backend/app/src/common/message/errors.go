@@ -134,6 +134,7 @@ var (
 	ErrIntlTransferCodeEmpty                = errors.New("intl transfer code can not be empty")
 	ErrCountryAccountTypeEmpty              = errors.New("country account type can not be empty")
 	ErrAccountForCurrencyAlreadyExists      = errors.New("account for this currency already exists")
+	ErrLockedForDebitTransactions           = errors.New("account is locked for debit transactions")
 )
 
 // ErrInvalidCountry when a country is invalid for an operation
