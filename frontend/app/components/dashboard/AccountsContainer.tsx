@@ -6,48 +6,30 @@ import { useFetchCryptoWalletsQuery } from "@/apiSlices/crypto-wallet/cryptoWall
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { useFetchAccountsQuery } from "@/apiSlices/accounts/accountAPISlice";
+import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
 
-const acctBalances = [
-    {
-        currencyCode: "USD",
-        symbol: "$",
-        balance: "27,050.35",
-    },
-    {
-        currencyCode: "GBP",
-        symbol: "£",
-        balance: "27,050.35",
-    },
-    {
-        currencyCode: "NGN",
-        symbol: "₦",
-        balance: "27,050.35",
-    },
-    {
-        currencyCode: "CAD",
-        symbol: "$",
-        balance: "27,050.35",
-    },
-];
-
-const SkeletonItem = () => (
-    <div className="grid w-full grid-cols-2 gap-[16px] md:grid-cols-3 lg:grid-cols-4">
-        <Skeleton
-            containerClassName="w-full h-[95px]"
-            height={42}
-            baseColor="#f1f1f1"
-        />
-    </div>
-);
 
 const AccountsContainer = () => {
     const { data, isFetching } = useFetchCryptoWalletsQuery(null);
+    const { data: accountsResponse, isFetching: accountsLoading } =
+        useFetchAccountsQuery(null);
 
-    const accounts = useMemo(() => {
+    let allAccounts: FormattedAccount[] = [];
+
+    const cryptoWallets = useMemo(() => {
         if (!data) return [];
 
-        return data.data.crypto_wallets;
+        return data.accounts;
     }, [data]);
+
+    const regularAccounts = useMemo(() => {
+        if (!accountsResponse) return [];
+
+        return accountsResponse.accounts;
+    }, [accountsResponse]);
+
+    allAccounts = [...regularAccounts, ...cryptoWallets].slice(0, 4);
 
     return (
         <section className="flex w-full flex-col gap-[8px]">
@@ -84,7 +66,7 @@ const AccountsContainer = () => {
             </div>
 
             <div className="grid w-full grid-cols-2 gap-[16px] md:grid-cols-3 lg:grid-cols-4">
-                {isFetching ? (
+                {isFetching || accountsLoading ? (
                     Array.from({ length: 4 }).map((_, i) => (
                         <Skeleton
                             key={i}
@@ -95,14 +77,12 @@ const AccountsContainer = () => {
                     ))
                 ) : (
                     <>
-                        {accounts.map((acct, i) => (
+                        {allAccounts.map((acct, i) => (
                             <AccountBalanceCard
                                 key={i}
-                                currencyCode={acct.display_symbol}
-                                symbol={
-                                    currencyNameToSymbol[acct.display_symbol]
-                                }
-                                balance={acct.balance.total}
+                                currencyCode={acct.currency}
+                                symbol={currencyNameToSymbol[acct.currency]}
+                                balance={acct.balance}
                             />
                         ))}
                     </>

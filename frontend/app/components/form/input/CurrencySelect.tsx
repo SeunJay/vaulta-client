@@ -21,19 +21,16 @@ const currencies = [
     {
         code: "NGN",
         symbol: "₦",
-        flag: "🇳🇬",
         label: "Nigerian Naira",
     },
     {
         code: "USD",
         symbol: "$",
-        flag: "🇺🇸",
         label: "US Dollar",
     },
     {
         code: "GBP",
-        symbol: "€",
-        flag: "🇪🇺",
+        symbol: "£",
         label: "Euro",
     },
     // Add more as needed
@@ -114,7 +111,6 @@ export default function CurrencyDropdown({
                                     className="flex items-center justify-between"
                                 >
                                     <div className="flex items-center gap-2">
-                                        <span>{currency.flag}</span>
                                         <span>{currency.code}</span>
                                     </div>
                                     {selectedCurrency === currency.code && (

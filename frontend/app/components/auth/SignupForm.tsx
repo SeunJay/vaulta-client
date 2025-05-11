@@ -239,7 +239,6 @@ const SignupForm = () => {
                     <div className="flex w-full flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
                             Website
-                            <span className="ml-1 text-[#CA8504]">*</span>{" "}
                         </Label>
 
                         <Input

@@ -1,10 +1,12 @@
+import { axiosClient } from "@/apiSlices";
 import {
     useResendConfirmationEmailMutation,
     useSignUpMutation,
 } from "@/apiSlices/auth/authAPISlice";
 import { countryNameToCodeMap } from "@/constants/maps";
-import { APIStatus } from "@/types";
+import { APIStatus, BaseAPIResponse } from "@/types";
 import { useFormik } from "formik";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
@@ -32,15 +34,15 @@ const validationSchema = Yup.object().shape({
     phone_number: Yup.string().trim().required("Phone number is required"),
     country: Yup.string().trim().required("Country is required"),
     business_type: Yup.string().trim().required("Business type is required"),
-    website: Yup.string()
-        .trim()
-        .required("Website is required")
-        .url("Website is invalid"),
+    website: Yup.string().trim().url("Website is invalid"),
     isChecked: Yup.boolean(),
 });
 
 const useSignupFormController = () => {
+    const [isLoading, setIsLoading] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const router = useRouter();
 
     const handleModalVisibility = (status: boolean) => {
         setIsModalOpen(status);
@@ -48,7 +50,7 @@ const useSignupFormController = () => {
 
     const [resendConfirmationEmail] = useResendConfirmationEmailMutation();
 
-    const [signUp, { isLoading }] = useSignUpMutation();
+    const [signUp] = useSignUpMutation();
 
     const signUpValues = useFormik({
         initialValues,
@@ -66,21 +68,36 @@ const useSignupFormController = () => {
             };
 
             try {
-                const response = await signUp(payload).unwrap();
+                // const response = await signUp(payload).unwrap();
+                setIsLoading(true);
+                const response = await axiosClient.post<BaseAPIResponse>(
+                    "/auth/business-sign-up",
+                    payload,
+                );
 
-                if (response.status === APIStatus.Success) {
+                if (response.data.status === APIStatus.Success) {
+                    setIsLoading(false);
                     setIsModalOpen(true);
                 }
             } catch (error: any) {
-                if (error.data.status === "business-email-exists") {
+                setIsLoading(false);
+                if (error.response.data.status === "business-email-exists") {
                     const response = await resendConfirmationEmail({
                         email: values.business_email,
                     }).unwrap();
                     if (response.status === APIStatus.Success) {
                         setIsModalOpen(true);
                     }
+                } else if (
+                    error.response.data.status === "business-email-confirmed"
+                ) {
+                    toast.error(error.response.data.message, {
+                        position: "top-left",
+                    });
+                    router.push("/login");
                 } else {
-                    toast.error(error.data.message, {
+                    // error.data.message
+                    toast.error(error.response.data.message, {
                         position: "top-left",
                     });
                 }

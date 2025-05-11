@@ -4,6 +4,7 @@ import {
     CreateCryptoWalletPayload,
     FetchCryptoWalletsResponse,
 } from "./cryptoWalletAPI.types";
+import { FormattedAccountsResponse } from "../accounts/accountsAPI.types";
 
 export const cryptoWalletAPISlice = apiService
     .enhanceEndpoints({
@@ -22,12 +23,30 @@ export const cryptoWalletAPISlice = apiService
                 }),
                 invalidatesTags: ["Wallets"],
             }),
-            fetchCryptoWallets: build.query<FetchCryptoWalletsResponse, null>({
+            fetchCryptoWallets: build.query<FormattedAccountsResponse, null>({
                 query: data => ({
                     method: "GET",
                     url: "/crypto-wallet",
                 }),
                 providesTags: ["Wallets"],
+                transformResponse: (response: FetchCryptoWalletsResponse) => {
+                    return {
+                        message: response.message,
+                        status: response.status,
+                        accounts: response.data.crypto_wallets.map(account => ({
+                            id: account.id,
+                            business_id: account.business_id,
+                            balance: account.balance.total,
+                            balance_id: account.asset_id,
+                            wallet_address: account.wallet_address,
+                            network: account.network,
+                            currency: account.display_symbol,
+                            status: account.status,
+                            created_at: account.created_at,
+                            updated_at: account.updated_at,
+                        })),
+                    };
+                },
             }),
         }),
     });

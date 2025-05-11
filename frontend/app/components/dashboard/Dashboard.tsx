@@ -19,25 +19,7 @@ import { useFetchCryptoWalletsQuery } from "@/apiSlices/crypto-wallet/cryptoWall
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
-const SkeletonItem = () => (
-    <div className="flex items-center gap-0 md:gap-[16px]">
-        <Skeleton
-            containerClassName="w-[100px]"
-            height={42}
-            baseColor="#f1f1f1"
-        />
-        <Skeleton
-            containerClassName="w-[100px] hidden md:block"
-            height={42}
-            baseColor="#f1f1f1"
-        />
-        <Skeleton
-            containerClassName="w-[100px] hidden md:block"
-            height={42}
-            baseColor="#f1f1f1"
-        />
-    </div>
-);
+
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
@@ -49,7 +31,7 @@ const Dashboard = () => {
 
     const isAccounts = useMemo(() => {
         if (!data) return false;
-        return data?.data?.crypto_wallets?.length > 0;
+        return data?.accounts?.length > 0;
     }, [data]);
 
     const handleModalVisibility = (status: boolean) => {
@@ -59,8 +41,6 @@ const Dashboard = () => {
     const handleConfirmModalVisibility = (status: boolean) => {
         setConfirmModal(status);
     };
-
-    const country = "Nigeria";
 
     const renderCreateAccountModal = () => {
         const modal = (
@@ -103,10 +83,10 @@ const Dashboard = () => {
                 <section className="dark-wavy-bg flex h-[146px] w-full items-center justify-between rounded-[12px] border p-[15px] lg:p-[20px]">
                     <div className="flex h-[59px] flex-col gap-[12px]">
                         <div className="items-cent flex gap-[7px]">
-                            {isAccounts && data?.data.crypto_wallets && (
+                            {isAccounts && data?.accounts && (
                                 <span className="flex h-[20px] w-[20px] items-center justify-center rounded-full">
                                     <Image
-                                        src={`data:image/png;base64,${countryNameToFlagMap[data?.data.crypto_wallets[0].display_symbol]}`}
+                                        src={`data:image/png;base64,${countryNameToFlagMap[data?.accounts[0].currency]}`}
                                         alt="country flag"
                                         width={20}
                                         height={20}

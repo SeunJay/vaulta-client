@@ -46,7 +46,7 @@ const AppSidebar = () => {
 
     const handleSignOut = async () => {
         await logout(null);
-        persistor.purge();
+        // persistor.purge();
         localStorage.clear();
         router.push("/");
     };
