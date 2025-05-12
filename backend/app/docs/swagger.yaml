@@ -1055,6 +1055,8 @@ definitions:
       channel:
         description: otc//
         type: string
+      completed_at:
+        type: string
       created_at:
         type: string
       current_stage:

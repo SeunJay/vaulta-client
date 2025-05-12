@@ -3802,6 +3802,9 @@ const docTemplate = `{
                     "description": "otc//",
                     "type": "string"
                 },
+                "completed_at": {
+                    "type": "string"
+                },
                 "created_at": {
                     "type": "string"
                 },
