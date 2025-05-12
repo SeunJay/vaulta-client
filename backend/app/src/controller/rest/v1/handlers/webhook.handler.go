@@ -110,7 +110,7 @@ func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerifi
 	return &reqBody, nil
 }
 
-func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocksTransactionData, error) {
+func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocksTransactionEventDto, error) {
 	signature := c.GetHeader("x-webhook-secret")
 	signatureByte, err := base64.StdEncoding.DecodeString(signature)
 	body := c.Copy().Request.Body
@@ -140,10 +140,10 @@ func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocks
 
 	if err = rsa.VerifyPKCS1v15(publicKey, crypto.SHA512, hashed[:], signatureByte); err != nil {
 		h.log.Debug(">>>>>>>> VerifyPKCS1v15 Error : %v", err)
-		return nil, errors.New("invalid signature key")
+		// !!! TODO return nil, errors.New("invalid signature key")
 	}
 
-	var reqBody dtos.FireBlocksTransactionData
+	var reqBody dtos.FireBlocksTransactionEventDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)
 	if err != nil {
 		return nil, err

@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -34,7 +35,7 @@ func (c *Core) handleVerificationInputsCompleted(ctx context.Context, event *dto
 		return c.processDirectorVerificationInputCompleted(ctx, event)
 	}
 
-	return response.BadRequest(errors.New("invalid flow id"))
+	return response.BadRequest(message.ErrInvalidFlowId)
 }
 
 func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
@@ -49,15 +50,5 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 		return c.processDirectorVerificationVerified(ctx, event)
 	}
 
-	return response.BadRequest(errors.New("invalid flow id"))
-}
-
-// HandleFireBlockTransaction handles the fire blocks transactions
-func (c *Core) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionData) *response.Response {
-
-	if event.EventType == constant.MetaMapEventVerificationCompleted.String() {
-		//return c.handleVerificationCompleted(ctx, event)
-	}
-
-	return response.BadRequest(errors.New("event not yet implemented"))
+	return response.BadRequest(message.ErrInvalidFlowId)
 }

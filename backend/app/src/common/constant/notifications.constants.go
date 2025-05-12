@@ -29,6 +29,7 @@ const (
 	NotificationTemplateBiometricsVerificationCompleted NotificationTemplate = "kyb.biometrics-verification-completed"
 	NotificationTemplateBusinessVerificationCompleted   NotificationTemplate = "kyb.business-verification-completed"
 	NotificationTemplateDirectorVerificationCompleted   NotificationTemplate = "kyb.director-verification-completed"
+	NotificationTemplateCryptoTransactionTransfer       NotificationTemplate = "transaction.crypto-transfer"
 
 	NotificationTemplateBiometricsVerificationSent NotificationTemplate = "kyb.biometrics-verification-sent"
 
@@ -55,6 +56,7 @@ func (n NotificationTemplate) GetMap() map[NotificationTemplate][]NotificationCh
 		NotificationTemplateSlackAlert:                      {NotificationChannelSlack},
 		NotificationTemplateSlackError:                      {NotificationChannelSlack},
 		NotificationTemplateTransactionCompleted:            {NotificationChannelEmail, NotificationChannelPush},
+		NotificationTemplateCryptoTransactionTransfer:       {NotificationChannelEmail},
 	}
 }
 
