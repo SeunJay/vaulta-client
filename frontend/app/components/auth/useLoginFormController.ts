@@ -34,6 +34,7 @@ const useLoginFormController = () => {
                 const response = await login(payload).unwrap();
 
                 const status = response.data.user.status;
+                console.log(status, " status");
 
                 axiosClient.defaults.headers.common["Authorization"] =
                     `Bearer ${response.data.access_token}`;
@@ -43,19 +44,25 @@ const useLoginFormController = () => {
                     response.data.refresh_token,
                 );
 
-                if (
-                    status !== "active" &&
-                    !response.data.user.password_changed
-                ) {
+                if (!response.data.user.password_changed) {
                     router.push("/create-password");
-                } else if (
-                    status !== "active" &&
-                    response.data.user.password_changed
-                ) {
-                    router.push("/welcome");
                 } else {
-                    router.push("/dashboard");
+                    router.push("/welcome");
                 }
+
+                // if (
+                //     status !== "active" &&
+                //     !response.data.user.password_changed
+                // ) {
+                //     router.push("/create-password");
+                // } else if (
+                //     status !== "active" &&
+                //     response.data.user.password_changed
+                // ) {
+                //     router.push("/welcome");
+                // } else {
+                //     router.push("/dashboard");
+                // }
             } catch (error: any) {
                 toast.error(error.data.message, {
                     position: "top-left",

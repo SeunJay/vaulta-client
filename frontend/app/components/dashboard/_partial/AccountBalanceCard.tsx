@@ -8,7 +8,7 @@ interface Props {
     balance: string;
 }
 
-const AccountCard = ({ currencyCode, symbol, balance }: Props) => {
+const AccountBalanceCard = ({ currencyCode, symbol, balance }: Props) => {
     return (
         <div className="h-[96px] w-full rounded-[12px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41]">
             <div className="flex flex-col gap-[12px]">
@@ -34,4 +34,4 @@ const AccountCard = ({ currencyCode, symbol, balance }: Props) => {
     );
 };
 
-export default AccountCard;
+export default AccountBalanceCard;

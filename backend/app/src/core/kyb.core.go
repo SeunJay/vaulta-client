@@ -42,7 +42,7 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 	decision := models.DecisionData{
 		Decision:    getDecisionFromStatus(constant.MetaMapStatus(event.Status)),
 		SubmittedAt: time.Now().UTC(),
-		SubmittedBy: "meta map webhook",
+		SubmittedBy: "provider",
 	}
 	biometricsInfo.History = append(biometricsInfo.History, decision)
 	kybData.DirectorsInformation.BiometricVerification = biometricsInfo
@@ -73,7 +73,7 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 	}
 
 	var updateBioMetrics models.BiometricsUser
-	updateBioMetrics.Status = constant.KYBDecisionApproved.ToString()
+	updateBioMetrics.Status = constant.KYBDecisionVerificationStarted.ToString()
 	// update biometrics user
 	if err = c.repo.UpdateBiometricUserById(ctx, bioMetricsUser.Id, &updateBioMetrics); err != nil {
 		return response.ServerError(err)
@@ -88,11 +88,17 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 	var update models.Business
 	kybData := business.KYB
 	biometricsInfo := kybData.DirectorsInformation.BiometricVerification
+
+	// check if user is verified
+	if biometricsInfo.Status == constant.KYBDecisionApproved.ToString() {
+		return response.BadRequest(message.ErrUserBiometricsAlreadyVerified)
+	}
+
 	biometricsInfo.Status = constant.KYBDecisionVerificationStarted.ToString()
 	decision := models.DecisionData{
 		Decision:    constant.KYBDecisionVerificationStarted.ToString(),
 		SubmittedAt: time.Now().UTC(),
-		SubmittedBy: "meta map webhook",
+		SubmittedBy: "provider",
 	}
 	biometricsInfo.History = append(biometricsInfo.History, decision)
 	kybData.DirectorsInformation.BiometricVerification = biometricsInfo
@@ -219,7 +225,7 @@ func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID
 		decision := models.DecisionData{
 			Decision:    string(constant.KYBDecisionApproved),
 			SubmittedAt: time.Now().UTC(),
-			SubmittedBy: "meta map",
+			SubmittedBy: "provider",
 		}
 		dirInfo.History = append(dirInfo.History, decision)
 		kybData.DirectorsInformation.DirectorsInformation = dirInfo

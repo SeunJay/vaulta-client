@@ -1,14 +1,25 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store";
+import { authAPISlice } from "@/apiSlices/auth/authAPISlice";
 
 interface IAuthSlice {
     email: string;
     resetPasswordOTP: string;
+    authUser: {
+        firstName: string;
+        lastName: string;
+        email: string;
+    };
 }
 
 const initialState: IAuthSlice = {
     email: "",
     resetPasswordOTP: "",
+    authUser: {
+        firstName: "",
+        lastName: "",
+        email: "",
+    },
 };
 
 export const authSlice = createSlice({
@@ -17,7 +28,6 @@ export const authSlice = createSlice({
     reducers: {
         setEmail: (state: IAuthSlice, action: PayloadAction<string>) => {
             const { payload } = action;
-            console.log(payload);
             state.email = payload;
             // localStorage.setItem("signinEmail", payload.email);
         },
@@ -28,6 +38,16 @@ export const authSlice = createSlice({
             const { payload } = action;
             state.resetPasswordOTP = payload;
         },
+    },
+    extraReducers: builder => {
+        builder.addMatcher(
+            authAPISlice.endpoints.fetchAuthUser.matchFulfilled,
+            (state, { payload }) => {
+                state.authUser.firstName = payload.data.first_name;
+                state.authUser.lastName = payload.data.last_name;
+                state.authUser.email = payload.data.email;
+            },
+        );
     },
 });
 

@@ -9,11 +9,20 @@ import vaultaLogo from "../public/images/vaulta-logo.png";
 import { routeHeaderTextsMap } from "./_partial";
 import MobileSidebarModal from "./_partial/MobileSidebarModal";
 import MenuIcon from "@/components/svg_components/MenuIcon";
+import { useAppSelector } from "@/redux/hook";
+import { getAuthData } from "@/redux/auth/authSlice";
+import { useFetchAuthUserQuery } from "@/apiSlices/auth/authAPISlice";
 
 const AppHeader = () => {
     const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
     const pathName = usePathname().replace("/", "");
     const { theme, toggleTheme } = useTheme();
+
+    const { isFetching } = useFetchAuthUserQuery(null);
+
+    const {
+        authUser: { firstName },
+    } = useAppSelector(getAuthData);
 
     const handleModalVisibility = (status: boolean) => {
         setIsMobileModalOpen(status);
@@ -61,6 +70,7 @@ const AppHeader = () => {
                 <div className="flex flex-col gap-1">
                     <h2 className="m-0 text-[18px] leading-[25px] font-semibold text-[#181D27] md:text-[20px] md:leading-[30px] dark:text-[#fff]">
                         {routeHeaderTextsMap[pathName].header}
+                        {pathName === "dashboard" ? ` ${firstName}` : ""}
                     </h2>
                     <p className="m-0 text-[14px] text-[#535862] dark:text-[#fff]">
                         {routeHeaderTextsMap[pathName].description}
@@ -72,6 +82,7 @@ const AppHeader = () => {
                 <div className="flex flex-col gap-1">
                     <h2 className="m-0 text-[18px] leading-[25px] font-semibold text-[#181D27] md:text-[20px] md:leading-[30px] dark:text-[#fff]">
                         {routeHeaderTextsMap[pathName].header}
+                        {pathName === "dashboard" ? ` ${firstName}` : ""}
                     </h2>
                     <p className="m-0 text-[14px] text-[#535862] dark:text-[#fff]">
                         {routeHeaderTextsMap[pathName].description}

@@ -45,7 +45,7 @@ func (c *Core) processCompanyInfoVerificationVerified(ctx context.Context, event
 	decision := models.DecisionData{
 		Decision:    getDecisionFromStatus(constant.MetaMapStatus(event.Status)),
 		SubmittedAt: time.Now().UTC(),
-		SubmittedBy: "meta map webhook",
+		SubmittedBy: "provider",
 	}
 	companyInfo.History = append(companyInfo.History, decision)
 	kybData.BusinessInformation.CompanyInformation = companyInfo
@@ -128,7 +128,7 @@ func (c *Core) registerCompanyInfoVerification(ctx context.Context, business *mo
 			{
 				Decision:    string(decision),
 				SubmittedAt: time.Now().UTC(),
-				SubmittedBy: fmt.Sprintf("meta map"),
+				SubmittedBy: fmt.Sprintf("provider"),
 				Reason:      reason,
 			},
 		},

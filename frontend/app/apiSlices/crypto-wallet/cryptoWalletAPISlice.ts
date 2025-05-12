@@ -1,6 +1,9 @@
 import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
-import { CreateCryptoWalletPayload } from "./cryptoWalletAPI.types";
+import {
+    CreateCryptoWalletPayload,
+    FetchCryptoWalletsResponse,
+} from "./cryptoWalletAPI.types";
 
 export const cryptoWalletAPISlice = apiService
     .enhanceEndpoints({
@@ -19,7 +22,15 @@ export const cryptoWalletAPISlice = apiService
                 }),
                 invalidatesTags: ["Wallets"],
             }),
+            fetchCryptoWallets: build.query<FetchCryptoWalletsResponse, null>({
+                query: data => ({
+                    method: "GET",
+                    url: "/crypto-wallet",
+                }),
+                providesTags: ["Wallets"],
+            }),
         }),
     });
 
-export const { useCreateCryptoWalletMutation } = cryptoWalletAPISlice;
+export const { useCreateCryptoWalletMutation, useFetchCryptoWalletsQuery } =
+    cryptoWalletAPISlice;

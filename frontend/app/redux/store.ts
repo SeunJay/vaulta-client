@@ -16,7 +16,7 @@ const reducers = combineReducers({
 const persistConfig = {
     key: "root",
     storage,
-    whitelist: ["kyb"],
+    whitelist: ["kyb", "auth"],
 };
 
 const persistedReducer = persistReducer(persistConfig, reducers);
