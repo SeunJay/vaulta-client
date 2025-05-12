@@ -31,14 +31,13 @@ func (p *Postmark) SendEmail(job models.NotificationJob) error {
 	}
 	data := helpers.Map{
 		"From":          job.From,
-		"To":            *message,
 		"Subject":       job.Content["subject"],
 		"HtmlBody":      *message,
 		"MessageStream": "outbound",
 	}
 
 	for _, to := range job.To {
-		data["to"] = to
+		data["To"] = to
 		err = p.sendRequest(data, "/email")
 		if err != nil {
 			return err
@@ -55,8 +54,7 @@ func (p *Postmark) getHeaders() map[string]string {
 	}
 }
 
-func (p *Postmark) sendRequest(payload map[string]interface{}, endpoint string) error {
-
+func (p *Postmark) sendRequest(payload map[string]any, endpoint string) error {
 	resp, err := p.rest.Post(endpoint, payload, p.getHeaders())
 	fmt.Println("response", resp)
 

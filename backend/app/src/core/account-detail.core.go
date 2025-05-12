@@ -8,23 +8,22 @@ import (
 	"backend.app/src/common/message"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/mock"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
 // createAccountDetails creates a new account details for a business
-func (c *Core) createAccountDetails(ctx context.Context, account *models.Account, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) createAccountDetails(ctx context.Context, account *models.Account, provider constants.Provider, user *models.User, source *models.AuditSource) *response.Response {
 	// get business details - for an account to have been created, it implies that the business is active
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	provider := constants.ProviderVaulta // default provider. remove when integration with partners is done
-
 	// generate mock data for account details
 	currency := constants.Currency(account.Currency)
-	accountDetail := models.GenerateMockAccountDetails(account.Id, currency, provider, business.CompanyName, business.City)
+	accountDetail := mock.GenerateMockAccountDetails(account.Id, currency, provider, business.CompanyName, business.City)
 	if accountDetail == nil {
 		return response.BadRequest(message.ErrGenerateMockAccountDetailsFailed(currency, provider))
 	}

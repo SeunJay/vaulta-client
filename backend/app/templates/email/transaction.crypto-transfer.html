@@ -1,0 +1,50 @@
+<p>
+    Hello {{.companyName}},
+</p> 
+
+<p>
+    A transaction has just been completed on your {{.asset}} wallet, please find the details of the transaction below.
+</p> 
+<table>
+    <tr>
+        <td>Sender</td>:
+        <td>{{.senderName}}</td>
+    </tr>
+    <tr>
+        <td>Asset</td>:
+        <td>{{.asset}}</td>
+    </tr>
+
+    <tr>
+        <td>Network</td>:
+        <td>{{.network}}</td>
+    </tr>
+
+    <tr>
+        <td>Mode</td>:
+        <td>{{.mode}}</td>
+    </tr>
+
+    <tr>
+        <td>Narration</td>:
+        <td>{{.narration}}</td>
+    </tr>
+
+    <tr>
+        <td>Amount</td>:
+        <td>{{.amount}}</td>
+    </tr>
+    <tr>
+        <td>Current Balance</td>:
+        <td>{{.currentBalance}}</td>
+    </tr>
+    <tr>
+        <td>Time</td>:
+        <td>{{.txnTime}}</td>
+    </tr>
+
+</table>
+
+<p>
+    Kind Regards.
+</p> 

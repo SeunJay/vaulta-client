@@ -135,6 +135,32 @@ func (c *Core) fireblocksWalletToWalletTransferSuccessful(ctx context.Context, d
 }
 
 // send transaction notification
-func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *models.Transaction) error {
-	return nil
+func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *models.Transaction, wallet *models.CryptoWallet, senderName string) error {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": txn.BusinessId})
+	if err != nil {
+		return err
+	}
+
+	// !!! TODO get with balance id
+	balance, err := c.repo.GetBalanceById(ctx, wallet.BusinessId)
+	if err != nil {
+		return err
+	}
+
+	content := helpers.Map{
+		"amount":         helpers.FormatCryptoAsset(txn.FromCurrency, txn.FromAmount.Float),
+		"currentBalance": helpers.FormatCryptoAsset(txn.FromCurrency, balance.AvailableBalance.Float),
+		"network":        txn.FromNetwork,
+		"mode":           txn.Mode,
+		"narration":      txn.Narration,
+		"senderName":     senderName,
+		"asset":          txn.FromCurrency,
+		"companyName":    business.CompanyName,
+		"subject":        "Transaction Notification",
+		"txnTime":        helpers.FormatTime(*txn.CompletedAt, "Africa/Lagos"),
+	}
+	emailUser := &models.NotificationUser{
+		Email: business.Email,
+	}
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateDirectorVerificationCompleted, content)
 }

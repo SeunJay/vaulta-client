@@ -126,7 +126,7 @@ func (c *Core) sendBiometricsVerifiedNotification(ctx context.Context, status st
 }
 
 func (c *Core) sendDirectorsVerifiedNotification(ctx context.Context, status string, user *models.Director) error {
-	content := map[string]interface{}{
+	content := helpers.Map{
 		"status":  status,
 		"name":    user.FullName,
 		"email":   user.Email,
