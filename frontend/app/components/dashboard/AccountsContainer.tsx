@@ -1,11 +1,12 @@
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import AccountBalanceCard from "./_partial/AccountBalanceCard";
 import YellowArrowRightIcon from "../svg_components/YellowArrowRightIcon";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
+import ViewAllAccountsModal from "../modals/accounts/ViewAllAccountsModal";
 
 interface Props {
     allAccounts: FormattedAccount[];
@@ -13,8 +14,19 @@ interface Props {
 }
 
 const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
+    const [modalOpen, setModalOpen] = useState(false);
+
+    const handleModalVisibility = (status: boolean) => {
+        setModalOpen(status);
+    };
+
     return (
         <section className="flex w-full flex-col gap-[8px]">
+            <ViewAllAccountsModal
+                isOpen={modalOpen}
+                allAccounts={allAccounts}
+                handleModalVisibility={handleModalVisibility}
+            />
             <div className="flex items-center justify-between">
                 {isLoading ? (
                     <>
@@ -36,15 +48,15 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
                             Accounts
                         </h2>
 
-                        <Link
-                            href={"/accounts"}
-                            className="flex gap-[8px] text-[14px] font-medium text-[#535862] dark:text-[#fff]"
+                        <div
+                            className="flex cursor-pointer gap-[8px] text-[14px] font-medium text-[#535862] dark:text-[#fff]"
+                            onClick={() => handleModalVisibility(true)}
                         >
                             See All
                             <span className="flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#FEF7C3]">
                                 <YellowArrowRightIcon />
                             </span>
-                        </Link>
+                        </div>
                     </>
                 ) : null}
             </div>

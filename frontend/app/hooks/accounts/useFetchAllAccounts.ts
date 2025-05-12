@@ -1,0 +1,32 @@
+import { useFetchAccountsQuery } from "@/apiSlices/accounts/accountAPISlice";
+import { useFetchCryptoWalletsQuery } from "@/apiSlices/crypto-wallet/cryptoWalletAPISlice";
+import { useMemo } from "react";
+
+const useFetchAllAccounts = () => {
+    const { data, isFetching } = useFetchCryptoWalletsQuery(null);
+    const { data: accountsResponse, isFetching: accountsLoading } =
+        useFetchAccountsQuery(null);
+
+    const cryptoWallets = useMemo(() => data?.accounts || [], [data]);
+
+    const regularAccounts = useMemo(
+        () => accountsResponse?.accounts || [],
+        [accountsResponse],
+    );
+
+    const allAccounts = useMemo(() => {
+        return [...regularAccounts, ...cryptoWallets].slice(0, 4);
+    }, [regularAccounts, cryptoWallets]);
+
+    const isAccounts = useMemo(() => allAccounts.length > 0, [allAccounts]);
+
+    const isLoading = isFetching || accountsLoading;
+
+    return {
+        allAccounts,
+        isLoading,
+        isAccounts,
+    };
+};
+
+export default useFetchAllAccounts;

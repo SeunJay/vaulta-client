@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import TiltedSendIcon from "../svg_components/TiltedSendIcon";
 import RefreshIcon from "../svg_components/RefreshIcon";
@@ -9,9 +9,8 @@ import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import AccountsContainer from "./AccountsContainer";
 import ExchangeRatesContainer from "./ExchangeRatesContainer";
 import RecentActivityContainer from "./RecentActivityContainer";
-import { useFetchCryptoWalletsQuery } from "@/apiSlices/crypto-wallet/cryptoWalletAPISlice";
-import { useFetchAccountsQuery } from "@/apiSlices/accounts/accountAPISlice";
 import BalanceCard from "./_partial/BalanceCard";
+import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
@@ -19,22 +18,7 @@ const Dashboard = () => {
     const [isCreateAcctModalOpen, setIsCreateAcctModalOpen] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
 
-    const { data, isFetching } = useFetchCryptoWalletsQuery(null);
-    const { data: accountsResponse, isFetching: accountsLoading } =
-        useFetchAccountsQuery(null);
-
-    const cryptoWallets = useMemo(() => data?.accounts || [], [data]);
-
-    const regularAccounts = useMemo(
-        () => accountsResponse?.accounts || [],
-        [accountsResponse],
-    );
-
-    const allAccounts = useMemo(() => {
-        return [...regularAccounts, ...cryptoWallets].slice(0, 4);
-    }, [regularAccounts, cryptoWallets]);
-
-    const isAccounts = useMemo(() => allAccounts.length > 0, [allAccounts]);
+    const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
 
     const handleModalVisibility = (status: boolean) => {
         setIsCreateAcctModalOpen(status);
@@ -43,8 +27,6 @@ const Dashboard = () => {
     const handleConfirmModalVisibility = (status: boolean) => {
         setConfirmModal(status);
     };
-
-    const isLoading = isFetching || accountsLoading;
 
     return (
         <div className="flex h-full w-full flex-col gap-[24px]">

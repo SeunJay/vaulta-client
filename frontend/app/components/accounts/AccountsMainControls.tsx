@@ -79,7 +79,7 @@ const AccountsMainControls = () => {
                     onClick={() => setCreateAccountModal(true)}
                 >
                     <PlusIcon strokeColor="#A4A7AE" />
-                    Create Account
+                    Request Account
                 </Button>
             </div>
         </section>

@@ -96,7 +96,7 @@ const BalanceCard = ({
                     className="flex h-[50px] w-[160px] cursor-pointer items-center gap-[6px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] hover:bg-[#EAAA08] md:h-[42px] md:w-[175px]"
                 >
                     <PlusIcon strokeColor="#FDE272" />
-                    Create Account
+                    Request Account
                 </Button>
             )}
         </section>
