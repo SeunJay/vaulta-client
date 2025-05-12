@@ -42,7 +42,7 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 	decision := models.DecisionData{
 		Decision:    getDecisionFromStatus(constant.MetaMapStatus(event.Status)),
 		SubmittedAt: time.Now().UTC(),
-		SubmittedBy: "meta map webhook",
+		SubmittedBy: "provider",
 	}
 	biometricsInfo.History = append(biometricsInfo.History, decision)
 	kybData.DirectorsInformation.BiometricVerification = biometricsInfo
@@ -98,7 +98,7 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 	decision := models.DecisionData{
 		Decision:    constant.KYBDecisionVerificationStarted.ToString(),
 		SubmittedAt: time.Now().UTC(),
-		SubmittedBy: "meta map webhook",
+		SubmittedBy: "provider",
 	}
 	biometricsInfo.History = append(biometricsInfo.History, decision)
 	kybData.DirectorsInformation.BiometricVerification = biometricsInfo
@@ -225,7 +225,7 @@ func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID
 		decision := models.DecisionData{
 			Decision:    string(constant.KYBDecisionApproved),
 			SubmittedAt: time.Now().UTC(),
-			SubmittedBy: "meta map",
+			SubmittedBy: "provider",
 		}
 		dirInfo.History = append(dirInfo.History, decision)
 		kybData.DirectorsInformation.DirectorsInformation = dirInfo
