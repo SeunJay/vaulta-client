@@ -3624,6 +3624,9 @@ const docTemplate = `{
                 "asset_id": {
                     "type": "string"
                 },
+                "balance_id": {
+                    "type": "string"
+                },
                 "business_id": {
                     "type": "string"
                 },
