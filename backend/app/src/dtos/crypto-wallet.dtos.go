@@ -35,6 +35,7 @@ type (
 	CryptoWalletResponseDto struct {
 		Id                uuid.UUID  `json:"id"`
 		BusinessId        uuid.UUID  `json:"business_id"`
+		BalanceId         *uuid.UUID `json:"balance_id"`
 		ProviderReference string     `json:"provider_reference"`
 		AssetId           string     `json:"asset_id"`
 		Provider          string     `json:"provider"`

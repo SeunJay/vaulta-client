@@ -74,7 +74,7 @@ func (h *Handler) GetSingleCryptoWallet(c *gin.Context) {
 		return
 	}
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.GetSingleCryptoWallet(c, id, user.BusinessId)
+	result := h.core.GetSingleCryptoWallet(c, id, user, getSource(c))
 	c.JSON(result.Code, result)
 }
 
