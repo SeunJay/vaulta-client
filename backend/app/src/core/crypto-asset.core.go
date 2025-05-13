@@ -142,22 +142,6 @@ func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UU
 		return response.ServerError(err)
 	}
 
-	// allow creating an internal ledger balance if not yet created for this wallet
-	if cryptoWallet.BalanceId == uuid.Nil {
-		currency := constants.Currency(cryptoWallet.DisplaySymbol)
-		// let's create a balance object for crypto wallet
-		balanceId, err := c.createBalance(ctx, currency, currency.HasMinor(), user, source)
-		if err != nil {
-			return response.ServerError(err)
-		}
-		c.log.Debug(">>>>> CREATED BALANCE-ID FOR CRYPTO WALLET: %s", balanceId)
-		cryptoWallet.BalanceId = *balanceId
-
-		err = c.repo.UpdateCryptoWalletByID(ctx, cryptoWalletId, helpers.Map{"balance_id": cryptoWallet.BalanceId})
-		if err != nil {
-			return response.ServerError(err)
-		}
-	}
 	cryptoWalletWithBalance, err := c.fetchCryptoWalletWithBalance(ctx, cryptoWallet)
 	if err != nil {
 		return response.ServerError(err)
@@ -351,11 +335,6 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		return response.ServerError(err)
 	}
 
-	// confirm from the internal ledger that there is enough balance
-	if sourceCryptoWallet.BalanceId == uuid.Nil {
-		c.log.Debug("source crypto wallet balance id is nil")
-		return response.BadRequest(message.ErrSomethingWentWrong)
-	}
 	sourceBalance, err := c.GetBalanceByID(ctx, sourceCryptoWallet.BalanceId)
 	if err != nil {
 		return response.ServerError(err)
