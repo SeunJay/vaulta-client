@@ -11,10 +11,12 @@ import ExchangeRatesContainer from "./ExchangeRatesContainer";
 import RecentActivityContainer from "./RecentActivityContainer";
 import BalanceCard from "./_partial/BalanceCard";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
+import FundModal from "../modals/accounts/FundModal";
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
+    const [fundModal, setFundModal] = useState(false);
     const [isCreateAcctModalOpen, setIsCreateAcctModalOpen] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
 
@@ -22,6 +24,10 @@ const Dashboard = () => {
 
     const handleModalVisibility = (status: boolean) => {
         setIsCreateAcctModalOpen(status);
+    };
+
+    const handleFundModalVisibility = (status: boolean) => {
+        setFundModal(status);
     };
 
     const handleConfirmModalVisibility = (status: boolean) => {
@@ -34,6 +40,10 @@ const Dashboard = () => {
                 isOpen={isCreateAcctModalOpen}
                 handleModalVisibility={handleModalVisibility}
                 handleConfirmModalVisibility={handleConfirmModalVisibility}
+            />
+            <FundModal
+                isOpen={fundModal}
+                handleModalVisibility={handleFundModalVisibility}
             />
             <ConfirmationModal
                 isOpen={confirmModal}
@@ -53,6 +63,7 @@ const Dashboard = () => {
                     setIsAccountBalanceVisible(v => !v)
                 }
                 onCreateAccount={() => setIsCreateAcctModalOpen(true)}
+                onFundAccount={() => setFundModal(true)}
             />
 
             {isAccounts ? (

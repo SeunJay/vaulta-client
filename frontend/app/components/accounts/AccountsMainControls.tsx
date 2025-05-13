@@ -7,7 +7,6 @@ import PlusIcon from "../svg_components/PlusIcon";
 import CreateAccountModal from "../modals/dashboard/CreateAccountModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
-import FundAccountModal from "../modals/accounts/FundAccountModal";
 import FundModal from "../modals/accounts/FundModal";
 
 const account = {
@@ -34,11 +33,6 @@ const AccountsMainControls = () => {
 
     return (
         <section className="flex w-full flex-col items-center justify-between gap-[24px] md:flex-row">
-            {/* <FundAccountModal
-                isOpen={fundModal}
-                handleModalVisibility={handleFundModalVisibility}
-            /> */}
-
             <FundModal
                 isOpen={fundModal}
                 handleModalVisibility={handleFundModalVisibility}

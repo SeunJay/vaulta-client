@@ -18,6 +18,7 @@ const BalanceCard = ({
     isAccountBalanceVisible,
     toggleBalanceVisibility,
     onCreateAccount,
+    onFundAccount,
 }: {
     isLoading: boolean;
     isAccounts: boolean;
@@ -25,6 +26,7 @@ const BalanceCard = ({
     isAccountBalanceVisible: boolean;
     toggleBalanceVisibility: () => void;
     onCreateAccount: () => void;
+    onFundAccount: () => void;
 }) => {
     if (isLoading) {
         return (
@@ -69,6 +71,7 @@ const BalanceCard = ({
             {isAccounts ? (
                 <div className="flex items-center gap-0 md:gap-[16px]">
                     <Button
+                        onClick={onFundAccount}
                         type="button"
                         className="flex h-[50px] w-[100px] cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] hover:bg-[#EAAA08] md:h-[42px]"
                     >

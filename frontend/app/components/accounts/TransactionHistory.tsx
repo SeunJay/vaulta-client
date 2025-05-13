@@ -15,9 +15,20 @@ import CustomTable from "../tables/CustomTable";
 import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import MobileTableRow from "./_partial/MobileTableRow";
+import MultiDatepicker from "../form/multi-datepicker/MultiDatepicker";
 
 const TransactionHistory = () => {
     const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [selectedDates, setSelectedDates] = useState<Date[] | undefined>(
+        undefined,
+    );
+
+    const handleDateChange = (dates: Date[] | undefined) => {
+        setSelectedDates(dates);
+        // Optionally trigger filtering logic here
+    };
+
+    console.log(selectedDates, " selectedDates");
 
     const handleSearch = (query: string) => {};
 
@@ -201,6 +212,15 @@ const TransactionHistory = () => {
                         onSearch={handleSearch}
                         placeholder="Search"
                         className="!flex-1 md:!w-[320px]"
+                    />
+
+                    <MultiDatepicker
+                        name="transaction-dates"
+                        value={
+                            selectedDates?.map(date => date.toISOString()) || []
+                        }
+                        onChange={handleDateChange}
+                        showIcon={false}
                     />
                 </div>
             </div>
