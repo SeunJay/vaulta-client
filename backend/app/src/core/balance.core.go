@@ -167,10 +167,11 @@ func (c *Core) CreditBalanceFromGl(ctx context.Context, balanceId, transactionId
 
 	return response, nil
 }
-func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitBalanceId, creditBalanceId uuid.UUID, amount models.BigFloat, debitTransaction *models.Transaction) (*models.BalanceTxnResponse, error) {
+func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitTxnId, debitBalanceId, creditBalanceId uuid.UUID, amount models.BigFloat, creditTxn *models.Transaction) (*models.BalanceTxnResponse, error) {
 	debitBalance, err := c.findAndVerifyBalance(ctx, debitBalanceId, 10)
 	if err != nil {
-		return nil, err
+		c.log.Debug(">>>>>> debitBalance - findAndVerifyBalance error: %v ", err)
+		return nil, message.ErrInvalidBalance
 	}
 
 	// check for insufficient balance
@@ -180,22 +181,19 @@ func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitBalanceId, cre
 
 	creditBalance, err := c.findAndVerifyBalance(ctx, creditBalanceId, 10)
 	if err != nil {
-		return nil, err
+		c.log.Debug(">>>>>> creditBalance - findAndVerifyBalance error: %v ", err)
+		return nil, message.ErrInvalidBalance
 	}
 
-	// create credit txn with a pending status
-	creditTxn, err := c.repo.CreateTransaction(ctx, debitTransaction)
+	response, err := c.repo.UpdateBalanceLedger(ctx, debitBalanceId, debitBalance.DecrementBalance(amount, debitTxnId))
 	if err != nil {
-		return nil, err
-	}
-
-	response, err := c.repo.UpdateBalanceLedger(ctx, debitBalanceId, debitBalance.DecrementBalance(amount, debitTransaction.Id))
-	if err != nil {
-		return nil, err
+		c.log.Debug(">>>>>> debitBalance - UpdateBalanceLedger error: %v ", err)
+		return nil, message.ErrInvalidSystemError
 	}
 	response, err = c.repo.UpdateBalanceLedger(ctx, creditBalanceId, creditBalance.IncrementBalance(amount, creditTxn.Id))
 	if err != nil {
-		return nil, err
+		c.log.Debug(">>>>>> creditBalance - UpdateBalanceLedger error: %v ", err)
+		return nil, message.ErrInvalidSystemError
 	}
 
 	return response, nil
