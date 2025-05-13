@@ -63,6 +63,9 @@ const CreateAccountModal = ({
                     >
                         <SupportedCurrencies
                             handleModalVisibility={handleModalVisibility}
+                            handleConfirmModalVisibility={
+                                handleConfirmModalVisibility
+                            }
                         />
                     </TabsContent>
                     <TabsContent

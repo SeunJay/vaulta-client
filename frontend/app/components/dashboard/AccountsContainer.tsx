@@ -1,90 +1,68 @@
 import Link from "next/link";
-import React, { useMemo } from "react";
+import React, { useState } from "react";
 import AccountBalanceCard from "./_partial/AccountBalanceCard";
 import YellowArrowRightIcon from "../svg_components/YellowArrowRightIcon";
-import { useFetchCryptoWalletsQuery } from "@/apiSlices/crypto-wallet/cryptoWalletAPISlice";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
+import ViewAllAccountsModal from "../modals/accounts/ViewAllAccountsModal";
 
-const acctBalances = [
-    {
-        currencyCode: "USD",
-        symbol: "$",
-        balance: "27,050.35",
-    },
-    {
-        currencyCode: "GBP",
-        symbol: "£",
-        balance: "27,050.35",
-    },
-    {
-        currencyCode: "NGN",
-        symbol: "₦",
-        balance: "27,050.35",
-    },
-    {
-        currencyCode: "CAD",
-        symbol: "$",
-        balance: "27,050.35",
-    },
-];
+interface Props {
+    allAccounts: FormattedAccount[];
+    isLoading: boolean;
+}
 
-const SkeletonItem = () => (
-    <div className="grid w-full grid-cols-2 gap-[16px] md:grid-cols-3 lg:grid-cols-4">
-        <Skeleton
-            containerClassName="w-full h-[95px]"
-            height={42}
-            baseColor="#f1f1f1"
-        />
-    </div>
-);
+const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
+    const [modalOpen, setModalOpen] = useState(false);
 
-const AccountsContainer = () => {
-    const { data, isFetching } = useFetchCryptoWalletsQuery(null);
-
-    const accounts = useMemo(() => {
-        if (!data) return [];
-
-        return data.data.crypto_wallets;
-    }, [data]);
+    const handleModalVisibility = (status: boolean) => {
+        setModalOpen(status);
+    };
 
     return (
         <section className="flex w-full flex-col gap-[8px]">
+            <ViewAllAccountsModal
+                isOpen={modalOpen}
+                allAccounts={allAccounts}
+                handleModalVisibility={handleModalVisibility}
+            />
             <div className="flex items-center justify-between">
-                {isFetching ? (
-                    <Skeleton
-                        containerClassName="w-[100px] h-[14px]"
-                        height={14}
-                        baseColor="#f1f1f1"
-                    />
-                ) : (
-                    <h2 className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
-                        Accounts
-                    </h2>
-                )}
+                {isLoading ? (
+                    <>
+                        <Skeleton
+                            containerClassName="w-[100px] h-[14px]"
+                            height={14}
+                            baseColor="#f1f1f1"
+                        />
 
-                {isFetching ? (
-                    <Skeleton
-                        containerClassName="w-[50px] h-[14px]"
-                        height={14}
-                        baseColor="#f1f1f1"
-                    />
-                ) : (
-                    <Link
-                        href={"/accounts"}
-                        className="flex gap-[8px] text-[14px] font-medium text-[#535862] dark:text-[#fff]"
-                    >
-                        See All
-                        <span className="flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#FEF7C3]">
-                            <YellowArrowRightIcon />
-                        </span>
-                    </Link>
-                )}
+                        <Skeleton
+                            containerClassName="w-[50px] h-[14px]"
+                            height={14}
+                            baseColor="#f1f1f1"
+                        />
+                    </>
+                ) : !isLoading && allAccounts.length > 0 ? (
+                    <>
+                        <h2 className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
+                            Accounts
+                        </h2>
+
+                        <div
+                            className="flex cursor-pointer gap-[8px] text-[14px] font-medium text-[#535862] dark:text-[#fff]"
+                            onClick={() => handleModalVisibility(true)}
+                        >
+                            See All
+                            <span className="flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#FEF7C3]">
+                                <YellowArrowRightIcon />
+                            </span>
+                        </div>
+                    </>
+                ) : null}
             </div>
 
             <div className="grid w-full grid-cols-2 gap-[16px] md:grid-cols-3 lg:grid-cols-4">
-                {isFetching ? (
+                {isLoading ? (
                     Array.from({ length: 4 }).map((_, i) => (
                         <Skeleton
                             key={i}
@@ -95,16 +73,15 @@ const AccountsContainer = () => {
                     ))
                 ) : (
                     <>
-                        {accounts.map((acct, i) => (
-                            <AccountBalanceCard
-                                key={i}
-                                currencyCode={acct.display_symbol}
-                                symbol={
-                                    currencyNameToSymbol[acct.display_symbol]
-                                }
-                                balance={acct.balance.total}
-                            />
-                        ))}
+                        {allAccounts.length > 0 &&
+                            allAccounts.map((acct, i) => (
+                                <AccountBalanceCard
+                                    key={i}
+                                    currencyCode={acct.currency}
+                                    symbol={currencyNameToSymbol[acct.currency]}
+                                    balance={acct.balance}
+                                />
+                            ))}
                     </>
                 )}
             </div>

@@ -1,7 +1,8 @@
 import { axiosClient } from "@/apiSlices";
-import { useLoginMutation } from "@/apiSlices/auth/authAPISlice";
+import { LoggedInUserResponse } from "@/apiSlices/auth/authAPI.types";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
@@ -19,7 +20,7 @@ const validationSchema = Yup.object().shape({
 });
 
 const useLoginFormController = () => {
-    const [login, { isLoading }] = useLoginMutation();
+    const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
 
     const loginValues = useFormik({
@@ -31,42 +32,52 @@ const useLoginFormController = () => {
                 password: values.password.trim(),
             };
             try {
-                const response = await login(payload).unwrap();
-
-                const status = response.data.user.status;
-                console.log(status, " status");
-
-                axiosClient.defaults.headers.common["Authorization"] =
-                    `Bearer ${response.data.access_token}`;
-                localStorage.setItem("accessToken", response.data.access_token);
-                localStorage.setItem(
-                    "refreshToken",
-                    response.data.refresh_token,
+                setIsLoading(true);
+                const response = await axiosClient.post<LoggedInUserResponse>(
+                    "/auth/login",
+                    payload,
                 );
 
-                if (!response.data.user.password_changed) {
-                    router.push("/create-password");
-                } else {
-                    router.push("/welcome");
-                }
+                const businessStatus = response.data.data.user.business_status;
 
-                // if (
-                //     status !== "active" &&
-                //     !response.data.user.password_changed
-                // ) {
+                axiosClient.defaults.headers.common["Authorization"] =
+                    `Bearer ${response.data.data.access_token}`;
+                localStorage.setItem(
+                    "accessToken",
+                    response.data.data.access_token,
+                );
+                localStorage.setItem(
+                    "refreshToken",
+                    response.data.data.refresh_token,
+                );
+
+                setIsLoading(false);
+
+                // if (!response.data.data.user.password_changed) {
                 //     router.push("/create-password");
-                // } else if (
-                //     status !== "active" &&
-                //     response.data.user.password_changed
-                // ) {
-                //     router.push("/welcome");
                 // } else {
-                //     router.push("/dashboard");
+                //     router.push("/welcome");
                 // }
+
+                if (
+                    businessStatus !== "active" &&
+                    !response.data.data.user.password_changed
+                ) {
+                    router.push("/create-password");
+                } else if (
+                    businessStatus !== "active" &&
+                    response.data.data.user.password_changed
+                ) {
+                    router.push("/welcome");
+                } else {
+                    router.push("/dashboard");
+                }
             } catch (error: any) {
-                toast.error(error.data.message, {
+                setIsLoading(false);
+                toast.error(error.response.data.message, {
                     position: "top-left",
                 });
+                return;
             }
         },
     });

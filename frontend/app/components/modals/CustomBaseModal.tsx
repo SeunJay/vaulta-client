@@ -19,9 +19,11 @@ const CustomBaseModal = ({
 }: IModal) => {
     if (!isOpen) return null;
 
+    // custom-modal-overlay
+
     return (
         <div
-            className={`custom-modal-overlay fixed top-0 left-0 z-9999 flex h-screen w-full justify-center backdrop-blur-sm ${modalClassName ?? ""}`}
+            className={`fixed top-0 left-0 z-9999 flex h-screen w-full items-center justify-center bg-black/50 ${modalClassName ?? ""}`}
         >
             <ClickAwayListener
                 onClickAway={() => {
@@ -29,7 +31,7 @@ const CustomBaseModal = ({
                 }}
             >
                 <div
-                    className={`animate-fadeInRight h-fit w-full bg-[#fff] ${modalContentClassName ?? ""}`}
+                    className={`animate-fadeInRight h-fit w-full bg-[#fff] dark:bg-[#000] border dark:border-[#22262F] ${modalContentClassName ?? ""}`}
                 >
                     <div
                         className={`h-full w-full ${modalChildrenClassName ?? ""}`}

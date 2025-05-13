@@ -49,6 +49,7 @@ export interface AuthUser {
     password_changed: boolean;
     email: string;
     status: string;
+    business_status: string;
     created_at: string;
     updated_at: string;
 }

@@ -7,7 +7,7 @@ import { ArrowUpDown } from "lucide-react";
 import { transactions, transactionStatusClassMap } from "./_partial";
 import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
-import MobileTableRow from "./_partial/MobileTableRow";
+import MobileTableRow from "../accounts/_partial/MobileTableRow";
 
 const RecentActivityContainer = () => {
     const handleCursorChange = (cursor: string) => {};

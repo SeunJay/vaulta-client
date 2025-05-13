@@ -14,27 +14,6 @@ const initialValues = {
 const validationSchema = Yup.object({
     old_password: Yup.string().required("Old password is required"),
     new_password: Yup.string().required("New password is required"),
-    // .min(8, "Password must be at least 8 characters long")
-    // .test(
-    //     "has-alphanumeric",
-    //     "Password must have at least one number",
-    //     value => /[0-9]/.test(value),
-    // )
-    // .test(
-    //     "has-special-character",
-    //     "Password must have at least one special character",
-    //     value => /^(?=.*[!@#$%^&*()_+{}\\[\]:;<>,.?~\\/\\|])/g.test(value),
-    // )
-    // .test(
-    //     "has-uppercase",
-    //     "Password must have at least one uppercase character",
-    //     value => /[A-Z]/.test(value),
-    // )
-    // .test(
-    //     "has-lowercase",
-    //     "Password must have at least one lower case",
-    //     value => /[a-z]/.test(value),
-    // ),
     confirmPassword: Yup.string()
         .oneOf([Yup.ref("new_password"), ""], "Passwords must match")
         .required("Confirm Password is required"),

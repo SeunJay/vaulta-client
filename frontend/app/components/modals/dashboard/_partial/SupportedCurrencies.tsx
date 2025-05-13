@@ -5,11 +5,14 @@ import Image from "next/image";
 import { countryNameToFlagMap } from "@/constants/maps";
 import CheckIcon from "@/components/svg_components/CheckIcon";
 import { useTheme } from "@/context/ThemeContext";
+import { useCreateAccountMutation } from "@/apiSlices/accounts/accountAPISlice";
+import { toast } from "react-toastify";
 
 const supportedCurrencies = ["USD", "NGN", "GBP"];
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;
+    handleConfirmModalVisibility: (status: boolean) => void;
 }
 
 interface SupportedCurrencyProps {
@@ -27,7 +30,7 @@ const SupportedCurrency = ({
 
     return (
         <div
-            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 dark:bg-[#0c0d0f] hover:bg-[#FAFAFA] dark:hover:bg-[#181D27] ${name === clickedCurrency && theme === "dark" ? "bg-[#181D27]" : ""}`}
+            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 hover:bg-[#FAFAFA] dark:bg-[#0c0d0f] dark:hover:bg-[#181D27] ${name === clickedCurrency && theme === "dark" ? "bg-[#181D27]" : ""}`}
             onClick={() => handleCurrencyChange(name)}
         >
             {" "}
@@ -52,11 +55,28 @@ const SupportedCurrency = ({
     );
 };
 
-const SupportedCurrencies = ({ handleModalVisibility }: Props) => {
+const SupportedCurrencies = ({
+    handleModalVisibility,
+    handleConfirmModalVisibility,
+}: Props) => {
     const [clickedCurrency, setClickedCurrency] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const originalCurrencies = supportedCurrencies; // ✅ no useState needed here
     const [currencies, setCurrencies] = useState(originalCurrencies);
+
+    const [createAccount, { isLoading }] = useCreateAccountMutation();
+
+    const handleCreateAccount = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        try {
+            await createAccount({ currency: clickedCurrency }).unwrap();
+            handleModalVisibility(false);
+            handleConfirmModalVisibility(true);
+        } catch (error: any) {
+            toast.error(error.data.message);
+        }
+    };
 
     const handleSearch = (query: string) => {
         setSearchTerm(query);
@@ -115,8 +135,10 @@ const SupportedCurrencies = ({ handleModalVisibility }: Props) => {
                     <Button
                         type="submit"
                         className="!h-[40px] w-full flex-1 cursor-pointer rounded-[8px] bg-[#EAAA08] text-[14px] !text-[#fff] hover:bg-[#EAAA08]"
+                        onClick={handleCreateAccount}
+                        disabled={!clickedCurrency || isLoading}
                     >
-                        Create Account
+                        {isLoading ? "loading..." : "Create Account"}
                     </Button>
                 </div>
             </div>

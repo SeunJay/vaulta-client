@@ -22,6 +22,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useAppSelector } from "@/redux/hook";
 import { getAuthData } from "@/redux/auth/authSlice";
 import { getNameInitials } from "@/lib/utils";
+import { persistor } from "@/redux/store";
 
 const AppSidebar = () => {
     const { theme } = useTheme();
@@ -45,6 +46,7 @@ const AppSidebar = () => {
 
     const handleSignOut = async () => {
         await logout(null);
+        // persistor.purge();
         localStorage.clear();
         router.push("/");
     };
