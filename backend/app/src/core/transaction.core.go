@@ -93,17 +93,27 @@ func (c *Core) fireblocksWalletToWalletTransferFailed(ctx context.Context, debit
 
 // fireblocksWalletToWalletTransferSuccessful wallet to wallet transfer successful
 func (c *Core) fireblocksWalletToWalletTransferSuccessful(ctx context.Context, debitTxn *models.Transaction) *response.Response {
-	// conclude debit txn
-	if err := c.repo.UpdateTransactionByID(ctx, debitTxn.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess)}); err != nil {
+
+	// get source wallet
+	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": debitTxn.SourceId})
+	if err != nil {
 		return response.ServerError(err)
 	}
-	// create credit transaction
+
+	if sourceWallet.Status != constants.CryptoWalletStatusActive.String() {
+		return response.ServerError(message.ErrInactiveCryptoWallet)
+	}
+
+	// get destination wallet
 	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": *debitTxn.DestinationId})
 	if err != nil {
 		return response.ServerError(err)
 	}
+
+	// create credit transaction
 	trxDestination := constants.TransactionSourceCryptoWallet
 	creditTransaction := &models.Transaction{
+		Id:              uuid.New(),
 		BusinessId:      destinationWallet.BusinessId,
 		Source:          constants.TransactionSourceCryptoWallet,
 		SourceId:        destinationWallet.Id,
@@ -123,13 +133,35 @@ func (c *Core) fireblocksWalletToWalletTransferSuccessful(ctx context.Context, d
 		Narration:       debitTxn.Narration,
 	}
 
+	// move amount to wallet
+	_, err = c.BalanceToBalanceTransfer(ctx, debitTxn.Id, sourceWallet.BalanceId, destinationWallet.BalanceId, debitTxn.FromAmount, creditTransaction)
+	if err != nil {
+		// fail debit txn
+		if err := c.repo.UpdateTransactionByID(ctx, debitTxn.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed), FailureReason: helpers.PointerString(err.Error())}); err != nil {
+			return response.ServerError(err)
+		}
+		return response.ServerError(err)
+	}
+
+	// conclude debit txn
+	if err := c.repo.UpdateTransactionByID(ctx, debitTxn.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess)}); err != nil {
+		return response.ServerError(err)
+	}
+
+	// create credit txn with a pending status
 	_, err = c.repo.CreateTransaction(ctx, creditTransaction)
 	if err != nil {
 		return response.ServerError(err)
 	}
 
 	// send debit transaction notification
+	if err = c.sendCryptoTransactionNotification(ctx, debitTxn, sourceWallet, ""); err != nil {
+		return response.ServerError(err)
+	}
 	// send credit transaction notification
+	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, ""); err != nil {
+		return response.ServerError(err)
+	}
 
 	return nil
 }
@@ -141,8 +173,8 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 		return err
 	}
 
-	// !!! TODO get with balance id
-	balance, err := c.repo.GetBalanceById(ctx, wallet.BusinessId)
+	// get wallet balance
+	balance, err := c.repo.GetBalanceById(ctx, wallet.BalanceId)
 	if err != nil {
 		return err
 	}
