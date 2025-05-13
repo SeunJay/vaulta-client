@@ -7,6 +7,8 @@ import PlusIcon from "../svg_components/PlusIcon";
 import CreateAccountModal from "../modals/dashboard/CreateAccountModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
+import FundAccountModal from "../modals/accounts/FundAccountModal";
+import FundModal from "../modals/accounts/FundModal";
 
 const account = {
     currencyCode: "USD",
@@ -22,25 +24,31 @@ const AccountsMainControls = () => {
     const handleModalVisibility = (status: boolean) => {
         setCreateAccountModal(status);
     };
+    const handleFundModalVisibility = (status: boolean) => {
+        setFundModal(status);
+    };
 
     const handleConfirmModalVisibility = (status: boolean) => {
         setConfirmModal(status);
     };
 
-    const renderCreateAccountModal = () => {
-        const modal = (
+    return (
+        <section className="flex w-full flex-col items-center justify-between gap-[24px] md:flex-row">
+            {/* <FundAccountModal
+                isOpen={fundModal}
+                handleModalVisibility={handleFundModalVisibility}
+            /> */}
+
+            <FundModal
+                isOpen={fundModal}
+                handleModalVisibility={handleFundModalVisibility}
+            />
+
             <CreateAccountModal
                 isOpen={createAccountModal}
                 handleModalVisibility={handleModalVisibility}
                 handleConfirmModalVisibility={handleConfirmModalVisibility}
             />
-        );
-
-        return modal;
-    };
-
-    const renderConfirmModal = () => {
-        const modal = (
             <ConfirmationModal
                 isOpen={confirmModal}
                 title={`Account Created`}
@@ -49,15 +57,6 @@ const AccountsMainControls = () => {
                 Icon={SuccessIcon}
                 handleModalVisibility={handleConfirmModalVisibility}
             />
-        );
-
-        return modal;
-    };
-
-    return (
-        <section className="flex w-full flex-col items-center justify-between gap-[24px] md:flex-row">
-            {renderCreateAccountModal()}
-            {renderConfirmModal()}
             <AccountCard
                 currencyCode={account.currencyCode}
                 symbol={account.symbol}
@@ -68,6 +67,7 @@ const AccountsMainControls = () => {
                 <Button
                     type="button"
                     className="flex h-[50px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] hover:bg-[#EAAA08] md:h-[42px] md:w-[100px]"
+                    onClick={() => setFundModal(true)}
                 >
                     <MoneyNoteIcon />
                     Fund

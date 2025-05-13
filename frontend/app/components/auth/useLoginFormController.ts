@@ -38,6 +38,8 @@ const useLoginFormController = () => {
                     payload,
                 );
 
+                const businessStatus = response.data.data.user.business_status;
+
                 axiosClient.defaults.headers.common["Authorization"] =
                     `Bearer ${response.data.data.access_token}`;
                 localStorage.setItem(
@@ -51,25 +53,25 @@ const useLoginFormController = () => {
 
                 setIsLoading(false);
 
-                if (!response.data.data.user.password_changed) {
-                    router.push("/create-password");
-                } else {
-                    router.push("/welcome");
-                }
-
-                // if (
-                //     status !== "active" &&
-                //     !response.data.user.password_changed
-                // ) {
+                // if (!response.data.data.user.password_changed) {
                 //     router.push("/create-password");
-                // } else if (
-                //     status !== "active" &&
-                //     response.data.user.password_changed
-                // ) {
-                //     router.push("/welcome");
                 // } else {
-                //     router.push("/dashboard");
+                //     router.push("/welcome");
                 // }
+
+                if (
+                    businessStatus !== "active" &&
+                    !response.data.data.user.password_changed
+                ) {
+                    router.push("/create-password");
+                } else if (
+                    businessStatus !== "active" &&
+                    response.data.data.user.password_changed
+                ) {
+                    router.push("/welcome");
+                } else {
+                    router.push("/dashboard");
+                }
             } catch (error: any) {
                 setIsLoading(false);
                 toast.error(error.response.data.message, {
