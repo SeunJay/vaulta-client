@@ -3811,6 +3811,9 @@
                 "expires_at": {
                     "type": "string"
                 },
+                "failure_reason": {
+                    "type": "string"
+                },
                 "from_amount": {
                     "$ref": "#/definitions/models.BigFloat"
                 },

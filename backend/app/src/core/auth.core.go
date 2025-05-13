@@ -443,9 +443,16 @@ func (c *Core) RefreshTokens(ctx context.Context, user *models.User) *response.R
 }
 
 func (c *Core) generateTokens(ctx context.Context, user *models.User) (*dtos.AuthenticatedUser, error) {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return nil, err
+	}
+	user.BusinessName = business.CompanyName
+	user.BusinessStatus = business.Status
+	user.RegistrationLevel = business.RegistrationLevel
+
 	// generate jwt tokens
 	tokens, err := c.middleware.Jwt.CreateAuthRefreshTokens(ctx, user)
-
 	if err != nil {
 		return nil, message.ErrCouldNotGenerateToken
 	}
