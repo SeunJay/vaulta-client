@@ -37,7 +37,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	}
 
 	// create an internal ledger for this account
-	balanceId, err := c.createBalance(ctx, data.Currency, data.Currency.HasMinor())
+	balanceId, err := c.createBalance(ctx, data.Currency, data.Currency.HasMinor(), user, source)
 	if err != nil {
 		return response.ServerError(err)
 	}

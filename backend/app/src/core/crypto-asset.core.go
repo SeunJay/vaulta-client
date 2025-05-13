@@ -60,14 +60,21 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 		return response.ServerError(err)
 	}
 
-	// we want to ensure only one deposit address per wallet is created by businesses, at least for now
+	// we want to ensure businesses create only one deposit address per wallet, at least for now
 	depositAddress, err := c.getOrCreateDepositAddress(ctx, vaultAccount.Id, assetDetails.LegacyId, business)
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	// build and save crypto wallet object
-	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, user, vaultAccount.Id, *assetDetails, depositAddress, data.Network.String())
+	// let's create a balance object for crypto wallet
+	balanceId, err := c.createBalance(ctx, data.Token, data.Token.HasMinor(), user, source)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	c.log.Debug(">>>>> CREATED BALANCE-ID FOR CRYPTO WALLET: %s", balanceId)
+
+	// build and save a crypto wallet object
+	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, balanceId, user, vaultAccount.Id, *assetDetails, depositAddress, data.Network.String())
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -129,12 +136,28 @@ func (c *Core) GetCryptoWallets(ctx context.Context, user *models.User, query *m
 }
 
 // GetSingleCryptoWallet gets a single crypto wallet by its id
-func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId, businessId uuid.UUID) *response.Response {
-	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId, "business_id": businessId})
+func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response {
+	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId, "business_id": user.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
+	// allow creating an internal ledger balance if not yet created for this wallet
+	if cryptoWallet.BalanceId == uuid.Nil {
+		currency := constants.Currency(cryptoWallet.DisplaySymbol)
+		// let's create a balance object for crypto wallet
+		balanceId, err := c.createBalance(ctx, currency, currency.HasMinor(), user, source)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		c.log.Debug(">>>>> CREATED BALANCE-ID FOR CRYPTO WALLET: %s", balanceId)
+		cryptoWallet.BalanceId = *balanceId
+
+		err = c.repo.UpdateCryptoWalletByID(ctx, cryptoWalletId, helpers.Map{"balance_id": cryptoWallet.BalanceId})
+		if err != nil {
+			return response.ServerError(err)
+		}
+	}
 	cryptoWalletWithBalance, err := c.fetchCryptoWalletWithBalance(ctx, cryptoWallet)
 	if err != nil {
 		return response.ServerError(err)
@@ -168,6 +191,7 @@ func (c *Core) fetchCryptoWalletWithBalance(ctx context.Context, cryptoWallet *m
 	result := &dtos.CryptoWalletResponseDto{
 		Id:                cryptoWallet.Id,
 		BusinessId:        cryptoWallet.BusinessId,
+		BalanceId:         cryptoWallet.BalanceId,
 		ProviderReference: cryptoWallet.ProviderReference,
 		AssetId:           cryptoWallet.AssetId,
 		Provider:          cryptoWallet.Provider,
@@ -265,8 +289,7 @@ func (c *Core) getOrCreateDepositAddress(ctx context.Context, vaultAccountId, as
 }
 
 // buildAndSaveCryptoWallet builds and saves a crypto wallet
-func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, user *models.User,
-	providerReference string, assetDetails models.AssetDetails, depositAddress *models.DepositAddress, network string) (*models.CryptoWallet, error) {
+func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, balanceId *uuid.UUID, user *models.User, providerReference string, assetDetails models.AssetDetails, depositAddress *models.DepositAddress, network string) (*models.CryptoWallet, error) {
 
 	var legacyAddress *string
 	if depositAddress.LegacyAddress != "" {
@@ -275,6 +298,7 @@ func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, user *models.User,
 
 	cryptoWallet := &models.CryptoWallet{
 		BusinessId:        user.BusinessId,
+		BalanceId:         *balanceId,
 		ProviderReference: providerReference,
 		AssetId:           assetDetails.LegacyId,
 		Provider:          constants.ProviderFireblocks.String(),
@@ -325,6 +349,23 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil {
 		return response.ServerError(err)
+	}
+
+	// confirm from the internal ledger that there is enough balance
+	if sourceCryptoWallet.BalanceId == uuid.Nil {
+		c.log.Debug("source crypto wallet balance id is nil")
+		return response.BadRequest(message.ErrSomethingWentWrong)
+	}
+	sourceBalance, err := c.GetBalanceByID(ctx, sourceCryptoWallet.BalanceId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	numericBodyAmount := models.BigFloat{Float: big.NewFloat(data.Amount)}
+
+	// let's ensure there is sufficient balance
+	if sourceBalance.AvailableBalance.Float.Cmp(numericBodyAmount.Float) == -1 {
+		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
+		return response.BadRequest(message.ErrInsufficientBalance)
 	}
 
 	// generate unique reference id for external transaction

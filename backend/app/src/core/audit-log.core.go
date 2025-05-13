@@ -184,3 +184,8 @@ func (c *Core) logAccountCreated(ctx context.Context, actor *models.User, data i
 func (c *Core) logAccountDetailCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionAccountDetailCreated, "account-detail", data, actor, objectId, source)
 }
+
+// logCryptoWalletCreated logs all crypto wallet created actions
+func (c *Core) logBalanceCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionBalanceCreated, "balance", data, actor, objectId, source)
+}

@@ -3624,6 +3624,9 @@ const docTemplate = `{
                 "asset_id": {
                     "type": "string"
                 },
+                "balance_id": {
+                    "type": "string"
+                },
                 "business_id": {
                     "type": "string"
                 },
@@ -3800,6 +3803,9 @@ const docTemplate = `{
                 },
                 "channel": {
                     "description": "otc//",
+                    "type": "string"
+                },
+                "completed_at": {
                     "type": "string"
                 },
                 "created_at": {

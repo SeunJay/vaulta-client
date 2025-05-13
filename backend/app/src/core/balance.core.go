@@ -16,7 +16,7 @@ import (
 )
 
 // createBalance creates a new balance
-func (c *Core) createBalance(ctx context.Context, currency constants.Currency, hasMinor bool) (*uuid.UUID, error) {
+func (c *Core) createBalance(ctx context.Context, currency constants.Currency, hasMinor bool, user *models.User, source *models.AuditSource) (*uuid.UUID, error) {
 	balance := models.Balance{}
 	balance.NewBalance(hasMinor, currency)
 	newBalance, err := c.createBalanceWithHistory(ctx, &balance)
@@ -25,6 +25,11 @@ func (c *Core) createBalance(ctx context.Context, currency constants.Currency, h
 	}
 
 	id := newBalance.Id
+
+	// add to audit log
+	if err = c.logBalanceCreated(ctx, user, currency, id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING BALANCE CREATED ACTION TO AUDIT LOG: %v", err)
+	}
 	return &id, nil
 }
 

@@ -65,6 +65,9 @@ const (
 	AuditActionDirectorsApproved                          AuditAction = "approval.directors-approved"
 	AuditActionBusinessActivated                          AuditAction = "approval.business-activated"
 
+	// balance - internal ledger
+	AuditActionBalanceCreated AuditAction = "balance.created"
+
 	// commission rep
 	AuditActionCommissionRepCreated AuditAction = "commission-rep.created"
 	AuditActionCommissionRepUpdated AuditAction = "commission-rep.updated"
