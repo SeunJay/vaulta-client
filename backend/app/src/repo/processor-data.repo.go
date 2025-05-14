@@ -49,7 +49,7 @@ func (r *Repo) GetProcessorData(ctx context.Context, filter map[string]interface
 // GetAllProcessorData gets multiple processor data with pagination
 func (r *Repo) GetAllProcessorData(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.ProcessorDataResponse, error) {
 	var processorData []*models.ProcessorData
-	var count, queryCount int64
+	var queryCount int64
 	queryInfo, _ := getPaginationInfo(query)
 
 	isFirstPage := query.Cursor == ""
@@ -73,8 +73,6 @@ func (r *Repo) GetAllProcessorData(ctx context.Context, businessId uuid.UUID, qu
 	}
 
 	db = buildWhere(db, query.Logic, filters)
-	// then do counting of all
-	db.Count(&count)
 
 	db = db.Limit(queryInfo.Limit + 1).
 		Order(fmt.Sprintf("processor_data.%s %s", queryInfo.Sort, queryInfo.Direction)).
@@ -103,7 +101,7 @@ func (r *Repo) GetAllProcessorData(ctx context.Context, businessId uuid.UUID, qu
 	}
 
 	pageInfo := calculatePagination(isFirstPage, hasPagination, cursorData, pointsNext)
-	pagingInfo := getPagingInfo(queryInfo, int(count))
+	pagingInfo := getPagingInfo(queryInfo, int(queryCount))
 	pagingInfo.NextCursor = pageInfo.NextCursor
 	pagingInfo.PreviousCursor = pageInfo.PrevCursor
 

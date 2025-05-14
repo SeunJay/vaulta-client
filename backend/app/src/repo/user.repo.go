@@ -103,7 +103,7 @@ func (r *Repo) UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.Us
 // GetAllUsers gets multiple users with pagination
 func (r *Repo) GetAllUsers(ctx context.Context, query *models.APIPagingDto) (*models.UsersResponse, error) {
 	var users []*models.User
-	var count, queryCount int64
+	var queryCount int64
 	queryInfo, _ := getPaginationInfo(query)
 
 	isFirstPage := query.Cursor == ""
@@ -129,8 +129,6 @@ func (r *Repo) GetAllUsers(ctx context.Context, query *models.APIPagingDto) (*mo
 	for _, filter := range filters {
 		db = db.Where(fmt.Sprintf("%s %s ?", filter.field, filter.condition), filter.value)
 	}
-	// then do counting of all
-	db.Count(&count)
 
 	db = db.Limit(queryInfo.Limit + 1).
 		Order(fmt.Sprintf("users.%s %s", queryInfo.Sort, queryInfo.Direction)).
@@ -159,7 +157,7 @@ func (r *Repo) GetAllUsers(ctx context.Context, query *models.APIPagingDto) (*mo
 	}
 
 	pageInfo := calculatePagination(isFirstPage, hasPagination, cursorData, pointsNext)
-	pagingInfo := getPagingInfo(queryInfo, int(count))
+	pagingInfo := getPagingInfo(queryInfo, int(queryCount))
 	pagingInfo.NextCursor = pageInfo.NextCursor
 	pagingInfo.PreviousCursor = pageInfo.PrevCursor
 

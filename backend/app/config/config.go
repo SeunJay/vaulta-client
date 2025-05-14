@@ -48,7 +48,7 @@ type ConfigType struct {
 	FireblocksBaseURL                 string `validate:"required"`
 	FireblocksPrivateKeyBase64        string `validate:"required"`
 	FireblocksApiKey                  string `validate:"required"`
-	FireBlocksWebhookPrivateKey       string `validate:"required"`
+	FireBlocksWebhookPrivateKey       string
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
