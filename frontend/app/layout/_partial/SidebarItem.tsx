@@ -9,7 +9,7 @@ interface Props {
 }
 
 const SidebarItem = ({ name, activePath, path, icon, handleClick }: Props) => {
-    const isActive = activePath === path;
+    const isActive = activePath === path || activePath.startsWith(`${path}/`);
 
     return (
         <div

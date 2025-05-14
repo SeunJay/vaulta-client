@@ -36,7 +36,8 @@ const AppSidebar = () => {
 
     const nameInitials = getNameInitials(`${firstName} ${lastName}`);
 
-    const isActive = (path: string) => pathname === path;
+    const isActive = (path: string) =>
+        pathname === path || pathname.startsWith(`${path}/`);
     const activeColor = theme === "dark" ? "#fff" : "#CA8504";
     const defaultColor = theme === "dark" ? "#fff" : "#A4A7AE";
 
@@ -51,11 +52,17 @@ const AppSidebar = () => {
         router.push("/");
     };
 
+    //  subPath: [{ name: "Payouts", path: "/initiate" }],
+
     const sidebarItems = [
         { name: "Dashboard", path: "/dashboard", icon: <BarChartIcon /> },
         { name: "Accounts", path: "/accounts", icon: <BankIcon /> },
         { name: "Transactions", path: "/transactions", icon: <SwitchIcon /> },
-        { name: "Payouts", path: "/payouts", icon: <TiltedSendIcon /> },
+        {
+            name: "Payouts",
+            path: "/payouts",
+            icon: <TiltedSendIcon />,
+        },
         { name: "FX Transfer", path: "/fx-transfers", icon: <SendIcon /> },
         { name: "Settings", path: "/settings", icon: <GearIcon /> },
     ];

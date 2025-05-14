@@ -10,7 +10,11 @@ import FilterLinesIcon from "../svg_components/FilterLinesIcon";
 import SearchBar from "../form/input/SearchBar";
 import { ColumnDef } from "@tanstack/react-table";
 import { FormattedAllTransactions } from "@/apiSlices/transactions/transactionsAPI.types";
-import { transactions, transactionStatusClassMap } from "../dashboard/_partial";
+import {
+    transactionDotClassMap,
+    transactions,
+    transactionStatusClassMap,
+} from "../dashboard/_partial";
 import CustomTable from "../tables/CustomTable";
 import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
@@ -27,8 +31,6 @@ const TransactionHistory = () => {
         setSelectedDates(dates);
         // Optionally trigger filtering logic here
     };
-
-    console.log(selectedDates, " selectedDates");
 
     const handleSearch = (query: string) => {};
 
@@ -128,8 +130,11 @@ const TransactionHistory = () => {
                 return (
                     <div className="flex w-[100px] items-center justify-center">
                         <div
-                            className={`flex h-[28px] w-fit items-center justify-center rounded-[30px] border px-4 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
+                            className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
                         >
+                            <span
+                                className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transactionStatus]}`}
+                            ></span>
                             {row.getValue("status")}
                         </div>
                     </div>
@@ -213,15 +218,18 @@ const TransactionHistory = () => {
                         placeholder="Search"
                         className="!flex-1 md:!w-[320px]"
                     />
-
-                    <MultiDatepicker
-                        name="transaction-dates"
-                        value={
-                            selectedDates?.map(date => date.toISOString()) || []
-                        }
-                        onChange={handleDateChange}
-                        showIcon={false}
-                    />
+                    <div className="hidden md:block">
+                        <MultiDatepicker
+                            name="transaction-dates"
+                            value={
+                                selectedDates?.map(date =>
+                                    date.toISOString(),
+                                ) || []
+                            }
+                            onChange={handleDateChange}
+                            showIcon={false}
+                        />
+                    </div>
                 </div>
             </div>
 

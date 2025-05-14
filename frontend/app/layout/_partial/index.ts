@@ -20,6 +20,10 @@ export const routeHeaderTextsMap: Record<string, RouteHeaderTexts> = {
         header: "Payout",
         description: "Manage your payouts here.",
     },
+    "payouts/initiate": {
+        header: "Payout",
+        description: "Manage your payouts here.",
+    },
     "fx-transfers": {
         header: "FX Transfer",
         description: "Manage your FX transfers here.",
