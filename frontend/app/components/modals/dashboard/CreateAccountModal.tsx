@@ -16,7 +16,7 @@ interface ModalProps {
     handleConfirmModalVisibility: (status: boolean) => void;
 }
 
-const CreateAccountModal = ({
+const RequestAccountModal = ({
     isOpen,
     handleModalVisibility,
     handleConfirmModalVisibility,
@@ -33,7 +33,7 @@ const CreateAccountModal = ({
                 {" "}
                 <DialogHeader className="flex flex-col gap-[16px]">
                     <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-[#fff]">
-                        Create Account
+                        Request Account
                     </DialogTitle>
                     <DialogDescription></DialogDescription>
                 </DialogHeader>
@@ -85,4 +85,4 @@ const CreateAccountModal = ({
     );
 };
 
-export default CreateAccountModal;
+export default RequestAccountModal;

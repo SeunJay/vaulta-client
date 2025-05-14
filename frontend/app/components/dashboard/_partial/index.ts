@@ -170,3 +170,9 @@ export const transactionStatusClassMap: Record<string, string> = {
         "border-[#ABEFC6] bg-[#ECFDF3] dark:bg-[#053321] text-[#067647] dark:text-[#75E0A7] dark:border[#085D3A]",
     failed: "border-[#FECDCA] bg-[#FEF3F2] dark:bg-[#55160C] text-[#B42318] dark:text-[#FDA29B] dark:border-[#912018]",
 };
+
+export const transactionDotClassMap: Record<string, string> = {
+    success: "bg-[#17B26A]",
+    completed: "bg-[#17B26A]",
+    failed: "bg-[#F04438]",
+};

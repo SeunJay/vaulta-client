@@ -1,5 +1,5 @@
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { use, useState } from "react";
 import AccountBalanceCard from "./_partial/AccountBalanceCard";
 import YellowArrowRightIcon from "../svg_components/YellowArrowRightIcon";
 import Skeleton from "react-loading-skeleton";
@@ -7,6 +7,11 @@ import "react-loading-skeleton/dist/skeleton.css";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
 import ViewAllAccountsModal from "../modals/accounts/ViewAllAccountsModal";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import {
+    getDashboardData,
+    updateActiveAccount,
+} from "@/redux/dashboard/dashboardSlice";
 
 interface Props {
     allAccounts: FormattedAccount[];
@@ -15,6 +20,9 @@ interface Props {
 
 const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
     const [modalOpen, setModalOpen] = useState(false);
+    const { activeAccount } = useAppSelector(getDashboardData);
+
+    const dispatch = useAppDispatch();
 
     const handleModalVisibility = (status: boolean) => {
         setModalOpen(status);
@@ -77,9 +85,20 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
                             allAccounts.map((acct, i) => (
                                 <AccountBalanceCard
                                     key={i}
+                                    id={acct.id}
                                     currencyCode={acct.currency}
                                     symbol={currencyNameToSymbol[acct.currency]}
                                     balance={acct.balance}
+                                    isActive={activeAccount.id === acct.id}
+                                    onClick={() => {
+                                        dispatch(
+                                            updateActiveAccount({
+                                                id: acct.id,
+                                                currencyCode: acct.currency,
+                                                balance: acct.balance,
+                                            }),
+                                        );
+                                    }}
                                 />
                             ))}
                     </>

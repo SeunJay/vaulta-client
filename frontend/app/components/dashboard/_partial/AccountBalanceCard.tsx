@@ -1,15 +1,32 @@
 import React from "react";
 import { currencyCodeToFlag } from "@/constants/currencyMaps";
+import { useTheme } from "@/context/ThemeContext";
 
 interface Props {
+    id: string;
     currencyCode: string;
     symbol: string;
     balance: string;
+    isActive?: boolean;
+    onClick: () => void;
 }
 
-const AccountBalanceCard = ({ currencyCode, symbol, balance }: Props) => {
+const AccountBalanceCard = ({
+    currencyCode,
+    symbol,
+    balance,
+    isActive,
+    onClick,
+}: Props) => {
+    const { theme } = useTheme();
+    const isDarkMode = theme === "dark";
+    const isLightMode = theme === "light";
+
     return (
-        <div className="h-[96px] w-full rounded-[12px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41]">
+        <div
+            className={`h-[96px] w-full cursor-pointer rounded-[12px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41] dark:bg-[#181D27] ${isActive && isLightMode ? "bg-[#FAFAFA]" : isActive && isDarkMode ? "bg-[#fff]" : "bg-[#FFF]"}`}
+            onClick={onClick}
+        >
             <div className="flex flex-col gap-[12px]">
                 {currencyCodeToFlag[currencyCode]}
 

@@ -138,7 +138,7 @@ const SupportedCurrencies = ({
                         onClick={handleCreateAccount}
                         disabled={!clickedCurrency || isLoading}
                     >
-                        {isLoading ? "loading..." : "Create Account"}
+                        {isLoading ? "loading..." : "Request Account"}
                     </Button>
                 </div>
             </div>

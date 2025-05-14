@@ -18,7 +18,7 @@ const AppHeader = () => {
     const pathName = usePathname().replace("/", "");
     const { theme, toggleTheme } = useTheme();
 
-    const { isFetching } = useFetchAuthUserQuery(null);
+    useFetchAuthUserQuery(null);
 
     const {
         authUser: { firstName },

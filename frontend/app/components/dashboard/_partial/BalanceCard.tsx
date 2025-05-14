@@ -1,6 +1,4 @@
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
-import { countryNameToFlagMap } from "@/constants/maps";
-import Image from "next/image";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { Button } from "@/components/ui/button";
@@ -10,6 +8,10 @@ import PlusIcon from "../../svg_components/PlusIcon";
 import MoneyNoteIcon from "../../svg_components/MoneyNoteIcon";
 import TiltedSendIcon from "../../svg_components/TiltedSendIcon";
 import RefreshIcon from "../../svg_components/RefreshIcon";
+import { useState } from "react";
+import { useAppSelector } from "@/redux/hook";
+import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
+import { currencyCodeToFlag } from "@/constants/currencyMaps";
 
 const BalanceCard = ({
     isLoading,
@@ -19,6 +21,7 @@ const BalanceCard = ({
     toggleBalanceVisibility,
     onCreateAccount,
     onFundAccount,
+    onSwapCurrency,
 }: {
     isLoading: boolean;
     isAccounts: boolean;
@@ -27,7 +30,11 @@ const BalanceCard = ({
     toggleBalanceVisibility: () => void;
     onCreateAccount: () => void;
     onFundAccount: () => void;
+    onSwapCurrency: () => void;
 }) => {
+    const {
+        activeAccount: { currencyCode, balance },
+    } = useAppSelector(getDashboardData);
     if (isLoading) {
         return (
             <Skeleton
@@ -42,15 +49,7 @@ const BalanceCard = ({
         <section className="dark-wavy-bg flex h-[146px] w-full items-center justify-between rounded-[12px] border p-[15px] lg:p-[20px]">
             <div className="flex h-[59px] flex-col gap-[12px]">
                 <div className="flex gap-[7px]">
-                    {isAccounts && (
-                        <Image
-                            src={`data:image/png;base64,${countryNameToFlagMap[allAccounts[0].currency]}`}
-                            alt="country flag"
-                            width={20}
-                            height={20}
-                            className="h-[20px] w-[20px] rounded-full"
-                        />
-                    )}
+                    {isAccounts ? currencyCodeToFlag[currencyCode] : null}
                     <button
                         onClick={toggleBalanceVisibility}
                         className="m-0 flex cursor-pointer items-center gap-2 text-[12px] font-normal text-[#D5D7DA]"
@@ -64,7 +63,7 @@ const BalanceCard = ({
                     </button>
                 </div>
                 <p className="text-[24px] leading-[120%] text-white">
-                    {isAccountBalanceVisible ? "0.00" : "****"}
+                    {isAccountBalanceVisible ? `${balance}` : "****"}
                 </p>
             </div>
 
@@ -81,6 +80,7 @@ const BalanceCard = ({
                     <Button
                         type="button"
                         className="hidden h-[50px] w-auto cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#fff] p-0 px-[18px] py-[5px] text-right font-normal text-[#414651] hover:bg-[#fff] md:flex md:h-[42px]"
+                        onClick={onSwapCurrency}
                     >
                         <RefreshIcon />
                         Swap Currency

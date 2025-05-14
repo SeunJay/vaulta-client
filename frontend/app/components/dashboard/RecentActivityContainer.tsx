@@ -4,7 +4,11 @@ import { FormattedAllTransactions } from "@/apiSlices/transactions/transactionsA
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "../ui/button";
 import { ArrowUpDown } from "lucide-react";
-import { transactions, transactionStatusClassMap } from "./_partial";
+import {
+    transactionDotClassMap,
+    transactions,
+    transactionStatusClassMap,
+} from "./_partial";
 import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import MobileTableRow from "../accounts/_partial/MobileTableRow";
@@ -106,8 +110,11 @@ const RecentActivityContainer = () => {
                 return (
                     <div className="flex w-[100px] items-center justify-center">
                         <div
-                            className={`flex h-[28px] w-fit items-center justify-center rounded-[30px] border px-4 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
+                            className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
                         >
+                            <span
+                                className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transactionStatus]}`}
+                            ></span>
                             {row.getValue("status")}
                         </div>
                     </div>

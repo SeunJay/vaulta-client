@@ -48,7 +48,7 @@ const SearchBar = ({
     }, []);
 
     return (
-        <div className="relative w-full">
+        <div className="relative w-fit">
             <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2">
                 <SearchBarIcon strokeColor="#A4A7AE" />
             </span>

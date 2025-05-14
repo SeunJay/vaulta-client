@@ -14,6 +14,7 @@ interface IDatePickerProps {
     disabled?: boolean;
     error?: boolean | string;
     hint?: string;
+    className?: string;
     showIcon?: boolean;
 }
 

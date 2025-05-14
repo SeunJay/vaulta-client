@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import TiltedSendIcon from "../svg_components/TiltedSendIcon";
 import RefreshIcon from "../svg_components/RefreshIcon";
@@ -12,15 +12,34 @@ import RecentActivityContainer from "./RecentActivityContainer";
 import BalanceCard from "./_partial/BalanceCard";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import FundModal from "../modals/accounts/FundModal";
+import { useAppDispatch } from "@/redux/hook";
+import { updateActiveAccount } from "@/redux/dashboard/dashboardSlice";
+import SwapCurrencyModal from "../modals/accounts/SwapCurrencyModal";
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
     const [fundModal, setFundModal] = useState(false);
+    const [swapCurrencyModal, setSwapCurrencyModal] = useState(false);
     const [isCreateAcctModalOpen, setIsCreateAcctModalOpen] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
 
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
+
+    const dispatch = useAppDispatch();
+
+    useEffect(() => {
+        if (allAccounts.length > 0) {
+            const firstAccount = allAccounts[0];
+            dispatch(
+                updateActiveAccount({
+                    id: firstAccount?.id,
+                    currencyCode: firstAccount?.currency,
+                    balance: firstAccount?.balance,
+                }),
+            );
+        }
+    }, [allAccounts]);
 
     const handleModalVisibility = (status: boolean) => {
         setIsCreateAcctModalOpen(status);
@@ -28,6 +47,10 @@ const Dashboard = () => {
 
     const handleFundModalVisibility = (status: boolean) => {
         setFundModal(status);
+    };
+
+    const handleSwapCurrencyModalVisibility = (status: boolean) => {
+        setSwapCurrencyModal(status);
     };
 
     const handleConfirmModalVisibility = (status: boolean) => {
@@ -44,6 +67,10 @@ const Dashboard = () => {
             <FundModal
                 isOpen={fundModal}
                 handleModalVisibility={handleFundModalVisibility}
+            />
+            <SwapCurrencyModal
+                isOpen={swapCurrencyModal}
+                handleModalVisibility={handleSwapCurrencyModalVisibility}
             />
             <ConfirmationModal
                 isOpen={confirmModal}
@@ -64,6 +91,7 @@ const Dashboard = () => {
                 }
                 onCreateAccount={() => setIsCreateAcctModalOpen(true)}
                 onFundAccount={() => setFundModal(true)}
+                onSwapCurrency={() => setSwapCurrencyModal(true)}
             />
 
             {isAccounts ? (
