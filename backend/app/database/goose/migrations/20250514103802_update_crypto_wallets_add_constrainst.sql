@@ -4,6 +4,5 @@ alter table crypto_wallets
         foreign key (balance_id) references balances;
 
 -- +goose Down
--- +goose StatementBegin
-SELECT 'down SQL query';
--- +goose StatementEnd
+alter table crypto_wallets
+    drop constraint crypto_wallets_balances_id_fk;

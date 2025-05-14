@@ -91,7 +91,7 @@ func (c *Core) GetCryptoWallets(ctx context.Context, user *models.User, query *m
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// pre-allocat
+	// pre-allocate
 	walletsWithBalances := make([]*dtos.CryptoWalletResponseDto, len(result.CryptoWallets))
 
 	// let's process each wallet
