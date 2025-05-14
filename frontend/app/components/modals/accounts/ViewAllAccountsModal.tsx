@@ -41,9 +41,11 @@ const ViewAllAccountsModal = ({
                         allAccounts.map((acct, i) => (
                             <AccountBalanceCard
                                 key={i}
+                                id={acct.id}
                                 currencyCode={acct.currency}
                                 symbol={currencyNameToSymbol[acct.currency]}
                                 balance={acct.balance}
+                                onClick={() => {}}
                             />
                         ))}
                 </div>

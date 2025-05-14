@@ -175,7 +175,7 @@ const SupportedAssets = ({
                             )
                         }
                     >
-                        {isLoading ? "loading..." : "Create Account"}
+                        {isLoading ? "loading..." : "Request Account"}
                     </Button>
                 </div>
             </div>

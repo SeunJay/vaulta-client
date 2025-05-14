@@ -20,8 +20,6 @@ const AppHeader = () => {
 
     useFetchAuthUserQuery(null);
 
-    console.log("pathName", pathName);
-
     const {
         authUser: { firstName },
     } = useAppSelector(getAuthData);

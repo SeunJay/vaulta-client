@@ -17,6 +17,7 @@ import {
 } from "../dashboard/_partial";
 import { payouts } from "./_partial";
 import CustomTable from "../tables/CustomTable";
+import MobilePayoutTableRow from "./_partial/MobilePayoutTableRow";
 
 const PayoutsOverview = () => {
     const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -68,7 +69,9 @@ const PayoutsOverview = () => {
             },
             cell: ({ row }) => (
                 <div className="text-[13px] text-[#535862] dark:text-[#fff]">
-                    {row.getValue("transactionType")}
+                    <span className="rounded-[6px] border border-[#D5D7DA] px-[6px] py-[2px]">
+                        {row.getValue("transactionType")}
+                    </span>
                 </div>
             ),
         },
@@ -187,16 +190,15 @@ const PayoutsOverview = () => {
                 </Popover>
 
                 <div className="flex w-[488px] items-center gap-[10px]">
-                    {/* md:!w-[320px] */}
                     <SearchBar
                         onSearch={handleSearch}
                         placeholder="Search"
-                        className="!w-[320px] !flex-1"
+                        className="!flex-1 md:!w-[320px]"
                     />
 
                     <Link
                         href={"/payouts/initiate"}
-                        className="flex h-[40px] w-[165px] items-center justify-center gap-[8px] rounded-[8px] bg-[#EAAA08] px-[16px] py-[10px]"
+                        className="hidden h-[40px] w-[165px] items-center justify-center gap-[8px] rounded-[8px] bg-[#EAAA08] px-[16px] py-[10px] md:flex"
                     >
                         <span className="text-[14px] leading-[20px] font-normal text-[#fff]">
                             Initiate Payout
@@ -205,6 +207,17 @@ const PayoutsOverview = () => {
                 </div>
             </div>
 
+            <div className="mt-[20px] lg:hidden">
+                {payouts.map((payout, i) => (
+                    <MobilePayoutTableRow
+                        key={i}
+                        transactionType={payout.transactionType}
+                        amount={payout.amount}
+                        status={payout.status}
+                        dateCreated={payout.dateCreated}
+                    />
+                ))}
+            </div>
             <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
                 <div className="flex w-full justify-between gap-2">
                     <h2 className="font-semibold">Payouts</h2>
