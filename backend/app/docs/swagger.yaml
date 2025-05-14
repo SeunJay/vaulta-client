@@ -872,6 +872,39 @@ definitions:
       updated_at:
         type: string
     type: object
+  models.Balance:
+    properties:
+      available_balance:
+        $ref: '#/definitions/models.BigFloat'
+      change_amount:
+        $ref: '#/definitions/models.BigFloat'
+      created_at:
+        type: string
+      currency:
+        type: string
+      frozen:
+        $ref: '#/definitions/models.BigFloat'
+      has_minor:
+        type: boolean
+      hash_key:
+        type: string
+      id:
+        type: string
+      locked_amount:
+        $ref: '#/definitions/models.BigFloat'
+      mode:
+        type: string
+      pending:
+        $ref: '#/definitions/models.BigFloat'
+      total:
+        $ref: '#/definitions/models.BigFloat'
+      transaction_id:
+        type: string
+      txn_time:
+        type: string
+      updated_at:
+        type: string
+    type: object
   models.BigFloat:
     type: object
   models.CreateEntityWithSharesDto:
@@ -928,6 +961,8 @@ definitions:
     properties:
       asset_id:
         type: string
+      balance:
+        $ref: '#/definitions/models.Balance'
       balance_id:
         type: string
       business_id:

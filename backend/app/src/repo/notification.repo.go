@@ -68,7 +68,7 @@ func (r *Repo) UpdateManyNotificationsByID(ctx context.Context, ids []string, no
 
 func (r *Repo) GetAllNotifications(ctx context.Context, query *models.APIPagingDto, userId uuid.UUID) (*models.NotificationsResponse, error) {
 	var notifications []*models.Notification
-	var count, queryCount int64
+	var queryCount int64
 	queryInfo, offset := getPaginationInfo(query)
 
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Notification{}).Where("owner_id = ?", userId)
@@ -76,8 +76,6 @@ func (r *Repo) GetAllNotifications(ctx context.Context, query *models.APIPagingD
 	for _, filter := range filters {
 		db = db.Where(fmt.Sprintf("%s %s ?", filter.field, filter.condition), filter.value)
 	}
-	// then do counting of all
-	db.Count(&count)
 
 	if queryInfo.Limit > 0 {
 		db = db.Offset(offset).Limit(queryInfo.Limit)
@@ -92,7 +90,7 @@ func (r *Repo) GetAllNotifications(ctx context.Context, query *models.APIPagingD
 		return nil, errors.New("record not found")
 	}
 
-	pagingInfo := getPagingInfo(queryInfo, int(count))
+	pagingInfo := getPagingInfo(queryInfo, int(queryCount))
 
 	return &models.NotificationsResponse{
 		Notifications: notifications,

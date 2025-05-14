@@ -26,7 +26,6 @@ type (
 
 	Balance struct {
 		Total        models.BigFloat `json:"total"`
-		Balance      models.BigFloat `json:"balance"`
 		LockedAmount models.BigFloat `json:"lockedAmount"`
 		Available    models.BigFloat `json:"available"`
 		Pending      models.BigFloat `json:"pending"`

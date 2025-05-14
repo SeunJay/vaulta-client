@@ -33,7 +33,7 @@ func (r *Repo) CreateCryptoWallet(ctx context.Context, cryptoWallet *models.Cryp
 // GetCryptoWallet gets a single crypto wallet by the set field(s)
 func (r *Repo) GetCryptoWallet(ctx context.Context, filter map[string]interface{}) (*models.CryptoWallet, error) {
 	var cryptoWallet models.CryptoWallet
-	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&cryptoWallet)
+	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Preload("Balance").Find(&cryptoWallet)
 	if db.Error != nil {
 		r.log.Error("Basic::GetCryptoWallet error: %v, (%v)", "record not found", db.Error)
 		return &cryptoWallet, errors.New("something went wrong")
@@ -67,7 +67,7 @@ func (r *Repo) UpdateCryptoWalletByID(ctx context.Context, id uuid.UUID, data ma
 // GetAllCryptoWallets gets multiple crypto wallets with pagination
 func (r *Repo) GetAllCryptoWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.CryptoWalletsResponse, error) {
 	var cryptoWallets []*models.CryptoWallet
-	var count, queryCount int64
+	var queryCount int64
 	queryInfo, _ := getPaginationInfo(query)
 
 	isFirstPage := query.Cursor == ""
@@ -91,11 +91,9 @@ func (r *Repo) GetAllCryptoWallets(ctx context.Context, businessId uuid.UUID, qu
 	}
 
 	db = buildWhere(db, query.Logic, filters)
-	// then do counting of all
-	db.Count(&count)
 
 	db = db.Limit(queryInfo.Limit + 1).
-		Order(fmt.Sprintf("crypto_wallets.%s %s", queryInfo.Sort, queryInfo.Direction)).
+		Order(fmt.Sprintf("crypto_wallets.%s %s", queryInfo.Sort, queryInfo.Direction)).Preload("Balance").
 		Find(&cryptoWallets)
 	db.Count(&queryCount)
 	if db.Error != nil {
@@ -121,7 +119,7 @@ func (r *Repo) GetAllCryptoWallets(ctx context.Context, businessId uuid.UUID, qu
 	}
 
 	pageInfo := calculatePagination(isFirstPage, hasPagination, cursorData, pointsNext)
-	pagingInfo := getPagingInfo(queryInfo, int(count))
+	pagingInfo := getPagingInfo(queryInfo, int(queryCount))
 	pagingInfo.NextCursor = pageInfo.NextCursor
 	pagingInfo.PreviousCursor = pageInfo.PrevCursor
 

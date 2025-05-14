@@ -67,7 +67,7 @@ func (r *Repo) UpdateAccountByID(ctx context.Context, id uuid.UUID, data map[str
 // GetAllAccounts GetAllCryptoWallets gets multiple accounts with pagination
 func (r *Repo) GetAllAccounts(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.AccountsResponse, error) {
 	var accounts []*models.Account
-	var count, queryCount int64
+	var queryCount int64
 	queryInfo, _ := getPaginationInfo(query)
 
 	isFirstPage := query.Cursor == ""
@@ -91,8 +91,6 @@ func (r *Repo) GetAllAccounts(ctx context.Context, businessId uuid.UUID, query *
 	}
 
 	db = buildWhere(db, query.Logic, filters)
-	// then do counting of all
-	db.Count(&count)
 
 	db = db.Limit(queryInfo.Limit + 1).
 		Order(fmt.Sprintf("accounts.%s %s", queryInfo.Sort, queryInfo.Direction)).
@@ -121,7 +119,7 @@ func (r *Repo) GetAllAccounts(ctx context.Context, businessId uuid.UUID, query *
 	}
 
 	pageInfo := calculatePagination(isFirstPage, hasPagination, cursorData, pointsNext)
-	pagingInfo := getPagingInfo(queryInfo, int(count))
+	pagingInfo := getPagingInfo(queryInfo, int(queryCount))
 	pagingInfo.NextCursor = pageInfo.NextCursor
 	pagingInfo.PreviousCursor = pageInfo.PrevCursor
 

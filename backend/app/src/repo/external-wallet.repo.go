@@ -49,7 +49,7 @@ func (r *Repo) GetExternalWallet(ctx context.Context, filter map[string]interfac
 // GetAllExternalWallets gets multiple external wallets with pagination
 func (r *Repo) GetAllExternalWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.ExternalWalletsResponse, error) {
 	var externalWallet []*models.ExternalWallet
-	var count, queryCount int64
+	var queryCount int64
 	queryInfo, _ := getPaginationInfo(query)
 
 	isFirstPage := query.Cursor == ""
@@ -73,8 +73,6 @@ func (r *Repo) GetAllExternalWallets(ctx context.Context, businessId uuid.UUID, 
 	}
 
 	db = buildWhere(db, query.Logic, filters)
-	// then do counting of all
-	db.Count(&count)
 
 	db = db.Limit(queryInfo.Limit + 1).
 		Order(fmt.Sprintf("external_wallets.%s %s", queryInfo.Sort, queryInfo.Direction)).
@@ -103,7 +101,7 @@ func (r *Repo) GetAllExternalWallets(ctx context.Context, businessId uuid.UUID, 
 	}
 
 	pageInfo := calculatePagination(isFirstPage, hasPagination, cursorData, pointsNext)
-	pagingInfo := getPagingInfo(queryInfo, int(count))
+	pagingInfo := getPagingInfo(queryInfo, int(queryCount))
 	pagingInfo.NextCursor = pageInfo.NextCursor
 	pagingInfo.PreviousCursor = pageInfo.PrevCursor
 

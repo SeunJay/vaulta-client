@@ -298,17 +298,17 @@ func (mr *MockOperationsMockRecorder) GetSingleAccount(ctx, accountId, user, sou
 }
 
 // GetSingleCryptoWallet mocks base method.
-func (m *MockOperations) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response {
+func (m *MockOperations) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetSingleCryptoWallet", ctx, cryptoWalletId, user, source)
+	ret := m.ctrl.Call(m, "GetSingleCryptoWallet", ctx, cryptoWalletId, user)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
 // GetSingleCryptoWallet indicates an expected call of GetSingleCryptoWallet.
-func (mr *MockOperationsMockRecorder) GetSingleCryptoWallet(ctx, cryptoWalletId, user, source any) *gomock.Call {
+func (mr *MockOperationsMockRecorder) GetSingleCryptoWallet(ctx, cryptoWalletId, user any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleCryptoWallet", reflect.TypeOf((*MockOperations)(nil).GetSingleCryptoWallet), ctx, cryptoWalletId, user, source)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleCryptoWallet", reflect.TypeOf((*MockOperations)(nil).GetSingleCryptoWallet), ctx, cryptoWalletId, user)
 }
 
 // GetSingleDirector mocks base method.

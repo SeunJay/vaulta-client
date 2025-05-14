@@ -101,7 +101,7 @@ func (r *Repo) UpdateTransactionByID(ctx context.Context, id uuid.UUID, txn *mod
 // GetAllTransactions gets multiple transactions with pagination
 func (r *Repo) GetAllTransactions(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.TransactionsResponse, error) {
 	var transactions []*models.Transaction
-	var count, queryCount int64
+	var queryCount int64
 	query, _ = getPaginationInfo(query)
 
 	isFirstPage := query.Cursor == ""
@@ -125,8 +125,6 @@ func (r *Repo) GetAllTransactions(ctx context.Context, businessId uuid.UUID, que
 	}
 
 	db = buildWhere(db, query.Logic, filters)
-	// then do counting of all
-	db.Count(&count)
 
 	db = db.Limit(query.Limit + 1).
 		Order(fmt.Sprintf("transactions.%s %s", query.Sort, query.Direction)).
@@ -155,7 +153,7 @@ func (r *Repo) GetAllTransactions(ctx context.Context, businessId uuid.UUID, que
 	}
 
 	pageInfo := calculatePagination(isFirstPage, hasPagination, cursorData, pointsNext)
-	pagingInfo := getPagingInfo(query, int(count))
+	pagingInfo := getPagingInfo(query, int(queryCount))
 	pagingInfo.NextCursor = pageInfo.NextCursor
 	pagingInfo.PreviousCursor = pageInfo.PrevCursor
 

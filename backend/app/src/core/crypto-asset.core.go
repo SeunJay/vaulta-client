@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"math/big"
-	"sync"
 
 	"github.com/google/uuid"
 
@@ -92,41 +91,15 @@ func (c *Core) GetCryptoWallets(ctx context.Context, user *models.User, query *m
 	if err != nil {
 		return response.ServerError(err)
 	}
+	// pre-allocate
+	walletsWithBalances := make([]*dtos.CryptoWalletResponseDto, len(result.CryptoWallets))
 
-	walletsWithBalances := make([]*dtos.CryptoWalletResponseDto, 0, len(result.CryptoWallets))
-
-	var (
-		wg sync.WaitGroup
-		mu sync.Mutex
-	)
-
-	for _, wallet := range result.CryptoWallets {
-		wg.Add(1)
-
-		// create a localized copy of wallet
-		currentWallet := wallet
-
-		// fetch balance for each crypto wallet
-		go func() {
-			defer wg.Done()
-
-			walletWithBalance, err := c.fetchCryptoWalletWithBalance(ctx, currentWallet)
-			if err != nil {
-				c.log.Debug("Error fetching balance for wallet %s: %v", currentWallet.Id, err)
-				return
-			}
-
-			mu.Lock()
-			walletsWithBalances = append(walletsWithBalances, walletWithBalance)
-			mu.Unlock()
-		}()
+	// let's process each wallet
+	for i, wallet := range result.CryptoWallets {
+		walletsWithBalances[i] = parseCryptoWalletWithBalance(wallet)
 	}
 
-	// wait for all goroutines
-	wg.Wait()
-
-	// let's update the pagination count based on the final results
-	result.PageInfo.TotalCount = int64(len(walletsWithBalances))
+	// return results
 	results := dtos.CryptoWalletsResponseDto{
 		CryptoWallets: walletsWithBalances,
 		PageInfo:      result.PageInfo,
@@ -136,39 +109,23 @@ func (c *Core) GetCryptoWallets(ctx context.Context, user *models.User, query *m
 }
 
 // GetSingleCryptoWallet gets a single crypto wallet by its id
-func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
 	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId, "business_id": user.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	cryptoWalletWithBalance, err := c.fetchCryptoWalletWithBalance(ctx, cryptoWallet)
-	if err != nil {
-		return response.ServerError(err)
-	}
-	return response.Success(constants.CryptoWalletSuccessfullyFetched, cryptoWalletWithBalance)
+	return response.Success(constants.CryptoWalletSuccessfullyFetched, parseCryptoWalletWithBalance(cryptoWallet))
 }
 
-// fetchCryptoWalletWithBalance retrieves wallet details with balance from Fireblocks
-func (c *Core) fetchCryptoWalletWithBalance(ctx context.Context, cryptoWallet *models.CryptoWallet) (*dtos.CryptoWalletResponseDto, error) {
-	// fetch the balance from fireblocks
-	vaultAssetBalance, err := c.fireblocksService.GetVaultAssetBalance(
-		ctx,
-		cryptoWallet.ProviderReference,
-		cryptoWallet.AssetId,
-		uuid.NewString(),
-	)
-	if err != nil {
-		return nil, err
-	}
-
+// parseCryptoWalletWithBalance parses crypto wallet details with internal balance object
+func parseCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.CryptoWalletResponseDto {
 	// extract to balance dto
 	balance := dtos.Balance{
-		Total:        models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Total)},
-		Balance:      models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Balance)},
-		LockedAmount: models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.LockedAmount)},
-		Available:    models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Available)},
-		Pending:      models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Pending)},
+		Total:        cryptoWallet.Balance.Total,
+		LockedAmount: cryptoWallet.Balance.LockedAmount,
+		Available:    cryptoWallet.Balance.AvailableBalance,
+		Pending:      cryptoWallet.Balance.Pending,
 	}
 
 	// build response dto
@@ -189,7 +146,7 @@ func (c *Core) fetchCryptoWalletWithBalance(ctx context.Context, cryptoWallet *m
 		UpdatedAt:         cryptoWallet.UpdatedAt,
 	}
 
-	return result, nil
+	return result
 }
 
 // findSupportedAsset finds asset details from supported assets
