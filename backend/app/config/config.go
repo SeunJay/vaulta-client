@@ -39,7 +39,7 @@ type ConfigType struct {
 	SendGridApiKey                    string `validate:"required"`
 	PostmarkToken                     string `validate:"required"`
 	FireBaseAuthKey                   string
-	SlackAuthToken                    string `validate:"required"`
+	VeeBotAuthToken                   string `validate:"required"`
 	MetaMapWebhookSecret              string `validate:"required"`
 	MetaMapBioVerificationFlowId      string `validate:"required"`
 	MetaMapBusinessVerificationFlowId string `validate:"required"`
@@ -49,6 +49,7 @@ type ConfigType struct {
 	FireblocksPrivateKeyBase64        string `validate:"required"`
 	FireblocksApiKey                  string `validate:"required"`
 	FireBlocksWebhookPrivateKey       string `validate:"required"`
+	NexusEventChannelId               string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -87,7 +88,7 @@ func GetConfig() *ConfigType {
 		SendGridApiKey:                    os.Getenv("SENDGRID_API_KEY"),
 		PostmarkToken:                     os.Getenv("POSTMARK_TOKEN"),
 		FireBaseAuthKey:                   os.Getenv("FIREBASE_AUTH_KEY"),
-		SlackAuthToken:                    os.Getenv("SLACK_AUTH_TOKEN"),
+		VeeBotAuthToken:                   os.Getenv("VEE_BOT_AUTH_TOKEN"),
 		MetaMapWebhookSecret:              os.Getenv("META_MAP_WEBHOOK_SECRET"),
 		MetaMapBioVerificationFlowId:      os.Getenv("META_MAP_BIO_VERIFICATION_FLOW_ID"),
 		MetaMapBusinessVerificationFlowId: os.Getenv("META_MAP_BUSINESS_VERIFICATION_FLOW_ID"),
@@ -97,6 +98,7 @@ func GetConfig() *ConfigType {
 		FireblocksPrivateKeyBase64:        os.Getenv("FIREBLOCKS_PRIVATE_KEY_BASE64"),
 		FireblocksApiKey:                  os.Getenv("FIREBLOCKS_API_KEY"),
 		FireBlocksWebhookPrivateKey:       os.Getenv("FIREBLOCKS_WEBHOOK_PRIVATE_KEY"),
+		NexusEventChannelId:               os.Getenv("NEXUS_EVENT_CHANNEL_ID"),
 	}
 
 	validate := validator.New()

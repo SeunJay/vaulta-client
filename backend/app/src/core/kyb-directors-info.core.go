@@ -151,6 +151,11 @@ func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto
 	if err = c.logDirectorSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING DIRECTOR INFO SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("submitted director information of %s (%s)", director.FullName, director.Email)), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constants.DirectorInformationSuccessfullySubmitted, director)
 }
 
@@ -346,12 +351,28 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 	if err = c.logDirectorReSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING DIRECTOR INFO RE-SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("re submitted director information of %s (%s)", director.FullName, director.Email)), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constants.DirectorInformationSuccessfullySubmitted, director)
 }
 
 // DeleteDirectorInfo deletes an existing director for a business
 func (c *Core) DeleteDirectorInfo(ctx context.Context, directorId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response {
+	// get director
+	director, err := c.repo.GetDirector(ctx, helpers.Map{"id": directorId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
 	if err := c.repo.DeleteDirector(ctx, &models.Director{Id: directorId, BusinessId: user.BusinessId}); err != nil {
+		return response.ServerError(err)
+	}
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
 		return response.ServerError(err)
 	}
 
@@ -359,6 +380,12 @@ func (c *Core) DeleteDirectorInfo(ctx context.Context, directorId uuid.UUID, use
 	if err := c.logDirectorDeleted(ctx, user, directorId, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING DIRECTOR INFO DELETED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("deleted director information of %s (%s)", director.FullName, director.Email)), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constant.Success, nil)
 }
 
@@ -488,6 +515,11 @@ func (c *Core) SubmitEntityWithShares(ctx context.Context, data *models.CreateEn
 	// add to audit log
 	if err = c.logEntityWithSharesSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING ENTITY WITH SHARES INFO SUBMITTED ACTION TO AUDIT LOG: %v", err)
+	}
+
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("submitted entity with 25 percent shares information of %s", entity.Name)), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 	return response.Success(constants.EntityWithSharesSuccessfullySubmitted, entity)
 }
@@ -636,18 +668,33 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 	if err = c.logEntityWithSharesReSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING ENTITY INFO RE-SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("re submitted entity with 25 percent shares information of %s", entity.Name)), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
 	return response.Success(constants.EntityWithSharesSuccessfullySubmitted, entity)
 }
 
 // DeleteEntityWithShares deletes an existing entity with shares for a business
 func (c *Core) DeleteEntityWithShares(ctx context.Context, entityId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response {
+	entity, err := c.repo.GetEntityWithShares(ctx, helpers.Map{"id": entityId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
 	if err := c.repo.DeleteEntityWithShares(ctx, &models.EntityWithShares{Id: entityId, BusinessId: user.BusinessId}); err != nil {
 		return response.ServerError(err)
 	}
-
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
 	// add to audit log
 	if err := c.logEntityWithSharesDeleted(ctx, user, entityId, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING ENTITY WITH SHARES INFO DELETED ACTION TO AUDIT LOG: %v", err)
+	}
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("deleted entity with 25 percent shares information of %s", entity.Name)), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 	return response.Success(constant.Success, nil)
 }
@@ -728,6 +775,11 @@ func (c *Core) SendBiometricVerification(ctx context.Context, user *models.User,
 
 	// add to audit log
 	c.logSendBiometricsVerification(ctx, user, data, biometricsUser.Id, source)
+
+	// send slack event message
+	if err := c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("sent biometrics verification link to %s", biometricsUser.Name)), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
 	return response.Success(constant.BiometricsVerificationLinkSentSuccessfully, nil)
 }
 
@@ -747,12 +799,12 @@ func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.Use
 		return response.BadRequest(message.BiometricsInfoAlreadyApproved)
 	}
 
-	biometricUser, err := c.repo.GetBiometricUser(ctx, helpers.Map{"business_id": business.Id})
+	biometricsUser, err := c.repo.GetBiometricUser(ctx, helpers.Map{"business_id": business.Id})
 	if err != nil {
 		return response.ServerError(err)
 	}
-	email := biometricUser.Email
-	name := biometricUser.Name
+	email := biometricsUser.Email
+	name := biometricsUser.Name
 	var updateBiometricUser models.BiometricsUser
 
 	if data.Email != nil {
@@ -769,12 +821,12 @@ func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.Use
 		updateBiometricUser.City = *data.City
 	}
 
-	if err := c.repo.UpdateBiometricUserById(ctx, biometricUser.Id, &updateBiometricUser); err != nil {
+	if err := c.repo.UpdateBiometricUserById(ctx, biometricsUser.Id, &updateBiometricUser); err != nil {
 		return response.ServerError(err)
 	}
 
 	// send verification link
-	if err = c.sendBiometricsVerificationUrlNotification(ctx, biometricUser.Id, email, name, user); err != nil {
+	if err = c.sendBiometricsVerificationUrlNotification(ctx, biometricsUser.Id, email, name, user); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -798,7 +850,11 @@ func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.Use
 	}
 
 	// add to audit log
-	c.logReSendBiometricsVerification(ctx, user, data, biometricUser.Id, source)
+	c.logReSendBiometricsVerification(ctx, user, data, biometricsUser.Id, source)
+	// send slack event message
+	if err := c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("resent biometrics verification link to %s", biometricsUser.Name)), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
 	return response.Success(constant.BiometricsVerificationLinkSentSuccessfully, nil)
 
 }

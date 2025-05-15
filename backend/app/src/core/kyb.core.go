@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"backend.app/src/common/constant"
@@ -58,6 +59,11 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 		c.sendBiometricsVerifiedNotification(ctx, event.Status, bioMetricsUser, business)
 	}
 
+	message := fmt.Sprintf("meta map has just %s the biometrics info of %s for (%s) with email - %s", getDecisionFromStatus(constant.MetaMapStatus(event.Status)), bioMetricsUser.Name, business.CompanyName, business.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constant.Success, nil)
 }
 
@@ -107,6 +113,11 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 	// submit company info proper
 	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &update); err != nil {
 		return response.ServerError(err)
+	}
+
+	message := fmt.Sprintf("meta map has just started biometrics info verification of %s for (%s) with email - %s", bioMetricsUser.Name, business.CompanyName, business.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 
 	return response.Success(constant.Success, nil)
@@ -174,6 +185,12 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 		c.sendDirectorsVerifiedNotification(ctx, event.Status, director)
 	}
 
+	// send slack notification
+	message := fmt.Sprintf("meta map has just %s the director info of %s with email - %s", getDecisionFromStatus(constant.MetaMapStatus(event.Status)), director.FullName, director.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constant.Success, nil)
 }
 
@@ -193,6 +210,12 @@ func (c *Core) processDirectorVerificationInputCompleted(ctx context.Context, ev
 	// update biometrics user
 	if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
 		return response.ServerError(err)
+	}
+
+	// send slack notification
+	message := fmt.Sprintf("meta map has started director info verification for %s with email - %s", director.FullName, director.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 
 	return response.Success(constant.Success, nil)

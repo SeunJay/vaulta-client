@@ -87,7 +87,17 @@ func (c *Core) SubmitCompanyInformation(ctx context.Context, data *dtos.CompanyI
 	if err = c.logCompanyInformationSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING COMPANY INFORMATION SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	// send event to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, "submitted company information"), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constant.CompanyInformationSuccessfullySubmitted, nil)
+}
+
+func (c *Core) getUserEventDetails(user *models.User, business *models.Business, action string) string {
+	return fmt.Sprintf("%s %s (%s) with %s role has just %s for business (%s) with email - %s", user.FirstName, user.LastName, user.Email, user.Role, action, business.CompanyName, business.Email)
 }
 
 // ReSubmitCompanyInformation used to re-submit a company's information
@@ -178,6 +188,12 @@ func (c *Core) ReSubmitCompanyInformation(ctx context.Context, data *dtos.ReSubm
 	if err = c.logCompanyInformationReSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING COMPANY INFORMATION RE-SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	// send event to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, "re submitted company information"), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constant.CompanyInformationSuccessfullyReSubmitted, nil)
 }
 
@@ -238,6 +254,12 @@ func (c *Core) SubmitCompanyTransactionProfile(ctx context.Context, data *dtos.T
 	if err = c.logCompanyTransactionProfileSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING TRANSACTION PROFILE SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	// send event to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, "submitted transaction profile"), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constant.TransactionProfileSuccessfullySubmitted, nil)
 }
 
@@ -321,6 +343,12 @@ func (c *Core) ReSubmitTransactionProfile(ctx context.Context, data *dtos.Resubm
 	if err = c.logTransactionProfileReSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING TRANSACTION PROFILE RE-SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	// send event to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, "re submitted transaction profile"), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constant.TransactionProfileSuccessfullySubmitted, nil)
 }
 
@@ -385,6 +413,11 @@ func (c *Core) SubmitEntityAddress(ctx context.Context, data *dtos.EntityAddress
 	if err = c.logEntityAddressSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING ENTITY ADDRESS SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, "submitted entity address"), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
 	return response.Success(constant.EntityAddressSuccessfullySubmitted, nil)
 }
 
@@ -463,6 +496,10 @@ func (c *Core) ReSubmitEntityAddress(ctx context.Context, data *dtos.ResubmitEnt
 	if err = c.logEntityAddressReSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING ENTITY ADDRESS RE-SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, "re submitted entity address"), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
 	return response.Success(constant.EntityAddressSuccessfullyReSubmitted, nil)
 }
 
@@ -518,6 +555,10 @@ func (c *Core) SubmitContactPerson(ctx context.Context, data *dtos.ContactPerson
 	// add to audit log
 	if err = c.logContactPersonSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING CONTACT PERSON SUBMITTED ACTION TO AUDIT LOG: %v", err)
+	}
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, "submitted contact person information"), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 	return response.Success(constant.EntityAddressSuccessfullySubmitted, nil)
 }
@@ -600,6 +641,10 @@ func (c *Core) ReSubmitContactInformation(ctx context.Context, data *dtos.Resubm
 	// add to audit log
 	if err = c.logContactPersonReSubmitted(ctx, user, data, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING CONTACT INFORMATION RE-SUBMITTED ACTION TO AUDIT LOG: %v", err)
+	}
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, "re submitted contact person information"), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 	return response.Success(constant.ContactPersonSuccessfullyReSubmitted, nil)
 }

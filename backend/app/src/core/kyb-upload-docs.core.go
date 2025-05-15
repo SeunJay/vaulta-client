@@ -81,6 +81,10 @@ func (c *Core) uploadKybDocument(ctx context.Context, business *models.Business,
 		if err = c.logDocumentUploaded(ctx, user, document.Id, source); err != nil {
 			c.log.Debug(">>>>> ERROR ADDING DOCUMENT UPLOADED ACTION TO AUDIT LOG: %v", err)
 		}
+		// send to slack
+		if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("uploaded %s", helpers.FromSlug(docType.String()))), c.Config.NexusEventChannelId); err != nil {
+			c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+		}
 		return response.Success(constant.DocumentSuccessfullyUploaded, document)
 	}
 
@@ -100,6 +104,10 @@ func (c *Core) uploadKybDocument(ctx context.Context, business *models.Business,
 	// add to audit log
 	if err = c.logDocumentReUploaded(ctx, user, business.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING DOCUMENT RE-UPLOADED ACTION TO AUDIT LOG: %v", err)
+	}
+	// send to slack
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("re uploaded %s", helpers.FromSlug(docType.String()))), c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 	return response.Success(constant.DocumentSuccessfullyUploaded, nil)
 }
