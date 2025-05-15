@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"backend.app/src/common/constant"
@@ -41,14 +42,16 @@ func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, business
 }
 
 // HandleFireBlockTransaction handles the fire blocks transactions
-func (c *Core) HandleFireBlockTransaction(ctx context.Context, data *dtos.FireBlocksTransactionEventDto) *response.Response {
-
-	if data.EventKey != constant.EventKeyTransaction.ToString() {
+func (c *Core) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionEventDto) *response.Response {
+	if event.Data != nil {
+		return c.HandleFireBlockTransactionWithData(ctx, event.Data)
+	}
+	if event.EventKey != constant.EventKeyTransaction.ToString() {
 		return response.BadRequest(message.ErrInvalidEventKey)
 	}
 
 	// fetch processor data
-	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.TxnId})
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": event.TxnId})
 	if err != nil && err != message.ErrProcessorDataNotFound {
 		return response.ServerError(err)
 	}
@@ -71,15 +74,110 @@ func (c *Core) HandleFireBlockTransaction(ctx context.Context, data *dtos.FireBl
 	}
 
 	// conclude completed debit transaction
-	if strings.ToLower(data.Event) == string(constant.FireBlocksEventCompleted) {
+	if strings.ToLower(event.Event) == string(constant.FireBlocksEventCompleted) {
 		return c.fireblocksWalletToWalletTransferSuccessful(ctx, debitTxn)
 	}
 
-	if strings.ToLower(data.Event) == string(constant.FireBlocksEventFailed) {
+	if strings.ToLower(event.Event) == string(constant.FireBlocksEventFailed) {
 		return c.fireblocksWalletToWalletTransferFailed(ctx, debitTxn)
 	}
 
 	return response.BadRequest(errors.New("event not yet implemented"))
+}
+
+// HandleFireBlockTransactionWithData handles the fire blocks transaction with the data object
+func (c *Core) HandleFireBlockTransactionWithData(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	if data.Operation == "TRANSFER" && data.Status == constant.FireBlocksEventCompleted.ToUpper() {
+		return c.handleFireBlocksWalletFunding(ctx, data)
+	}
+
+	return response.BadRequest(errors.New("event not yet implemented"))
+}
+
+func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	// check if txn has been initially processed
+	// fetch processor data
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
+	if err != nil && err != message.ErrProcessorDataNotFound {
+		return response.ServerError(err)
+	}
+
+	if processorData != nil {
+		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
+	}
+	// get destination wallet
+	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.DestinationAddress})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	currency := destinationWallet.DisplaySymbol
+	network := data.AssetType
+	reference := helpers.GenerateUniqueReferenceId(12)
+	narration := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
+	amount := models.BigFloat{Float: data.Amount}
+	// create credit txn with transaction data
+	creditTransaction := &models.Transaction{
+		BusinessId:      destinationWallet.BusinessId,
+		Source:          constants.TransactionSourceCryptoWallet,
+		SourceId:        destinationWallet.Id,
+		Reference:       reference,
+		Channel:         constants.TransactionChannelCrypto.ToString(),
+		Mode:            constants.TransactionModeDebit.ToString(),
+		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
+		Status:          constants.TransactionStatusSuccess.ToString(),
+		FromAmount:      amount,
+		FromCurrency:    currency,
+		FromNetwork:     &network,
+		ToAmount:        amount,
+		ToCurrency:      currency,
+		ToNetwork:       &network,
+		Narration:       &narration,
+		FromAddress:     &data.SourceAddress,
+		ToAddress:       &data.DestinationAddress,
+		TxnHash:         &data.TxHash,
+	}
+
+	newCreditTxn, err := c.repo.CreateTransaction(ctx, creditTransaction)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// create processor data and processor data
+	if _, err = c.repo.CreateProcessorData(ctx, &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    newCreditTxn.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: data.Id,
+	}); err != nil {
+		return response.ServerError(err)
+	}
+
+	// get gl account
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": destinationWallet.DisplaySymbol, "slug": fmt.Sprintf("%s-main", currency), "provider": constants.ProviderFireblocks})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	glBalance, err := c.repo.GetBalanceById(ctx, glAccount.BalanceId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// credit destination wallet from GL account
+	if _, err = c.CreditBalanceFromGl(ctx, destinationWallet.BalanceId, newCreditTxn.Id, []models.GlAccountSplit{
+		{
+			Amount:  amount,
+			Balance: *glBalance,
+		},
+	}, amount); err != nil {
+		return response.ServerError(err)
+	}
+
+	// send crypto wallet funding notification
+	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constant.Success, nil)
 }
 
 // fireblocksWalletToWalletTransferSuccessful wallet to wallet transfer successful
