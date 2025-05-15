@@ -1,13 +1,18 @@
 import React from "react";
 
-const USDFlagIcon = () => {
+interface Props {
+    width?: string;
+    height?: string;
+}
+
+const USDFlagIcon = ({ width = "16", height = "16" }: Props) => {
     return (
         <div>
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="15"
-                viewBox="0 0 16 15"
+                width={width}
+                height={height}
+                viewBox="0 0 16 16"
                 fill="none"
             >
                 <path

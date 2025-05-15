@@ -26,7 +26,7 @@ const AmountInputField = ({
 }: IAmountInputFieldProps) => {
     return (
         <div
-            className={`relative h-[48px] w-full rounded-lg border border-gray-200 ${error ? "!border-red-400" : ""}`}
+            className={`relative h-[48px] ${className} w-full rounded-lg border border-gray-200 ${error ? "!border-red-400" : ""}`}
         >
             <CurrencyInput
                 name={name}
@@ -35,7 +35,7 @@ const AmountInputField = ({
                 onValueChange={(value, name) => {
                     onValueChange?.(value ?? "", name);
                 }}
-                className={`h-full w-full px-[10px] focus:outline-none ${disabled && "cursor-not-allowed bg-gray-100"}`}
+                className={`h-full w-full px-[12px] text-[13px] text-[#414651] focus:outline-none ${disabled && "cursor-not-allowed bg-gray-100"}`}
                 disabled={disabled}
                 autoComplete={autoComplete}
                 prefix={prefix}

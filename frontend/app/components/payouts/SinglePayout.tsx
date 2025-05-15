@@ -1,0 +1,210 @@
+import React from "react";
+import AccountSwitcher from "./_partial/AccountSwitcher";
+import useSinglePayoutController from "./_partial/useSinglePayoutController";
+import AmountInputField from "../form/input/AmountInputField";
+import { Label } from "@/components/ui/label";
+import Input from "@/components/form/input/InputField";
+import { Button } from "@/components/ui/button";
+import { useAppSelector } from "@/redux/hook";
+import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import FileInput from "../form/input/FileInput";
+import BeneficiaryDropdown, {
+    Beneficiary,
+} from "../accounts/_partial/BeneficiaryDropdown";
+
+let beneficiaries = [
+    {
+        id: "1",
+        name: "Tunde Dada",
+        country: "USD",
+        bank: "Zenith Bank",
+        accountNumber: "0694875423",
+        backgroundColor: "",
+    },
+    {
+        id: "2",
+        name: "Kayode Ajayi",
+        country: "USD",
+        bank: "Access Bank",
+        accountNumber: "0694875423",
+        backgroundColor: "",
+    },
+    {
+        id: "3",
+        name: "Chidinma Faith",
+        country: "USD",
+        bank: "Zenith Bank",
+        accountNumber: "0694875423",
+        backgroundColor: "",
+    },
+    {
+        id: "4",
+        name: "Chidinma Faith",
+        country: "USD",
+        bank: "Zenith Bank",
+        accountNumber: "0694875423",
+        backgroundColor: "",
+    },
+    {
+        id: "5",
+        name: "Chidinma Faith",
+        country: "USD",
+        bank: "Zenith Bank",
+        accountNumber: "0694875423",
+        backgroundColor: "",
+    },
+];
+
+const hexColors = [
+    "#3E4784",
+    "#CA8504",
+    "#C11574",
+    "#B42318",
+    "#079455",
+    "#0086C9",
+];
+
+const assignBackgroundColors = (
+    beneficiaries: Beneficiary[],
+): Beneficiary[] => {
+    return beneficiaries.map((beneficiary, index) => {
+        const colorIndex = index % hexColors.length; // Cycle through colors
+        return {
+            ...beneficiary,
+            backgroundColor: hexColors[colorIndex],
+        };
+    });
+};
+
+const SinglePayout = () => {
+    const [selectedBeneficiary, setSelectedBeneficiary] = React.useState("");
+    const { activeAccount } = useAppSelector(getDashboardData);
+    const { currencyCode, balance } = activeAccount;
+    const symbol = currencyNameToSymbol[currencyCode];
+
+    const { singlePayoutForm } = useSinglePayoutController();
+
+    beneficiaries = assignBackgroundColors(beneficiaries);
+
+    const handleBeneficiaryChange = (beneficiary: string) => {
+        setSelectedBeneficiary(beneficiary);
+    };
+
+    return (
+        <section className="auto flex w-full flex-col gap-[24px]">
+            <div className="flex h-auto flex-col gap-[6px]">
+                <p className="m-0 text-[14px] font-medium text-[#414651] dark:text-[#fff]">
+                    Paying with
+                </p>
+                <AccountSwitcher
+                    currencyCode={currencyCode}
+                    balance={balance}
+                />
+            </div>
+            <form
+                onSubmit={singlePayoutForm.handleSubmit}
+                className="flex flex-col gap-[24px]"
+            >
+                {" "}
+                <div className="flex w-full flex-col gap-[7px]">
+                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                        Beneficiary
+                        <span className="text-red-500">*</span>{" "}
+                    </Label>
+
+                    <BeneficiaryDropdown
+                        selectedBeneficiary={selectedBeneficiary}
+                        beneficiaries={beneficiaries}
+                        handleBeneficiaryChange={handleBeneficiaryChange}
+                    />
+                </div>
+                <div className="flex w-full flex-col gap-[7px]">
+                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                        Amount
+                        <span className="text-red-500">*</span>{" "}
+                    </Label>
+
+                    <AmountInputField
+                        name={`amount`}
+                        value={singlePayoutForm.values.amount}
+                        className="!h-[40px]"
+                        onValueChange={async value => {
+                            await singlePayoutForm.setFieldValue(
+                                `amount`,
+                                value,
+                            );
+                        }}
+                        hint={singlePayoutForm?.errors?.amount}
+                        error={
+                            singlePayoutForm?.errors?.amount?.length
+                                ? singlePayoutForm?.errors?.amount?.length > 0
+                                : false
+                        }
+                        prefix={symbol}
+                    />
+
+                    <span></span>
+                </div>
+                <div className="flex w-full flex-col gap-[7px]">
+                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                        Invoice
+                    </Label>
+
+                    <FileInput
+                        name={`invoice`}
+                        setFieldValue={singlePayoutForm.setFieldValue}
+                        file={singlePayoutForm.values.invoice}
+                        documentType={singlePayoutForm.values.invoice?.name}
+                        error={
+                            singlePayoutForm?.errors?.invoice?.length
+                                ? singlePayoutForm?.errors?.invoice?.length > 0
+                                : false
+                        }
+                        hint={singlePayoutForm?.errors?.invoice}
+                    />
+                </div>
+                <div className="flex w-full flex-col gap-[7px]">
+                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                        Remark
+                    </Label>
+
+                    <Input
+                        name="remarks"
+                        value={singlePayoutForm.values.remarks}
+                        onChange={singlePayoutForm.handleChange}
+                        placeholder=""
+                        type="type"
+                        error={
+                            singlePayoutForm?.errors?.remarks?.length
+                                ? singlePayoutForm?.errors?.remarks?.length > 0
+                                : false
+                        }
+                        hint={singlePayoutForm?.errors?.remarks}
+                    />
+                </div>
+                <div className="mx-auto mt-[20px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
+                    <Button
+                        variant="ghost"
+                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                        type="button"
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] hover:bg-[#EAAA08] md:h-[42px]"
+                        disabled={
+                            !singlePayoutForm.dirty ||
+                            Object.values(singlePayoutForm.errors).length > 0
+                        }
+                    >
+                        Continue
+                    </Button>
+                </div>
+            </form>
+        </section>
+    );
+};
+
+export default SinglePayout;
