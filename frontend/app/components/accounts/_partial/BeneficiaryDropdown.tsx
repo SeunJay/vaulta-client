@@ -55,7 +55,7 @@ export default function BeneficiaryDropdown({
                 <PopoverTrigger asChild className="cursor-pointer">
                     <Button
                         variant="ghost"
-                        className={`flex h-[40px] w-full items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${className} dark:border-[#fff]`}
+                        className={`flex h-[40px] w-full items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${className} dark:border-[#373A41]`}
                     >
                         <div className="flex items-center gap-1.5">
                             {selected && (
@@ -98,9 +98,9 @@ export default function BeneficiaryDropdown({
                         className="max-h-auto left-0 z-[9999] w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0"
                     >
                         <Command className="w-full" value={selectedBeneficiary}>
-                            <div className="flex items-center justify-between border border-[#E9EAEB] p-[12px]">
+                            <div className="flex items-center justify-between border border-[#E9EAEB] p-[12px] dark:border-[#373A41]">
                                 <button className="flex cursor-pointer items-center gap-[8px]">
-                                    <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5]">
+                                    <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41]">
                                         <AddUsersIcon />
                                     </span>
                                     <span className="text-[14px] leading-[20px] font-semibold text-[#717680]">
@@ -141,7 +141,7 @@ export default function BeneficiaryDropdown({
                                                 />
                                             </span>
                                             <div className="flex flex-col gap-[6px]">
-                                                <span className="text-[14px] leading-[20px] font-semibold text-[#717680]">
+                                                <span className="text-[14px] leading-[20px] font-semibold text-[#717680] dark:text-[#fff]">
                                                     {beneficiary.name}
                                                 </span>
 

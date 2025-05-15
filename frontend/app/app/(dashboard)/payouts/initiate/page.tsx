@@ -18,7 +18,7 @@ const InitiatePayout = () => {
     };
 
     return (
-        <div className="mt-[32px] h-full">
+        <div className="mt-[100px] h-full md:mt-[120px] xl:mt-[32px]">
             <div className="mx-auto flex h-full max-w-[640px] flex-col gap-[30px]">
                 <button
                     className="ml-[24px] flex cursor-pointer items-center gap-[10px]"
