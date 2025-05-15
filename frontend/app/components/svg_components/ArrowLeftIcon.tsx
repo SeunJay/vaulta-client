@@ -1,6 +1,10 @@
 import React from "react";
 
-const ArrowLeftIcon = () => {
+interface ArrowLeftIconProps {
+    strokeColor?: string;
+}
+
+const ArrowLeftIcon = ({ strokeColor = "#A4A7AE" }: ArrowLeftIconProps) => {
     return (
         <div>
             <svg
@@ -12,7 +16,7 @@ const ArrowLeftIcon = () => {
             >
                 <path
                     d="M15.8333 10.0001H4.16663M4.16663 10.0001L9.99996 15.8334M4.16663 10.0001L9.99996 4.16675"
-                    stroke="#A4A7AE"
+                    stroke={strokeColor}
                     strokeWidth="1.66667"
                     strokeLinecap="round"
                     strokeLinejoin="round"

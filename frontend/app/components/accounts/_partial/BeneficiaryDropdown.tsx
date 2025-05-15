@@ -1,0 +1,164 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { Check, ChevronDown, ChevronRight } from "lucide-react";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+import { PopoverPortal } from "@radix-ui/react-popover";
+
+import {
+    Command,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from "@/components/ui/command";
+import { Button } from "@/components/ui/button";
+import { countryNameToFlagMap } from "@/constants/maps";
+import AddUsersIcon from "@/components/svg_components/AddUsersIcon";
+import { getNameInitials } from "@/lib/utils";
+
+export interface Beneficiary {
+    id: string;
+    name: string;
+    country: string;
+    bank: string;
+    accountNumber: string;
+    backgroundColor: string;
+}
+
+interface Props {
+    className?: string;
+    selectedBeneficiary: string;
+    beneficiaries: Beneficiary[];
+    handleBeneficiaryChange: (beneficiary: string) => void;
+    containerRef?: React.RefObject<HTMLElement | null>;
+}
+
+export default function BeneficiaryDropdown({
+    className,
+    selectedBeneficiary,
+    handleBeneficiaryChange,
+    containerRef,
+    beneficiaries,
+}: Props) {
+    const [open, setOpen] = useState(false);
+
+    const selected = beneficiaries.find(cur => cur.id === selectedBeneficiary);
+
+    return (
+        <div className="w-full">
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild className="cursor-pointer">
+                    <Button
+                        variant="ghost"
+                        className={`flex h-[40px] w-full items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${className} dark:border-[#373A41]`}
+                    >
+                        <div className="flex items-center gap-1.5">
+                            {selected && (
+                                <span
+                                    className="relative flex h-[26px] w-[26px] items-center justify-center rounded-full border border-[#E9EAEB] text-[12px] font-semibold text-white"
+                                    style={{
+                                        backgroundColor:
+                                            selected?.backgroundColor,
+                                    }}
+                                >
+                                    {getNameInitials(selected?.name || "")}
+
+                                    <Image
+                                        src={`data:image/png;base64,${countryNameToFlagMap[selected.country]}`}
+                                        alt="country flag"
+                                        width={10}
+                                        height={10}
+                                        className="absolute right-[-2] bottom-0 z-20 flex h-[10px] w-[10px] items-center justify-center rounded-full border border-[#fff]"
+                                    />
+                                </span>
+                            )}
+                            <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
+                                {selected?.name}
+                            </span>
+                        </div>
+                        <div className="ml-2 flex cursor-pointer items-center gap-3">
+                            <span className="flex items-center gap-1">
+                                <ChevronDown
+                                    className="h-4 w-4 p-0"
+                                    color="#A4A7AE"
+                                />
+                            </span>
+                        </div>
+                    </Button>
+                </PopoverTrigger>
+                <PopoverPortal container={containerRef?.current}>
+                    <PopoverContent
+                        forceMount
+                        sideOffset={4}
+                        className="max-h-auto left-0 z-[9999] w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0"
+                    >
+                        <Command className="w-full" value={selectedBeneficiary}>
+                            <div className="flex items-center justify-between border border-[#E9EAEB] p-[12px] dark:border-[#373A41]">
+                                <button className="flex cursor-pointer items-center gap-[8px]">
+                                    <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41]">
+                                        <AddUsersIcon />
+                                    </span>
+                                    <span className="text-[14px] leading-[20px] font-semibold text-[#717680]">
+                                        Add Beneficiary
+                                    </span>
+                                </button>
+                                <ChevronRight className="text-primary h-4 w-4" />
+                            </div>
+                            <CommandList className="flex max-h-[300px] flex-col gap-[8px] overflow-y-auto p-[20px]">
+                                {beneficiaries.map(beneficiary => (
+                                    <CommandItem
+                                        key={beneficiary.id}
+                                        value={beneficiary.id}
+                                        onSelect={value => {
+                                            handleBeneficiaryChange(value);
+                                            setOpen(false);
+                                        }}
+                                        className="flex h-[58px] cursor-pointer items-center justify-between p-[8px] pb-[20px]"
+                                    >
+                                        <div className="flex items-center gap-[8px]">
+                                            <span
+                                                className="relative flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-white"
+                                                style={{
+                                                    backgroundColor:
+                                                        beneficiary.backgroundColor,
+                                                }}
+                                            >
+                                                {getNameInitials(
+                                                    beneficiary.name,
+                                                )}
+
+                                                <Image
+                                                    src={`data:image/png;base64,${countryNameToFlagMap[beneficiary.country]}`}
+                                                    alt="country flag"
+                                                    width={13}
+                                                    height={13}
+                                                    className="absolute right-0 bottom-0 z-20 flex h-[13px] w-[13px] items-center justify-center rounded-full border-2 border-[#fff]"
+                                                />
+                                            </span>
+                                            <div className="flex flex-col gap-[6px]">
+                                                <span className="text-[14px] leading-[20px] font-semibold text-[#717680] dark:text-[#fff]">
+                                                    {beneficiary.name}
+                                                </span>
+
+                                                <span className="text-[12px] leading-[18px] text-[#717680]">{`${beneficiary.accountNumber} | ${beneficiary.bank}`}</span>
+                                            </div>
+                                        </div>
+                                        {selectedBeneficiary ===
+                                            beneficiary.id && (
+                                            <Check className="h-4 w-4 text-[#CA8504]" />
+                                        )}
+                                    </CommandItem>
+                                ))}
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </PopoverPortal>
+            </Popover>
+        </div>
+    );
+}
