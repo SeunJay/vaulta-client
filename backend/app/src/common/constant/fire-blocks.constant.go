@@ -1,5 +1,7 @@
 package constant
 
+import "strings"
+
 type (
 	EventKey        string
 	FireBlocksEvent string
@@ -18,4 +20,12 @@ const (
 
 func (e EventKey) ToString() string {
 	return string(e)
+}
+
+func (f FireBlocksEvent) ToString() string {
+	return string(f)
+}
+
+func (f FireBlocksEvent) ToUpper() string {
+	return strings.ToUpper(string(f))
 }
