@@ -14,26 +14,26 @@ import (
 )
 
 type Slack struct {
-	config      *config.ConfigType
-	SlackClient *slack.Client
-	log         *logger.Logger
+	config       *config.ConfigType
+	veeBotClient *slack.Client
+	log          *logger.Logger
 }
 
 func NewSlack(config *config.ConfigType, log *logger.Logger) *Slack {
 	return &Slack{
-		config:      config,
-		log:         log,
-		SlackClient: slack.New(config.SlackAuthToken),
+		config:       config,
+		log:          log,
+		veeBotClient: slack.New(config.VeeBotAuthToken),
 	}
 }
 
-func (s *Slack) sendSlackMessage(job models.NotificationJob) error {
+func (s *Slack) sendSlackVeeBotMessage(job models.NotificationJob) error {
 	message, err := getTextFromTemplate(job)
 	if err != nil {
 		return err
 	}
 	for _, to := range job.To {
-		ChannelID, timestamp, err := s.SlackClient.PostMessage(to, slack.MsgOptionText(*message, false))
+		ChannelID, timestamp, err := s.veeBotClient.PostMessage(to, slack.MsgOptionText(*message, false))
 		if err != nil {
 			s.log.Info("Message not sent successfully to %s channel at %s : %v", ChannelID, timestamp, err)
 			return err
@@ -42,6 +42,18 @@ func (s *Slack) sendSlackMessage(job models.NotificationJob) error {
 	}
 
 	return nil
+}
+
+func (s *Slack) ReportEvent(message, channelId string) error {
+	job := models.NotificationJob{
+		To:       []string{channelId},
+		Template: constant.NotificationTemplateSlackNexusEvents.String(),
+		Content: helpers.Map{
+			"message": message,
+		},
+	}
+
+	return s.sendSlackVeeBotMessage(job)
 }
 
 func (s *Slack) SendErrorMessage(context, channelId, message string) error {
@@ -65,7 +77,7 @@ func (s *Slack) SendInfoMessage(context, message string, channelIds []string) er
 		},
 	}
 
-	return s.sendSlackMessage(job)
+	return s.sendSlackVeeBotMessage(job)
 }
 
 func getTextFromTemplate(job models.NotificationJob) (*string, error) {
