@@ -1,7 +1,5 @@
 package dtos
 
-import "math/big"
-
 // FireBlocksTransactionEventDto the fireblocks transactions event data transfer object
 type FireBlocksTransactionEventDto struct {
 	Title               string `json:"title"`
@@ -34,9 +32,9 @@ type FireBlocksTransactionDataDto struct {
 	AssetId               string                             `json:"assetId"`
 	Source                FireBlocksTransactionSourceDto     `json:"source"`
 	Destination           FireBlocksTransactionSourceDto     `json:"destination"`
-	Amount                *big.Float                         `json:"amount"`
-	NetworkFee            *big.Float                         `json:"networkFee"`
-	NetAmount             *big.Float                         `json:"networkAmount"`
+	Amount                float64                            `json:"amount"`
+	NetworkFee            float64                            `json:"networkFee"`
+	NetAmount             float64                            `json:"networkAmount"`
 	SourceAddress         string                             `json:"sourceAddress"`
 	DestinationAddress    string                             `json:"destinationAddress"`
 	Status                string                             `json:"status"`
