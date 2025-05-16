@@ -236,7 +236,7 @@ func (c *Core) SubmitCompanyTransactionProfile(ctx context.Context, data *dtos.T
 		PurposeOfAccount:              data.PurposeOfAccount,
 		SourceOfFunds:                 data.SourceOfFund.ToString(),
 		ExpectedTransactionCurrencies: pq.StringArray(currencies),
-		ExpectedMonthlyTurnover:       data.ExpectedAnnualTurnover.ToString(),
+		ExpectedMonthlyTurnover:       data.ExpectedMonthlyTurnover.ToString(),
 		ExpectedAnnualTurnover:        data.ExpectedAnnualTurnover.ToString(),
 		NumberOfMonthlyTransactions:   data.NumberOfMonthlyTransactions.ToString(),
 		KYB:                           kybData,

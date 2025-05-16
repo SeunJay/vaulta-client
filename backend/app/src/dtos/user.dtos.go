@@ -12,7 +12,7 @@ type (
 	}
 	EmailTokenDto struct {
 		Token string `json:"token" validate:"required,len=6"`
-		Email string `json:"email" validate:"required,email,is_org_email"`
+		Email string `json:"email" validate:"required,email"`
 	}
 	AddPinDto struct {
 		Pin      string `json:"pin" validate:"required,len=4"`
