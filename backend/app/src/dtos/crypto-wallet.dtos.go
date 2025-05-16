@@ -24,6 +24,13 @@ type (
 		Narration             string             `json:"narration" validate:"required"`
 	}
 
+	Balance struct {
+		Total        models.BigFloat `json:"total"`
+		LockedAmount models.BigFloat `json:"lockedAmount"`
+		Available    models.BigFloat `json:"available"`
+		Pending      models.BigFloat `json:"pending"`
+	}
+
 	CryptoWalletResponseDto struct {
 		Id                uuid.UUID  `json:"id"`
 		BusinessId        uuid.UUID  `json:"business_id"`
@@ -37,7 +44,7 @@ type (
 		DisplaySymbol     string     `json:"display_symbol"`
 		Network           string     `json:"network"`
 		Status            string     `json:"status"`
-		Balance           BalanceDto `json:"balance"`
+		Balance           Balance    `json:"balance"`
 		CreatedAt         time.Time  `json:"created_at" `
 		UpdatedAt         *time.Time `json:"updated_at"`
 	}

@@ -15,14 +15,16 @@ type (
 	}
 
 	AccountResponseDto struct {
-		Id                    uuid.UUID         `json:"id" gorm:"column:id;PRIMARY_KEY;type:uuid;default:gen_random_uuid()"`
-		BusinessId            uuid.UUID         `json:"business_id"`
-		Currency              string            `json:"currency"`
-		Status                string            `json:"status"`
-		CreatedAt             time.Time         `json:"created_at"`
-		UpdatedAt             *time.Time        `json:"updated_at,omitempty"`
-		DefaultAccountDetails *AccountDetailDto `json:"default_account_details"`
-		Balance               *BalanceDto       `json:"balance"`
+		Id                      uuid.UUID         `json:"id" gorm:"column:id;PRIMARY_KEY;type:uuid;default:gen_random_uuid()"`
+		BusinessId              uuid.UUID         `json:"business_id"`
+		BalanceId               uuid.UUID         `json:"balance_id"`
+		DefaultAccountDetailsId *uuid.UUID        `json:"default_account_details_id"`
+		Currency                string            `json:"currency"`
+		Status                  string            `json:"status"`
+		CreatedAt               time.Time         `json:"created_at"`
+		UpdatedAt               *time.Time        `json:"updated_at,omitempty"`
+		DefaultAccountDetails   *AccountDetailDto `json:"default_account_details,omitempty"`
+		Balance                 *BalanceDto       `json:"balance"`
 	}
 	AccountDetailDto struct {
 		Id                      uuid.UUID  `json:"id"`
@@ -44,16 +46,15 @@ type (
 	}
 
 	BalanceDto struct {
-		Total        models.BigFloat `json:"total"`
-		LockedAmount models.BigFloat `json:"locked_amount"`
-		Available    models.BigFloat `json:"available"`
-		Pending      models.BigFloat `json:"pending"`
-		Currency     string          `json:"currency"`
-		HasMinor     bool            `json:"has_minor"`
-	}
-
-	AccountsResponseDto struct {
-		Accounts []*AccountResponseDto `json:"accounts"`
-		PageInfo models.PagingInfo     `json:"paging"`
+		Id               uuid.UUID       `json:"id"`
+		Total            models.BigFloat `json:"total"`
+		AvailableBalance models.BigFloat `json:"available_balance"`
+		Pending          models.BigFloat `json:"pending"`
+		Frozen           models.BigFloat `json:"frozen"`
+		ChangeAmount     models.BigFloat `json:"change_amount"`
+		LockedAmount     models.BigFloat `json:"locked_amount"`
+		Currency         string          `json:"currency"`
+		HasMinor         bool            `json:"has_minor"`
+		Mode             string          `json:"mode"`
 	}
 )

@@ -23,23 +23,21 @@ type (
 		Id                uuid.UUID  `json:"id"`
 		BusinessId        uuid.UUID  `json:"business_id"`
 		ProviderReference string     `json:"provider_reference"`
-		AssetId           *string    `json:"asset_id"`
+		AssetId           string     `json:"asset_id"`
 		Provider          string     `json:"provider"`
-		WalletName        string     `json:"wallet_name"`
 		WalletAddress     string     `json:"wallet_address"`
-		WalletTag         *string    `json:"wallet_tag,omitempty"` // for xrp wallets
-		Currency          string     `json:"currency"`
+		LegacyAddress     *string    `json:"legacy_address,omitempty"`
+		DisplayName       string     `json:"display_name"`
+		DisplaySymbol     string     `json:"display_symbol"`
 		Network           string     `json:"network"`
-		Description       *string    `json:"description,omitempty"`
-		ComplianceStatus  *string    `json:"compliance_status,omitempty"` // we will need to do wallet address monitoring
-		CompliancePartner *string    `json:"compliance_partner,omitempty"`
 		Status            string     `json:"status"`
+		Balance           Balance    `json:"balance"`
 		CreatedAt         time.Time  `json:"created_at" `
 		UpdatedAt         *time.Time `json:"updated_at"`
 	}
 
 	ExternalWalletsResponseDto struct {
-		ExternalWallets []*ExternalWalletResponseDto `json:"external_wallets"`
-		PageInfo        models.PagingInfo            `json:"paging"`
+		CryptoWallets []*CryptoWalletResponseDto `json:"crypto_wallets"`
+		PageInfo      models.PagingInfo          `json:"paging"`
 	}
 )

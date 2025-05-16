@@ -94,7 +94,7 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 	}
 	// TODO: transform whitelistWalletResponse to dto
 
-	return response.Success(constants.ExternalWalletSuccessfullyCreated, parseToExternalWalletDto(externalWallet))
+	return response.Success(constants.ExternalWalletSuccessfullyCreated, externalWallet)
 }
 
 // GetExternalWallets gets multiple external wallets with pagination
@@ -104,18 +104,7 @@ func (c *Core) GetExternalWallets(ctx context.Context, user *models.User, query 
 		return response.ServerError(err)
 	}
 
-	externalWalletsDto := make([]*dtos.ExternalWalletResponseDto, 0)
-	for i, wallet := range result.Wallets {
-		externalWalletsDto[i] = parseToExternalWalletDto(wallet)
-	}
-
-	// return results
-	results := dtos.ExternalWalletsResponseDto{
-		ExternalWallets: externalWalletsDto,
-		PageInfo:        result.PageInfo,
-	}
-
-	return response.Success(constants.ExternalWalletsSuccessfullyFetched, results)
+	return response.Success(constants.ExternalWalletsSuccessfullyFetched, result)
 }
 
 // GetSingleExternalWallet gets a single external wallet by its id
@@ -125,7 +114,7 @@ func (c *Core) GetSingleExternalWallet(ctx context.Context, externalWalletId, bu
 		return response.ServerError(err)
 	}
 
-	return response.Success(constants.ExternalWalletSuccessfullyFetched, parseToExternalWalletDto(externalWallet))
+	return response.Success(constants.ExternalWalletSuccessfullyFetched, externalWallet)
 }
 
 // ToggleExternalWalletStatus toggles the status of an external wallet by its id
@@ -159,27 +148,4 @@ func (c *Core) ToggleExternalWalletStatus(ctx context.Context, externalWalletId 
 	}
 
 	return response.Success(constants.ExternalWalletStatusSuccessfullyUpdated(status.String()), nil)
-}
-
-// parseCryptoWalletWithBalance parses crypto wallet details with internal balance object
-func parseToExternalWalletDto(externalWallet *models.ExternalWallet) *dtos.ExternalWalletResponseDto {
-	// build response dto
-	return &dtos.ExternalWalletResponseDto{
-		Id:                externalWallet.Id,
-		BusinessId:        externalWallet.BusinessId,
-		ProviderReference: externalWallet.Reference,
-		AssetId:           externalWallet.AssetId,
-		Provider:          externalWallet.Provider,
-		WalletName:        externalWallet.WalletName,
-		WalletAddress:     externalWallet.WalletAddress,
-		WalletTag:         externalWallet.WalletTag,
-		Currency:          externalWallet.Currency,
-		Network:           externalWallet.Network,
-		Description:       externalWallet.Description,
-		ComplianceStatus:  externalWallet.ComplianceStatus,
-		CompliancePartner: externalWallet.CompliancePartner,
-		Status:            externalWallet.Status,
-		CreatedAt:         externalWallet.CreatedAt,
-		UpdatedAt:         externalWallet.UpdatedAt,
-	}
 }
