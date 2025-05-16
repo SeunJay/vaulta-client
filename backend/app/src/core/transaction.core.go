@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/big"
 	"strings"
 
 	"backend.app/src/common/constant"
@@ -114,7 +115,8 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 	network := data.AssetType
 	reference := helpers.GenerateUniqueReferenceId(12)
 	narration := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
-	amount := models.BigFloat{Float: data.Amount}
+	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
+	amount := models.BigFloat{Float: amountBigFloat}
 	// create credit txn with transaction data
 	creditTransaction := &models.Transaction{
 		BusinessId:      destinationWallet.BusinessId,

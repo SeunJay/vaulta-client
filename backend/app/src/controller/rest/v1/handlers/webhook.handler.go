@@ -120,7 +120,8 @@ func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocks
 		return nil, err
 	}
 
-	h.log.Debug(">>>>>>>> FireBlock BODY : %v", buf.String())
+	// h.log.Debug(">>>>>>>> FIREBLOCKS BODY : %v", buf.String())
+	h.log.Debug(">>>>>>>> FIREBLOCKS HEADER : %s", signature)
 
 	pemByte, err := helpers.Base64StringToByte(h.config.FireBlocksWebhookPrivateKey)
 	// Load the RSA private key
