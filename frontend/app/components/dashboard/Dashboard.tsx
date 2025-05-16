@@ -12,8 +12,11 @@ import RecentActivityContainer from "./RecentActivityContainer";
 import BalanceCard from "./_partial/BalanceCard";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import FundModal from "../modals/accounts/FundModal";
-import { useAppDispatch } from "@/redux/hook";
-import { updateActiveAccount } from "@/redux/dashboard/dashboardSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import {
+    getDashboardData,
+    updateActiveAccount,
+} from "@/redux/dashboard/dashboardSlice";
 import SwapCurrencyModal from "../modals/accounts/SwapCurrencyModal";
 
 const Dashboard = () => {
@@ -26,10 +29,14 @@ const Dashboard = () => {
 
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
 
+    const { activeAccount } = useAppSelector(getDashboardData);
+    const { currencyCode } = activeAccount;
+  
+
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-        if (allAccounts.length > 0) {
+        if (!currencyCode && allAccounts.length > 0) {
             const firstAccount = allAccounts[0];
             dispatch(
                 updateActiveAccount({

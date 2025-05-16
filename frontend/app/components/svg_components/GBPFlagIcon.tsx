@@ -1,12 +1,17 @@
 import React from "react";
 
-const GBPFlagIcon = () => {
+interface Props {
+    width?: string;
+    height?: string;
+}
+
+const GBPFlagIcon = ({ width = "16", height = "16" }: Props) => {
     return (
         <div>
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
+                width={width}
+                height={height}
                 viewBox="0 0 16 16"
                 fill="none"
             >
