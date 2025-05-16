@@ -124,7 +124,7 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 		SourceId:        destinationWallet.Id,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelCrypto.ToString(),
-		Mode:            constants.TransactionModeDebit.ToString(),
+		Mode:            constants.TransactionModeCredit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
 		FromAmount:      amount,
@@ -154,7 +154,7 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 	}
 
 	// get gl account
-	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": destinationWallet.DisplaySymbol, "slug": fmt.Sprintf("%s-main", currency), "provider": constants.ProviderFireblocks})
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": destinationWallet.DisplaySymbol, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
 	if err != nil {
 		return response.ServerError(err)
 	}
