@@ -1,24 +1,55 @@
 import React, { useState } from "react";
 import Image from "next/image";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 import { countryNameToFlagMap } from "@/constants/maps";
 import ChevronDownIcon from "@/components/svg_components/ChevronDownIcon";
 import EyeIcon from "@/components/svg_components/EyeIcon";
 import CrossedEyeIcon from "@/components/svg_components/CrossedEyeIcon";
 import ViewAccountModal from "@/components/modals/accounts/ViewAccountModal";
+import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
+import { Check } from "lucide-react";
+import { useAppDispatch } from "@/redux/hook";
+import { updateActiveAccount } from "@/redux/dashboard/dashboardSlice";
 
 interface Props {
+    id: string;
     currencyCode: string;
     symbol: string;
     balance: string;
+    allAccounts: FormattedAccount[];
 }
 
-const AccountCard = ({ currencyCode, symbol, balance }: Props) => {
+const AccountCard = ({
+    id,
+    currencyCode,
+    symbol,
+    balance,
+    allAccounts,
+}: Props) => {
+    const [open, setOpen] = useState(false);
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
     const [modalVisible, setModalVisible] = useState(false);
 
     const handleModalVisibility = (status: boolean) => {
         setModalVisible(status);
+    };
+
+    const dispatch = useAppDispatch();
+
+    const handleAccountSelection = (acct: FormattedAccount) => {
+        dispatch(
+            updateActiveAccount({
+                id: acct.id,
+                currencyCode: acct.currency,
+                balance: acct.balance,
+            }),
+        );
+        setOpen(false);
     };
 
     const renderViewAccountModal = () => {
@@ -44,9 +75,45 @@ const AccountCard = ({ currencyCode, symbol, balance }: Props) => {
                         height={16}
                         className="h-[16px] w-[16px] rounded-full"
                     />
-                    <span className="cursor-pointer">
-                        <ChevronDownIcon strokeColor="#000" />
-                    </span>
+                    <Popover open={open} onOpenChange={setOpen}>
+                        <PopoverTrigger asChild>
+                            <span
+                                className="cursor-pointer"
+                                onClick={() => setOpen(!open)}
+                            >
+                                <ChevronDownIcon strokeColor="#000" />
+                            </span>
+                        </PopoverTrigger>
+                        <PopoverContent className="flex h-auto w-[220px] flex-col p-[8px]">
+                            {allAccounts.map(acct => (
+                                <div
+                                    className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] ${id === acct.id && "bg-[#fafafa]"}`}
+                                    key={acct.id}
+                                    onClick={() => {
+                                        handleAccountSelection(acct);
+                                    }}
+                                >
+                                    <div className="flex items-center gap-[8px]">
+                                        <Image
+                                            src={`data:image/png;base64,${countryNameToFlagMap[acct.currency]}`}
+                                            alt="country flag"
+                                            width={24}
+                                            height={24}
+                                            className="h-[24px] w-[24px] rounded-full"
+                                        />
+
+                                        <span className="text-[14px] font-medium text-[#181D27]">
+                                            {acct.currency}
+                                        </span>
+                                    </div>
+
+                                    {id === acct.id && (
+                                        <Check className="h-4 w-4 text-[#CA8504]" />
+                                    )}
+                                </div>
+                            ))}
+                        </PopoverContent>
+                    </Popover>
                 </div>
 
                 <div className="flex flex-row justify-between gap-1 md:flex-col">

@@ -82,7 +82,7 @@ const SinglePayout = () => {
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
     const [isConfirmation, setIsPayoutConfirmation] = useState(false);
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance } = activeAccount;
+    const { currencyCode, balance, id } = activeAccount;
     const symbol = currencyNameToSymbol[currencyCode];
 
     const { singlePayoutForm } = useSinglePayoutController();
@@ -107,6 +107,7 @@ const SinglePayout = () => {
                             Paying with
                         </p>
                         <AccountSwitcher
+                            id={id}
                             currencyCode={currencyCode}
                             balance={balance}
                         />
@@ -121,6 +122,7 @@ const SinglePayout = () => {
                             <BeneficiaryDropdown
                                 selectedBeneficiary={selectedBeneficiary}
                                 beneficiaries={beneficiaries}
+                                currencyCode={currencyCode}
                                 handleBeneficiaryChange={
                                     handleBeneficiaryChange
                                 }
