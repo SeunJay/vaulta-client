@@ -44,7 +44,7 @@ type (
 		DisplaySymbol     string     `json:"display_symbol"`
 		Network           string     `json:"network"`
 		Status            string     `json:"status"`
-		Balance           Balance    `json:"balance"`
+		Balance           *Balance   `json:"balance"`
 		CreatedAt         time.Time  `json:"created_at" `
 		UpdatedAt         *time.Time `json:"updated_at"`
 	}

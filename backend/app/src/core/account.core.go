@@ -60,7 +60,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 		c.log.Debug(">>>>> ERROR ADDING ACCOUNT CREATED ACTION TO AUDIT LOG: %v", err)
 	}
 
-	return response.Success(constants.AccountSuccessfullyCreated, account)
+	return response.Success(constants.AccountSuccessfullyCreated, parseToAccountResponseDto(account))
 }
 
 // GetSingleAccount gets a single account by its id
@@ -91,25 +91,49 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 				return response.ServerError(err)
 			}
 		}
-	} else {
-		accountDetail, err = c.repo.GetAccountDetail(ctx, helpers.Map{"id": *account.DefaultAccountDetailsId, "account_id": accountId})
-		if err != nil {
-			return response.BadRequest(message.ErrAccountDetailNotFound)
-		}
-	}
-
-	// also get the balance object of this business
-	balance, err := c.repo.GetBalanceById(ctx, account.BalanceId)
-	if err != nil {
-		return response.ServerError(err)
 	}
 	// create a dto response for this
-	responseData := parseToAccountResponseDto(account, accountDetail, balance)
+	responseData := parseToAccountResponseDto(account)
 
 	return response.Success(constants.AccountSuccessfullyFetched, responseData)
 }
 
-func parseToAccountResponseDto(account *models.Account, accountDetail *models.AccountDetail, balance *models.Balance) *dtos.AccountResponseDto {
+func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto {
+	var accountDetail *dtos.AccountDetailDto
+	if account.DefaultAccountDetails != nil {
+		accountDetail = &dtos.AccountDetailDto{
+			Id:                      account.DefaultAccountDetails.Id,
+			AccountId:               account.DefaultAccountDetails.AccountId,
+			Provider:                account.DefaultAccountDetails.Provider,
+			AccountType:             account.DefaultAccountDetails.AccountType,
+			Country:                 account.DefaultAccountDetails.Country,
+			AccountName:             account.DefaultAccountDetails.AccountName,
+			AccountNumber:           account.DefaultAccountDetails.AccountNumber,
+			BankName:                account.DefaultAccountDetails.BankName,
+			BankAddress:             account.DefaultAccountDetails.BankAddress,
+			CountryAccountType:      account.DefaultAccountDetails.CountryAccountType,
+			CountryTransferCodeType: account.DefaultAccountDetails.CountryTransferCode,
+			CountryTransferCode:     account.DefaultAccountDetails.IntlTransferCode,
+			IntlTransferCodeType:    account.DefaultAccountDetails.IntlTransferCodeType,
+			IntlTransferCode:        account.DefaultAccountDetails.IntlTransferCode,
+			CreatedAt:               account.DefaultAccountDetails.CreatedAt,
+			UpdatedAt:               account.DefaultAccountDetails.UpdatedAt,
+		}
+	}
+
+	var balance *dtos.BalanceDto
+	if account.Balance != nil {
+		balance = &dtos.BalanceDto{
+			Id:               account.Balance.Id,
+			Total:            account.Balance.Total,
+			AvailableBalance: account.Balance.AvailableBalance,
+			Pending:          account.Balance.Pending,
+			Frozen:           account.Balance.Frozen,
+			ChangeAmount:     account.Balance.ChangeAmount,
+			LockedAmount:     account.Balance.LockedAmount,
+			Currency:         account.Balance.Currency,
+		}
+	}
 	return &dtos.AccountResponseDto{
 		Id:                      account.Id,
 		BusinessId:              account.BusinessId,
@@ -119,45 +143,30 @@ func parseToAccountResponseDto(account *models.Account, accountDetail *models.Ac
 		Status:                  account.Status,
 		CreatedAt:               account.CreatedAt,
 		UpdatedAt:               account.UpdatedAt,
-		DefaultAccountDetails: &dtos.AccountDetailDto{
-			Id:                      accountDetail.Id,
-			AccountId:               accountDetail.AccountId,
-			Provider:                accountDetail.Provider,
-			AccountType:             accountDetail.AccountType,
-			Country:                 accountDetail.Country,
-			AccountName:             accountDetail.AccountName,
-			AccountNumber:           accountDetail.AccountNumber,
-			BankName:                accountDetail.BankName,
-			BankAddress:             accountDetail.BankAddress,
-			CountryAccountType:      accountDetail.CountryAccountType,
-			CountryTransferCodeType: accountDetail.CountryTransferCode,
-			CountryTransferCode:     accountDetail.IntlTransferCode,
-			IntlTransferCodeType:    accountDetail.IntlTransferCodeType,
-			IntlTransferCode:        accountDetail.IntlTransferCode,
-			CreatedAt:               accountDetail.CreatedAt,
-			UpdatedAt:               accountDetail.UpdatedAt,
-		},
-		Balance: &dtos.BalanceDto{
-			Id:               balance.Id,
-			Total:            balance.Total,
-			AvailableBalance: balance.AvailableBalance,
-			Pending:          balance.Pending,
-			Frozen:           balance.Frozen,
-			ChangeAmount:     balance.ChangeAmount,
-			LockedAmount:     balance.LockedAmount,
-			Currency:         balance.Currency,
-			HasMinor:         balance.HasMinor,
-			Mode:             balance.Mode,
-		},
+		DefaultAccountDetails:   accountDetail,
+		Balance:                 balance,
 	}
 }
 
 // GetAccounts gets multiple accounts with pagination
-func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto, source *models.AuditSource) *response.Response {
+func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	result, err := c.repo.GetAllAccounts(ctx, user.BusinessId, query)
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	return response.Success(constants.AccountsSuccessfullyFetched, result)
+	// pre-allocate
+	accountsResponseDto := make([]*dtos.AccountResponseDto, len(result.Accounts))
+	// let's process each wallet
+	for i, account := range result.Accounts {
+		accountsResponseDto[i] = parseToAccountResponseDto(account)
+	}
+
+	// return results
+	results := dtos.AccountsResponseDto{
+		Accounts: accountsResponseDto,
+		PageInfo: result.PageInfo,
+	}
+
+	return response.Success(constants.AccountsSuccessfullyFetched, results)
 }

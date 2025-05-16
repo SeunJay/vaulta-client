@@ -57,4 +57,9 @@ type (
 		HasMinor         bool            `json:"has_minor"`
 		Mode             string          `json:"mode"`
 	}
+
+	AccountsResponseDto struct {
+		Accounts []*AccountResponseDto `json:"accounts"`
+		PageInfo models.PagingInfo     `json:"paging"`
+	}
 )

@@ -45,14 +45,14 @@ func (h *Handler) CreateAccount(c *gin.Context) {
 // @Accept  json
 // @Produce  json
 // @Param   request   body     models.APIPagingDto   true  "data to query for all "
-// @Success 200 {string} {object} response.Response{data=models.AccountsResponse} "desc"
+// @Success 200 {string} {object} response.Response{data=dtos.AccountsResponseDto} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/account [get]
 func (h *Handler) GetAllAccounts(c *gin.Context) {
 	query := getPagingInfo(c)
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.GetAccounts(c, user, &query, getSource(c))
+	result := h.core.GetAccounts(c, user, &query)
 	c.JSON(result.Code, result)
 }
 

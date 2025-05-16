@@ -26,14 +26,8 @@ github.com/PuerkitoBio/purell v1.1.1 h1:WEQqlqaGbrPkxLJWfBwQmfEAE1Z7ONdDLqrN38tN
 github.com/PuerkitoBio/purell v1.1.1/go.mod h1:c11w/QuzBsJSee3cPx9rAFu61PvFxuPbtSwDGJws/X0=
 github.com/PuerkitoBio/urlesc v0.0.0-20170810143723-de5bf2ad4578 h1:d+Bc7a5rLufV/sSk/8dngufqelfh6jnri85riMAaF/M=
 github.com/PuerkitoBio/urlesc v0.0.0-20170810143723-de5bf2ad4578/go.mod h1:uGdkoq3SwY9Y+13GIhn11/XLaGBb4BfwItxLd5jeuXE=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250514105433-d983d7070031 h1:m27lJSgOWGvbsCXxDDzf38NnkoYAKOM4PStsNZArkY4=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250514105433-d983d7070031/go.mod h1:gghzyxhr2wp7F/YQoM01WVuG8kSdNLkNzfNeRYokUr4=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250515192837-a2549eff0a72 h1:eRUmPyV6SkXYpU0PhPtOVn8uGglrnBcBifST4ylHDKo=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250515192837-a2549eff0a72/go.mod h1:gghzyxhr2wp7F/YQoM01WVuG8kSdNLkNzfNeRYokUr4=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250515214942-49fd1d1a74f4 h1:mIvi34cwLNKj/hezKrV4Rd+4DeFQEYiGnkjw4a1YcOg=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250515214942-49fd1d1a74f4/go.mod h1:gghzyxhr2wp7F/YQoM01WVuG8kSdNLkNzfNeRYokUr4=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250515215203-d4c51d7e790c h1:swU+hqfnVUhZPkh03wKAZrhIsjhcI743TSaSFm7hlz0=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250515215203-d4c51d7e790c/go.mod h1:gghzyxhr2wp7F/YQoM01WVuG8kSdNLkNzfNeRYokUr4=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250516154651-f934e3096d03 h1:Xeb8e4764CSCtEI5bOEtGzkR1Y8RP+cp6BdSSjnI0A4=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250516154651-f934e3096d03/go.mod h1:gghzyxhr2wp7F/YQoM01WVuG8kSdNLkNzfNeRYokUr4=
 github.com/aead/siphash v1.0.1/go.mod h1:Nywa3cDsYNNK3gaciGTWPwHt0wlpNV15vwmswBAUSII=
 github.com/aws/aws-sdk-go v1.51.11 h1:El5VypsMIz7sFwAAj/j06JX9UGs4KAbAIEaZ57bNY4s=
 github.com/aws/aws-sdk-go v1.51.11/go.mod h1:LF8svs817+Nz+DmiMQKTO3ubZ/6IaTpq3TjupRn3Eqk=
