@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/big"
 	"strings"
+	"time"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
@@ -231,6 +232,7 @@ func (c *Core) fireblocksWalletToWalletTransferSuccessful(ctx context.Context, d
 		ToCurrency:      debitTxn.ToCurrency,
 		ToNetwork:       debitTxn.ToNetwork,
 		Narration:       debitTxn.Narration,
+		CompletedAt:     helpers.PointerTime(time.Now().UTC()),
 	}
 
 	// move amount to wallet
