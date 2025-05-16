@@ -124,7 +124,7 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 		SourceId:        destinationWallet.Id,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelCrypto.ToString(),
-		Mode:            constants.TransactionModeDebit.ToString(),
+		Mode:            constants.TransactionModeCredit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
 		FromAmount:      amount,
