@@ -3524,6 +3524,9 @@ const docTemplate = `{
         "models.Account": {
             "type": "object",
             "properties": {
+                "balance": {
+                    "$ref": "#/definitions/models.Balance"
+                },
                 "balance_id": {
                     "type": "string"
                 },
@@ -3536,6 +3539,9 @@ const docTemplate = `{
                 "currency": {
                     "type": "string"
                 },
+                "default_account_details": {
+                    "$ref": "#/definitions/models.AccountDetail"
+                },
                 "default_account_details_id": {
                     "description": "nullable at creation",
                     "type": "string"
@@ -3544,6 +3550,64 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "status": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.AccountDetail": {
+            "type": "object",
+            "properties": {
+                "account_id": {
+                    "type": "string"
+                },
+                "account_name": {
+                    "type": "string"
+                },
+                "account_number": {
+                    "type": "string"
+                },
+                "account_type": {
+                    "type": "string"
+                },
+                "bank_address": {
+                    "type": "string"
+                },
+                "bank_name": {
+                    "type": "string"
+                },
+                "country": {
+                    "type": "string"
+                },
+                "country_account_type": {
+                    "type": "string"
+                },
+                "country_transfer_code": {
+                    "type": "string"
+                },
+                "country_transfer_code_type": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "intl_transfer_code": {
+                    "type": "string"
+                },
+                "intl_transfer_code_type": {
+                    "type": "string"
+                },
+                "provider": {
+                    "description": "name of the provider - budpay, gtpay, paystack",
+                    "type": "string"
+                },
+                "provider_reference": {
+                    "description": "any reference from the provider we want to keep",
                     "type": "string"
                 },
                 "updated_at": {
@@ -3879,6 +3943,9 @@ const docTemplate = `{
                 "failure_reason": {
                     "type": "string"
                 },
+                "from_address": {
+                    "type": "string"
+                },
                 "from_amount": {
                     "$ref": "#/definitions/models.BigFloat"
                 },
@@ -3922,6 +3989,9 @@ const docTemplate = `{
                 "to_account_number": {
                     "type": "string"
                 },
+                "to_address": {
+                    "type": "string"
+                },
                 "to_amount": {
                     "$ref": "#/definitions/models.BigFloat"
                 },
@@ -3959,6 +4029,9 @@ const docTemplate = `{
                 },
                 "transaction_type": {
                     "description": "local, intl transfer, funding",
+                    "type": "string"
+                },
+                "txn_hash": {
                     "type": "string"
                 },
                 "updated_at": {
