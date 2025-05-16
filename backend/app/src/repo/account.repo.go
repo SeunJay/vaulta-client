@@ -33,7 +33,7 @@ func (r *Repo) CreateAccount(ctx context.Context, account *models.Account) (*mod
 // GetAccount gets a single account by the set field(s)
 func (r *Repo) GetAccount(ctx context.Context, filter map[string]interface{}) (*models.Account, error) {
 	var account models.Account
-	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&account)
+	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Preload("DefaultAccountDetails").Preload("Balance").Find(&account)
 	if db.Error != nil {
 		r.log.Error("Basic::GetAccount error: %v, (%v)", "record not found", db.Error)
 		return &account, errors.New("something went wrong")
@@ -93,7 +93,7 @@ func (r *Repo) GetAllAccounts(ctx context.Context, businessId uuid.UUID, query *
 	db = buildWhere(db, query.Logic, filters)
 
 	db = db.Limit(queryInfo.Limit + 1).
-		Order(fmt.Sprintf("accounts.%s %s", queryInfo.Sort, queryInfo.Direction)).
+		Order(fmt.Sprintf("accounts.%s %s", queryInfo.Sort, queryInfo.Direction)).Preload("DefaultAccountDetails").Preload("Balance").
 		Find(&accounts)
 	db.Count(&queryCount)
 	if db.Error != nil {

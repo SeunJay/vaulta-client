@@ -144,17 +144,17 @@ func (mr *MockOperationsMockRecorder) DeleteEntityWithShares(ctx, entityId, user
 }
 
 // GetAccounts mocks base method.
-func (m *MockOperations) GetAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto, source *models.AuditSource) *response.Response {
+func (m *MockOperations) GetAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAccounts", ctx, user, query, source)
+	ret := m.ctrl.Call(m, "GetAccounts", ctx, user, query)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
 // GetAccounts indicates an expected call of GetAccounts.
-func (mr *MockOperationsMockRecorder) GetAccounts(ctx, user, query, source any) *gomock.Call {
+func (mr *MockOperationsMockRecorder) GetAccounts(ctx, user, query any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAccounts", reflect.TypeOf((*MockOperations)(nil).GetAccounts), ctx, user, query, source)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAccounts", reflect.TypeOf((*MockOperations)(nil).GetAccounts), ctx, user, query)
 }
 
 // GetAllDirectors mocks base method.

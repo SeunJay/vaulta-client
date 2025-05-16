@@ -52,7 +52,7 @@ func (h *Handler) CreateAccount(c *gin.Context) {
 func (h *Handler) GetAllAccounts(c *gin.Context) {
 	query := getPagingInfo(c)
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.GetAccounts(c, user, &query, getSource(c))
+	result := h.core.GetAccounts(c, user, &query)
 	c.JSON(result.Code, result)
 }
 
