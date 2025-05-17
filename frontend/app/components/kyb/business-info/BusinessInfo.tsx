@@ -81,7 +81,7 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
     );
 
     return (
-        <div className="mx-auto h-auto w-full lg:w-[90%] xl:w-full dark:bg-[#0C0E12]">
+        <div className="mx-auto h-auto w-full lg:w-[100%] xl:w-full dark:bg-[#0C0E12]">
             <div className="flex w-full flex-col gap-10">
                 <section className="flex h-[600px] w-full flex-col gap-[32px]">
                     <div className="flex items-center justify-between">
@@ -129,12 +129,12 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                     >
                         {/* no-scrollbar mx-auto mt-[-2px] flex h-auto w-full gap-4 overflow-auto bg-white md:w-full md:gap-2 */}
                         <TabsList className="w-full max-w-[950px] bg-white dark:bg-[#0C0E12]">
-                            <div className="no-scrollbar mx-auto mt-[-2px] flex h-auto w-full gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px] dark:bg-[#0C0E12]">
+                            <div className="no-scrollbar mx-auto mt-[-2px] flex justify-between h-auto w-full gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px] dark:bg-[#0C0E12]">
                                 {tabConfig.map(({ key, label }) => (
                                     <TabsTrigger
                                         key={key}
                                         value={key}
-                                        className="flex h-[40px] w-fit cursor-pointer justify-start gap-[24px] rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
+                                        className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-[24px] rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
                                     >
                                         {label}
                                         {tabStatus[key] === "approved" ? (
@@ -165,7 +165,7 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                             <TabsContent
                                 key={key}
                                 value={key}
-                                className="text-dark400_light900 mt-5 flex w-full flex-col gap-6"
+                                className="mt-5 flex w-full flex-col gap-6"
                             >
                                 <Component />
                             </TabsContent>

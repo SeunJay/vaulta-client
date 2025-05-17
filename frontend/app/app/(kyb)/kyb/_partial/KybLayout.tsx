@@ -36,7 +36,7 @@ const KybLayout = () => {
                         onValueChange={updateActiveTab}
                         className="mt-7 flex h-auto w-full flex-1 flex-col gap-3 md:mt-0 md:flex-row md:gap-0 xl:justify-around xl:gap-5 2xl:justify-start 2xl:gap-30"
                     >
-                        <div className="">
+                        <div className="sticky top-[100px] h-fit">
                             <div className="hidden h-[72px] w-full items-center gap-[12px] rounded-[15px] border border-[#E9EAEB] bg-[#FAFAFA] px-4 py-2 md:w-[272px] xl:flex dark:bg-[#0C0E12]">
                                 <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5]">
                                     {isFetching ? (
@@ -112,19 +112,19 @@ const KybLayout = () => {
 
                         <TabsContent
                             value="business-info"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
+                            className="mt-0 flex w-full flex-col gap-6 xl:max-w-[60%] 2xl:max-w-[900px]"
                         >
                             <BusinessInfo updateActiveTab={updateActiveTab} />
                         </TabsContent>
                         <TabsContent
                             value="directors-info"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
+                            className="mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
                         >
                             <DirectorsInfo updateActiveTab={updateActiveTab} />
                         </TabsContent>
                         <TabsContent
                             value="upload-docs"
-                            className="text-dark400_light900 mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
+                            className="mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
                         >
                             <UploadDocuments
                                 updateActiveTab={updateActiveTab}
