@@ -138,6 +138,7 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 		FromAddress:     &data.SourceAddress,
 		ToAddress:       &data.DestinationAddress,
 		TxnHash:         &data.TxHash,
+		CompletedAt:     helpers.PointerTime(time.Now().UTC()),
 	}
 
 	newCreditTxn, err := c.repo.CreateTransaction(ctx, creditTransaction)
@@ -296,5 +297,5 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 	emailUser := &models.NotificationUser{
 		Email: business.Email,
 	}
-	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateDirectorVerificationCompleted, content)
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateCryptoTransactionTransfer, content)
 }
