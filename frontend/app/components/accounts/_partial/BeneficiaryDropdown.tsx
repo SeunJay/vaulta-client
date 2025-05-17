@@ -37,6 +37,7 @@ interface Props {
     currencyCode: string;
     beneficiaries: Beneficiary[];
     handleBeneficiaryChange: (beneficiary: string) => void;
+    handleBeneficiaryModalVisibility: (status: boolean) => void;
     containerRef?: React.RefObject<HTMLElement | null>;
 }
 
@@ -47,6 +48,7 @@ export default function BeneficiaryDropdown({
     containerRef,
     beneficiaries,
     currencyCode,
+    handleBeneficiaryModalVisibility,
 }: Props) {
     const [open, setOpen] = useState(false);
 
@@ -98,11 +100,16 @@ export default function BeneficiaryDropdown({
                     <PopoverContent
                         forceMount
                         sideOffset={4}
-                        className="max-h-auto left-0 z-[9999] w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0 dark:bg-[#181D27]"
+                        className="max-h-auto left-0 z-[100px] w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0 dark:bg-[#181D27]"
                     >
                         <Command className="w-full" value={selectedBeneficiary}>
                             <div className="flex items-center justify-between border border-[#E9EAEB] p-[12px] dark:border-[#373A41] dark:bg-[#0C0E12]">
-                                <button className="flex cursor-pointer items-center gap-[8px]">
+                                <button
+                                    className="flex cursor-pointer items-center gap-[8px]"
+                                    onClick={() => {
+                                        handleBeneficiaryModalVisibility(true);
+                                    }}
+                                >
                                     <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41]">
                                         <AddUsersIcon />
                                     </span>

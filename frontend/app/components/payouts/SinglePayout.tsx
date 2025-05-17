@@ -13,6 +13,7 @@ import BeneficiaryDropdown, {
     Beneficiary,
 } from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
+import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
 
 let beneficiaries = [
     {
@@ -81,9 +82,11 @@ const assignBackgroundColors = (
 const SinglePayout = () => {
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
     const [isConfirmation, setIsPayoutConfirmation] = useState(false);
+    const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
+        useState(false);
     const { activeAccount } = useAppSelector(getDashboardData);
     const { currencyCode, balance, id } = activeAccount;
-    const symbol = currencyNameToSymbol[currencyCode];
+    const symbol = currencyNameToSymbol[currencyCode] || "";
 
     const { singlePayoutForm } = useSinglePayoutController();
 
@@ -97,8 +100,15 @@ const SinglePayout = () => {
         setIsPayoutConfirmation(status);
     };
 
+    const handleBeneficiaryModalVisibility = (status: boolean) =>
+        setAddBeneficiaryModalOpen(status);
+
     return (
         <section className="auto flex w-full flex-col gap-[24px]">
+            <BeneficiaryModal
+                isOpen={addBeneficiaryModalOpen}
+                handleModalVisibility={handleBeneficiaryModalVisibility}
+            />
             {!isConfirmation ? (
                 <>
                     {" "}
@@ -125,6 +135,9 @@ const SinglePayout = () => {
                                 currencyCode={currencyCode}
                                 handleBeneficiaryChange={
                                     handleBeneficiaryChange
+                                }
+                                handleBeneficiaryModalVisibility={
+                                    handleBeneficiaryModalVisibility
                                 }
                             />
                         </div>

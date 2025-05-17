@@ -128,6 +128,13 @@ export const TransactionNumberOptions = [
     { label: "76-100", value: "76-100" },
 ];
 
+export const currencyOptions = [
+    { label: "NGN", value: "NGN" },
+    { label: "USD", value: "USD" },
+    { label: "GBP", value: "GBP" },
+    { label: "EUR", value: "EUR" },
+];
+
 export const businessRegistrationTypes = [
     {
         label: "Sole Proprietorship",
