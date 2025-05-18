@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import {
     Dialog,
@@ -12,9 +12,13 @@ import { Button } from "@/components/ui/button";
 import CustomBaseModal from "../CustomBaseModal";
 import CloseIcon from "@/components/svg_components/CloseIcon";
 import useAddBeneficiaryController from "./_partial/useAddBeneficiaryController";
-import { countries, currencyOptions } from "@/constants";
+import { countries, supportedCurrencies } from "@/constants";
 import CustomCountryDropdown from "@/components/form/CustomCountryDropdown";
 import CustomCurrencyDropdown from "@/components/form/CustomCurrencyDropdown";
+import {
+    countryNameToCurrencyCodeMap,
+    countryNameToSupportedCurrenciesMap,
+} from "@/constants/maps";
 
 interface Props {
     isOpen: boolean;
@@ -22,7 +26,19 @@ interface Props {
 }
 
 const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
+    const [currencies, setCurrencies] = useState(supportedCurrencies);
     const { addBeneficiaryForm, isLoading } = useAddBeneficiaryController();
+
+    useEffect(() => {
+        if (addBeneficiaryForm.values.country.length === 0) return;
+
+        const selectedCountry =
+            countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
+        const updatedCurrencies =
+            countryNameToSupportedCurrenciesMap[selectedCountry];
+
+        setCurrencies(updatedCurrencies ?? []);
+    }, [addBeneficiaryForm.values.country]);
 
     return (
         <CustomBaseModal
@@ -53,8 +69,6 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                 <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
                     Details
                 </h2>
-
-                {/* CustomCountryDropdown */}
 
                 <div className="mt-[10px] flex flex-col gap-[24px]">
                     <section className="flex h-auto w-full flex-col gap-[8px]">
@@ -110,7 +124,7 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
 
                             <CustomCurrencyDropdown
                                 name="currency"
-                                options={currencyOptions}
+                                options={currencies}
                                 selected={addBeneficiaryForm.values.currency}
                                 handleSelected={value => {}}
                                 onChange={addBeneficiaryForm.handleChange}

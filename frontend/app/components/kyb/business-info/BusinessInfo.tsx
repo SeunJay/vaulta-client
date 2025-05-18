@@ -128,8 +128,8 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                         className="flex w-auto md:mt-0"
                     >
                         {/* no-scrollbar mx-auto mt-[-2px] flex h-auto w-full gap-4 overflow-auto bg-white md:w-full md:gap-2 */}
-                        <TabsList className="w-full max-w-[950px] bg-white dark:bg-[#0C0E12]">
-                            <div className="no-scrollbar mx-auto mt-[-2px] flex justify-between h-auto w-full gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px] dark:bg-[#0C0E12]">
+                        <TabsList className="w-full max-w-[950px] bg-white dark:border-[#45464b] dark:bg-[#0C0E12]">
+                            <div className="no-scrollbar mx-auto mt-[-2px] flex h-auto w-full justify-between gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px] dark:bg-[#0C0E12]">
                                 {tabConfig.map(({ key, label }) => (
                                     <TabsTrigger
                                         key={key}

@@ -21,7 +21,7 @@ const VerticalSeparator = ({ fillColor = "#0A0D12" }: Props) => {
                     x="0.679199"
                     width="2"
                     height="24"
-                    fill={`${theme === "dark" ? "#fff" : fillColor}`}
+                    fill={`${theme === "dark" ? "#45464b" : fillColor}`}
                 />
             </svg>
         </div>

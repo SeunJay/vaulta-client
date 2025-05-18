@@ -1,15 +1,16 @@
 import React from "react";
 import Link from "next/link";
+
 import vaultaLogo from "../../../public/images/vaulta-logo.png";
 import VerticalSeparator from "@/components/svg_components/VerticalSeparator";
 import Image from "next/image";
-import MenuIcon from "@/components/svg_components/MenuIcon";
 import KybLayout from "./_partial/KybLayout";
+import MobileUserProfile from "@/components/profile/MobileUserProfile";
 
 const Kyb = () => {
     return (
-        <main className="h-auto md:h-screen dark:bg-[#0C0E12]">
-            <header className="sticky top-0 z-30 flex h-[76px] w-full items-center justify-between border-b border-b-[#F5F5F5] bg-[#fff] px-[12px] py-[8px] md:px-[32px] dark:bg-[#0C0E12]">
+        <main className="h-auto md:h-fit dark:bg-[#0C0E12]">
+            <header className="sticky top-0 z-30 flex h-[76px] w-full items-center justify-between border-b border-b-[#F5F5F5] bg-[#fff] px-[12px] py-[8px] md:px-[32px] dark:border-[#45464b] dark:bg-[#0C0E12]">
                 <div className="flex cursor-pointer items-center gap-[12px]">
                     <div className="h-[32px] w-[85px]">
                         <Image
@@ -32,13 +33,13 @@ const Kyb = () => {
 
                 <Link
                     href={"/welcome"}
-                    className="hidden h-[40px] w-[120px] items-center justify-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:flex dark:text-[#fff]"
+                    className="hidden h-[40px] w-[120px] items-center justify-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:flex dark:border-[#45464b] dark:text-[#fff]"
                 >
                     Back
                 </Link>
 
                 <section className="cursor-pointer md:hidden">
-                    <MenuIcon />
+                    <MobileUserProfile />
                 </section>
             </header>
 

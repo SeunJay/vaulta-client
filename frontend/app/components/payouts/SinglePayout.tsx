@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import AccountSwitcher from "./_partial/AccountSwitcher";
 import useSinglePayoutController from "./_partial/useSinglePayoutController";
 import AmountInputField from "../form/input/AmountInputField";
@@ -14,8 +14,9 @@ import BeneficiaryDropdown, {
 } from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
 import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
+import { hexColors } from "@/constants";
 
-let beneficiaries = [
+let rawBeneficiaries = [
     {
         id: "1",
         name: "Tunde Dada",
@@ -58,26 +59,11 @@ let beneficiaries = [
     },
 ];
 
-const hexColors = [
-    "#3E4784",
-    "#CA8504",
-    "#C11574",
-    "#B42318",
-    "#079455",
-    "#0086C9",
-];
-
-const assignBackgroundColors = (
-    beneficiaries: Beneficiary[],
-): Beneficiary[] => {
-    return beneficiaries.map((beneficiary, index) => {
-        const colorIndex = index % hexColors.length; // Cycle through colors
-        return {
-            ...beneficiary,
-            backgroundColor: hexColors[colorIndex],
-        };
-    });
-};
+const assignBackgroundColors = (beneficiaries: Beneficiary[]): Beneficiary[] =>
+    beneficiaries.map((b, i) => ({
+        ...b,
+        backgroundColor: hexColors[i % hexColors.length],
+    }));
 
 const SinglePayout = () => {
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
@@ -88,9 +74,14 @@ const SinglePayout = () => {
     const { currencyCode, balance, id } = activeAccount;
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
-    const { singlePayoutForm } = useSinglePayoutController();
+    const { singlePayoutForm } = useSinglePayoutController({
+        balance: Number(balance),
+    });
 
-    beneficiaries = assignBackgroundColors(beneficiaries);
+    const beneficiaries = useMemo(
+        () => assignBackgroundColors(rawBeneficiaries),
+        [],
+    );
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);

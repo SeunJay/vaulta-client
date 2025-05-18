@@ -114,7 +114,6 @@
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
     background-color: rgba(244, 238, 235, 0.28);
-
 }
 
 @layer base {
@@ -232,6 +231,14 @@
     background: #f1f1f1;
 }
 
+/*  linear-gradient(45deg, #181d27 0%, #414651 100%) */
+
 .dark-wavy-bg {
-    background: linear-gradient(45deg, #181d27 0%, #414651 100%);
+    background-image:
+        linear-gradient(rgba(17, 14, 30, 1), rgba(17, 14, 30, 0.75)),
+        url("../public/images/balance-card-img.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }

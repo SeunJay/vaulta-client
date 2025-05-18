@@ -30,7 +30,7 @@ const TransactionProfile = () => {
             <section className="flex w-full flex-col">
                 {!isEditMode ? (
                     <>
-                        <div className="w-ful flex h-[44px] items-center justify-between bg-[#FAFAFA] px-3 dark:border dark:border-[#fff] dark:bg-[#0C0E12]">
+                        <div className="w-ful flex h-[44px] items-center justify-between bg-[#FAFAFA] px-3 dark:border dark:border-[#45464b] dark:bg-[#0C0E12]">
                             <h2 className="flex gap-2 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                                 Transaction Profile
                                 {/* <span className="flex h-[24px] w-[24px] items-center justify-center rounded-full border border-[#E9EAEB] text-[12px]">
@@ -51,7 +51,7 @@ const TransactionProfile = () => {
                                 </button>
                             )}
                         </div>
-                        <div className="mb-5 flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3">
+                        <div className="mb-5 flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3 dark:border-[#45464b]">
                             {isFetching ? (
                                 Array.from({ length: 8 }).map((_, i) => (
                                     <SkeletonItem key={i} />

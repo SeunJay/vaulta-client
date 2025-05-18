@@ -128,11 +128,20 @@ export const TransactionNumberOptions = [
     { label: "76-100", value: "76-100" },
 ];
 
-export const currencyOptions = [
+export const supportedCurrencies = [
     { label: "NGN", value: "NGN" },
     { label: "USD", value: "USD" },
     { label: "GBP", value: "GBP" },
     { label: "EUR", value: "EUR" },
+];
+
+export const hexColors = [
+    "#3E4784",
+    "#CA8504",
+    "#C11574",
+    "#B42318",
+    "#079455",
+    "#0086C9",
 ];
 
 export const businessRegistrationTypes = [

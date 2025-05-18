@@ -24,7 +24,7 @@ const KybLayout = () => {
     const { signedOffStatus, businessInfo, isFetching } = useFetchKybProgress();
 
     return (
-        <div className="mx-auto mt-[30px] w-[90%] md:mt-[47px] lg:w-full 2xl:w-[85%] dark:bg-[#0C0E12]">
+        <div className="mx-auto mt-[30px] h-auto w-[90%] md:mt-[47px] lg:w-full 2xl:w-[85%] dark:h-[100vh] dark:bg-[#0C0E12]">
             <h2 className="text-[13px] font-medium text-[#181D27] md:hidden">
                 KYB Verification
             </h2>
@@ -37,7 +37,7 @@ const KybLayout = () => {
                         className="mt-7 flex h-auto w-full flex-1 flex-col gap-3 md:mt-0 md:flex-row md:gap-0 xl:justify-around xl:gap-5 2xl:justify-start 2xl:gap-30"
                     >
                         <div className="sticky top-[100px] h-fit">
-                            <div className="hidden h-[72px] w-full items-center gap-[12px] rounded-[15px] border border-[#E9EAEB] bg-[#FAFAFA] px-4 py-2 md:w-[272px] xl:flex dark:bg-[#0C0E12]">
+                            <div className="hidden h-[72px] w-full items-center gap-[12px] rounded-[15px] border border-[#E9EAEB] bg-[#FAFAFA] px-4 py-2 md:w-[272px] xl:flex dark:border-[#45464b] dark:bg-[#0C0E12]">
                                 <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5]">
                                     {isFetching ? (
                                         <Skeleton
@@ -79,7 +79,7 @@ const KybLayout = () => {
                             </div>
 
                             <h2 className="mt-[32px] hidden text-[13px] font-medium text-[#181D27] xl:block dark:text-[#fff]">
-                                KYB Verification
+                                KYB Verifications
                             </h2>
 
                             <TabsList className="mt-3 hidden h-auto w-full flex-col gap-2 bg-[#fff] md:w-[282px] xl:flex dark:bg-[#0C0E12]">

@@ -54,7 +54,7 @@ const InviteCollaboratorCard = () => {
         <section className="flex flex-col gap-[24px] md:flex-row">
             {renderInvitationCollaboratorModal()}
             {renderInviteSentModal()}
-            <div className="flex h-auto w-full flex-col justify-between gap-[12px] rounded-[16px] border border-[#D5D7DA] p-[20px] md:h-[220px] md:w-[50%]">
+            <div className="flex h-auto w-full flex-col justify-between gap-[12px] rounded-[16px] border border-[#D5D7DA] p-[20px] md:h-[220px] md:w-[50%] dark:border-[#45464b]">
                 <div className="flex flex-col gap-[8px]">
                     <h2 className="text-[14px] leading-[20px] font-semibold text-[#181D27] dark:text-white">
                         Invite Collaborator
@@ -68,7 +68,7 @@ const InviteCollaboratorCard = () => {
                 </div>
 
                 <button
-                    className="flex h-[40px] w-[180px] cursor-pointer items-center justify-center gap-[5px] rounded-[8px] border border-[#D5D7DA] px-[14px] py-[10px]"
+                    className="flex h-[40px] w-[180px] cursor-pointer items-center justify-center gap-[5px] rounded-[8px] border border-[#D5D7DA] px-[14px] py-[10px] dark:border-[#45464b]"
                     onClick={() => setModalOpen(true)}
                 >
                     <PlusIcon />
