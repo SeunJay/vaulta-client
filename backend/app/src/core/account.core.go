@@ -78,7 +78,11 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 		resp := c.createAccountDetails(ctx, account, provider, user, source)
 		if resp.Error == nil {
 			// extract account detail from the response
-			accountDetail = resp.Data.(*models.AccountDetail)
+			var ok bool
+			accountDetail, ok = resp.Data.(*models.AccountDetail)
+			if !ok {
+				return response.ServerError(message.ErrSomethingWentWrong)
+			}
 
 			// set the update values to account object - to avoid another db call
 			account.DefaultAccountDetailsId = &accountDetail.Id
@@ -99,9 +103,9 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 }
 
 func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto {
-	var accountDetail *dtos.AccountDetailDto
+	var defaultAccountDetails *dtos.AccountDetailDto
 	if account.DefaultAccountDetails != nil {
-		accountDetail = &dtos.AccountDetailDto{
+		defaultAccountDetails = &dtos.AccountDetailDto{
 			Id:                      account.DefaultAccountDetails.Id,
 			AccountId:               account.DefaultAccountDetails.AccountId,
 			Provider:                account.DefaultAccountDetails.Provider,
@@ -123,28 +127,25 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 
 	var balance *dtos.BalanceDto
 	if account.Balance != nil {
+		currency := constants.Currency(account.Balance.Currency)
 		balance = &dtos.BalanceDto{
-			Id:               account.Balance.Id,
-			Total:            account.Balance.Total,
-			AvailableBalance: account.Balance.AvailableBalance,
-			Pending:          account.Balance.Pending,
-			Frozen:           account.Balance.Frozen,
-			ChangeAmount:     account.Balance.ChangeAmount,
-			LockedAmount:     account.Balance.LockedAmount,
-			Currency:         account.Balance.Currency,
+			Total:        account.Balance.Total,
+			LockedAmount: account.Balance.LockedAmount,
+			Available:    account.Balance.AvailableBalance,
+			Pending:      account.Balance.Pending,
+			Currency:     currency.ToString(),
+			HasMinor:     currency.HasMinor(),
 		}
 	}
 	return &dtos.AccountResponseDto{
-		Id:                      account.Id,
-		BusinessId:              account.BusinessId,
-		BalanceId:               account.BalanceId,
-		DefaultAccountDetailsId: account.DefaultAccountDetailsId,
-		Currency:                account.Currency,
-		Status:                  account.Status,
-		CreatedAt:               account.CreatedAt,
-		UpdatedAt:               account.UpdatedAt,
-		DefaultAccountDetails:   accountDetail,
-		Balance:                 balance,
+		Id:                    account.Id,
+		BusinessId:            account.BusinessId,
+		Currency:              account.Currency,
+		Status:                account.Status,
+		CreatedAt:             account.CreatedAt,
+		UpdatedAt:             account.UpdatedAt,
+		DefaultAccountDetails: defaultAccountDetails,
+		Balance:               balance,
 	}
 }
 
