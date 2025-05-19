@@ -1,12 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
+
 import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import CustomBaseModal from "../CustomBaseModal";
@@ -19,6 +13,10 @@ import {
     countryNameToCurrencyCodeMap,
     countryNameToSupportedCurrenciesMap,
 } from "@/constants/maps";
+import ACHSwiftTabs from "./_partial/ACHSwiftTabs";
+import LocalSwiftTabs from "./_partial/LocalSwiftTabs";
+import NGNTab from "./_partial/NGNTab";
+import SwiftTab from "./_partial/SwiftTab";
 
 interface Props {
     isOpen: boolean;
@@ -40,14 +38,40 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
         setCurrencies(updatedCurrencies ?? []);
     }, [addBeneficiaryForm.values.country]);
 
+    const selectedCountry = useMemo(() => {
+        return countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
+    }, [addBeneficiaryForm.values.country]);
+
+    const selectedCurrency = useMemo(() => {
+        return addBeneficiaryForm.values.currency;
+    }, [addBeneficiaryForm.values.currency]);
+
+    const renderBankAccountTab = () => {
+        if (selectedCountry === "USD" && selectedCurrency === "USD") {
+            return <ACHSwiftTabs addBeneficiaryFormik={addBeneficiaryForm} />;
+        }
+
+        if (selectedCountry === "GBP" && selectedCurrency === "GBP") {
+            return <LocalSwiftTabs addBeneficiaryFormik={addBeneficiaryForm} />;
+        }
+
+        if (selectedCountry === "NGN" && selectedCurrency === "NGN") {
+            return <NGNTab addBeneficiaryFormik={addBeneficiaryForm} />;
+        }
+
+        if (selectedCountry !== selectedCurrency) {
+            return <SwiftTab addBeneficiaryFormik={addBeneficiaryForm} />;
+        }
+
+        return null;
+    };
+
     return (
         <CustomBaseModal
             isOpen={isOpen}
-            onClickAway={() => {
-                // handleModalVisibility(false);
-            }}
-            modalClassName="bg-[white] p-[20px] w-full dark:border-[#373A41]"
-            modalContentClassName="w-full md:max-w-[480px] h-[578px] p-[20px] z-[200px] rounded-[15px]"
+            onClickAway={() => {}}
+            modalClassName="bg-[white] p-[30px] w-full dark:border-[#373A41]"
+            modalContentClassName="w-full md:max-w-[480px] !h-[550px] overflow-auto md:!h-auto pb-[40px] p-[20px] z-[200px] no-scrollbar rounded-[15px]"
         >
             <div className="flex items-center justify-between">
                 <h2 className="text-[16px] font-semibold text-[#181D27] dark:text-white">
@@ -139,12 +163,19 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                         </div>
                     </section>
 
+                    <div className="ga-[8px] flex flex-col">
+                        <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
+                            Bank account Details
+                        </h2>
+                        {renderBankAccountTab()}
+                    </div>
+
                     <section className="flex flex-col gap-[8px]">
                         <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
                             Billing Address
                         </h2>
 
-                        <div className="flex flex-col gap-[8px]">
+                        <div className="flex flex-col gap-[8px] md:gap-[14px]">
                             <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
                                 <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
@@ -215,7 +246,7 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                                             addBeneficiaryForm.handleChange
                                         }
                                         placeholder=""
-                                        type="type"
+                                        type="text"
                                         error={
                                             addBeneficiaryForm?.errors?.city
                                                 ?.length
@@ -252,14 +283,14 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                                             addBeneficiaryForm?.errors?.zipCode
                                         }
                                         placeholder=""
-                                        type="type"
+                                        type="text"
                                     />
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    <div className="mx-auto mt-[12px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-3">
+                    <div className="mx-auto mt-[12px] mb-[20px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:mb-0 md:flex-row md:gap-3">
                         <Button
                             variant="ghost"
                             className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"

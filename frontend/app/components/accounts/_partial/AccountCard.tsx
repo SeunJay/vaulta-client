@@ -66,7 +66,7 @@ const AccountCard = ({
     return (
         <div className="h-[100px] w-full rounded-[12px] border border-[#E9EAEB] p-[10px] md:mx-0 md:h-[140px] md:w-[230px] dark:border-[#373A41]">
             {renderViewAccountModal()}
-            <div className="flex flex-col gap-[12px]">
+            <div className="relative flex flex-col gap-[12px]">
                 <div className="flex items-center gap-[2px]">
                     <Image
                         src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
@@ -84,7 +84,10 @@ const AccountCard = ({
                                 <ChevronDownIcon strokeColor="#000" />
                             </span>
                         </PopoverTrigger>
-                        <PopoverContent className="flex h-auto w-[220px] flex-col p-[8px]">
+                        <PopoverContent
+                            className="absolute left-0 flex h-auto w-[220px] flex-col p-[8px]"
+                            side="right"
+                        >
                             {allAccounts.map(acct => (
                                 <div
                                     className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] ${id === acct.id && "bg-[#fafafa]"}`}

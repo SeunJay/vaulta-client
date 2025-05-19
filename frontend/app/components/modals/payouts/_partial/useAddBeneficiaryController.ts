@@ -3,7 +3,22 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
-const initialValues = {
+export interface IAddBeneficiaryForm {
+    name: string;
+    country: string;
+    currency: string;
+    address: string;
+    state: string;
+    city: string;
+    zipCode: string;
+    accountNumber?: string | number;
+    bicCode?: string | number;
+    sortCode?: string;
+    bankCode?: string;
+    bankName?: string;
+}
+
+const initialValues: IAddBeneficiaryForm = {
     name: "",
     country: "",
     currency: "",
@@ -26,11 +41,11 @@ const validationSchema = Yup.object({
     state: Yup.string().required("State is required"),
     city: Yup.string().required("City is required"),
     zipCode: Yup.string().required("Zip code is required"),
-    bankName: Yup.string().notRequired(),
     accountNumber: Yup.number().notRequired(),
     bicCode: Yup.number().notRequired(),
     sortCode: Yup.number().notRequired(),
     bankCode: Yup.number().notRequired(),
+    bankName: Yup.string().notRequired(),
 });
 
 const useAddBeneficiaryController = () => {

@@ -20,9 +20,11 @@ import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import MobileTableRow from "./_partial/MobileTableRow";
 import MultiDatepicker from "../form/multi-datepicker/MultiDatepicker";
+import ChevronRightIcon from "../svg_components/ChevronRightIcon";
 
 const TransactionHistory = () => {
     const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [isTypeOpen, setIsTypeOpen] = useState(false);
     const [selectedDates, setSelectedDates] = useState<Date[] | undefined>(
         undefined,
     );
@@ -210,6 +212,33 @@ const TransactionHistory = () => {
                             <FilterLinesIcon /> Filters
                         </Button>
                     </PopoverTrigger>
+                    <PopoverContent
+                        className="flex h-auto w-[200px] flex-col rounded-[8px] p-0"
+                        side="right"
+                    >
+                        <div className="flex h-[36px] w-full items-center justify-between px-[12px] py-[8px]">
+                            <span className="text-[14px] leading-[20px] font-normal text-[#535862]">
+                                Type
+                            </span>
+
+                            <Popover
+                                open={isTypeOpen}
+                                onOpenChange={() =>
+                                    setIsTypeOpen(!isFilterOpen)
+                                }
+                            >
+                                <PopoverTrigger asChild>
+                                    <span className="cursor-pointer">
+                                        <ChevronRightIcon />
+                                    </span>
+                                </PopoverTrigger>
+                                <PopoverContent
+                                    className="left-0 flex h-auto w-[220px] flex-col p-[8px]"
+                                    side="right"
+                                ></PopoverContent>
+                            </Popover>
+                        </div>
+                    </PopoverContent>
                 </Popover>
 
                 <div className="flex items-center gap-[10px]">
