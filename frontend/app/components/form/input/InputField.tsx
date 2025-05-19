@@ -4,7 +4,7 @@ import { formatNumberWithCommas } from "@/lib/utils";
 import React, { FC, useState } from "react";
 
 interface InputProps {
-    value: string | number;
+    value: string | number | undefined;
     type?: "text" | "number" | "email" | "password" | "date" | "time" | string;
     id?: string;
     name?: string;

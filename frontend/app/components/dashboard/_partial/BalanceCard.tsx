@@ -8,10 +8,11 @@ import PlusIcon from "../../svg_components/PlusIcon";
 import MoneyNoteIcon from "../../svg_components/MoneyNoteIcon";
 import TiltedSendIcon from "../../svg_components/TiltedSendIcon";
 import RefreshIcon from "../../svg_components/RefreshIcon";
-import { useState } from "react";
+import Image from "next/image";
 import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
-import { currencyCodeToFlag } from "@/constants/currencyMaps";
+import { countryNameToFlagMap } from "@/constants/maps";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
 
 const BalanceCard = ({
     isLoading,
@@ -35,6 +36,8 @@ const BalanceCard = ({
     const {
         activeAccount: { currencyCode, balance },
     } = useAppSelector(getDashboardData);
+    const currencySymbol = currencyNameToSymbol[currencyCode];
+
     if (isLoading) {
         return (
             <Skeleton
@@ -49,7 +52,15 @@ const BalanceCard = ({
         <section className="dark-wavy-bg flex h-[146px] w-full items-center justify-between rounded-[12px] border p-[15px] lg:p-[20px]">
             <div className="flex h-[59px] flex-col gap-[12px]">
                 <div className="flex gap-[7px]">
-                    {isAccounts ? currencyCodeToFlag[currencyCode] : null}
+                    {isAccounts ? (
+                        <Image
+                            src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
+                            alt="country flag"
+                            width={24}
+                            height={24}
+                            className="h-[24px] w-[24px] rounded-full"
+                        />
+                    ) : null}
                     <button
                         onClick={toggleBalanceVisibility}
                         className="m-0 flex cursor-pointer items-center gap-2 text-[12px] font-normal text-[#D5D7DA]"
@@ -63,7 +74,9 @@ const BalanceCard = ({
                     </button>
                 </div>
                 <p className="text-[24px] leading-[120%] text-white">
-                    {isAccountBalanceVisible ? `${balance}` : "****"}
+                    {isAccountBalanceVisible
+                        ? `${currencySymbol}${balance}`
+                        : "****"}
                 </p>
             </div>
 

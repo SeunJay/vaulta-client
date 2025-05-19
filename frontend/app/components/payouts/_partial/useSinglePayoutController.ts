@@ -1,6 +1,10 @@
 import { useFormik } from "formik";
 import * as Yup from "yup";
 
+interface Params {
+    balance: number;
+}
+
 const FILE_SIZE = 1024 * 1024 * 4; // 4MB max file size
 const SUPPORTED_FORMATS = [
     "image/jpeg",
@@ -9,24 +13,38 @@ const SUPPORTED_FORMATS = [
     "application/pdf",
 ];
 
-const validationSchema = Yup.object().shape({
-    amount: Yup.number().required("Amount is required"),
-    remarks: Yup.string(),
-    invoice: Yup.mixed()
-        .notRequired()
-        .nullable()
-        .test(
-            "fileFormat",
-            "Only JPG, JPEG, PNG, and PDF are allowed",
-            (value: any) => {
-                return (
-                    !value ||
-                    (value instanceof File &&
-                        SUPPORTED_FORMATS.includes(value.type))
-                );
-            },
-        ),
-});
+const getValidationSchema = (balance: number) =>
+    Yup.object().shape({
+        amount: Yup.number()
+            .required("Amount is required")
+            .moreThan(0, "Amount must be greater than 0")
+            .max(balance, "Insufficient balance"),
+        remarks: Yup.string(),
+        invoice: Yup.mixed()
+            .notRequired()
+            .nullable()
+            .test(
+                "fileSize",
+                "File size should be less than 4MB",
+                (value: any) => {
+                    return (
+                        !value ||
+                        (value instanceof File && value.size <= FILE_SIZE)
+                    );
+                },
+            )
+            .test(
+                "fileFormat",
+                "Only JPG, JPEG, PNG, and PDF are allowed",
+                (value: any) => {
+                    return (
+                        !value ||
+                        (value instanceof File &&
+                            SUPPORTED_FORMATS.includes(value.type))
+                    );
+                },
+            ),
+    });
 
 const initialValues = {
     amount: "",
@@ -34,10 +52,10 @@ const initialValues = {
     invoice: null as File | null,
 };
 
-const useSinglePayoutController = () => {
+const useSinglePayoutController = ({ balance }: Params) => {
     const singlePayoutForm = useFormik({
         initialValues,
-        validationSchema,
+        validationSchema: getValidationSchema(balance),
         onSubmit: async values => {
             // Handle form submission
             console.log("Form submitted with values:", values);
