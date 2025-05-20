@@ -115,7 +115,10 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 	}
 
 	query := &models.APIPagingDto{
-		Filter: filter,
+		Filter:    filter,
+		Sort:      "sequence", // sort by sequence field
+		Direction: "asc",      // sort in ascending order
+
 	}
 
 	fees, err := c.repo.GetAllFees(ctx, query)

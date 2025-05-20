@@ -10,7 +10,7 @@ import (
 func FeeRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	fee := server.Group("/fee", handler.AuthenticatedUserMiddleware())
 	{
-		fee.GET("/:currency/:type",
+		fee.GET("",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
 			handler.GetTransactionFee)
 	}
