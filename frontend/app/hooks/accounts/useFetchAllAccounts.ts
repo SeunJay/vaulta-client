@@ -17,7 +17,7 @@ const useFetchAllAccounts = () => {
     const allAccounts = useMemo(() => {
         const mergedAccounts = [...regularAccounts, ...cryptoWallets];
 
-        return mergedAccounts.slice(0, 4);
+        return mergedAccounts;
     }, [regularAccounts, cryptoWallets]);
 
     const isAccounts = useMemo(() => allAccounts.length > 0, [allAccounts]);

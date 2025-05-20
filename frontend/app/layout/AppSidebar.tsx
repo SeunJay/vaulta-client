@@ -38,7 +38,7 @@ const AppSidebar = () => {
 
     const isActive = (path: string) =>
         pathname === path || pathname.startsWith(`${path}/`);
-    const activeColor = theme === "dark" ? "#fff" : "#CA8504";
+    const activeColor = theme === "dark" ? "#EAAA08" : "#CA8504";
     const defaultColor = theme === "dark" ? "#fff" : "#A4A7AE";
 
     const handleClick = (path: string) => {
@@ -70,7 +70,7 @@ const AppSidebar = () => {
     return (
         <div className="sticky top-0 z-10 hidden h-screen w-[232px] flex-col justify-between border pb-[24px] xl:flex dark:bg-[#0C0E12]">
             <section className="mt-[24px] flex flex-col gap-[16px]">
-                <div className="flex h-[32px] w-[85px] items-center gap-2 pl-[5px] lg:mx-0">
+                <div className="ml-3.5 flex h-[32px] w-[85px] items-center justify-center gap-2 pl-[5px]">
                     <Image
                         src={vaultaLogo}
                         className="h-full w-full"

@@ -45,8 +45,8 @@ const FundModal = ({ isOpen, handleModalVisibility }: Props) => {
                     onValueChange={setActiveTab}
                     className="mt-7 gap-0 md:mt-0"
                 >
-                    <TabsList className="mx-auto w-full min-h-[42px] p-1 md:mx-0 md:w-fit">
-                        <div className="mx-auto flex w-[95%] gap-[5px] md:w-full overflow-auto md:gap-[15px]">
+                    <TabsList className="mx-auto min-h-[42px] w-full p-1 md:mx-0 md:w-fit">
+                        <div className="no-scrollbar mx-auto flex w-[95%] gap-[5px] overflow-auto md:w-full md:gap-[15px]">
                             <TabsTrigger
                                 value="bank-transfer"
                                 className="tab flex cursor-pointer gap-[10px] font-normal text-[#717680] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
