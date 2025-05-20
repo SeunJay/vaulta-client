@@ -369,7 +369,7 @@ func (mr *MockOperationsMockRecorder) GetSingleTransaction(ctx, transactionId, b
 }
 
 // GetTransactionFee mocks base method.
-func (m *MockOperations) GetTransactionFee(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount *float64) *response.Response {
+func (m *MockOperations) GetTransactionFee(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount float64) *response.Response {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetTransactionFee", ctx, currency, transactionType, amount)
 	ret0, _ := ret[0].(*response.Response)
