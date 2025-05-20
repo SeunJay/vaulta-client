@@ -38,7 +38,7 @@ export default function EntitySharesItem({ entity }: Props) {
             onValueChange={setOpenItem}
         >
             <AccordionItem value="item-1">
-                <AccordionTrigger className="h-[56px] cursor-pointer rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline dark:border dark:border-[#FAFAFA] dark:bg-[#000]">
+                <AccordionTrigger className="h-[56px] cursor-pointer rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline dark:border dark:border-[#45464b] dark:bg-[#000]">
                     <div className="flex w-full items-center justify-between">
                         {openItem ? (
                             <h2 className="m-0 font-medium text-[#181D27] dark:text-[#fff]">
@@ -50,7 +50,7 @@ export default function EntitySharesItem({ entity }: Props) {
                                     {fullName}
                                 </h2>
 
-                                <span className="flex h-[22px] w-auto items-center justify-center rounded-[13px] border dark:border dark:border-gray-300 px-1.5 py-0.5 text-[11px] font-medium text-[#414651] dark:text-[#fff]">
+                                <span className="flex h-[22px] w-auto items-center justify-center rounded-[13px] border px-1.5 py-0.5 text-[11px] font-medium text-[#414651] dark:border dark:border-gray-300 dark:text-[#fff]">
                                     {entity.shares_held}%
                                 </span>
                             </div>
@@ -90,7 +90,7 @@ export default function EntitySharesItem({ entity }: Props) {
                         )}
                     </div>
                 </AccordionTrigger>
-                <AccordionContent className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3">
+                <AccordionContent className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] dark:border-[#45464b] px-3 py-3">
                     <KybInfoItem
                         name="Name"
                         value={

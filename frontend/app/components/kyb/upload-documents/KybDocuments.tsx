@@ -57,7 +57,7 @@ const KybDocuments = ({ updateEditMode }: Props) => {
     return (
         <div className="mx-auto mt-2 h-auto w-full lg:w-[90%] xl:w-full">
             <section className="flex w-full flex-col">
-                <div className="w-ful flex h-[44px] items-center justify-between bg-[#FAFAFA] px-3 dark:border dark:border-[#fff] dark:bg-[#0C0E12]">
+                <div className="w-ful flex h-[44px] items-center justify-between bg-[#FAFAFA] px-3 dark:border dark:border-[#45464b] dark:bg-[#0C0E12]">
                     <h2 className="flex gap-2 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                         Documents
                         <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#E9EAEB] text-xs">
@@ -77,7 +77,7 @@ const KybDocuments = ({ updateEditMode }: Props) => {
                     )}
                 </div>
 
-                <div className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3">
+                <div className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] dark:border-[#45464b] px-3 py-3">
                     {isFetching
                         ? Array.from({ length: 11 }).map((_, i) => (
                               <SkeletonItem key={i} />

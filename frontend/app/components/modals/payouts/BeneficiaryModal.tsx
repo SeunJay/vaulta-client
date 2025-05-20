@@ -1,0 +1,321 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Label } from "@/components/ui/label";
+
+import Input from "@/components/form/input/InputField";
+import { Button } from "@/components/ui/button";
+import CustomBaseModal from "../CustomBaseModal";
+import CloseIcon from "@/components/svg_components/CloseIcon";
+import useAddBeneficiaryController from "./_partial/useAddBeneficiaryController";
+import { countries, supportedCurrencies } from "@/constants";
+import CustomCountryDropdown from "@/components/form/CustomCountryDropdown";
+import CustomCurrencyDropdown from "@/components/form/CustomCurrencyDropdown";
+import {
+    countryNameToCurrencyCodeMap,
+    countryNameToSupportedCurrenciesMap,
+} from "@/constants/maps";
+import ACHSwiftTabs from "./_partial/ACHSwiftTabs";
+import LocalSwiftTabs from "./_partial/LocalSwiftTabs";
+import NGNTab from "./_partial/NGNTab";
+import SwiftTab from "./_partial/SwiftTab";
+
+interface Props {
+    isOpen: boolean;
+    handleModalVisibility: (status: boolean) => void;
+}
+
+const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
+    const [currencies, setCurrencies] = useState(supportedCurrencies);
+    const { addBeneficiaryForm, isLoading } = useAddBeneficiaryController();
+
+    useEffect(() => {
+        if (addBeneficiaryForm.values.country.length === 0) return;
+
+        const selectedCountry =
+            countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
+        const updatedCurrencies =
+            countryNameToSupportedCurrenciesMap[selectedCountry];
+
+        setCurrencies(updatedCurrencies ?? []);
+    }, [addBeneficiaryForm.values.country]);
+
+    const selectedCountry = useMemo(() => {
+        return countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
+    }, [addBeneficiaryForm.values.country]);
+
+    const selectedCurrency = useMemo(() => {
+        return addBeneficiaryForm.values.currency;
+    }, [addBeneficiaryForm.values.currency]);
+
+    const renderBankAccountTab = () => {
+        if (selectedCountry === "USD" && selectedCurrency === "USD") {
+            return <ACHSwiftTabs addBeneficiaryFormik={addBeneficiaryForm} />;
+        }
+
+        if (selectedCountry === "GBP" && selectedCurrency === "GBP") {
+            return <LocalSwiftTabs addBeneficiaryFormik={addBeneficiaryForm} />;
+        }
+
+        if (selectedCountry === "NGN" && selectedCurrency === "NGN") {
+            return <NGNTab addBeneficiaryFormik={addBeneficiaryForm} />;
+        }
+
+        if (selectedCountry !== selectedCurrency) {
+            return <SwiftTab addBeneficiaryFormik={addBeneficiaryForm} />;
+        }
+
+        return null;
+    };
+
+    return (
+        <CustomBaseModal
+            isOpen={isOpen}
+            onClickAway={() => {}}
+            modalClassName="bg-[white] p-[30px] w-full dark:border-[#373A41]"
+            modalContentClassName="w-full md:max-w-[480px] !h-[550px] overflow-auto md:!h-auto pb-[40px] p-[20px] z-[200px] no-scrollbar rounded-[15px]"
+        >
+            <div className="flex items-center justify-between">
+                <h2 className="text-[16px] font-semibold text-[#181D27] dark:text-white">
+                    Add Beneficiary
+                </h2>
+
+                <span
+                    className="cursor-pointer"
+                    onClick={() => handleModalVisibility(false)}
+                >
+                    <CloseIcon />
+                </span>
+            </div>
+
+            <form
+                className="mt-[20px]"
+                onSubmit={addBeneficiaryForm.handleSubmit}
+            >
+                <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
+                    Details
+                </h2>
+
+                <div className="mt-[10px] flex flex-col gap-[24px]">
+                    <section className="flex h-auto w-full flex-col gap-[8px]">
+                        <div className="flex w-full flex-col gap-[7px]">
+                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                Account Name
+                                <span className="text-red-500">*</span>{" "}
+                            </Label>
+
+                            <Input
+                                name="name"
+                                value={addBeneficiaryForm.values.name}
+                                onChange={addBeneficiaryForm.handleChange}
+                                placeholder="Enter name"
+                                type="text"
+                                error={
+                                    addBeneficiaryForm?.errors?.name?.length
+                                        ? addBeneficiaryForm?.errors?.name
+                                              ?.length > 0
+                                        : false
+                                }
+                                hint={addBeneficiaryForm?.errors?.name}
+                            />
+                        </div>
+
+                        <div className="flex w-full flex-col gap-[7px]">
+                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                Country
+                                <span className="text-red-500">*</span>{" "}
+                            </Label>
+
+                            <CustomCountryDropdown
+                                name="country"
+                                options={countries}
+                                selected={addBeneficiaryForm.values.country}
+                                handleSelected={value => {}}
+                                onChange={addBeneficiaryForm.handleChange}
+                                hint={addBeneficiaryForm?.errors?.country}
+                                error={
+                                    addBeneficiaryForm?.errors?.country?.length
+                                        ? addBeneficiaryForm?.errors?.country
+                                              ?.length > 0
+                                        : false
+                                }
+                            />
+                        </div>
+
+                        <div className="flex w-full flex-col gap-[7px]">
+                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                Currency
+                                <span className="text-red-500">*</span>{" "}
+                            </Label>
+
+                            <CustomCurrencyDropdown
+                                name="currency"
+                                options={currencies}
+                                selected={addBeneficiaryForm.values.currency}
+                                handleSelected={value => {}}
+                                onChange={addBeneficiaryForm.handleChange}
+                                hint={addBeneficiaryForm?.errors?.currency}
+                                error={
+                                    addBeneficiaryForm?.errors?.currency?.length
+                                        ? addBeneficiaryForm?.errors?.currency
+                                              ?.length > 0
+                                        : false
+                                }
+                            />
+                        </div>
+                    </section>
+
+                    <div className="ga-[8px] flex flex-col">
+                        <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
+                            Bank account Details
+                        </h2>
+                        {renderBankAccountTab()}
+                    </div>
+
+                    <section className="flex flex-col gap-[8px]">
+                        <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
+                            Billing Address
+                        </h2>
+
+                        <div className="flex flex-col gap-[8px] md:gap-[14px]">
+                            <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
+                                <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Address
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <Input
+                                        name="address"
+                                        value={
+                                            addBeneficiaryForm.values.address
+                                        }
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        placeholder=""
+                                        type="type"
+                                        error={
+                                            addBeneficiaryForm?.errors?.address
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.address?.length > 0
+                                                : false
+                                        }
+                                        hint={
+                                            addBeneficiaryForm?.errors?.address
+                                        }
+                                    />
+                                </div>
+
+                                <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        State
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <Input
+                                        name="state"
+                                        value={addBeneficiaryForm.values.state}
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        error={
+                                            addBeneficiaryForm?.errors?.state
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.state?.length > 0
+                                                : false
+                                        }
+                                        hint={addBeneficiaryForm?.errors?.state}
+                                        placeholder=""
+                                        type="type"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
+                                <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        City
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <Input
+                                        name="city"
+                                        value={addBeneficiaryForm.values.city}
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        placeholder=""
+                                        type="text"
+                                        error={
+                                            addBeneficiaryForm?.errors?.city
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.city?.length > 0
+                                                : false
+                                        }
+                                        hint={addBeneficiaryForm?.errors?.city}
+                                    />
+                                </div>
+
+                                <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Zip Code
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <Input
+                                        name="zipCode"
+                                        value={
+                                            addBeneficiaryForm.values.zipCode
+                                        }
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        error={
+                                            addBeneficiaryForm?.errors?.zipCode
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.zipCode?.length > 0
+                                                : false
+                                        }
+                                        hint={
+                                            addBeneficiaryForm?.errors?.zipCode
+                                        }
+                                        placeholder=""
+                                        type="text"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div className="mx-auto mt-[12px] mb-[20px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:mb-0 md:flex-row md:gap-3">
+                        <Button
+                            variant="ghost"
+                            className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                            type="button"
+                            onClick={() => handleModalVisibility(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] hover:bg-[#EAAA08] md:h-[42px]"
+                            disabled={
+                                !addBeneficiaryForm.dirty ||
+                                Object.values(addBeneficiaryForm.errors)
+                                    .length > 0 ||
+                                isLoading
+                            }
+                        >
+                            {isLoading ? "loading..." : "Add Beneficiary"}
+                        </Button>
+                    </div>
+                </div>
+            </form>
+        </CustomBaseModal>
+    );
+};
+
+export default BeneficiaryModal;

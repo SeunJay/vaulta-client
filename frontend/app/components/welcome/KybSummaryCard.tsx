@@ -35,7 +35,7 @@ const KybSummaryCard = ({
     return (
         <div
             onClick={handleClick}
-            className="flex h-auto w-full cursor-pointer items-center justify-start gap-[5px] rounded-[8px] border border-[#D5D7DA] p-[10px] md:gap-[24px] md:p-[14px]"
+            className="flex h-auto w-full cursor-pointer items-center justify-start gap-[5px] rounded-[8px] border border-[#D5D7DA] p-[10px] md:gap-[24px] md:p-[14px] dark:border-[#45464b]"
         >
             <section className="flex w-[75%] items-center gap-2 md:w-[85%]">
                 {icon}

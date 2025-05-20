@@ -8,6 +8,10 @@ import CreateAccountModal from "../modals/dashboard/CreateAccountModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import FundModal from "../modals/accounts/FundModal";
+import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
+import { useAppSelector } from "@/redux/hook";
+import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
 
 const account = {
     currencyCode: "USD",
@@ -19,6 +23,13 @@ const AccountsMainControls = () => {
     const [fundModal, setFundModal] = useState(false);
     const [createAccountModal, setCreateAccountModal] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
+
+    const { activeAccount } = useAppSelector(getDashboardData);
+    const { currencyCode, balance, id } = activeAccount;
+
+    const symbol = currencyNameToSymbol[currencyCode];
+
+    const { allAccounts } = useFetchAllAccounts();
 
     const handleModalVisibility = (status: boolean) => {
         setCreateAccountModal(status);
@@ -52,9 +63,11 @@ const AccountsMainControls = () => {
                 handleModalVisibility={handleConfirmModalVisibility}
             />
             <AccountCard
-                currencyCode={account.currencyCode}
-                symbol={account.symbol}
-                balance={account.balance}
+                id={id}
+                currencyCode={currencyCode}
+                symbol={symbol}
+                balance={balance}
+                allAccounts={allAccounts}
             />
 
             <div className="flex w-full items-center gap-[16px] md:mx-0 md:w-[290px]">

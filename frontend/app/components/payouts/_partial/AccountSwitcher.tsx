@@ -1,16 +1,42 @@
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 import { countryNameToFlagMap } from "@/constants/maps";
 import ChevronDownIcon from "@/components/svg_components/ChevronDownIcon";
+import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
+import { Check } from "lucide-react";
+import { useAppDispatch } from "@/redux/hook";
+import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
+import { updateActiveAccount } from "@/redux/dashboard/dashboardSlice";
 
 interface Props {
+    id: string;
     currencyCode: string;
     balance: string;
 }
 
-const AccountSwitcher = ({ currencyCode, balance }: Props) => {
+const AccountSwitcher = ({ id, currencyCode, balance }: Props) => {
+    const [open, setOpen] = useState(false);
     const symbol = currencyNameToSymbol[currencyCode];
+    const { allAccounts } = useFetchAllAccounts();
+
+    const dispatch = useAppDispatch();
+
+    const handleAccountSelection = (acct: FormattedAccount) => {
+        dispatch(
+            updateActiveAccount({
+                id: acct.id,
+                currencyCode: acct.currency,
+                balance: acct.balance,
+            }),
+        );
+        setOpen(false);
+    };
 
     return (
         <div className="flex items-center gap-[8px]">
@@ -23,13 +49,49 @@ const AccountSwitcher = ({ currencyCode, balance }: Props) => {
                 className="h-[40px] w-[40px] rounded-full"
             />
             <div className="flex flex-col gap-[6px]">
-                <button className="flex items-center gap-3.5 text-[14px] font-semibold text-[#717680]">
-                    <span>{currencyCode} Available Balance</span>
+                <Popover open={open} onOpenChange={setOpen}>
+                    <div className="flex items-center gap-3.5 text-[14px] font-semibold text-[#717680]">
+                        <span>{currencyCode} Available Balance</span>
 
-                    <span className="flex h-[17.5px] w-[17.5px] cursor-pointer items-center justify-center rounded-full border border-[#E9EAEB]">
-                        <ChevronDownIcon />
-                    </span>
-                </button>
+                        <PopoverTrigger asChild>
+                            <span
+                                className="flex h-[17.5px] w-[17.5px] cursor-pointer items-center justify-center rounded-full border border-[#E9EAEB]"
+                                onClick={() => setOpen(!open)}
+                            >
+                                <ChevronDownIcon />
+                            </span>
+                        </PopoverTrigger>
+                        <PopoverContent className="flex h-auto w-[220px] flex-col p-[8px]">
+                            {allAccounts.map(acct => (
+                                <div
+                                    className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] ${id === acct.id && "bg-[#fafafa]"}`}
+                                    key={acct.id}
+                                    onClick={() => {
+                                        handleAccountSelection(acct);
+                                    }}
+                                >
+                                    <div className="flex items-center gap-[8px]">
+                                        <Image
+                                            src={`data:image/png;base64,${countryNameToFlagMap[acct.currency]}`}
+                                            alt="country flag"
+                                            width={24}
+                                            height={24}
+                                            className="h-[24px] w-[24px] rounded-full"
+                                        />
+
+                                        <span className="text-[14px] font-medium text-[#181D27]">
+                                            {acct.currency}
+                                        </span>
+                                    </div>
+
+                                    {id === acct.id && (
+                                        <Check className="h-4 w-4 text-[#CA8504]" />
+                                    )}
+                                </div>
+                            ))}
+                        </PopoverContent>
+                    </div>
+                </Popover>
                 <p className="m-0 text-[12px] text-[#717680]">
                     {`${symbol}${balance.toLocaleString()}`}
                 </p>

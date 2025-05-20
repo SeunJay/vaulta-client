@@ -58,7 +58,7 @@ const SearchBar = ({
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder={placeholder}
-                className={`${className} ${query !== "" ? "!border-2 !border-[#141414]" : ""} dark:bg-dark-900 shadow-theme-xs focus:ring-brand-500/10 dark:focus:border-brand-800 h-[40px] w-full rounded-lg border border-[#D5D7DA] bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30`}
+                className={`${className} ${query !== "" ? "!border-2 !border-[#141414]" : ""} shadow-theme-xs focus:ring-brand-500/10 dark:focus:border-brand-800 dark:bg-[#0C0E12 h-[40px] w-full rounded-lg border border-[#D5D7DA] bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-[#0C0E12] dark:text-white/90 dark:placeholder:text-white/30`}
             />
         </div>
     );

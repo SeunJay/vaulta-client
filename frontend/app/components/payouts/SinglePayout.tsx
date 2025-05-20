@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import AccountSwitcher from "./_partial/AccountSwitcher";
 import useSinglePayoutController from "./_partial/useSinglePayoutController";
 import AmountInputField from "../form/input/AmountInputField";
@@ -13,8 +13,10 @@ import BeneficiaryDropdown, {
     Beneficiary,
 } from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
+import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
+import { hexColors } from "@/constants";
 
-let beneficiaries = [
+let rawBeneficiaries = [
     {
         id: "1",
         name: "Tunde Dada",
@@ -57,37 +59,29 @@ let beneficiaries = [
     },
 ];
 
-const hexColors = [
-    "#3E4784",
-    "#CA8504",
-    "#C11574",
-    "#B42318",
-    "#079455",
-    "#0086C9",
-];
-
-const assignBackgroundColors = (
-    beneficiaries: Beneficiary[],
-): Beneficiary[] => {
-    return beneficiaries.map((beneficiary, index) => {
-        const colorIndex = index % hexColors.length; // Cycle through colors
-        return {
-            ...beneficiary,
-            backgroundColor: hexColors[colorIndex],
-        };
-    });
-};
+const assignBackgroundColors = (beneficiaries: Beneficiary[]): Beneficiary[] =>
+    beneficiaries.map((b, i) => ({
+        ...b,
+        backgroundColor: hexColors[i % hexColors.length],
+    }));
 
 const SinglePayout = () => {
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
     const [isConfirmation, setIsPayoutConfirmation] = useState(false);
+    const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
+        useState(false);
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance } = activeAccount;
-    const symbol = currencyNameToSymbol[currencyCode];
+    const { currencyCode, balance, id } = activeAccount;
+    const symbol = currencyNameToSymbol[currencyCode] || "";
 
-    const { singlePayoutForm } = useSinglePayoutController();
+    const { singlePayoutForm } = useSinglePayoutController({
+        balance: Number(balance),
+    });
 
-    beneficiaries = assignBackgroundColors(beneficiaries);
+    const beneficiaries = useMemo(
+        () => assignBackgroundColors(rawBeneficiaries),
+        [],
+    );
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);
@@ -97,8 +91,15 @@ const SinglePayout = () => {
         setIsPayoutConfirmation(status);
     };
 
+    const handleBeneficiaryModalVisibility = (status: boolean) =>
+        setAddBeneficiaryModalOpen(status);
+
     return (
         <section className="auto flex w-full flex-col gap-[24px]">
+            <BeneficiaryModal
+                isOpen={addBeneficiaryModalOpen}
+                handleModalVisibility={handleBeneficiaryModalVisibility}
+            />
             {!isConfirmation ? (
                 <>
                     {" "}
@@ -107,6 +108,7 @@ const SinglePayout = () => {
                             Paying with
                         </p>
                         <AccountSwitcher
+                            id={id}
                             currencyCode={currencyCode}
                             balance={balance}
                         />
@@ -121,8 +123,12 @@ const SinglePayout = () => {
                             <BeneficiaryDropdown
                                 selectedBeneficiary={selectedBeneficiary}
                                 beneficiaries={beneficiaries}
+                                currencyCode={currencyCode}
                                 handleBeneficiaryChange={
                                     handleBeneficiaryChange
+                                }
+                                handleBeneficiaryModalVisibility={
+                                    handleBeneficiaryModalVisibility
                                 }
                             />
                         </div>

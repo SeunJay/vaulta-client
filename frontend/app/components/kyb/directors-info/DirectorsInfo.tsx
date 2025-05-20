@@ -143,12 +143,12 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
                     >
                         {!isDirectorsEditMode && (
                             <TabsList className="w-full max-w-[950px] bg-white dark:bg-[#0C0E12]">
-                                <div className="no-scrollbar mx-auto mt-[-2px] flex h-auto w-full gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px] dark:bg-[#0C0E12]">
+                                <div className="no-scrollbar mx-auto mt-[-2px] flex h-auto w-full justify-between gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px] dark:bg-[#0C0E12]">
                                     {tabConfig.map(({ key, label }) => (
                                         <TabsTrigger
                                             key={key}
                                             value={key}
-                                            className="flex h-[40px] cursor-pointer justify-start gap-[24px] rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
+                                            className="flex h-[40px] flex-0 cursor-pointer justify-start gap-[24px] rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none data-[state=active]:border-b-2 data-[state=active]:border-b-[#CA8504] data-[state=active]:font-medium data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
                                         >
                                             {label}
                                             {tabStatus[key] === "approved" ? (

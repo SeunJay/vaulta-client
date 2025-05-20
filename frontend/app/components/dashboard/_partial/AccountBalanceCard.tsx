@@ -1,6 +1,7 @@
 import React from "react";
-import { currencyCodeToFlag } from "@/constants/currencyMaps";
+import Image from "next/image";
 import { useTheme } from "@/context/ThemeContext";
+import { countryNameToFlagMap } from "@/constants/maps";
 
 interface Props {
     id: string;
@@ -28,7 +29,13 @@ const AccountBalanceCard = ({
             onClick={onClick}
         >
             <div className="flex flex-col gap-[12px]">
-                {currencyCodeToFlag[currencyCode]}
+                <Image
+                    src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
+                    alt="country flag"
+                    width={16}
+                    height={16}
+                    className="h-[16px] w-[16px] rounded-full"
+                />
 
                 <div className="flex flex-col gap-1">
                     <h2 className="m-0 text-[12px] font-normal text-[#717680] dark:text-[#fff]">

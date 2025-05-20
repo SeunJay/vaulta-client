@@ -93,7 +93,7 @@ export default function CurrencyDropdown({
                         </div>
                     </Button>
                 </PopoverTrigger>
-                <PopoverPortal container={containerRef?.current}>
+                <PopoverPortal>
                     <PopoverContent
                         forceMount
                         sideOffset={4}

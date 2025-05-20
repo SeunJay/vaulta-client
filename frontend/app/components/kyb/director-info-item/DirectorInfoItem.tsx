@@ -38,7 +38,7 @@ export default function DirectorInfoItem({ director }: Props) {
             onValueChange={setOpenItem}
         >
             <AccordionItem value="item-1">
-                <AccordionTrigger className="h-[56px] cursor-pointer rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline dark:border dark:border-[#FAFAFA] dark:bg-[#000]">
+                <AccordionTrigger className="h-[56px] cursor-pointer rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline dark:border dark:border-[#45464b] dark:bg-[#000]">
                     <div className="flex w-full items-center justify-between">
                         {openItem ? (
                             <h2 className="m-0 font-medium text-[#181D27] dark:text-[#fff]">
@@ -84,7 +84,7 @@ export default function DirectorInfoItem({ director }: Props) {
                         )}
                     </div>
                 </AccordionTrigger>
-                <AccordionContent className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3">
+                <AccordionContent className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3 dark:border-[#45464b]">
                     <KybInfoItem
                         name="Ultimate Beneficiary"
                         value={director?.is_ubo ? "Yes" : "No"}
