@@ -265,6 +265,24 @@ definitions:
     - TransactionSourceCryptoWallet
     - TransactionSourceCard
     - TransactionSourceAccount
+  constants.TransactionType:
+    enum:
+    - account-funding
+    - bank-transfer
+    - local
+    - intl
+    - crypto-wallet-internal
+    - crypto-wallet-external
+    - crypto-wallet-funding
+    type: string
+    x-enum-varnames:
+    - TransactionTypeAccountFunding
+    - TransactionTypeBankTransfer
+    - TransactionTypeBankLocal
+    - TransactionTypeBankIntl
+    - TransactionTypeCryptoInternal
+    - TransactionTypeCryptoExternal
+    - TransactionTypeCryptoWalletFunding
   dtos.AcceptInviteDto:
     properties:
       first_name:
@@ -594,6 +612,19 @@ definitions:
     - full_business_address
     - postal_code
     - state
+    type: object
+  dtos.GetTransactionFeeDto:
+    properties:
+      amount:
+        type: number
+      currency:
+        $ref: '#/definitions/constants.Currency'
+      transaction_type:
+        $ref: '#/definitions/constants.TransactionType'
+    required:
+    - amount
+    - currency
+    - transaction_type
     type: object
   dtos.InviteUserDto:
     properties:
@@ -2040,6 +2071,38 @@ paths:
       summary: Toggle External Wallet Status
       tags:
       - External Wallet
+  /v1/fee}:
+    get:
+      consumes:
+      - application/json
+      description: Gets a Transaction Fee
+      parameters:
+      - description: data to get transaction fee
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.GetTransactionFeeDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Transaction Fee
+      tags:
+      - Transaction Fee
   /v1/kyb/biometrics-info:
     get:
       consumes:

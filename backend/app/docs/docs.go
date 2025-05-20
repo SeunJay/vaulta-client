@@ -1178,6 +1178,54 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/fee}": {
+            "get": {
+                "description": "Gets a Transaction Fee",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Transaction Fee"
+                ],
+                "summary": "Gets Transaction Fee",
+                "parameters": [
+                    {
+                        "description": "data to get transaction fee",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.GetTransactionFeeDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/kyb/biometrics-info": {
             "get": {
                 "description": "Gets Biometric Info",
@@ -2707,6 +2755,27 @@ const docTemplate = `{
                 "TransactionSourceAccount"
             ]
         },
+        "constants.TransactionType": {
+            "type": "string",
+            "enum": [
+                "account-funding",
+                "bank-transfer",
+                "local",
+                "intl",
+                "crypto-wallet-internal",
+                "crypto-wallet-external",
+                "crypto-wallet-funding"
+            ],
+            "x-enum-varnames": [
+                "TransactionTypeAccountFunding",
+                "TransactionTypeBankTransfer",
+                "TransactionTypeBankLocal",
+                "TransactionTypeBankIntl",
+                "TransactionTypeCryptoInternal",
+                "TransactionTypeCryptoExternal",
+                "TransactionTypeCryptoWalletFunding"
+            ]
+        },
         "dtos.AcceptInviteDto": {
             "type": "object",
             "required": [
@@ -3165,6 +3234,25 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 200,
                     "minLength": 3
+                }
+            }
+        },
+        "dtos.GetTransactionFeeDto": {
+            "type": "object",
+            "required": [
+                "amount",
+                "currency",
+                "transaction_type"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "transaction_type": {
+                    "$ref": "#/definitions/constants.TransactionType"
                 }
             }
         },
