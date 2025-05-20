@@ -751,6 +751,21 @@ func (mr *MockOperationsMockRecorder) GetMultipleEntities(ctx, filter any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMultipleEntities", reflect.TypeOf((*MockOperations)(nil).GetMultipleEntities), ctx, filter)
 }
 
+// GetMultipleFees mocks base method.
+func (m *MockOperations) GetMultipleFees(ctx context.Context, filter map[string]any) ([]*models.Fee, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetMultipleFees", ctx, filter)
+	ret0, _ := ret[0].([]*models.Fee)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetMultipleFees indicates an expected call of GetMultipleFees.
+func (mr *MockOperationsMockRecorder) GetMultipleFees(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMultipleFees", reflect.TypeOf((*MockOperations)(nil).GetMultipleFees), ctx, filter)
+}
+
 // GetNotification mocks base method.
 func (m *MockOperations) GetNotification(ctx context.Context, filter map[string]any) (*models.Notification, error) {
 	m.ctrl.T.Helper()

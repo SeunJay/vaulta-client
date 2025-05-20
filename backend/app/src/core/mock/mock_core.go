@@ -367,6 +367,20 @@ func (mr *MockOperationsMockRecorder) GetSingleTransaction(ctx, transactionId, b
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleTransaction", reflect.TypeOf((*MockOperations)(nil).GetSingleTransaction), ctx, transactionId, businessId)
 }
 
+// GetTransactionFee mocks base method.
+func (m *MockOperations) GetTransactionFee(ctx context.Context, data dtos.GetTransactionFeeDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetTransactionFee", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetTransactionFee indicates an expected call of GetTransactionFee.
+func (mr *MockOperationsMockRecorder) GetTransactionFee(ctx, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionFee", reflect.TypeOf((*MockOperations)(nil).GetTransactionFee), ctx, data)
+}
+
 // HandleFireBlockTransaction mocks base method.
 func (m *MockOperations) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionEventDto) *response.Response {
 	m.ctrl.T.Helper()

@@ -15,7 +15,7 @@ type (
 	}
 
 	AccountResponseDto struct {
-		Id                    uuid.UUID         `json:"id" gorm:"column:id;PRIMARY_KEY;type:uuid;default:gen_random_uuid()"`
+		Id                    uuid.UUID         `json:"id"`
 		BusinessId            uuid.UUID         `json:"business_id"`
 		Currency              string            `json:"currency"`
 		Status                string            `json:"status"`

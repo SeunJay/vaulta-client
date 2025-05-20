@@ -141,6 +141,7 @@ var (
 	ErrCountryAccountTypeEmpty              = errors.New("country account type can not be empty")
 	ErrAccountForCurrencyAlreadyExists      = errors.New("account for this currency already exists")
 	ErrLockedForDebitTransactions           = errors.New("account is locked for debit transactions")
+	ErrTransactionFeeNotFound               = errors.New("unable to get transaction fee")
 )
 
 // ErrInvalidCountry when a country is invalid for an operation

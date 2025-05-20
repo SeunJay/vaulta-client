@@ -93,7 +93,8 @@ func (r *Repo) GetAllAccounts(ctx context.Context, businessId uuid.UUID, query *
 	db = buildWhere(db, query.Logic, filters)
 
 	db = db.Limit(queryInfo.Limit + 1).
-		Order(fmt.Sprintf("accounts.%s %s", queryInfo.Sort, queryInfo.Direction)).Preload("DefaultAccountDetails").Preload("Balance").
+		Order(fmt.Sprintf("accounts.%s %s", queryInfo.Sort,
+			queryInfo.Direction)).Preload("DefaultAccountDetails").Preload("Balance").
 		Find(&accounts)
 	db.Count(&queryCount)
 	if db.Error != nil {

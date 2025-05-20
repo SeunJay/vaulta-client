@@ -579,7 +579,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/models.Account"
+                                            "$ref": "#/definitions/dtos.AccountResponseDto"
                                         }
                                     }
                                 }
@@ -1152,6 +1152,54 @@ const docTemplate = `{
                         "name": "id",
                         "in": "path",
                         "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/fee}": {
+            "get": {
+                "description": "Gets a Transaction Fee",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Transaction Fee"
+                ],
+                "summary": "Gets Transaction Fee",
+                "parameters": [
+                    {
+                        "description": "data to get transaction fee",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.GetTransactionFeeDto"
+                        }
                     }
                 ],
                 "responses": {
@@ -2707,6 +2755,27 @@ const docTemplate = `{
                 "TransactionSourceAccount"
             ]
         },
+        "constants.TransactionType": {
+            "type": "string",
+            "enum": [
+                "account-funding",
+                "bank-transfer",
+                "local",
+                "intl",
+                "crypto-wallet-internal",
+                "crypto-wallet-external",
+                "crypto-wallet-funding"
+            ],
+            "x-enum-varnames": [
+                "TransactionTypeAccountFunding",
+                "TransactionTypeBankTransfer",
+                "TransactionTypeBankLocal",
+                "TransactionTypeBankIntl",
+                "TransactionTypeCryptoInternal",
+                "TransactionTypeCryptoExternal",
+                "TransactionTypeCryptoWalletFunding"
+            ]
+        },
         "dtos.AcceptInviteDto": {
             "type": "object",
             "required": [
@@ -2726,6 +2795,88 @@ const docTemplate = `{
                     "minLength": 3
                 },
                 "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.AccountDetailDto": {
+            "type": "object",
+            "properties": {
+                "account_id": {
+                    "type": "string"
+                },
+                "account_name": {
+                    "type": "string"
+                },
+                "account_number": {
+                    "type": "string"
+                },
+                "account_type": {
+                    "type": "string"
+                },
+                "bank_address": {
+                    "type": "string"
+                },
+                "bank_name": {
+                    "type": "string"
+                },
+                "country": {
+                    "type": "string"
+                },
+                "country_account_type": {
+                    "type": "string"
+                },
+                "country_transfer_code": {
+                    "type": "string"
+                },
+                "country_transfer_code_type": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "intl_transfer_code": {
+                    "type": "string"
+                },
+                "intl_transfer_code_type": {
+                    "type": "string"
+                },
+                "provider": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.AccountResponseDto": {
+            "type": "object",
+            "properties": {
+                "balance": {
+                    "$ref": "#/definitions/dtos.BalanceDto"
+                },
+                "business_id": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "default_account_details": {
+                    "$ref": "#/definitions/dtos.AccountDetailDto"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "updated_at": {
                     "type": "string"
                 }
             }
@@ -2828,6 +2979,29 @@ const docTemplate = `{
                 },
                 "valid_id_type": {
                     "$ref": "#/definitions/constants.IdentityType"
+                }
+            }
+        },
+        "dtos.BalanceDto": {
+            "type": "object",
+            "properties": {
+                "available": {
+                    "$ref": "#/definitions/models.BigFloat"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "has_minor": {
+                    "type": "boolean"
+                },
+                "locked_amount": {
+                    "$ref": "#/definitions/models.BigFloat"
+                },
+                "pending": {
+                    "$ref": "#/definitions/models.BigFloat"
+                },
+                "total": {
+                    "$ref": "#/definitions/models.BigFloat"
                 }
             }
         },
@@ -3060,6 +3234,25 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 200,
                     "minLength": 3
+                }
+            }
+        },
+        "dtos.GetTransactionFeeDto": {
+            "type": "object",
+            "required": [
+                "amount",
+                "currency",
+                "transaction_type"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "transaction_type": {
+                    "$ref": "#/definitions/constants.TransactionType"
                 }
             }
         },
@@ -3521,36 +3714,6 @@ const docTemplate = `{
                 }
             }
         },
-        "models.Account": {
-            "type": "object",
-            "properties": {
-                "balance_id": {
-                    "type": "string"
-                },
-                "business_id": {
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "currency": {
-                    "type": "string"
-                },
-                "default_account_details_id": {
-                    "description": "nullable at creation",
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                }
-            }
-        },
         "models.Balance": {
             "type": "object",
             "properties": {
@@ -3879,6 +4042,9 @@ const docTemplate = `{
                 "failure_reason": {
                     "type": "string"
                 },
+                "from_address": {
+                    "type": "string"
+                },
                 "from_amount": {
                     "$ref": "#/definitions/models.BigFloat"
                 },
@@ -3922,6 +4088,9 @@ const docTemplate = `{
                 "to_account_number": {
                     "type": "string"
                 },
+                "to_address": {
+                    "type": "string"
+                },
                 "to_amount": {
                     "$ref": "#/definitions/models.BigFloat"
                 },
@@ -3959,6 +4128,9 @@ const docTemplate = `{
                 },
                 "transaction_type": {
                     "description": "local, intl transfer, funding",
+                    "type": "string"
+                },
+                "txn_hash": {
                     "type": "string"
                 },
                 "updated_at": {

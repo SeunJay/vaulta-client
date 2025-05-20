@@ -17,7 +17,7 @@ import (
 // @Accept  json
 // @Produce  json
 // @Param   request   body     dtos.CreateAccountDto   true  "data to create an account"
-// @Success 201 {object} response.Response{data=models.Account} "desc"
+// @Success 201 {object} response.Response{data=dtos.AccountResponseDto} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/account [post]
@@ -45,7 +45,7 @@ func (h *Handler) CreateAccount(c *gin.Context) {
 // @Accept  json
 // @Produce  json
 // @Param   request   body     models.APIPagingDto   true  "data to query for all "
-// @Success 200 {string} {object} response.Response{data=models.AccountsResponse} "desc"
+// @Success 200 {string} {object} response.Response{data=dtos.AccountsResponseDto} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/account [get]

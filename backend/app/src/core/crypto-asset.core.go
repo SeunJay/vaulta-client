@@ -121,14 +121,17 @@ func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UU
 // parseCryptoWalletWithBalance parses crypto wallet details with internal balance object
 func parseCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.CryptoWalletResponseDto {
 	// extract to balance dto
-	currency := constants.Currency(cryptoWallet.Balance.Currency)
-	balance := dtos.BalanceDto{
-		Total:        cryptoWallet.Balance.Total,
-		LockedAmount: cryptoWallet.Balance.LockedAmount,
-		Available:    cryptoWallet.Balance.AvailableBalance,
-		Pending:      cryptoWallet.Balance.Pending,
-		Currency:     currency.ToString(),
-		HasMinor:     currency.HasMinor(),
+	var balance *dtos.BalanceDto
+	if cryptoWallet.Balance != nil {
+		currency := constants.Currency(cryptoWallet.DisplaySymbol)
+		balance = &dtos.BalanceDto{
+			Total:        cryptoWallet.Balance.Total,
+			LockedAmount: cryptoWallet.Balance.LockedAmount,
+			Available:    cryptoWallet.Balance.AvailableBalance,
+			Pending:      cryptoWallet.Balance.Pending,
+			Currency:     currency.ToString(),
+			HasMinor:     currency.HasMinor(),
+		}
 	}
 
 	// build response dto
