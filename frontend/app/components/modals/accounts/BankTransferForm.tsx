@@ -1,12 +1,30 @@
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import CopyIcon from "@/components/svg_components/CopyIcon";
+import { Check } from "lucide-react";
+import { toast } from "react-toastify";
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;
 }
 
 const BankTransferForm = ({ handleModalVisibility }: Props) => {
+    const [isCopied, setIsCopied] = useState(false);
+    const [textToCopy, setTextToCopy] = useState("");
+
+    const handleCopy = async (textToCopy: string) => {
+        try {
+            await navigator.clipboard.writeText(textToCopy);
+            setIsCopied(true);
+            toast.success("Copied successfully", {
+                position: "top-right",
+            });
+            setTimeout(() => setIsCopied(false), 1500); // reset copied message
+        } catch (err) {
+            console.error("Failed to copy: ", err);
+        }
+    };
+
     return (
         <section className="mt-[20px] flex w-full flex-col gap-[20px]">
             <div className="flex flex-col gap-[6px]">
@@ -32,10 +50,20 @@ const BankTransferForm = ({ handleModalVisibility }: Props) => {
                             0123456789
                         </span>
                     </div>
-                    <div className="flex h-[40px] w-[98px] cursor-pointer items-center gap-[6px] rounded-[8px] rounded-l-none border border-[#D5D7DA] px-[15px] py-[10px]">
+                    <div
+                        className="flex h-[40px] w-[98px] cursor-pointer items-center gap-[6px] rounded-[8px] rounded-l-none border border-[#D5D7DA] px-[15px] py-[10px]"
+                        onClick={() => {
+                            handleCopy("0123456789");
+                        }}
+                    >
                         <CopyIcon />
+
                         <span className="text-[14px] font-medium text-[#414651]">
-                            Copy
+                            {isCopied ? (
+                                <Check className="h-4 w-4 text-[#067647]" />
+                            ) : (
+                                "Copy"
+                            )}
                         </span>
                     </div>
                 </div>
@@ -49,10 +77,15 @@ const BankTransferForm = ({ handleModalVisibility }: Props) => {
                 <div className="flex w-full">
                     <div className="flex h-[40px] w-[80%] items-center rounded-[8px] rounded-r-none border border-r-0 border-[#D5D7DA] px-[14px] py-[10px]">
                         <span className="text-[14px] font-normal text-[#181D27] dark:text-[#fff]">
-                            0123456789
+                            0123456700
                         </span>
                     </div>
-                    <div className="flex h-[40px] w-[98px] cursor-pointer items-center gap-[6px] rounded-[8px] rounded-l-none border border-[#D5D7DA] px-[15px] py-[10px]">
+                    <div
+                        className="flex h-[40px] w-[98px] cursor-pointer items-center gap-[6px] rounded-[8px] rounded-l-none border border-[#D5D7DA] px-[15px] py-[10px]"
+                        onClick={() => {
+                            handleCopy("0123456700");
+                        }}
+                    >
                         <CopyIcon />
                         <span className="text-[14px] font-medium text-[#414651]">
                             Copy

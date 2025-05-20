@@ -10,7 +10,7 @@ interface Props {
 
 const NGNTab = ({ addBeneficiaryFormik }: Props) => {
     return (
-        <div className="mt-2 flex w-full flex-col gap-[8px] md:mt-2.5">
+        <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-2.5">
             <div className="flex w-full flex-col gap-[7px]">
                 <Label className="mb-[px] text-[13px] text-[#414651]">
                     Account number
