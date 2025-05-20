@@ -15,6 +15,7 @@ import (
 
 	middleware "backend.app/pkg/middleware"
 	dtos "backend.app/src/dtos"
+	constants "github.com/Vaulta-Inc/go-internals/common/constants"
 	models "github.com/Vaulta-Inc/go-internals/models"
 	response "github.com/Vaulta-Inc/go-internals/response"
 	uuid "github.com/google/uuid"
@@ -365,6 +366,20 @@ func (m *MockOperations) GetSingleTransaction(ctx context.Context, transactionId
 func (mr *MockOperationsMockRecorder) GetSingleTransaction(ctx, transactionId, businessId any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSingleTransaction", reflect.TypeOf((*MockOperations)(nil).GetSingleTransaction), ctx, transactionId, businessId)
+}
+
+// GetTransactionFee mocks base method.
+func (m *MockOperations) GetTransactionFee(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount *float64) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetTransactionFee", ctx, currency, transactionType, amount)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetTransactionFee indicates an expected call of GetTransactionFee.
+func (mr *MockOperationsMockRecorder) GetTransactionFee(ctx, currency, transactionType, amount any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionFee", reflect.TypeOf((*MockOperations)(nil).GetTransactionFee), ctx, currency, transactionType, amount)
 }
 
 // HandleFireBlockTransaction mocks base method.

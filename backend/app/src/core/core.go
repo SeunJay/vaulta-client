@@ -20,6 +20,7 @@ import (
 	"backend.app/src/services/redisservice"
 	"backend.app/src/services/tokenservice"
 	"backend.app/src/services/upload"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
 	api "github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
@@ -81,6 +82,9 @@ type Operations interface {
 	GetSingleExternalWallet(ctx context.Context, externalWalletId, businessId uuid.UUID) *response.Response
 	GetExternalWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 	ToggleExternalWalletStatus(ctx context.Context, externalWalletId uuid.UUID, user *models.User, auditSource *models.AuditSource) *response.Response
+
+	// fee
+	GetTransactionFee(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount *float64) *response.Response
 
 	TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response
 

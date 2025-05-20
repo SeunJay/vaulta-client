@@ -506,6 +506,21 @@ func (mr *MockOperationsMockRecorder) GetAllExternalWallets(ctx, businessId, que
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllExternalWallets", reflect.TypeOf((*MockOperations)(nil).GetAllExternalWallets), ctx, businessId, query)
 }
 
+// GetAllFees mocks base method.
+func (m *MockOperations) GetAllFees(ctx context.Context, query *models.APIPagingDto) (*models.FeesResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllFees", ctx, query)
+	ret0, _ := ret[0].(*models.FeesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllFees indicates an expected call of GetAllFees.
+func (mr *MockOperationsMockRecorder) GetAllFees(ctx, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllFees", reflect.TypeOf((*MockOperations)(nil).GetAllFees), ctx, query)
+}
+
 // GetAllNotifications mocks base method.
 func (m *MockOperations) GetAllNotifications(ctx context.Context, query *models.APIPagingDto, userId uuid.UUID) (*models.NotificationsResponse, error) {
 	m.ctrl.T.Helper()
