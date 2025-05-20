@@ -1,12 +1,11 @@
 package handlers
 
 import (
-	"strconv"
-
+	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/gin-gonic/gin"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/message"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
@@ -15,41 +14,25 @@ import (
 // @Description Gets a Transaction Fee
 // @Accept  json
 // @Produce  json
-// @Param   currency   path     string   true  "currency"
-// @Param   type   path     string   true  "type"
-// @Query   amount   query     string   true  "amount"
-// @Success 200 {string} {object} response.Response{data=dtos.TransactionFeeResponseDto} "desc"
+// @Param   request   body     dtos.GetTransactionFeeDto   true  "data to get transaction fee"
+// @Success 200 {string} {object} response.Response{data= models.AmountFeeResponse} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/fee/{currency}/{type} [get]
+// @Router /v1/fee} [get]
 func (h *Handler) GetTransactionFee(c *gin.Context) {
-	var err error
-	currency := constants.Currency(c.Param("currency"))
-	if !currency.IsValid() {
-		err = message.ErrInvalidCurrency(currency.ToString())
+	var input dtos.GetTransactionFeeDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
-	transactionType := constants.TransactionType(c.Param("type"))
-	if !transactionType.IsValid() {
-		err = message.ErrInvalidTransactionType(transactionType.ToString())
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
 
-	var amount *float64
-	amt := c.Query("amount")
-	if amt != "" {
-		amountFloat, err := strconv.ParseFloat(amt, 64)
-		if err != nil {
-			result := response.BadRequest(message.ErrInvalidAmountInput, constants.HttpStatusInvalidInput)
-			c.JSON(result.Code, result)
-			return
-		}
-		amount = &amountFloat
-	}
-	result := h.core.GetTransactionFee(c, currency, transactionType, amount)
+	result := h.core.GetTransactionFee(c, input)
 	c.JSON(result.Code, result)
 }
