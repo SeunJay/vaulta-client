@@ -60,7 +60,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 		c.log.Debug(">>>>> ERROR ADDING ACCOUNT CREATED ACTION TO AUDIT LOG: %v", err)
 	}
 
-	return response.Success(constants.AccountSuccessfullyCreated, parseToAccountResponseDto(account))
+	return response.Success(constants.AccountSuccessfullyCreated, account)
 }
 
 // GetSingleAccount gets a single account by its id

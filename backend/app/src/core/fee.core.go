@@ -3,8 +3,8 @@ package core
 import (
 	"backend.app/src/dtos"
 	"context"
-	"fmt"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -31,27 +31,21 @@ func (c *Core) GetTransactionFee(ctx context.Context, data dtos.GetTransactionFe
 }
 
 func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount float64, provider *constants.Provider) ([]*models.FeeStructure, error) {
-	// build the filter object
-	filter := fmt.Sprintf("currency|eq|%s transaction_type|eq|%s", currency, transactionType)
+	query := helpers.Map{"currency": currency, "transaction_type": transactionType}
 	if provider != nil {
-		filter = fmt.Sprintf("%s provider|eq|%s", filter, *provider)
+		query["provider"] = *provider
 	}
-
-	query := &models.APIPagingDto{
-		Filter:    filter,
-		Sort:      "sequence", // sort by sequence field
-		Direction: "asc",      // sort in ascending order
-
-	}
-
-	fees, err := c.repo.GetAllFees(ctx, query)
+	fees, err := c.repo.GetMultipleFees(ctx, query)
 	if err != nil {
 		return nil, err
 	}
 
 	var feeStructures []*models.FeeStructure
 
-	for _, fee := range fees.Fees {
+	for _, fee := range fees {
+		if fee.Status != constants.FeeStatusActive.String() {
+			continue
+		}
 		var feeAmount float64
 
 		if fee.Fee != nil {
@@ -60,7 +54,7 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 
 		if fee.Percentage != nil {
 			feePercentage := *fee.Percentage
-			feeAmount += amount * feePercentage / 100 // we assume that the percentage is passed as a percentage - e.g., 5 ==> 5%
+			feeAmount += (feePercentage / 100) * amount
 		}
 		if fee.Range != nil {
 			for _, data := range fee.Range.Data {
@@ -70,10 +64,9 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 					case constants.FeeTypeFlat:
 						feeAmount += data.Amount
 					case constants.FeeTypePercentage:
-						percent := amount * data.Amount / 100 // we assume that the percentage is passed as a percentage - e.g., 0.5 ==> 0.5%
+
+						percent := (data.Amount / 100) * amount
 						feeAmount += percent
-					default:
-						continue // we assume that the fee type is neither flat nor percentage, and we skip
 					}
 					break // we should not have more than one rangeData for the amount passed in
 				}

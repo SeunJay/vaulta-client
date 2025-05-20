@@ -506,21 +506,6 @@ func (mr *MockOperationsMockRecorder) GetAllExternalWallets(ctx, businessId, que
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllExternalWallets", reflect.TypeOf((*MockOperations)(nil).GetAllExternalWallets), ctx, businessId, query)
 }
 
-// GetAllFees mocks base method.
-func (m *MockOperations) GetAllFees(ctx context.Context, query *models.APIPagingDto) (*models.FeesResponse, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAllFees", ctx, query)
-	ret0, _ := ret[0].(*models.FeesResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetAllFees indicates an expected call of GetAllFees.
-func (mr *MockOperationsMockRecorder) GetAllFees(ctx, query any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllFees", reflect.TypeOf((*MockOperations)(nil).GetAllFees), ctx, query)
-}
-
 // GetAllNotifications mocks base method.
 func (m *MockOperations) GetAllNotifications(ctx context.Context, query *models.APIPagingDto, userId uuid.UUID) (*models.NotificationsResponse, error) {
 	m.ctrl.T.Helper()
@@ -764,6 +749,21 @@ func (m *MockOperations) GetMultipleEntities(ctx context.Context, filter map[str
 func (mr *MockOperationsMockRecorder) GetMultipleEntities(ctx, filter any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMultipleEntities", reflect.TypeOf((*MockOperations)(nil).GetMultipleEntities), ctx, filter)
+}
+
+// GetMultipleFees mocks base method.
+func (m *MockOperations) GetMultipleFees(ctx context.Context, filter map[string]any) ([]*models.Fee, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetMultipleFees", ctx, filter)
+	ret0, _ := ret[0].([]*models.Fee)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetMultipleFees indicates an expected call of GetMultipleFees.
+func (mr *MockOperationsMockRecorder) GetMultipleFees(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMultipleFees", reflect.TypeOf((*MockOperations)(nil).GetMultipleFees), ctx, filter)
 }
 
 // GetNotification mocks base method.
