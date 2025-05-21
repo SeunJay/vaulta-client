@@ -41,7 +41,7 @@ const DirectorInfo = ({ isFetching, directors }: Props) => {
 
     return (
         <div className="mt-2 h-auto w-full">
-            <section className="no-scrollbar flex h-[800px] w-full flex-col gap-5 overflow-y-auto">
+            <section className="no-scrollbar flex h-auto w-full flex-col gap-5 overflow-y-auto">
                 {!isDirectorsEditMode ? (
                     <>
                         {isFetching ? (

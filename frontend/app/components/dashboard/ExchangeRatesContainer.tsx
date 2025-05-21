@@ -18,6 +18,7 @@ const currencyGraphMap: Record<string, ExchangeRateData[]> = {
 
 const ExchangeRatesContainer = () => {
     const [referenceCurrencyCode, setReferenceCurrencyCode] = useState("USD");
+    const [referenceAmt, setReferenceAmt] = useState(1);
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
     const [amount, setAmount] = useState(currencyAmtMap["NGN"]);
 
@@ -28,6 +29,10 @@ const ExchangeRatesContainer = () => {
     const handleCurrencyCodeUpdate = (currencyCode: string) => {
         setSelectedCurrency(currencyCode);
         setAmount(currencyAmtMap[currencyCode]);
+    };
+
+    const handleReferenceAmtChange = (amount: number) => {
+        setReferenceAmt(amount);
     };
 
     return (

@@ -25,7 +25,7 @@ const KybTabItem = ({
     return (
         <TabsTrigger
             value={value}
-            className={`flex h-[40px] w-full cursor-pointer items-center justify-between gap-1.5 p-0 text-left text-[#414651] !shadow-none data-[state=active]:text-[#A15C07]`}
+            className={`flex h-[40px] w-full cursor-pointer items-center justify-between gap-1.5 p-0 text-left text-[#414651] !shadow-none data-[state=active]:text-[#A15C07] dark:border-0 dark:bg-[#0C0E12]`}
         >
             <div className="flex h-[50px] gap-[8px]">
                 <div className="flex flex-col items-center gap-1">

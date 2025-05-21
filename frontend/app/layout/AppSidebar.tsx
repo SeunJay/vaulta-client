@@ -63,7 +63,7 @@ const AppSidebar = () => {
             path: "/payouts",
             icon: <TiltedSendIcon />,
         },
-        { name: "FX Transfer", path: "/fx-transfers", icon: <SendIcon /> },
+        { name: "Instant FX", path: "/fx-transfers", icon: <SendIcon /> },
         { name: "Settings", path: "/settings", icon: <GearIcon /> },
     ];
 
