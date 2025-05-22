@@ -48,7 +48,7 @@ func (c *Core) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireB
 	if event.Data != nil {
 		return c.HandleFireBlockTransactionWithData(ctx, event.Data)
 	}
-	if event.EventKey != constant.EventKeyTransaction.ToString() {
+	/*if event.EventKey != constant.EventKeyTransaction.ToString() {
 		return response.BadRequest(message.ErrInvalidEventKey)
 	}
 
@@ -83,21 +83,106 @@ func (c *Core) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireB
 	if strings.ToLower(event.Event) == string(constant.FireBlocksEventFailed) {
 		return c.fireblocksWalletToWalletTransferFailed(ctx, debitTxn)
 	}
-
+	*/
 	return response.BadRequest(errors.New("event not yet implemented"))
 }
 
-// HandleFireBlockTransactionWithData handles the fire blocks transaction with the data object
+/*// HandleFireBlockTransactionWithData handles the fire blocks transaction with the data object
 func (c *Core) HandleFireBlockTransactionWithData(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	if data.Operation == "TRANSFER" && data.Status == constant.FireBlocksEventCompleted.ToUpper() {
 		return c.handleFireBlocksWalletFunding(ctx, data)
 	}
 
 	return response.BadRequest(errors.New("event not yet implemented"))
+}*/
+
+// HandleFireBlockTransactionWithData handles the fire blocks transaction with the data object
+func (c *Core) HandleFireBlockTransactionWithData(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	if data.Operation != "TRANSFER" {
+		return response.BadRequest(errors.New("operation not supported"))
+	}
+
+	switch data.Status {
+	case constant.FireBlocksEventCompleted.ToUpper():
+		return c.handleCompletedTransfer(ctx, data)
+	case constant.FireBlocksEventFailed.ToUpper():
+		return c.handleFailedTransfer(ctx, data)
+	default:
+		return response.BadRequest(errors.New("event status not supported"))
+	}
 }
 
-func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
-	// check if txn has been initially processed
+func (c *Core) handleCompletedTransfer(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	// when it is wallet to wallet transfer
+	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "VAULT_ACCOUNT" {
+		return c.handleWalletToWalletCompleted(ctx, data)
+	}
+
+	// when it is external sources to wallet transfer
+	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
+		return c.handleExternalToWalletCompleted(ctx, data)
+	}
+
+	return response.BadRequest(errors.New("transfer type not supported"))
+}
+
+func (c *Core) handleFailedTransfer(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "VAULT_ACCOUNT" {
+		return c.handleWalletToWalletFailed(ctx, data)
+	}
+
+	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
+		return c.handleExternalToWalletFailed(ctx, data)
+	}
+
+	return response.BadRequest(errors.New("transfer type not supported"))
+}
+
+func (c *Core) handleWalletToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	// check if txn has been initially captured
+	// fetch processor data
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
+	if err != nil { // if no record found, then we need not proceed with this request
+		return response.ServerError(err)
+	}
+
+	// get initial debit transaction
+	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// we only expect pending status
+	if debitTransaction.Status != string(constant.TransactionStatusPending) {
+		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
+	}
+
+	// get source wallet
+	sourceWallet, err := c.getAndValidateWallet(ctx, debitTransaction.SourceId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// update transaction to success then
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), CompletedAt: helpers.PointerTime(time.Now().UTC())})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// send debit transaction notification
+	go func() {
+		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, ""); err != nil {
+			c.log.Debug("unable to send debit transaction notification: ", err)
+			return
+		}
+	}()
+
+	// then we handle the destination wallet funding
+	return c.handleFireBlocksWalletFunding(ctx, data)
+}
+
+func (c *Core) handleExternalToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	// check if txn has been initially captured
 	// fetch processor data
 	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
 	if err != nil && !errors.Is(err, message.ErrProcessorDataNotFound) {
@@ -107,6 +192,81 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 	if processorData != nil {
 		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
 	}
+
+	// then we handle the destination wallet funding
+	return c.handleFireBlocksWalletFunding(ctx, data)
+}
+
+func (c *Core) handleWalletToWalletFailed(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	// check if txn has been initially captured
+	// fetch processor data
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// get initial debit transaction
+	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// we only expect pending status
+	if debitTransaction.Status != string(constant.TransactionStatusPending) {
+		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
+	}
+
+	// get source wallet
+	_, err = c.getAndValidateWallet(ctx, debitTransaction.SourceId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// update transaction to failed
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed)})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// TODO: implement reversal logic
+	// return c.handleFireBlocksWalletReversal(ctx, data, sourceWallet)
+
+	return response.Success("success", true)
+}
+
+func (c *Core) handleExternalToWalletFailed(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	// TODO: Send appropriate message to Slack for monitoring
+	// c.notificationService.SendSlackAlert(ctx, fmt.Sprintf("External to wallet transfer failed: %s", data.Id))
+
+	return response.Success("success", nil)
+}
+
+// Helper functions to reduce code duplication
+
+func (c *Core) getAndValidateWallet(ctx context.Context, walletId uuid.UUID) (*models.CryptoWallet, error) {
+	wallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": walletId})
+	if err != nil {
+		return nil, err
+	}
+
+	if wallet.Status != constants.CryptoWalletStatusActive.String() {
+		return nil, message.ErrInactiveCryptoWallet
+	}
+
+	return wallet, nil
+}
+
+func (c *Core) updateTransactionStatus(ctx context.Context, transactionId uuid.UUID, status constant.TransactionStatus) error {
+	updateData := &models.Transaction{Status: string(status)}
+
+	if status == constant.TransactionStatusSuccess {
+		updateData.CompletedAt = helpers.PointerTime(time.Now().UTC())
+	}
+
+	return c.repo.UpdateTransactionByID(ctx, transactionId, updateData)
+}
+
+func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	// get destination wallet
 	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.DestinationAddress})
 	if err != nil {
