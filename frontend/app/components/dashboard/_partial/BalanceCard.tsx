@@ -49,7 +49,7 @@ const BalanceCard = ({
     }
 
     return (
-        <section className="dark-wavy-bg flex h-[146px] w-full items-center justify-between rounded-[12px] border p-[15px] lg:p-[20px] dark:border-[#000]">
+        <section className="dark-wavy-bg flex h-[146px] w-full items-center justify-between rounded-[12px] border bg-[#535151] p-[15px] lg:p-[20px] dark:border-[#000]">
             <div className="flex h-[59px] flex-col gap-[12px]">
                 <div className="flex gap-[7px]">
                     {isAccounts ? (

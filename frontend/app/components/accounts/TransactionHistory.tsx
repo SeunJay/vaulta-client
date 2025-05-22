@@ -141,7 +141,7 @@ const TransactionHistory = () => {
                     const status = row.getValue("status") as string;
                     const transactionStatus = status.toLowerCase();
                     return (
-                        <div className="flex w-[100px] items-center justify-center">
+                        <div className="flex w-[100px]">
                             <div
                                 className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
                             >

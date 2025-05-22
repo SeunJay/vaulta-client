@@ -58,8 +58,9 @@ const ForgotPasswordForm = () => {
                 </div>
 
                 <Button
-                    className="mt-1.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] hover:bg-[#EAAA08]"
+                    className="mt-1.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] text-white"
                     type="submit"
+                    variant={"primary"}
                     disabled={
                         !forgotPasswordValues.dirty ||
                         isLoading ||

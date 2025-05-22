@@ -50,7 +50,7 @@ const BioEmailConfirmation = () => {
 
                 <Link
                     href={"/kyb"}
-                    className="mt-0 flex !h-[40px] w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#EAAA08] text-[#fff] hover:bg-[#EAAA08]"
+                    className="mt-0 flex !h-[40px] w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#EAAA08] text-[#fff] hover:bg-[#A15C07]"
                 >
                     Back to KYB
                 </Link>

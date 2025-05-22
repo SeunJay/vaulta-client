@@ -23,7 +23,7 @@ const PasswordReset = () => {
 
                 <Link
                     href={"/login"}
-                    className="mt-1.5 flex !h-[40px] w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#EAAA08] text-[#fff] hover:bg-[#EAAA08]"
+                    className="mt-1.5 flex !h-[40px] w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#EAAA08] text-[#fff] hover:bg-[#A15C07]"
                 >
                     Log In
                 </Link>

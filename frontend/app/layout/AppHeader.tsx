@@ -4,8 +4,6 @@ import { useTheme } from "@/context/ThemeContext";
 import { SunIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import React, { useState } from "react";
-import Image from "next/image";
-import vaultaLogo from "../public/images/vaulta-logo.png";
 import { routeHeaderTextsMap } from "./_partial";
 import MobileSidebarModal from "./_partial/MobileSidebarModal";
 import MenuIcon from "@/components/svg_components/MenuIcon";
@@ -13,6 +11,7 @@ import { useAppSelector } from "@/redux/hook";
 import { getAuthData } from "@/redux/auth/authSlice";
 import { useFetchAuthUserQuery } from "@/apiSlices/auth/authAPISlice";
 import MobileUserProfile from "@/components/profile/MobileUserProfile";
+import BellIcon from "@/components/svg_components/BellIcon";
 
 const AppHeader = () => {
     const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
@@ -92,6 +91,9 @@ const AppHeader = () => {
                             <SunIcon color="#A4A7AE" />
                         )}
                     </button>
+                    <span>
+                        <BellIcon />
+                    </span>
                 </div>
             </section>
         </div>

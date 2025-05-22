@@ -31,7 +31,6 @@ const Dashboard = () => {
 
     const { activeAccount } = useAppSelector(getDashboardData);
     const { currencyCode } = activeAccount;
-  
 
     const dispatch = useAppDispatch();
 
@@ -106,6 +105,9 @@ const Dashboard = () => {
                     <Button
                         type="button"
                         className="h-[50px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] border border-[#D5D7DA] bg-[#fff] p-0 px-[18px] py-[5px] text-right font-normal text-[#414651] hover:bg-[#fff] md:flex md:h-[55px] xl:h-[50px] dark:border-[#373A41] dark:bg-[#000] dark:text-[#fff]"
+                        onClick={() => {
+                            setSwapCurrencyModal(true);
+                        }}
                     >
                         <RefreshIcon />
                         Swap Currency
