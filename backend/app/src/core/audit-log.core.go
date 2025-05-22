@@ -46,8 +46,8 @@ func (c *Core) GetAuditLogs(ctx context.Context, user *models.User, query *model
 }
 
 // logUserInvited logs all user invited actions
-func (c *Core) logUserInvited(ctx context.Context, newAdmin *models.User, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
-	return nil
+func (c *Core) logUserInvited(ctx context.Context, newAdmin *models.User, data any, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionAdminInvitationAccepted, "user", data, actor, objectId, source)
 }
 
 // logUserInvitationAccepted logs all user invitation accepted actions
@@ -185,7 +185,22 @@ func (c *Core) logAccountDetailCreated(ctx context.Context, actor *models.User, 
 	return c.createLog(ctx, constant.AuditActionAccountDetailCreated, "account-detail", data, actor, objectId, source)
 }
 
-// logCryptoWalletCreated logs all crypto wallet created actions
+// logBalanceCreated logs all balance created actions
 func (c *Core) logBalanceCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionBalanceCreated, "balance", data, actor, objectId, source)
+}
+
+// logBeneficiaryCreated logs all beneficiary created actions
+func (c *Core) logBeneficiaryCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionBeneficiaryCreated, "beneficiary", data, actor, objectId, source)
+}
+
+// logBeneficiaryUpdated logs all beneficiary updated actions
+func (c *Core) logBeneficiaryUpdated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionBeneficiaryUpdated, "beneficiary", data, actor, objectId, source)
+}
+
+// logBeneficiaryDeleted logs all beneficiary deleted actions
+func (c *Core) logBeneficiaryDeleted(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionBeneficiaryDeleted, "beneficiary", data, actor, objectId, source)
 }

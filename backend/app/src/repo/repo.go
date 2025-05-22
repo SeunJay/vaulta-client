@@ -65,6 +65,13 @@ type Operations interface {
 	GetBiometricUser(ctx context.Context, filter map[string]interface{}) (*models.BiometricsUser, error)
 	UpdateBiometricUserById(ctx context.Context, id uuid.UUID, biometricUser *models.BiometricsUser) error
 
+	// beneficiary
+	CreateBeneficiary(ctx context.Context, beneficiary *models.Beneficiary) (*models.Beneficiary, error)
+	GetBeneficiary(ctx context.Context, filter map[string]any) (*models.Beneficiary, error)
+	UpdateBeneficiaryByID(ctx context.Context, id uuid.UUID, beneficiary *models.Beneficiary) error
+	DeleteBeneficiary(ctx context.Context, entity *models.Beneficiary) error
+	GetAllBeneficiaries(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.BeneficiariesResponse, error)
+
 	//business
 	CreateBusiness(ctx context.Context, business *models.Business) (*models.Business, error)
 	GetBusiness(ctx context.Context, filter map[string]any) (*models.Business, error)

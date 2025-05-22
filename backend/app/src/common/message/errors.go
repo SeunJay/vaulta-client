@@ -38,6 +38,7 @@ var (
 	ErrRecipientAccountNotFound             = errors.New("recipient account not found")
 	ErrSchoolNotFound                       = errors.New("school not found")
 	ErrBeneficiaryNotFound                  = errors.New("beneficiary not found")
+	ErrBeneficiaryAlreadyExists             = errors.New("beneficiary already exists")
 	ErrSavingsGoalNotFound                  = errors.New("savings goal not found")
 	ErrExpenseNotFound                      = errors.New("expense not found")
 	ErrAllocationNotFound                   = errors.New("allocation not found")
@@ -141,8 +142,24 @@ var (
 	ErrCountryAccountTypeEmpty              = errors.New("country account type can not be empty")
 	ErrAccountForCurrencyAlreadyExists      = errors.New("account for this currency already exists")
 	ErrLockedForDebitTransactions           = errors.New("account is locked for debit transactions")
+	ErrBeneficiaryEmailRequired             = errors.New("beneficiary email required")
+	ErrBankAddressRequired                  = errors.New("bank address required")
+	ErrBeneficiaryAddressRequired           = errors.New("beneficiary address required")
+	ErrRoutingNumberRequired                = errors.New("routing number required")
+	ErrACHAccountTypeRequired               = errors.New("ach account type required")
+	ErrInvalidAccountNumber                 = errors.New("invalid account number")
+	ErrInvalidRoutingNumber                 = errors.New("invalid routing number")
+	ErrSwiftCodeRequired                    = errors.New("swift code required")
+	ErrSortCodeRequired                     = errors.New("sort code required")
+	ErrBankCodeRequired                     = errors.New("bank code required")
+	ErrInvalidIBAN                          = errors.New("invalid IBAN")
 	ErrTransactionFeeNotFound               = errors.New("unable to get transaction fee")
 )
+
+// ErrInvalidCurrency when a currency is invalid for an operation
+func ErrInvalidCurrency(currency string) error {
+	return fmt.Errorf("invalid currency: %s", currency)
+}
 
 // ErrInvalidCountry when a country is invalid for an operation
 func ErrInvalidCountry(country string) error {
