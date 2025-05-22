@@ -24,7 +24,7 @@ export const accountsAPISlice = apiService
                         accounts: response.data.accounts.map(account => ({
                             id: account.id,
                             business_id: account.business_id,
-                            balance: "0",
+                            balance: account.balance.total,
                             balance_id: account.balance_id,
                             wallet_address: "",
                             network: "",

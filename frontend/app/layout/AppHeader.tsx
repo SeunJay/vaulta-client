@@ -4,14 +4,14 @@ import { useTheme } from "@/context/ThemeContext";
 import { SunIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import React, { useState } from "react";
-import Image from "next/image";
-import vaultaLogo from "../public/images/vaulta-logo.png";
 import { routeHeaderTextsMap } from "./_partial";
 import MobileSidebarModal from "./_partial/MobileSidebarModal";
 import MenuIcon from "@/components/svg_components/MenuIcon";
 import { useAppSelector } from "@/redux/hook";
 import { getAuthData } from "@/redux/auth/authSlice";
 import { useFetchAuthUserQuery } from "@/apiSlices/auth/authAPISlice";
+import MobileUserProfile from "@/components/profile/MobileUserProfile";
+import BellIcon from "@/components/svg_components/BellIcon";
 
 const AppHeader = () => {
     const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
@@ -43,18 +43,7 @@ const AppHeader = () => {
         <div className="relative h-[54px] w-full">
             {renderModal()}
             {/* Mobile Header */}
-            <div className="flex h-[64px] w-full items-center justify-between border border-[#E9EAEB] px-[8px] lg:border-0 xl:hidden dark:border-[#373A41]">
-                <div className="h-[32px] w-[85px] cursor-pointer">
-                    <Image
-                        src={vaultaLogo}
-                        className="h-full w-full"
-                        width={85}
-                        height={32}
-                        alt="Vaulta logo"
-                        priority
-                    />
-                </div>
-
+            <div className="flex h-[64px] w-full items-center justify-between border border-[#E9EAEB] pr-[15px] pl-[8px] lg:border-0 xl:hidden dark:border-[#373A41]">
                 <section
                     className="cursor-pointer xl:hidden"
                     onClick={() => setIsMobileModalOpen(true)}
@@ -64,6 +53,8 @@ const AppHeader = () => {
                         strokeColor={`${theme === "dark" ? "#fff" : "#414651"}`}
                     />
                 </section>
+
+                <MobileUserProfile />
             </div>
 
             <div className="mx-auto mt-[25px] flex w-[90%] items-center justify-between md:w-[95%] lg:w-[97%] xl:hidden">
@@ -100,6 +91,9 @@ const AppHeader = () => {
                             <SunIcon color="#A4A7AE" />
                         )}
                     </button>
+                    <span>
+                        <BellIcon />
+                    </span>
                 </div>
             </section>
         </div>

@@ -61,7 +61,7 @@ export default function CurrencyDropdown({
     const selected = currencies.find(cur => cur.code === selectedCurrency);
 
     return (
-        <div className="z-999 w-full">
+        <div className="w-full">
             <Popover open={open} onOpenChange={setOpen}>
                 <div className="relative flex w-full items-center justify-between rounded-[8px] border">
                     <span className="w-[50%]">
@@ -69,7 +69,7 @@ export default function CurrencyDropdown({
                             name={"currency"}
                             placeholder={""}
                             value={amt}
-                            onValueChange={(value) => {
+                            onValueChange={value => {
                                 setAmt(value || "");
                             }}
                             className={`h-full w-full px-[12px] text-[13px] text-[#414651] focus:outline-none dark:text-[#fff]`}

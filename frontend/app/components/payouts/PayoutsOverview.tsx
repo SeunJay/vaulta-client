@@ -18,9 +18,24 @@ import {
 import { payouts } from "./_partial";
 import CustomTable from "../tables/CustomTable";
 import MobilePayoutTableRow from "./_partial/MobilePayoutTableRow";
+import usePayoutsFilters from "@/hooks/payouts/usePayoutsFilters";
+import FilterPopover from "../ui/filters/FilterPopover";
+import AccountFilterSubsection from "../accounts/_partial/AccountFilterSubsection";
+import DateFilterSubsection from "../ui/filters/DateFilterSubsection";
 
 const PayoutsOverview = () => {
-    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const {
+        isFilterOpen,
+        toggleFilterPopover,
+        toggleType,
+        isDateOpen,
+        toggleDatePopover,
+        dateRange,
+        handleDateRangeChange,
+        isTypeOpen,
+        toggleTypePopover,
+        checkedTypes,
+    } = usePayoutsFilters();
 
     const handleSearch = (query: string) => {};
 
@@ -115,7 +130,7 @@ const PayoutsOverview = () => {
                 const status = row.getValue("status") as string;
                 const transactionStatus = status.toLowerCase();
                 return (
-                    <div className="flex w-[100px] items-center justify-center">
+                    <div className="flex w-[100px]">
                         <div
                             className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
                         >
@@ -175,19 +190,26 @@ const PayoutsOverview = () => {
     return (
         <section className="flex h-auto w-full flex-col">
             <div className="flex items-center justify-between gap-[16px]">
-                <Popover
-                    open={isFilterOpen}
-                    onOpenChange={() => setIsFilterOpen(!isFilterOpen)}
+                <FilterPopover
+                    isOpen={isFilterOpen}
+                    toggleFilterPopover={toggleFilterPopover}
                 >
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant="outline"
-                            className="h-[40px] cursor-pointer font-normal"
-                        >
-                            <FilterLinesIcon /> Filters
-                        </Button>
-                    </PopoverTrigger>
-                </Popover>
+                    <AccountFilterSubsection
+                        label="Type"
+                        open={isTypeOpen}
+                        onOpen={toggleTypePopover}
+                        options={["single", "bulk"]}
+                        checkedStatuses={checkedTypes}
+                        onToggle={toggleType}
+                    />
+
+                    <DateFilterSubsection
+                        isDateOpen={isDateOpen}
+                        toggleDatePopover={toggleDatePopover}
+                        dateRange={dateRange}
+                        handleDateRangeChange={handleDateRangeChange}
+                    />
+                </FilterPopover>
 
                 <div className="flex w-[488px] items-center gap-[10px]">
                     <SearchBar

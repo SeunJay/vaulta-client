@@ -1,12 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { format, startOfYear, endOfYear, eachMonthOfInterval } from "date-fns";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import {
     Popover,
     PopoverContent,
@@ -34,21 +41,63 @@ export function DatePicker({
     hint,
     disabled,
 }: IDatePickerProps) {
-    const currentYear = new Date().getFullYear();
-    const [year, setYear] = React.useState(date?.getFullYear() ?? currentYear);
+    const [month, setMonth] = React.useState<number>(
+        date ? date.getMonth() : new Date().getMonth(),
+    );
+    const [year, setYear] = React.useState<number>(
+        date ? date.getFullYear() : new Date().getFullYear(),
+    );
+
+    const years = React.useMemo(() => {
+        const currentYear = new Date().getFullYear();
+        return Array.from(
+            { length: currentYear - 1900 + 1 },
+            (_, i) => currentYear - i,
+        );
+    }, []);
+
+    const months = React.useMemo(() => {
+        if (year) {
+            return eachMonthOfInterval({
+                start: startOfYear(new Date(year, 0, 1)),
+                end: endOfYear(new Date(year, 0, 1)),
+            });
+        }
+        return [];
+    }, [year]);
 
     React.useEffect(() => {
         if (date !== undefined) {
-            onChange({ target: { value: date?.toLocaleDateString(), name } });
+            onChange?.({ target: { value: date?.toLocaleDateString(), name } });
         }
     }, [date]);
 
-    const handleYearChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        const selectedYear = parseInt(event.target.value, 10);
-        setYear(selectedYear);
-        setDate(
-            new Date(selectedYear, date?.getMonth() ?? 0, date?.getDate() ?? 1),
-        );
+    React.useEffect(() => {
+        if (date) {
+            setYear(date.getFullYear());
+        }
+    }, [date]);
+
+    const handleMonthChange = (selectedMonth: string) => {
+        const newMonth = parseInt(selectedMonth, 10);
+        setMonth(newMonth);
+        if (date) {
+            const newDate = new Date(date);
+            newDate.setMonth(newMonth);
+            setDate(newDate);
+        } else {
+            setDate(new Date(year, newMonth, 1));
+        }
+    };
+
+    const handleYearChange = (selectedYear: string) => {
+        const newYear = parseInt(selectedYear, 10);
+        setYear(newYear);
+        if (date) {
+            const newDate = new Date(date);
+            newDate.setFullYear(newYear);
+            setDate(newDate);
+        }
     };
 
     let buttonClass = cn(
@@ -79,21 +128,40 @@ export function DatePicker({
                 </PopoverTrigger>
                 <PopoverContent className="w-auto space-y-2 p-2" align="start">
                     {/* Year Selector - Scrollable Dropdown */}
-                    <div className="relative max-h-40 w-full overflow-y-auto rounded-md border bg-white">
-                        <select
-                            className="w-full cursor-pointer bg-white p-2 text-black outline-none"
-                            value={year}
-                            onChange={handleYearChange}
+                    <div className="flex justify-center space-x-1 p-2">
+                        <Select
+                            onValueChange={handleYearChange}
+                            value={year.toString()}
                         >
-                            {Array.from(
-                                { length: 100 },
-                                (_, i) => currentYear - i,
-                            ).map(yr => (
-                                <option key={yr} value={yr} className="p-2">
-                                    {yr}
-                                </option>
-                            ))}
-                        </select>
+                            <SelectTrigger className="w-[120px]">
+                                <SelectValue placeholder="Year" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {years.map(y => (
+                                    <SelectItem key={y} value={y.toString()}>
+                                        {y}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <Select
+                            onValueChange={handleMonthChange}
+                            value={month.toString()}
+                        >
+                            <SelectTrigger className="w-[120px]">
+                                <SelectValue placeholder="Month" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {months.map((m, index) => (
+                                    <SelectItem
+                                        key={index}
+                                        value={index.toString()}
+                                    >
+                                        {format(m, "MMMM")}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     {/* Calendar */}
@@ -104,6 +172,11 @@ export function DatePicker({
                         initialFocus
                         disabled={disabled}
                         defaultMonth={new Date(year, date?.getMonth() ?? 0)}
+                        month={new Date(year, month)}
+                        onMonthChange={newMonth => {
+                            setMonth(newMonth.getMonth());
+                            setYear(newMonth.getFullYear());
+                        }}
                     />
                 </PopoverContent>
             </Popover>
