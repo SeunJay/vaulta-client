@@ -124,6 +124,8 @@ type Operations interface {
 	GetSingleGlAccount(ctx context.Context, filter map[string]any) (*models.GlAccount, error)
 	// lien
 	CreateLien(ctx context.Context, lien *models.Lien) (*models.Lien, error)
+	GetLien(ctx context.Context, filter map[string]any) (*models.Lien, error)
+	UpdateLienStatus(ctx context.Context, lienId uuid.UUID, status string) error
 
 	// notification repo
 	CreateNotification(ctx context.Context, notification *models.Notification) (*models.Notification, error)

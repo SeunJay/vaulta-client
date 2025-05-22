@@ -154,6 +154,8 @@ var (
 	ErrBankCodeRequired                     = errors.New("bank code required")
 	ErrInvalidIBAN                          = errors.New("invalid IBAN")
 	ErrTransactionFeeNotFound               = errors.New("unable to get transaction fee")
+	ErrInvalidLienAmount                    = errors.New("invalid lien amount")
+	ErrLienAlreadyProcessed                 = errors.New("lien already processed")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation
