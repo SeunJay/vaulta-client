@@ -3,9 +3,7 @@ package core
 import (
 	"context"
 	"errors"
-	"fmt"
 	"math/big"
-	"strings"
 
 	"github.com/google/uuid"
 
@@ -419,7 +417,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		}
 	}(ctx, transaction.Id, transactionResponse.Id)
 
-	// get gl account
+	/*// get gl account
 	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": data.Token.ToString(), "slug": fmt.Sprintf("%s-main", strings.ToLower(data.Token.ToString())), "provider": constants.ProviderFireblocks})
 	if err != nil {
 		return response.ServerError(err)
@@ -428,15 +426,11 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	glBalance, err := c.repo.GetBalanceById(ctx, glAccount.BalanceId)
 	if err != nil {
 		return response.ServerError(err)
-	}
+	}*/
 
-	// debit source wallet to GL account
-	if _, err = c.DebitBalanceToGl(ctx, sourceCryptoWallet.BalanceId, newDebitTxn.Id, []models.GlAccountSplit{
-		{
-			Amount:  amount,
-			Balance: *glBalance,
-		},
-	}, amount); err != nil {
+	// debit source wallet to lien
+	amountFloat, _ := amount.Float64()
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, amountFloat); err != nil {
 		return response.ServerError(err)
 	}
 
