@@ -13,6 +13,14 @@ export const currencyNameToSymbol: Record<string, string> = {
     CAD: "$",
 };
 
+export const currencyNameToCountry: Record<string, string> = {
+    NGN: "Nigeria",
+    USD: "United States",
+    USDT: "United States",
+    USDC: "United States",
+    GBP: "United Kingdom",
+};
+
 export const currencyCodeToFlag: Record<string, React.ReactNode> = {
     NGN: <NGNFlagIcon />,
     USD: <USDFlagIcon />,

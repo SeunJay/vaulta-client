@@ -73,7 +73,8 @@ const AccountsMainControls = () => {
             <div className="flex w-full items-center gap-[16px] md:mx-0 md:w-[290px]">
                 <Button
                     type="button"
-                    className="flex h-[50px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] hover:bg-[#EAAA08] md:h-[42px] md:w-[100px]"
+                    variant={"primary"}
+                    className="flex h-[50px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px] md:w-[100px]"
                     onClick={() => setFundModal(true)}
                 >
                     <MoneyNoteIcon />

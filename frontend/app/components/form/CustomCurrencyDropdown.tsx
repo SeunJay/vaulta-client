@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import {
@@ -27,6 +27,7 @@ interface ISearchableSelectProps {
     options: IOption[];
     selected: string;
     onChange?: any;
+    defaultSelected?: string;
     handleSelected: (role: string) => void;
     hint?: string; // Optional hint text
     error?: boolean | string;
@@ -42,8 +43,15 @@ export default function CustomCurrencyDropdown({
     hint,
     error,
     disabled,
+    defaultSelected,
 }: ISearchableSelectProps) {
     const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (defaultSelected) {
+            onChange({ target: { value: defaultSelected, name } });
+        }
+    }, [defaultSelected]);
 
     const selectedCurrency = options.find(opt => opt.value === selected)?.label;
 

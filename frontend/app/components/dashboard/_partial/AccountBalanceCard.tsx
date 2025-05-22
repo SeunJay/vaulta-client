@@ -25,7 +25,7 @@ const AccountBalanceCard = ({
 
     return (
         <div
-            className={`h-[96px] w-full cursor-pointer rounded-[12px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41] dark:bg-[#181D27] ${isActive && isLightMode ? "bg-[#FAFAFA]" : isActive && isDarkMode ? "bg-[#fff]" : "bg-[#FFF]"}`}
+            className={`h-[96px] min-w-[270px] cursor-pointer rounded-[12px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41] ${isActive && isLightMode ? "bg-[#FAFAFA]" : isActive && isDarkMode ? "bg-[#13161B]" : ""}`}
             onClick={onClick}
         >
             <div className="flex flex-col gap-[12px]">

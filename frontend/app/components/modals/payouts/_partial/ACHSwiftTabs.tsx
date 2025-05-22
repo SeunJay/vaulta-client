@@ -18,7 +18,7 @@ const ACHSwiftTabs = ({ addBeneficiaryFormik }: Props) => {
             onValueChange={setActiveTab}
             className="mt-0 gap-0 md:mt-0"
         >
-            <TabsList className="min-h-[40px] w-fit p-1 md:m-[8px] md:mx-0 md:w-fit mt-[4px]">
+            <TabsList className="mt-[4px] min-h-[40px] w-fit p-1 md:m-[8px] md:mx-0 md:w-fit">
                 <div className="mx-auto flex w-fit gap-[5px] overflow-auto md:w-full">
                     <TabsTrigger
                         value="ach"
@@ -35,7 +35,7 @@ const ACHSwiftTabs = ({ addBeneficiaryFormik }: Props) => {
                 </div>
             </TabsList>
             <TabsContent value="ach" className="w-full">
-                <div className="mt-2 flex w-full flex-col gap-[8px] md:mt-1">
+                <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-1">
                     <div className="flex w-full flex-col gap-[7px]">
                         <Label className="mb-[px] text-[13px] text-[#414651]">
                             IBAN/Account number 
@@ -81,7 +81,7 @@ const ACHSwiftTabs = ({ addBeneficiaryFormik }: Props) => {
                 </div>
             </TabsContent>
             <TabsContent value="swift" className="w-full">
-                <div className="flex w-full flex-col gap-[8px]">
+                <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-1">
                     <div className="flex w-full flex-col gap-[7px]">
                         <Label className="mb-[px] text-[13px] text-[#414651]">
                             IBAN/Account number 

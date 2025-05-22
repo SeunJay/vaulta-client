@@ -24,7 +24,7 @@ const KybLayout = () => {
     const { signedOffStatus, businessInfo, isFetching } = useFetchKybProgress();
 
     return (
-        <div className="mx-auto mt-[30px] h-auto w-[90%] md:mt-[47px] lg:w-full 2xl:w-[85%] dark:h-[100vh] dark:bg-[#0C0E12]">
+        <div className="mx-auto mt-[30px] h-auto w-[90%] md:mt-[47px] lg:w-full 2xl:w-[85%] dark:bg-[#0C0E12]">
             <h2 className="text-[13px] font-medium text-[#181D27] md:hidden">
                 KYB Verification
             </h2>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import {
@@ -26,6 +26,7 @@ interface ISearchableSelectProps {
     name: string;
     options: IOption[];
     selected: string;
+    defaultSelected?: string;
     onChange?: any;
     handleSelected: (role: string) => void;
     hint?: string; // Optional hint text
@@ -42,8 +43,15 @@ export default function CustomCountryDropdown({
     hint,
     error,
     disabled,
+    defaultSelected,
 }: ISearchableSelectProps) {
     const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (defaultSelected) {
+            onChange({ target: { value: defaultSelected, name } });
+        }
+    }, [defaultSelected]);
 
     const selectedCountry = options.find(opt => opt.value === selected)?.label;
 
