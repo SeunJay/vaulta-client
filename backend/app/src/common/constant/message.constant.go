@@ -34,6 +34,12 @@ const (
 	RoleSuccessfullyUpdated    = "role successfully updated"
 	RoleSuccessfullyDeleted    = "role successfully deleted"
 
+	BeneficiaryCreatedSuccessfully   = "beneficiary created successfully"
+	BeneficiaryUpdatedSuccessfully   = "beneficiary updated successfully"
+	BeneficiaryFetchedSuccessfully   = "beneficiary fetched successfully"
+	BeneficiariesFetchedSuccessfully = "beneficiaries fetched successfully"
+	BeneficiaryDeletedSuccessfully   = "beneficiary deleted successfully"
+
 	CompanyNameDoesNotMatch                        = "company name does not match"
 	CompanyNotActive                               = "company not active"
 	IncorporationDateDoesNotMatch                  = "incorporation date does not match"
