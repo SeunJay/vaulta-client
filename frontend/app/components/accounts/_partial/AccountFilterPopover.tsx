@@ -7,7 +7,9 @@ import {
 import { Button } from "@/components/ui/button";
 import FilterLinesIcon from "@/components/svg_components/FilterLinesIcon";
 import AccountFilterSubsection from "./AccountFilterSubsection";
-import MultiDatepicker from "@/components/form/multi-datepicker/MultiDatepicker";
+import ChevronRightIcon from "@/components/svg_components/ChevronRightIcon";
+import { DateRange } from "react-day-picker";
+import { DateRangePicker } from "@/components/form/input/DateRangePicker";
 
 interface Props {
     isOpen: boolean;
@@ -34,15 +36,16 @@ const AccountFilterPopover = ({
     toggleStatus,
     toggleTypePopover,
 }: Props) => {
-    const [dateOpen, setDateOpen] = useState(false);
-    const [selectedDates, setSelectedDates] = useState<Date[] | undefined>(
-        undefined,
-    );
+    const [range, setRange] = useState<DateRange | undefined>();
 
-    const handleDateChange = (dates: Date[] | undefined) => {
-        setSelectedDates(dates);
-        // Optionally trigger filtering logic here
+    const [dateOpen, setDateOpen] = useState(false);
+
+    const handleChange = (e: { target: { name: string; value: string } }) => {
+        console.log(`${e.target.name}: ${e.target.value}`);
     };
+
+    // console.log(range?.from?.toLocaleDateString());
+    // console.log(range?.to?.toLocaleDateString());
 
     return (
         <Popover
@@ -77,33 +80,34 @@ const AccountFilterPopover = ({
                     checkedStatuses={checkedStatuses}
                     onToggle={toggleStatus}
                 />
-                {/* <Popover
+
+                <Popover
                     open={dateOpen}
                     onOpenChange={() => setDateOpen(!dateOpen)}
                 >
                     <PopoverTrigger asChild>
-                        <div className="flex h-[36px] w-full items-center justify-between px-[12px] py-[8px] cursor-pointer">
-                            <span className="text-[13px] leading-[20px] font-normal text-[#535862]">
-                                Date Created
+                        <div className="h-[36px] w-full cursor-pointer items-center justify-between px-[12px] py-[8px] md:flex">
+                            <span className="text-[13px] leading-[20px] font-normal text-[#535862] dark:text-white">
+                                Date
+                            </span>
+
+                            <span className="cursor-pointer" tabIndex={0}>
+                                <ChevronRightIcon />
                             </span>
                         </div>
                     </PopoverTrigger>
                     <PopoverContent
                         side="right"
-                        className="left-0 z-50 mt-7 ml-3.5 flex h-auto w-fit flex-col gap-[16px] rounded-[8px] p-[8px]"
+                        className="left-0 z-50 mt-0 ml-1.5 flex h-auto w-fit flex-col gap-[16px] rounded-[8px] p-[8px]"
                     >
-                        <MultiDatepicker
-                            name="transaction-dates"
-                            value={
-                                selectedDates?.map(date =>
-                                    date.toISOString(),
-                                ) || []
-                            }
-                            onChange={handleDateChange}
-                            showIcon={false}
+                        <DateRangePicker
+                            name="reportingRange"
+                            date={range}
+                            setDate={setRange}
+                            onChange={handleChange}
                         />
                     </PopoverContent>
-                </Popover> */}
+                </Popover>
             </PopoverContent>
         </Popover>
     );
