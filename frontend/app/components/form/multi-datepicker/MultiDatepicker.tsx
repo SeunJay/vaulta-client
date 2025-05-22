@@ -5,7 +5,9 @@ import React from "react";
 import DatePicker, { DateObject } from "react-multi-date-picker";
 import "react-multi-date-picker/styles/layouts/mobile.css";
 import "react-multi-date-picker/styles/backgrounds/bg-dark.css";
+import "react-multi-date-picker/styles/colors/yellow.css";
 import { useTheme } from "@/context/ThemeContext";
+import Icon from "react-multi-date-picker/components/icon";
 
 interface IDatePickerProps {
     name: string;
@@ -52,8 +54,10 @@ const MultiDatepicker = ({
                 onChange={handleDateChange}
                 disabled={disabled}
                 range
-                className={`rmdp-mobile dark:bg-gray w-full ${
-                    theme === "dark" ? "bg-dark" : "rmdp-light"
+                className={`!rmdp-mobile dark:bg-gray w-full ${
+                    theme === "dark"
+                        ? "bg-dark text-[#CA8504]"
+                        : "text-[#CA8504]"
                 }`}
                 aria-label={name}
                 containerClassName="!w-full !rounded-[5px] !h-[20px] mt-[-20px]"
@@ -63,6 +67,15 @@ const MultiDatepicker = ({
                     height: "20px",
                 }}
                 placeholder="Select dates"
+                mobileButtons={[
+                    {
+                        label: "RESET",
+                        // type: "button",
+                        className: "rmdp-button rmdp-action-button",
+                        onClick: () => handleDateChange(null),
+                    },
+                ]}
+                render={<Icon />}
             />
             {showIcon && (
                 <span className="absolute top-3 right-3 flex items-center text-gray-500">
