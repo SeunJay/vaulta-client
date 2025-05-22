@@ -189,7 +189,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Ultimate Beneficiary
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Checkbox
@@ -209,7 +209,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Title
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -233,7 +233,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Full Name
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
@@ -260,7 +260,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Email
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
@@ -285,7 +285,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Phone Number
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <CustomPhoneInput
@@ -314,7 +314,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Date Of Birth
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <CustomDatepicker
@@ -355,7 +355,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Gender
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -380,7 +380,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Shares
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <AmountInputField
@@ -409,7 +409,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Government-Issued ID
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -438,7 +438,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Government-Issued ID Number
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
@@ -469,7 +469,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Country Of Residence
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -498,7 +498,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Citizenship
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -528,7 +528,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 State
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -551,7 +551,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 City
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -578,7 +578,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         >
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Politically Exposed Person
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -603,9 +603,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                             <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                 <Label className="mb-[px] text-[13px] text-[#414651]">
                                     BVN
-                                    <span className="text-error-500">
-                                        *
-                                    </span>{" "}
+                                    <span className="text-red-500">*</span>{" "}
                                 </Label>
 
                                 <Input
@@ -633,7 +631,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Address
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
@@ -656,7 +654,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Postal Code
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
@@ -686,7 +684,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Govt ID Card
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <FileInput
@@ -719,7 +717,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Proof Of Address
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <FileInput
