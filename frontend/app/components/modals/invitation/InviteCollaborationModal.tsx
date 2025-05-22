@@ -27,7 +27,7 @@ const InviteCollaboratorModal = ({
 }: ModalProps) => {
     const { formValues, isLoading } = useInviteCollaborationController({
         handler,
-        handleEmailChange
+        handleEmailChange,
     });
 
     return (
@@ -80,7 +80,8 @@ const InviteCollaboratorModal = ({
                             </Button>
                             <Button
                                 type="submit"
-                                className="w-full flex-1 rounded-[5px] bg-[#EAAA08] text-[14px] !text-[#fff] hover:bg-[#EAAA08]"
+                                variant={"primary"}
+                                className="w-full flex-1 rounded-[5px] bg-[#EAAA08] text-[14px] !text-[#fff]"
                                 disabled={
                                     Object.values(formValues.errors).length >
                                         0 || isLoading

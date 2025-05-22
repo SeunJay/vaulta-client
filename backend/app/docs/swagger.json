@@ -719,6 +719,265 @@
                 }
             }
         },
+        "/v1/beneficiary": {
+            "get": {
+                "description": "Gets all Beneficiaries",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "summary": "Get All Beneficiaries",
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.BeneficiariesResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Creates an Beneficiary",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Beneficiary"
+                ],
+                "summary": "Create Beneficiary",
+                "parameters": [
+                    {
+                        "description": "data to create a beneficiary",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CreateBeneficiaryDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.Beneficiary"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/beneficiary/{id}": {
+            "get": {
+                "description": "Gets a Beneficiary",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Beneficiary"
+                ],
+                "summary": "Get Single Beneficiary",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Beneficiary Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.Beneficiary"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Deletes a Beneficiary",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Beneficiary"
+                ],
+                "summary": "Delete Beneficiary",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Beneficiary Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "Updates an Beneficiary",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Beneficiary"
+                ],
+                "summary": "Update Beneficiary",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Beneficiary Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "data to update a beneficiary",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.UpdateBeneficiaryDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/business": {
             "get": {
                 "description": "Gets Single Business",
@@ -2533,11 +2792,26 @@
             "type": "string",
             "enum": [
                 "admin",
-                "compliance"
+                "compliance",
+                "finance"
             ],
             "x-enum-varnames": [
                 "UserRoleAdmin",
-                "UserRoleCompliance"
+                "UserRoleCompliance",
+                "UserRoleFinance"
+            ]
+        },
+        "constants.AccountType": {
+            "type": "string",
+            "enum": [
+                "savings",
+                "checking",
+                "current"
+            ],
+            "x-enum-varnames": [
+                "AccountTypeSavings",
+                "AccountTypeChecking",
+                "AccountTypeCurrent"
             ]
         },
         "constants.BusinessRegistrationType": {
@@ -2618,6 +2892,21 @@
                 "BusinessTypeHoldingCompany",
                 "BusinessTypeTrusts",
                 "BusinessTypeOthers"
+            ]
+        },
+        "constants.Country": {
+            "type": "string",
+            "enum": [
+                "NG",
+                "US",
+                "GB",
+                "EU"
+            ],
+            "x-enum-varnames": [
+                "CountryNG",
+                "CountryUS",
+                "CountryGB",
+                "CountryEU"
             ]
         },
         "constants.Currency": {
@@ -2717,6 +3006,25 @@
                 "NetworkTRC20",
                 "NetworkBEP20",
                 "NetworkUnknown"
+            ]
+        },
+        "constants.PaymentMethod": {
+            "type": "string",
+            "enum": [
+                "ach",
+                "wire",
+                "swift",
+                "nuban",
+                "sepa",
+                "faster-payment"
+            ],
+            "x-enum-varnames": [
+                "PaymentMethodACH",
+                "PaymentMethodWire",
+                "PaymentMethodSwift",
+                "PaymentMethodNUBAN",
+                "PaymentMethodSEPA",
+                "PaymentMethodFasterPayment"
             ]
         },
         "constants.SourceOfFunds": {
@@ -3109,6 +3417,88 @@
             "properties": {
                 "currency": {
                     "$ref": "#/definitions/constants.Currency"
+                }
+            }
+        },
+        "dtos.CreateBeneficiaryDto": {
+            "type": "object",
+            "required": [
+                "account_name",
+                "account_number",
+                "bank_address",
+                "bank_name",
+                "payment_method"
+            ],
+            "properties": {
+                "account_name": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 2
+                },
+                "account_number": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 2
+                },
+                "ach_account_type": {
+                    "$ref": "#/definitions/constants.AccountType"
+                },
+                "address": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2
+                },
+                "bank_address": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "bank_code": {
+                    "type": "string"
+                },
+                "bank_name": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "minLength": 2
+                },
+                "city": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "country": {
+                    "$ref": "#/definitions/constants.Country"
+                },
+                "currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "payment_method": {
+                    "$ref": "#/definitions/constants.PaymentMethod"
+                },
+                "routing_number": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2
+                },
+                "sort_code": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "swift_code": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2
+                },
+                "zip_code": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "minLength": 2
                 }
             }
         },
@@ -3634,6 +4024,81 @@
                 }
             }
         },
+        "dtos.UpdateBeneficiaryDto": {
+            "type": "object",
+            "properties": {
+                "account_name": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 2
+                },
+                "account_number": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "minLength": 2
+                },
+                "ach_account_type": {
+                    "$ref": "#/definitions/constants.AccountType"
+                },
+                "address": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2
+                },
+                "bank_address": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "bank_code": {
+                    "type": "string"
+                },
+                "bank_name": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "minLength": 2
+                },
+                "city": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "country": {
+                    "$ref": "#/definitions/constants.Country"
+                },
+                "currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "payment_method": {
+                    "$ref": "#/definitions/constants.PaymentMethod"
+                },
+                "routing_number": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2
+                },
+                "sort_code": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "swift_code": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2
+                },
+                "zip_code": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "minLength": 2
+                }
+            }
+        },
         "dtos.UploadDocumentDto": {
             "type": "object",
             "required": [
@@ -3748,6 +4213,91 @@
                     "type": "string"
                 },
                 "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.BeneficiariesResponse": {
+            "type": "object",
+            "properties": {
+                "beneficiaries": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.Beneficiary"
+                    }
+                },
+                "pageInfo": {
+                    "$ref": "#/definitions/models.PagingInfo"
+                }
+            }
+        },
+        "models.Beneficiary": {
+            "type": "object",
+            "properties": {
+                "account_name": {
+                    "type": "string"
+                },
+                "account_number": {
+                    "type": "string"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "bank_address": {
+                    "type": "string"
+                },
+                "bank_code": {
+                    "type": "string"
+                },
+                "bank_name": {
+                    "type": "string"
+                },
+                "business_id": {
+                    "type": "string"
+                },
+                "city": {
+                    "type": "string"
+                },
+                "country": {
+                    "type": "string"
+                },
+                "country_account_type": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "payment_method": {
+                    "type": "string"
+                },
+                "routing_number": {
+                    "type": "string"
+                },
+                "sort_code": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "swift_code": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "zip_code": {
                     "type": "string"
                 }
             }
@@ -3938,6 +4488,26 @@
                 "wallet_tag": {
                     "description": "for xrp wallets",
                     "type": "string"
+                }
+            }
+        },
+        "models.PagingInfo": {
+            "type": "object",
+            "properties": {
+                "hasNextPage": {
+                    "type": "boolean"
+                },
+                "next_cursor": {
+                    "type": "string"
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "previous_cursor": {
+                    "type": "string"
+                },
+                "totalCount": {
+                    "type": "integer"
                 }
             }
         },

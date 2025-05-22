@@ -213,11 +213,7 @@ func (c *Core) DebitBalanceToLien(ctx context.Context, balanceId uuid.UUID, tran
 	}
 
 	// decrement balance and place on lien
-	balanceFields := balance.DecrementBalance(bigAmount, transaction.Id)
-	balanceFields["locked_amount"], _ = new(big.Float).Add(balance.LockedAmount.Float, bigAmount.Float).Float64()
-	balanceFields["mode"] = constants.TransactionModePlaceLien.ToString()
-
-	balance.GetBalanceUpdate()
+	balanceFields := balance.DebitBalanceToLien(bigAmount, transaction.Id)
 	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
 	if err != nil {
 		return nil, err
@@ -239,101 +235,139 @@ func (c *Core) DebitBalanceToLien(ctx context.Context, balanceId uuid.UUID, tran
 	return resp, nil
 }
 
-// func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tranx *models.Transaction) (*models.BalanceTxnResponse, error) {
-// 	totalAmount := tranx.Amount + tranx.Fee
+func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction) (*models.BalanceTxnResponse, error) {
+	totalAmount := txn.FromAmount // !!! TODO add fee
+	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
+	if err != nil {
+		return nil, err
+	}
+	// get lien
+	lien, err := c.repo.GetLien(ctx, helpers.Map{"balance_id": balanceId, "transaction_id": txn.Id})
+	if err != nil {
+		return nil, err
+	}
 
-// 	balance, err := c.FindAndVerifyBalance(ctx, balanceId, 10)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	// get lien
-// 	lien, err := c.repo.GetLien(ctx, helpers.Map{"balance_id": balanceId, "transaction_id": tranx.Id})
-// 	if err != nil && err != message.ErrLienNotFound {
-// 		return nil, err
-// 	}
+	if lien.Status != constants.TransactionStatusNew.ToString() {
+		return nil, message.ErrLienAlreadyProcessed
+	}
 
-// 	if lien == nil {
-// 		return nil, errors.New("lien not found")
-// 	}
+	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {
+		return nil, message.ErrInvalidLienAmount
+	}
 
-// 	if lien.LienAmount != totalAmount || helpers.PointerToInt64(balance.LockedAmount) < totalAmount {
-// 		return nil, errors.New("invalid lien amount")
-// 	}
+	// increment balance and from lien
+	balanceFields := balance.CreditBalanceFromLien(totalAmount, txn.Id)
+	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
+	if err != nil {
+		return nil, err
+	}
 
-// 	// increment balance and from lien
-// 	balance = c.incrementBalance(balance, totalAmount, tranx.Id)
-// 	balance.LockedAmount = helpers.Int64ToPointer(helpers.PointerToInt64(balance.LockedAmount) - totalAmount)
-// 	balance.Mode = models.TransactionMode.ReverseLien
+	// update lien status
+	err = c.repo.UpdateLienStatus(ctx, lien.Id, constants.TransactionStatusProcessed.ToString())
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
 
-// 	mainBalance, mainBalanceHistory := c.getBalanceHistory(balance)
+func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []*models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
+	var totalSplitAmount *big.Float
+	totalAmount := txn.FromAmount // !!! TODO add fee
 
-// 	resp, err := c.repo.UpdateBalanceLedger(ctx, mainBalance, mainBalanceHistory)
-// 	if err != nil {
-// 		return nil, err
-// 	}
+	for i := 0; i < len(glSplit); i++ {
+		totalSplitAmount = new(big.Float).Add(totalSplitAmount, totalAmount.Float)
+	}
 
-// 	// update lien status
-// 	err = c.repo.UpdateLienStatus(ctx, lien.Id, models.Status.Processed)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	return resp, nil
-// }
+	// get balance
+	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
+	if err != nil {
+		return nil, err
+	}
+	// get lien
+	lien, err := c.repo.GetLien(ctx, helpers.Map{"balance_id": balanceId, "transaction_id": txn.Id})
+	if err != nil {
+		return nil, err
+	}
 
-// func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, tranx *models.Transaction, glSplit []*models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
-// 	var totalSplitAmount int64
-// 	totalAmount := tranx.Amount + tranx.Fee
+	if lien.Status != constants.TransactionStatusNew.ToString() {
+		return nil, message.ErrLienAlreadyProcessed
+	}
 
-// 	for i := 0; i < len(glSplit); i++ {
-// 		totalSplitAmount += glSplit[i].Amount
-// 	}
+	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {
+		return nil, message.ErrInvalidLienAmount
+	}
 
-// 	// get balance
-// 	balance, err := c.FindAndVerifyBalance(ctx, balanceId, 10)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	// get lien
-// 	lien, err := c.repo.GetLien(ctx, helpers.Map{"balance_id": balanceId, "transaction_id": tranx.Id})
-// 	if err != nil {
-// 		return nil, err
-// 	}
+	balanceFields := balance.DecrementLien(totalAmount, txn.Id)
+	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
+	if err != nil {
+		return nil, err
+	}
 
-// 	if lien.LienAmount != totalAmount || helpers.PointerToInt64(balance.LockedAmount) < totalAmount || totalAmount != totalSplitAmount {
-// 		return nil, errors.New("invalid lien amount")
-// 	}
+	// update gls
+	go func() {
+		for _, gl := range glSplit {
+			//increment gl
+			_, err := c.repo.UpdateBalanceLedger(ctx, gl.Balance.Id, gl.Balance.IncrementBalance(gl.Amount, txn.Id))
+			if err != nil {
+				c.log.Debug("Error updating gl balance : %v", err)
+			}
+		}
+	}()
 
-// 	balance.ChangeAmount = -totalAmount
-// 	balance.LockedAmount = helpers.Int64ToPointer(helpers.PointerToInt64(balance.LockedAmount) - totalAmount)
-// 	balance.Mode = models.TransactionMode.DebitLien
-// 	balance.TransactionId = &tranx.Id
-// 	balance.TxnTime = time.Now()
-// 	balance.UpdatedAt = time.Now()
+	// update lien status
+	err = c.repo.UpdateLienStatus(ctx, lien.Id, constants.TransactionStatusProcessed.ToString())
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
 
-// 	mainBalance, mainBalanceHistory := c.getBalanceHistory(balance)
-// 	resp, err := c.repo.UpdateBalanceLedger(ctx, mainBalance, mainBalanceHistory)
-// 	if err != nil {
-// 		return nil, err
-// 	}
+func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBalanceId uuid.UUID, txn *models.Transaction) (*models.BalanceTxnResponse, error) {
+	totalAmount := txn.FromAmount // !!! TODO add fee
+	// get balance
+	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
+	if err != nil {
+		return nil, err
+	}
+	// get lien
+	lien, err := c.repo.GetLien(ctx, helpers.Map{"balance_id": balanceId, "transaction_id": txn.Id})
+	if err != nil {
+		return nil, err
+	}
 
-// 	// update gls
-// 	for _, gl := range glSplit {
-// 		glBalance := c.incrementBalance(&gl.Balance, gl.Amount, tranx.Id)
-// 		newGlBalance, newGlBalanceHistory := c.getBalanceHistory(glBalance)
+	if lien.Status != constants.TransactionStatusNew.ToString() {
+		return nil, message.ErrLienAlreadyProcessed
+	}
 
-// 		_, err := c.repo.UpdateBalanceLedger(ctx, newGlBalance, newGlBalanceHistory)
-// 		if err != nil {
-// 			return nil, err
-// 		}
-// 	}
+	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {
+		return nil, message.ErrInvalidLienAmount
+	}
 
-// 	// update lien status
-// 	err = c.repo.UpdateLienStatus(ctx, lien.Id, models.Status.Processed)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	return resp, nil
-// }
+	balanceFields := balance.DecrementLien(totalAmount, txn.Id)
+	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
+	if err != nil {
+		return nil, err
+	}
+
+	// update destination balance
+	destinationBalance, err := c.findAndVerifyBalance(ctx, destinationBalanceId, 10)
+	if err != nil {
+		return nil, err
+	}
+
+	//increment gl
+	_, err = c.repo.UpdateBalanceLedger(ctx, destinationBalance.Id, destinationBalance.IncrementBalance(totalAmount, txn.Id))
+	if err != nil {
+		return nil, err
+	}
+
+	// update lien status
+	err = c.repo.UpdateLienStatus(ctx, lien.Id, constants.TransactionStatusProcessed.ToString())
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
 
 func (c *Core) lockBalance(ctx context.Context, balanceId uuid.UUID) (string, error) {
 	key := fmt.Sprintf("%s:%s", constant.RedisKeyBalanceLock, balanceId.String())

@@ -67,6 +67,13 @@ type Operations interface {
 	ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response
 	RefreshTokens(ctx context.Context, user *models.User) *response.Response
 
+	// beneficiary
+	CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficiaryDto, user *models.User, source *models.AuditSource) *response.Response
+	UpdateBeneficiary(ctx context.Context, beneficiaryId uuid.UUID, data *dtos.UpdateBeneficiaryDto, user *models.User, source *models.AuditSource) *response.Response
+	GetSingleBeneficiary(ctx context.Context, beneficiaryId uuid.UUID, user *models.User) *response.Response
+	GetAllBeneficiaries(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+	DeleteBeneficiary(ctx context.Context, beneficiaryId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response
+
 	// business
 	GetBusiness(ctx context.Context, user *models.User) *response.Response
 

@@ -67,7 +67,10 @@ const (
 
 	// balance - internal ledger
 	AuditActionBalanceCreated AuditAction = "balance.created"
-
+	// beneficiary
+	AuditActionBeneficiaryCreated AuditAction = "beneficiary.created"
+	AuditActionBeneficiaryUpdated AuditAction = "beneficiary.updated"
+	AuditActionBeneficiaryDeleted AuditAction = "beneficiary.deleted"
 	// commission rep
 	AuditActionCommissionRepCreated AuditAction = "commission-rep.created"
 	AuditActionCommissionRepUpdated AuditAction = "commission-rep.updated"

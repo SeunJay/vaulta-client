@@ -71,8 +71,9 @@ const ForgotPasswordOTPForm = () => {
 
             <div className="flex flex-col gap-[24px]">
                 <Button
-                    className="mt-1.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] hover:bg-[#EAAA08]"
+                    className="mt-1.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] text-white"
                     type="button"
+                    variant={"primary"}
                     onClick={() => setIsModalOpen(true)}
                 >
                     Enter OTP

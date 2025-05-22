@@ -25,7 +25,7 @@ func (r *Repo) CreateLien(ctx context.Context, lien *models.Lien) (*models.Lien,
 	return lien, nil
 }
 
-func (r *Repo) GetLien(ctx context.Context, filter map[string]interface{}) (*models.Lien, error) {
+func (r *Repo) GetLien(ctx context.Context, filter map[string]any) (*models.Lien, error) {
 	var lien models.Lien
 	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&lien)
 	if db.Error != nil {

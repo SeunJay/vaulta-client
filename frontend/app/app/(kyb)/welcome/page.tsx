@@ -31,7 +31,7 @@ const KybWelcome = () => {
 
                         <Link
                             href="/kyb"
-                            className="flex h-[40px] w-[120px] items-center justify-center rounded-[8px] bg-[#EAAA08] px-[14px] py-[10px] text-[14px] leading-[20px] text-white lg:w-auto"
+                            className="flex h-[40px] w-[120px] items-center justify-center rounded-[8px] bg-[#EAAA08] px-[14px] py-[10px] text-[14px] leading-[20px] text-white hover:bg-[#A15C07] lg:w-auto"
                         >
                             Start KYB
                         </Link>

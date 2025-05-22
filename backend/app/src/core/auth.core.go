@@ -344,7 +344,7 @@ func (c *Core) InviteUser(ctx context.Context, user *models.User, data *dtos.Inv
 		if err != nil {
 			return response.ServerError(err)
 		}
-		if err = c.logUserInvited(ctx, newUser, user, newUser.Id, source); err != nil {
+		if err = c.logUserInvited(ctx, newUser, data, user, newUser.Id, source); err != nil {
 			return response.ServerError(err)
 		}
 	} else {
@@ -357,7 +357,7 @@ func (c *Core) InviteUser(ctx context.Context, user *models.User, data *dtos.Inv
 		if err != nil {
 			return response.ServerError(err)
 		}
-		if err = c.logUserInvited(ctx, existingUser, user, existingUser.Id, source); err != nil {
+		if err = c.logUserInvited(ctx, existingUser, data, user, existingUser.Id, source); err != nil {
 			return response.ServerError(err)
 		}
 

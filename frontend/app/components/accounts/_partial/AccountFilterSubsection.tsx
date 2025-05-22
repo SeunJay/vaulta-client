@@ -26,7 +26,7 @@ const AccountFilterSubsection = ({
 }: Props) => {
     return (
         <div className="flex h-[36px] w-full items-center justify-between px-[12px] py-[8px]">
-            <span className="text-[#535862] text-[13px] leading-[20px] font-normal">
+            <span className="text-[13px] leading-[20px] font-normal text-[#535862] dark:text-[#fff]">
                 {label}
             </span>
             <Popover open={open} onOpenChange={() => onOpen(!open)}>
@@ -47,9 +47,9 @@ const AccountFilterSubsection = ({
                             <Checkbox
                                 checked={checkedStatuses.includes(option)}
                                 onCheckedChange={() => onToggle(option)}
-                                className="!accent-yellow-300 data-[state=checked]:border-[#EAAA08] data-[state=checked]:bg-[#EAAA08] data-[state=checked]:text-white"
+                                className="!accent-yellow-300 data-[state=checked]:border-[#EAAA08] data-[state=checked]:bg-[#EAAA08] data-[state=checked]:text-white dark:data-[state=checked]:border-[#EAAA08] dark:data-[state=checked]:!bg-[#EAAA08] !cursor-pointer"
                             />
-                            <label className="text-[13.5px] text-[#414651]">
+                            <label className="text-[13.5px] text-[#414651] dark:text-[#fff]">
                                 {option.charAt(0).toUpperCase() +
                                     option.slice(1)}
                             </label>

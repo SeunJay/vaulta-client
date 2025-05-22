@@ -35,7 +35,7 @@ type SetPasscodeInput struct {
 
 // data object to reset a user password
 type ResetPasswordDto struct {
-	Email    string `json:"email" validate:"required,email,is_org_email"`
+	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,is_password"`
 	Token    string `json:"token" validate:"required,len=6"`
 }
@@ -54,7 +54,7 @@ type AcceptInviteDto struct {
 }
 
 type ConfirmLoginDto struct {
-	Email string `json:"email" validate:"required,email,is_org_email"`
+	Email string `json:"email" validate:"required,email"`
 	Token string `json:"token" validate:"required,len=6"`
 }
 

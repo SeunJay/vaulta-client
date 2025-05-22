@@ -115,6 +115,7 @@ const ResetPasswordModal = ({
                     <DialogFooter className="flex !flex-col !justify-start gap-[16px]">
                         <Button
                             type="button"
+                            variant={"primary"}
                             className="w-full !bg-[#EAAA08] !cursor-pointer"
                             disabled={token.length < 6}
                             onClick={() => handleClick(token)}

@@ -14,7 +14,9 @@ import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import MobileTableRow from "./_partial/MobileTableRow";
 import useTransactionsFilters from "@/hooks/transactions/useTransactionsFilters";
-import AccountFilterPopover from "./_partial/AccountFilterPopover";
+import FilterPopover from "../ui/filters/FilterPopover";
+import AccountFilterSubsection from "./_partial/AccountFilterSubsection";
+import DateFilterSubsection from "../ui/filters/DateFilterSubsection";
 
 const TransactionHistory = () => {
     const {
@@ -28,6 +30,10 @@ const TransactionHistory = () => {
         checkedTypes,
         toggleStatus,
         toggleType,
+        isDateOpen,
+        toggleDatePopover,
+        dateRange,
+        handleDateRangeChange,
     } = useTransactionsFilters();
 
     const handleSearch = (query: string) => {};
@@ -135,7 +141,7 @@ const TransactionHistory = () => {
                     const status = row.getValue("status") as string;
                     const transactionStatus = status.toLowerCase();
                     return (
-                        <div className="flex w-[100px] items-center justify-center">
+                        <div className="flex w-[100px]">
                             <div
                                 className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
                             >
@@ -211,18 +217,33 @@ const TransactionHistory = () => {
             </div>
 
             <div className="relative mt-[16px] flex items-center justify-between gap-[16px]">
-                <AccountFilterPopover
+                <FilterPopover
                     isOpen={isFilterOpen}
                     toggleFilterPopover={toggleFilterPopover}
-                    checkedStatuses={checkedStatuses}
-                    checkedTypes={checkedTypes}
-                    isStatusOpen={isStatusOpen}
-                    isTypeOpen={isTypeOpen}
-                    toggleStatusPopover={toggleStatusPopover}
-                    toggleTypePopover={toggleTypePopover}
-                    toggleStatus={toggleStatus}
-                    toggleType={toggleType}
-                />
+                >
+                    <AccountFilterSubsection
+                        label="Type"
+                        open={isTypeOpen}
+                        onOpen={toggleTypePopover}
+                        options={["inflow", "outflow"]}
+                        checkedStatuses={checkedTypes}
+                        onToggle={toggleType}
+                    />
+                    <AccountFilterSubsection
+                        label="Status"
+                        open={isStatusOpen}
+                        onOpen={toggleStatusPopover}
+                        options={["successful", "pending", "failed"]}
+                        checkedStatuses={checkedStatuses}
+                        onToggle={toggleStatus}
+                    />
+                    <DateFilterSubsection
+                        isDateOpen={isDateOpen}
+                        toggleDatePopover={toggleDatePopover}
+                        dateRange={dateRange}
+                        handleDateRangeChange={handleDateRangeChange}
+                    />
+                </FilterPopover>
 
                 <div className="flex items-center gap-[10px]">
                     <SearchBar

@@ -85,10 +85,22 @@ definitions:
     enum:
     - admin
     - compliance
+    - finance
     type: string
     x-enum-varnames:
     - UserRoleAdmin
     - UserRoleCompliance
+    - UserRoleFinance
+  constants.AccountType:
+    enum:
+    - savings
+    - checking
+    - current
+    type: string
+    x-enum-varnames:
+    - AccountTypeSavings
+    - AccountTypeChecking
+    - AccountTypeCurrent
   constants.BusinessRegistrationType:
     enum:
     - sole-proprietorship
@@ -163,6 +175,18 @@ definitions:
     - BusinessTypeHoldingCompany
     - BusinessTypeTrusts
     - BusinessTypeOthers
+  constants.Country:
+    enum:
+    - NG
+    - US
+    - GB
+    - EU
+    type: string
+    x-enum-varnames:
+    - CountryNG
+    - CountryUS
+    - CountryGB
+    - CountryEU
   constants.Currency:
     enum:
     - NGN
@@ -247,6 +271,22 @@ definitions:
     - NetworkTRC20
     - NetworkBEP20
     - NetworkUnknown
+  constants.PaymentMethod:
+    enum:
+    - ach
+    - wire
+    - swift
+    - nuban
+    - sepa
+    - faster-payment
+    type: string
+    x-enum-varnames:
+    - PaymentMethodACH
+    - PaymentMethodWire
+    - PaymentMethodSwift
+    - PaymentMethodNUBAN
+    - PaymentMethodSEPA
+    - PaymentMethodFasterPayment
   constants.SourceOfFunds:
     enum:
     - personal
@@ -532,6 +572,68 @@ definitions:
         $ref: '#/definitions/constants.Currency'
     required:
     - currency
+    type: object
+  dtos.CreateBeneficiaryDto:
+    properties:
+      account_name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      account_number:
+        maxLength: 20
+        minLength: 2
+        type: string
+      ach_account_type:
+        $ref: '#/definitions/constants.AccountType'
+      address:
+        maxLength: 150
+        minLength: 2
+        type: string
+      bank_address:
+        maxLength: 200
+        type: string
+      bank_code:
+        type: string
+      bank_name:
+        maxLength: 120
+        minLength: 2
+        type: string
+      city:
+        maxLength: 100
+        minLength: 2
+        type: string
+      country:
+        $ref: '#/definitions/constants.Country'
+      currency:
+        $ref: '#/definitions/constants.Currency'
+      email:
+        type: string
+      payment_method:
+        $ref: '#/definitions/constants.PaymentMethod'
+      routing_number:
+        maxLength: 150
+        minLength: 2
+        type: string
+      sort_code:
+        type: string
+      state:
+        maxLength: 100
+        minLength: 2
+        type: string
+      swift_code:
+        maxLength: 150
+        minLength: 2
+        type: string
+      zip_code:
+        maxLength: 10
+        minLength: 2
+        type: string
+    required:
+    - account_name
+    - account_number
+    - bank_address
+    - bank_name
+    - payment_method
     type: object
   dtos.CreateCryptoWalletDto:
     properties:
@@ -907,6 +1009,62 @@ definitions:
     - network
     - token
     type: object
+  dtos.UpdateBeneficiaryDto:
+    properties:
+      account_name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      account_number:
+        maxLength: 20
+        minLength: 2
+        type: string
+      ach_account_type:
+        $ref: '#/definitions/constants.AccountType'
+      address:
+        maxLength: 150
+        minLength: 2
+        type: string
+      bank_address:
+        maxLength: 200
+        type: string
+      bank_code:
+        type: string
+      bank_name:
+        maxLength: 120
+        minLength: 2
+        type: string
+      city:
+        maxLength: 100
+        minLength: 2
+        type: string
+      country:
+        $ref: '#/definitions/constants.Country'
+      currency:
+        $ref: '#/definitions/constants.Currency'
+      email:
+        type: string
+      payment_method:
+        $ref: '#/definitions/constants.PaymentMethod'
+      routing_number:
+        maxLength: 150
+        minLength: 2
+        type: string
+      sort_code:
+        type: string
+      state:
+        maxLength: 100
+        minLength: 2
+        type: string
+      swift_code:
+        maxLength: 150
+        minLength: 2
+        type: string
+      zip_code:
+        maxLength: 10
+        minLength: 2
+        type: string
+    type: object
   dtos.UploadDocumentDto:
     properties:
       document:
@@ -983,6 +1141,62 @@ definitions:
       txn_time:
         type: string
       updated_at:
+        type: string
+    type: object
+  models.BeneficiariesResponse:
+    properties:
+      beneficiaries:
+        items:
+          $ref: '#/definitions/models.Beneficiary'
+        type: array
+      pageInfo:
+        $ref: '#/definitions/models.PagingInfo'
+    type: object
+  models.Beneficiary:
+    properties:
+      account_name:
+        type: string
+      account_number:
+        type: string
+      address:
+        type: string
+      bank_address:
+        type: string
+      bank_code:
+        type: string
+      bank_name:
+        type: string
+      business_id:
+        type: string
+      city:
+        type: string
+      country:
+        type: string
+      country_account_type:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      payment_method:
+        type: string
+      routing_number:
+        type: string
+      sort_code:
+        type: string
+      state:
+        type: string
+      status:
+        type: string
+      swift_code:
+        type: string
+      updated_at:
+        type: string
+      zip_code:
         type: string
     type: object
   models.BigFloat:
@@ -1121,6 +1335,19 @@ definitions:
       wallet_tag:
         description: for xrp wallets
         type: string
+    type: object
+  models.PagingInfo:
+    properties:
+      hasNextPage:
+        type: boolean
+      next_cursor:
+        type: string
+      page:
+        type: integer
+      previous_cursor:
+        type: string
+      totalCount:
+        type: integer
     type: object
   models.ReSubmitEntityWithSharesDto:
     properties:
@@ -1780,6 +2007,172 @@ paths:
       summary: Sign Up Business
       tags:
       - Auth
+  /v1/beneficiary:
+    get:
+      consumes:
+      - application/json
+      description: Gets all Beneficiaries
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.BeneficiariesResponse'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get All Beneficiaries
+    post:
+      consumes:
+      - application/json
+      description: Creates an Beneficiary
+      parameters:
+      - description: data to create a beneficiary
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CreateBeneficiaryDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Beneficiary'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create Beneficiary
+      tags:
+      - Beneficiary
+  /v1/beneficiary/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Deletes a Beneficiary
+      parameters:
+      - description: Beneficiary Id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete Beneficiary
+      tags:
+      - Beneficiary
+    get:
+      consumes:
+      - application/json
+      description: Gets a Beneficiary
+      parameters:
+      - description: Beneficiary Id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Beneficiary'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Single Beneficiary
+      tags:
+      - Beneficiary
+    patch:
+      consumes:
+      - application/json
+      description: Updates an Beneficiary
+      parameters:
+      - description: Beneficiary Id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: data to update a beneficiary
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.UpdateBeneficiaryDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Update Beneficiary
+      tags:
+      - Beneficiary
   /v1/business:
     get:
       consumes:

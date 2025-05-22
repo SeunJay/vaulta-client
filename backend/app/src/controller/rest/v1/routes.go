@@ -72,6 +72,7 @@ func (ro Routes) RegisterRoutes(server *gin.Engine, handler handlers.Operations)
 	ExternalWalletRoutes(version, handler)
 	TransactionRoutes(version, handler)
 	AccountRoutes(version, handler)
+	BeneficiaryRoutes(version, handler)
 	FeeRoutes(version, handler)
 }
 

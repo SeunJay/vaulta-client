@@ -128,7 +128,6 @@ func (h *Handler) GetSingleDirector(c *gin.Context) {
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/kyb/director-info/{director_id} [delete]
 func (h *Handler) DeleteDirectorInfo(c *gin.Context) {
-
 	directorId, err := uuid.Parse(c.Param("director_id"))
 	if err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
