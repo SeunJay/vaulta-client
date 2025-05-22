@@ -173,6 +173,7 @@ const VerifyEmailModal = ({
                     <DialogFooter className="flex !flex-col !justify-start gap-[16px]">
                         <Button
                             type="submit"
+                            variant={"primary"}
                             className="w-full !bg-[#EAAA08]"
                             disabled={
                                 !verifyEmailFormik.dirty ||

@@ -78,7 +78,11 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 		resp := c.createAccountDetails(ctx, account, provider, user, source)
 		if resp.Error == nil {
 			// extract account detail from the response
-			accountDetail = resp.Data.(*models.AccountDetail)
+			var ok bool
+			accountDetail, ok = resp.Data.(*models.AccountDetail)
+			if !ok {
+				return response.ServerError(message.ErrSomethingWentWrong)
+			}
 
 			// set the update values to account object - to avoid another db call
 			account.DefaultAccountDetailsId = &accountDetail.Id
@@ -91,14 +95,7 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 				return response.ServerError(err)
 			}
 		}
-	} else {
-		accountDetail, err = c.repo.GetAccountDetail(ctx, helpers.Map{"id": *account.DefaultAccountDetailsId, "account_id": accountId})
-		if err != nil {
-			return response.BadRequest(message.ErrAccountDetailNotFound)
-		}
-		account.DefaultAccountDetails = accountDetail
 	}
-
 	// create a dto response for this
 	responseData := parseToAccountResponseDto(account)
 
@@ -106,20 +103,6 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 }
 
 func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto {
-	var balanceDto *dtos.BalanceDto
-	// extract to balance dto
-	if account.Balance == nil {
-		currency := constants.Currency(account.Balance.Currency)
-		balanceDto = &dtos.BalanceDto{
-			Total:        account.Balance.Total,
-			LockedAmount: account.Balance.LockedAmount,
-			Available:    account.Balance.AvailableBalance,
-			Pending:      account.Balance.Pending,
-			Currency:     currency.ToString(),
-			HasMinor:     currency.HasMinor(),
-		}
-	}
-
 	var defaultAccountDetails *dtos.AccountDetailDto
 	if account.DefaultAccountDetails != nil {
 		defaultAccountDetails = &dtos.AccountDetailDto{
@@ -141,6 +124,19 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			UpdatedAt:               account.DefaultAccountDetails.UpdatedAt,
 		}
 	}
+
+	var balance *dtos.BalanceDto
+	if account.Balance != nil {
+		currency := constants.Currency(account.Balance.Currency)
+		balance = &dtos.BalanceDto{
+			Total:        account.Balance.Total,
+			LockedAmount: account.Balance.LockedAmount,
+			Available:    account.Balance.AvailableBalance,
+			Pending:      account.Balance.Pending,
+			Currency:     currency.ToString(),
+			HasMinor:     currency.HasMinor(),
+		}
+	}
 	return &dtos.AccountResponseDto{
 		Id:                    account.Id,
 		BusinessId:            account.BusinessId,
@@ -149,7 +145,7 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 		CreatedAt:             account.CreatedAt,
 		UpdatedAt:             account.UpdatedAt,
 		DefaultAccountDetails: defaultAccountDetails,
-		Balance:               balanceDto,
+		Balance:               balance,
 	}
 }
 
@@ -160,8 +156,8 @@ func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models
 		return response.ServerError(err)
 	}
 
+	// pre-allocate
 	accountsResponseDto := make([]*dtos.AccountResponseDto, len(result.Accounts))
-
 	// let's process each wallet
 	for i, account := range result.Accounts {
 		accountsResponseDto[i] = parseToAccountResponseDto(account)

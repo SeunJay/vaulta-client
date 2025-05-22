@@ -92,7 +92,6 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 	if err = c.logExternalWalletCreated(ctx, user, data, externalWallet.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING EXTERNAL WALLET CREATED ACTION TO AUDIT LOG: %v", err)
 	}
-	// TODO: transform whitelistWalletResponse to dto
 
 	return response.Success(constants.ExternalWalletSuccessfullyCreated, parseToExternalWalletDto(externalWallet))
 }
@@ -109,7 +108,7 @@ func (c *Core) GetExternalWallets(ctx context.Context, user *models.User, query 
 		externalWalletsDto[i] = parseToExternalWalletDto(wallet)
 	}
 
-	// return results
+	// build results
 	results := dtos.ExternalWalletsResponseDto{
 		ExternalWallets: externalWalletsDto,
 		PageInfo:        result.PageInfo,

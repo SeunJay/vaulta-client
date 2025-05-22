@@ -56,25 +56,27 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
                             Accounts
                         </h2>
 
-                        <div
+                        <Link
+                            href={"/accounts"}
                             className="flex cursor-pointer gap-[8px] text-[14px] font-medium text-[#535862] dark:text-[#fff]"
-                            onClick={() => handleModalVisibility(true)}
                         >
                             See All
                             <span className="flex h-[20px] w-[20px] items-center justify-center rounded-full bg-[#FEF7C3]">
                                 <YellowArrowRightIcon />
                             </span>
-                        </div>
+                        </Link>
                     </>
                 ) : null}
             </div>
 
-            <div className="grid w-full grid-cols-2 gap-[16px] md:grid-cols-3 lg:grid-cols-4">
+            {/* grid w-full grid-cols-2 gap-[16px] overflow-auto md:grid-cols-3 lg:grid-cols-4 */}
+
+            <div className="no-scrollbar flex w-full flex-row gap-[16px] overflow-x-auto">
                 {isLoading ? (
-                    Array.from({ length: 4 }).map((_, i) => (
+                    Array.from({ length: 6 }).map((_, i) => (
                         <Skeleton
                             key={i}
-                            containerClassName="w-full h-[96px]"
+                            containerClassName="min-w-[240px] h-[96px]"
                             height={96}
                             baseColor="#f1f1f1"
                         />

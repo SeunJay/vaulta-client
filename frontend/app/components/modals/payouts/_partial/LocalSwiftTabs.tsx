@@ -43,7 +43,7 @@ const LocalSwiftTabs = ({ addBeneficiaryFormik }: Props) => {
                 </div>
             </TabsList>
             <TabsContent value="local" className="w-full">
-                <div className="mt-2 flex w-full flex-col gap-[8px] md:mt-1">
+                <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-1">
                     <div className="flex w-full flex-col gap-[7px]">
                         <Label className="mb-[px] text-[13px] text-[#414651]">
                             UK Sort Code
@@ -103,7 +103,7 @@ const LocalSwiftTabs = ({ addBeneficiaryFormik }: Props) => {
                 </div>
             </TabsContent>
             <TabsContent value="iban" className="w-full">
-                <div className="flex w-full flex-col gap-[8px]">
+                <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-1">
                     <div className="flex w-full flex-col gap-[7px]">
                         <Label className="mb-[px] text-[13px] text-[#414651]">
                             IBAN
@@ -164,7 +164,7 @@ const LocalSwiftTabs = ({ addBeneficiaryFormik }: Props) => {
                 </div>
             </TabsContent>
             <TabsContent value="swift" className="w-full">
-                <div className="flex w-full flex-col gap-[8px]">
+                <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-1">
                     <div className="flex w-full flex-col gap-[7px]">
                         <Label className="mb-[px] text-[13px] text-[#414651]">
                             IBAN/Account number 

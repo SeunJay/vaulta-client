@@ -117,6 +117,9 @@ type Operations interface {
 	GetAllExternalWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.ExternalWalletsResponse, error)
 	UpdateExternalWalletByID(ctx context.Context, id, businessId uuid.UUID, data map[string]interface{}) error
 
+	// fee
+	GetMultipleFees(ctx context.Context, filter map[string]any) ([]*models.Fee, error)
+
 	// gl account
 	GetSingleGlAccount(ctx context.Context, filter map[string]any) (*models.GlAccount, error)
 	// lien

@@ -121,8 +121,9 @@ const CreatePasswordForm = () => {
                 </div>
 
                 <Button
-                    className="mt-2.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] hover:bg-[#EAAA08]"
+                    className="mt-2.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08]"
                     type="submit"
+                    variant={"primary"}
                     disabled={
                         !createPasswordValues.dirty ||
                         isLoading ||

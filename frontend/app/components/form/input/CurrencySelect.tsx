@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CurrencyInput, { CurrencyInputProps } from "react-currency-input-field";
 import Image from "next/image";
 import { Check, ChevronDown } from "lucide-react";
 import {
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
 import { countryNameToFlagMap } from "@/constants/maps";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
 
 const currencies = [
     {
@@ -54,50 +56,61 @@ export default function CurrencyDropdown({
     containerRef,
 }: Props) {
     const [open, setOpen] = useState(false);
+    const [amt, setAmt] = useState("1");
 
     const selected = currencies.find(cur => cur.code === selectedCurrency);
 
     return (
-        <div className="z-999 w-full">
+        <div className="w-full">
             <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        className={`flex h-[37px] w-[200px] items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${className} dark:border-[#fff]`}
-                    >
-                        <div className="flex items-center gap-1.5">
-                            <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                                {selected?.symbol}
-                            </span>
-                            <span className="text-[14px] font-normal text-[#181D27] dark:text-[#fff]">
-                                {amount.toLocaleString()}
-                            </span>
-                        </div>
-                        <div className="ml-2 flex cursor-pointer items-center gap-3">
-                            <Image
-                                src={`data:image/png;base64,${countryNameToFlagMap[selected?.code || ""]}`}
-                                alt="country flag"
-                                width={16}
-                                height={16}
-                                className="h-[16px] w-[16px] rounded-full"
-                            />
-                            <span className="flex items-center gap-1">
-                                <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                                    {selected?.code}
-                                </span>
-                                <ChevronDown
-                                    className="h-4 w-4 p-0"
-                                    color="#A4A7AE"
+                <div className="relative flex w-full items-center justify-between rounded-[8px] border">
+                    <span className="w-[50%]">
+                        <CurrencyInput
+                            name={"currency"}
+                            placeholder={""}
+                            value={amt}
+                            onValueChange={value => {
+                                setAmt(value || "");
+                            }}
+                            className={`h-full w-full px-[12px] text-[13px] text-[#414651] focus:outline-none dark:text-[#fff]`}
+                            autoComplete={"no"}
+                            prefix={
+                                currencyNameToSymbol[selectedCurrency || ""]
+                            }
+                            allowNegativeValue={false}
+                        />
+                    </span>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            className={`flex h-[37px] !w-[90px] items-center justify-between gap-1 px-0 py-2 hover:bg-white ${className} dark:border-[#fff]`}
+                        >
+                            <div className="ml-2 flex cursor-pointer items-center gap-2">
+                                <Image
+                                    src={`data:image/png;base64,${countryNameToFlagMap[selected?.code || ""]}`}
+                                    alt="country flag"
+                                    width={16}
+                                    height={16}
+                                    className="h-[16px] w-[16px] rounded-full"
                                 />
-                            </span>
-                        </div>
-                    </Button>
-                </PopoverTrigger>
+                                <span className="flex items-center gap-1">
+                                    <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
+                                        {selected?.code}
+                                    </span>
+                                    <ChevronDown
+                                        className="h-4 w-4 p-0"
+                                        color="#A4A7AE"
+                                    />
+                                </span>
+                            </div>
+                        </Button>
+                    </PopoverTrigger>
+                </div>
                 <PopoverPortal>
                     <PopoverContent
                         forceMount
                         sideOffset={4}
-                        className="max-h-auto left-0 z-[9999] w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0"
+                        className="max-h-auto z-[9999] w-[100px] min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0"
                     >
                         <Command className="w-full" value={selectedCurrency}>
                             <CommandInput placeholder="Search currency..." />

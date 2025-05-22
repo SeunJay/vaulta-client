@@ -13,6 +13,7 @@ import { Check } from "lucide-react";
 import { useAppDispatch } from "@/redux/hook";
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
 import { updateActiveAccount } from "@/redux/dashboard/dashboardSlice";
+import { useTheme } from "@/context/ThemeContext";
 
 interface Props {
     id: string;
@@ -24,6 +25,9 @@ const AccountSwitcher = ({ id, currencyCode, balance }: Props) => {
     const [open, setOpen] = useState(false);
     const symbol = currencyNameToSymbol[currencyCode];
     const { allAccounts } = useFetchAllAccounts();
+
+    const { theme } = useTheme();
+    const isDarkMode = theme === "dark";
 
     const dispatch = useAppDispatch();
 
@@ -64,7 +68,7 @@ const AccountSwitcher = ({ id, currencyCode, balance }: Props) => {
                         <PopoverContent className="flex h-auto w-[220px] flex-col p-[8px]">
                             {allAccounts.map(acct => (
                                 <div
-                                    className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] ${id === acct.id && "bg-[#fafafa]"}`}
+                                    className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${id === acct.id && !isDarkMode ? "bg-[#fafafa]" : id === acct.id && isDarkMode ? "bg-[#22262F]" : ""}`}
                                     key={acct.id}
                                     onClick={() => {
                                         handleAccountSelection(acct);
@@ -79,7 +83,7 @@ const AccountSwitcher = ({ id, currencyCode, balance }: Props) => {
                                             className="h-[24px] w-[24px] rounded-full"
                                         />
 
-                                        <span className="text-[14px] font-medium text-[#181D27]">
+                                        <span className="text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                                             {acct.currency}
                                         </span>
                                     </div>

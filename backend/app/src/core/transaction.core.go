@@ -100,7 +100,7 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 	// check if txn has been initially processed
 	// fetch processor data
 	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
-	if err != nil && err != message.ErrProcessorDataNotFound {
+	if err != nil && !errors.Is(err, message.ErrProcessorDataNotFound) {
 		return response.ServerError(err)
 	}
 
@@ -184,7 +184,7 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 	return response.Success(constant.Success, nil)
 }
 
-// fireblocksWalletToWalletTransferSuccessful wallet to wallet transfer successful
+// fireblocksWalletToWalletTransferFailed wallet to wallet transfer failed
 func (c *Core) fireblocksWalletToWalletTransferFailed(ctx context.Context, debitTxn *models.Transaction) *response.Response {
 	if err := c.repo.UpdateTransactionByID(ctx, debitTxn.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed)}); err != nil {
 		return response.ServerError(err)

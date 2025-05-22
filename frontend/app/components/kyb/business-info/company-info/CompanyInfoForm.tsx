@@ -58,7 +58,7 @@ const CompanyInfoForm = () => {
     };
 
     return (
-        <div className="xl:max-w-[700px] mt-[-25px] w-full pt-0 pb-6 2xl:max-w-[900px]">
+        <div className="mt-[-25px] w-full pt-0 pb-6 xl:max-w-[700px] 2xl:max-w-[900px]">
             {renderConfirmModal()}
             <form
                 className="mt-4 h-auto w-full p-0"
@@ -381,7 +381,7 @@ const CompanyInfoForm = () => {
                 <div className="mx-auto mt-[32px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5 lg:w-[90%] xl:w-[85%]">
                     <Button
                         variant="ghost"
-                        className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] dark:text-[#fff] md:h-[42px]"
+                        className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
                         type="button"
                         onClick={() => dispatch(updateKybEditMode(false))}
                     >
@@ -389,7 +389,8 @@ const CompanyInfoForm = () => {
                     </Button>
                     <Button
                         type="submit"
-                        className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] hover:bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
+                        variant={"primary"}
+                        className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                         disabled={
                             !submitCompanyInfoValues.dirty ||
                             Object.values(submitCompanyInfoValues.errors)

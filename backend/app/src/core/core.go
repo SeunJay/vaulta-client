@@ -89,6 +89,9 @@ type Operations interface {
 	GetExternalWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 	ToggleExternalWalletStatus(ctx context.Context, externalWalletId uuid.UUID, user *models.User, auditSource *models.AuditSource) *response.Response
 
+	// fee
+	GetTransactionFee(ctx context.Context, data dtos.GetTransactionFeeDto) *response.Response
+
 	TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response
 
 	// kyb

@@ -69,6 +69,9 @@ type Operations interface {
 	GetAllExternalWallets(c *gin.Context)
 	ToggleExternalWalletStatus(c *gin.Context)
 
+	// fee
+	GetTransactionFee(c *gin.Context)
+
 	TestDebitBalance(c *gin.Context)
 	// kyb
 	SubmitCompanyInformation(c *gin.Context)

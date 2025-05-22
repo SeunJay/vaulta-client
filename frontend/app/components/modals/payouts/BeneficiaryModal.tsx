@@ -17,13 +17,19 @@ import ACHSwiftTabs from "./_partial/ACHSwiftTabs";
 import LocalSwiftTabs from "./_partial/LocalSwiftTabs";
 import NGNTab from "./_partial/NGNTab";
 import SwiftTab from "./_partial/SwiftTab";
+import { currencyNameToCountry } from "@/constants/currencyMaps";
 
 interface Props {
     isOpen: boolean;
+    currencyCode: string;
     handleModalVisibility: (status: boolean) => void;
 }
 
-const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
+const BeneficiaryModal = ({
+    isOpen,
+    currencyCode,
+    handleModalVisibility,
+}: Props) => {
     const [currencies, setCurrencies] = useState(supportedCurrencies);
     const { addBeneficiaryForm, isLoading } = useAddBeneficiaryController();
 
@@ -66,12 +72,13 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
         return null;
     };
 
+    // !h-[550px]
     return (
         <CustomBaseModal
             isOpen={isOpen}
             onClickAway={() => {}}
             modalClassName="bg-[white] p-[30px] w-full dark:border-[#373A41]"
-            modalContentClassName="w-full md:max-w-[480px] !h-[550px] overflow-auto md:!h-auto pb-[40px] p-[20px] z-[200px] no-scrollbar rounded-[15px]"
+            modalContentClassName="w-full md:max-w-[480px]   pb-[40px] p-[20px] z-[200px]  rounded-[15px]"
         >
             <div className="flex items-center justify-between">
                 <h2 className="text-[16px] font-semibold text-[#181D27] dark:text-white">
@@ -87,7 +94,7 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
             </div>
 
             <form
-                className="mt-[20px]"
+                className="no-scrollbar mt-[20px] h-[500px] overflow-auto md:h-[600px]"
                 onSubmit={addBeneficiaryForm.handleSubmit}
             >
                 <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
@@ -95,7 +102,7 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                 </h2>
 
                 <div className="mt-[10px] flex flex-col gap-[24px]">
-                    <section className="flex h-auto w-full flex-col gap-[8px]">
+                    <section className="flex h-auto w-full flex-col gap-[20px]">
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Account Name
@@ -127,7 +134,13 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                             <CustomCountryDropdown
                                 name="country"
                                 options={countries}
-                                selected={addBeneficiaryForm.values.country}
+                                defaultSelected={
+                                    currencyNameToCountry[currencyCode]
+                                }
+                                selected={
+                                    addBeneficiaryForm.values.country ||
+                                    currencyNameToCountry[currencyCode]
+                                }
                                 handleSelected={value => {}}
                                 onChange={addBeneficiaryForm.handleChange}
                                 hint={addBeneficiaryForm?.errors?.country}
@@ -149,10 +162,15 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                             <CustomCurrencyDropdown
                                 name="currency"
                                 options={currencies}
-                                selected={addBeneficiaryForm.values.currency}
+                                defaultSelected={currencyCode}
+                                selected={
+                                    addBeneficiaryForm.values.currency ||
+                                    currencyCode
+                                }
                                 handleSelected={value => {}}
                                 onChange={addBeneficiaryForm.handleChange}
                                 hint={addBeneficiaryForm?.errors?.currency}
+                                // disabled
                                 error={
                                     addBeneficiaryForm?.errors?.currency?.length
                                         ? addBeneficiaryForm?.errors?.currency
@@ -163,7 +181,7 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                         </div>
                     </section>
 
-                    <div className="ga-[8px] flex flex-col">
+                    <div className="flex flex-col gap-[8px]">
                         <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
                             Bank account Details
                         </h2>
@@ -175,7 +193,7 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                             Billing Address
                         </h2>
 
-                        <div className="flex flex-col gap-[8px] md:gap-[14px]">
+                        <div className="flex flex-col gap-[8px] md:gap-[20px]">
                             <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
                                 <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
@@ -301,7 +319,8 @@ const BeneficiaryModal = ({ isOpen, handleModalVisibility }: Props) => {
                         </Button>
                         <Button
                             type="submit"
-                            className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] hover:bg-[#EAAA08] md:h-[42px]"
+                            variant="primary"
+                            className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                             disabled={
                                 !addBeneficiaryForm.dirty ||
                                 Object.values(addBeneficiaryForm.errors)

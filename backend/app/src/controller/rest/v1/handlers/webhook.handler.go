@@ -111,7 +111,7 @@ func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerifi
 }
 
 func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocksTransactionEventDto, error) {
-	signature := c.GetHeader("x-webhook-secret")
+	signature := c.GetHeader("fireblocks-signature")
 	signatureByte, err := base64.StdEncoding.DecodeString(signature)
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)

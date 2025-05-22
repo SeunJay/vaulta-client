@@ -153,6 +153,7 @@ var (
 	ErrSortCodeRequired                     = errors.New("sort code required")
 	ErrBankCodeRequired                     = errors.New("bank code required")
 	ErrInvalidIBAN                          = errors.New("invalid IBAN")
+	ErrTransactionFeeNotFound               = errors.New("unable to get transaction fee")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation

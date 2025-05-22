@@ -3,7 +3,9 @@ package core
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math/big"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -121,14 +123,17 @@ func (c *Core) GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UU
 // parseCryptoWalletWithBalance parses crypto wallet details with internal balance object
 func parseCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.CryptoWalletResponseDto {
 	// extract to balance dto
-	currency := constants.Currency(cryptoWallet.Balance.Currency)
-	balance := dtos.BalanceDto{
-		Total:        cryptoWallet.Balance.Total,
-		LockedAmount: cryptoWallet.Balance.LockedAmount,
-		Available:    cryptoWallet.Balance.AvailableBalance,
-		Pending:      cryptoWallet.Balance.Pending,
-		Currency:     currency.ToString(),
-		HasMinor:     currency.HasMinor(),
+	var balance *dtos.BalanceDto
+	if cryptoWallet.Balance != nil {
+		currency := constants.Currency(cryptoWallet.DisplaySymbol)
+		balance = &dtos.BalanceDto{
+			Total:        cryptoWallet.Balance.Total,
+			LockedAmount: cryptoWallet.Balance.LockedAmount,
+			Available:    cryptoWallet.Balance.AvailableBalance,
+			Pending:      cryptoWallet.Balance.Pending,
+			Currency:     currency.ToString(),
+			HasMinor:     currency.HasMinor(),
+		}
 	}
 
 	// build response dto
@@ -374,7 +379,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 
 	// create a transaction record internally - the debit first
 	network := data.Network.String()
-	internalTransaction := models.Transaction{
+	newDebitTxn := models.Transaction{
 		BusinessId:      sourceBusiness.Id,
 		Source:          constants.TransactionSourceCryptoWallet,
 		SourceId:        sourceCryptoWallet.Id,
@@ -394,7 +399,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		Narration:       &data.Narration,
 	}
 
-	transaction, err := c.repo.CreateTransaction(ctx, &internalTransaction)
+	transaction, err := c.repo.CreateTransaction(ctx, &newDebitTxn)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -413,6 +418,27 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 			return
 		}
 	}(ctx, transaction.Id, transactionResponse.Id)
+
+	// get gl account
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": data.Token.ToString(), "slug": fmt.Sprintf("%s-main", strings.ToLower(data.Token.ToString())), "provider": constants.ProviderFireblocks})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	glBalance, err := c.repo.GetBalanceById(ctx, glAccount.BalanceId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// debit source wallet to GL account
+	if _, err = c.DebitBalanceToGl(ctx, sourceCryptoWallet.BalanceId, newDebitTxn.Id, []models.GlAccountSplit{
+		{
+			Amount:  amount,
+			Balance: *glBalance,
+		},
+	}, amount); err != nil {
+		return response.ServerError(err)
+	}
 
 	// add to audit log
 	if err = c.logCryptoWalletTransactionCreated(ctx, user, data, sourceCryptoWallet.Id, source); err != nil {

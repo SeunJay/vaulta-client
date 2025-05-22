@@ -4,7 +4,15 @@ export interface Account {
     id: string;
     business_id: string;
     balance_id: string;
-    default_account_details_id: string | null;
+    default_account_details: string | null;
+    balance: {
+        total: string;
+        pending: string;
+        locked_amount: string;
+        available: string;
+        currency: string;
+        has_minor: boolean;
+    };
     currency: string;
     status: string;
     created_at: string;

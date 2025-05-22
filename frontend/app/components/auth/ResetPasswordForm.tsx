@@ -95,8 +95,9 @@ const ResetPasswordForm = () => {
                 </div>
 
                 <Button
-                    className="mt-2.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] hover:bg-[#EAAA08]"
+                    className="mt-2.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] text-white"
                     type="submit"
+                    variant={"primary"}
                     disabled={
                         !resetPasswordValues.dirty ||
                         isLoading ||

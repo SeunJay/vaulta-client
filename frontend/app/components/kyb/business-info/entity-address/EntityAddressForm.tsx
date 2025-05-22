@@ -335,7 +335,8 @@ const EntityAddressForm = () => {
                     </Button>
                     <Button
                         type="submit"
-                        className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] hover:bg-[#EAAA08] md:h-[42px]"
+                        variant={"primary"}
+                        className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                         disabled={
                             !entityAddressValues.dirty ||
                             Object.values(entityAddressValues.errors).length >
