@@ -125,7 +125,7 @@ const EntityAddressForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Country of Incorporation{" "}
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -157,7 +157,7 @@ const EntityAddressForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Business Address
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
@@ -189,7 +189,7 @@ const EntityAddressForm = () => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 State
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -211,7 +211,7 @@ const EntityAddressForm = () => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 City
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -235,7 +235,7 @@ const EntityAddressForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Postal Code
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input

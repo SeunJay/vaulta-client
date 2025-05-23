@@ -143,7 +143,7 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
                     >
                         {!isDirectorsEditMode && (
                             <TabsList className="w-full max-w-[950px] bg-white dark:bg-[#0C0E12]">
-                                <div className="no-scrollbar mx-auto mt-[-2px] flex h-auto w-full justify-between gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[12px] dark:bg-[#0C0E12]">
+                                <div className="no-scrollbar mx-auto mt-[-2px] flex h-auto w-full gap-[12px] overflow-auto bg-white py-5 md:w-full md:gap-[30px] dark:bg-[#0C0E12]">
                                     {tabConfig.map(({ key, label }) => (
                                         <TabsTrigger
                                             key={key}

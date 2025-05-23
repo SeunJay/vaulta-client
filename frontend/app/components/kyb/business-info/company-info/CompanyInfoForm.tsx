@@ -222,7 +222,8 @@ const CompanyInfoForm = () => {
                     <div className="flex flex-col items-center gap-5 lg:flex-row">
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Incorporation Number{" "}
+                                Incorporation Number
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <Input
@@ -251,7 +252,8 @@ const CompanyInfoForm = () => {
 
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Incorporation Date{" "}
+                                Incorporation Date
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <CustomDatepicker
@@ -292,6 +294,7 @@ const CompanyInfoForm = () => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Country of Incorporation
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <SearchableSelect
@@ -321,6 +324,7 @@ const CompanyInfoForm = () => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mt-1 mb-[px] text-[13px] text-[#414651]">
                                 Company Client’s Countries
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <MultiSelect
@@ -353,6 +357,7 @@ const CompanyInfoForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Tax Number
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <Input

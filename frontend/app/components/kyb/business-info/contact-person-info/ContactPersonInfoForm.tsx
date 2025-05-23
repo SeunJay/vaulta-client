@@ -58,8 +58,8 @@ const ContactPersonInfoForm = () => {
                     <div className="flex flex-col items-center gap-5 lg:flex-row">
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
-                                First Name{" "}
-                                <span className="text-error-500">*</span>{" "}
+                                First Name
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <Input
@@ -85,7 +85,8 @@ const ContactPersonInfoForm = () => {
 
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Last Name{" "}
+                                Last Name
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <Input
@@ -111,7 +112,8 @@ const ContactPersonInfoForm = () => {
                     <div className="flex flex-col items-center gap-5 lg:flex-row">
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Email{" "}
+                                Email
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <Input
@@ -136,6 +138,7 @@ const ContactPersonInfoForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Gender
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <SearchableSelect
@@ -160,6 +163,7 @@ const ContactPersonInfoForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Phone Number
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <CustomPhoneInput
@@ -190,6 +194,7 @@ const ContactPersonInfoForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Date of Birth
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <CustomDatepicker
@@ -229,7 +234,7 @@ const ContactPersonInfoForm = () => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Government-Issued ID
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -259,6 +264,7 @@ const ContactPersonInfoForm = () => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Government-Issued ID Number
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <Input
