@@ -101,19 +101,21 @@ const AppSidebar = () => {
 
             <div className="relative mx-auto flex h-[48px] w-[200px] items-center gap-[8px] px-1">
                 <Popover>
-                    <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] font-semibold text-[#717680] dark:text-[#fff]">
-                        {nameInitials}
-                    </span>
-
-                    <PopoverTrigger className="flex flex-1 cursor-pointer items-center justify-between">
-                        <h2 className="text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
-                            {`${firstName} ${lastName}`}
-                        </h2>
-
-                        <span className="mr-2.5 cursor-pointer">
-                            <ChevronRightIcon />
+                    <div className="flex items-center px-1.5">
+                        <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] font-semibold text-[#717680] dark:text-[#717680]">
+                            {nameInitials}
                         </span>
-                    </PopoverTrigger>
+
+                        <PopoverTrigger className="flex flex-1 cursor-pointer items-center justify-between">
+                            <h2 className="text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
+                                {`${firstName} ${lastName}`}
+                            </h2>
+
+                            <span className="mr-2.5 cursor-pointer">
+                                <ChevronRightIcon />
+                            </span>
+                        </PopoverTrigger>
+                    </div>
                     <PopoverContent
                         side="right"
                         className="mb-2.5 ml-[0px] h-auto w-[236px] p-0"

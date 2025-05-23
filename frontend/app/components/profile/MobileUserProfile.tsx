@@ -42,7 +42,7 @@ const MobileUserProfile = () => {
     return (
         <Popover>
             <PopoverTrigger>{Avatar}</PopoverTrigger>
-            <PopoverContent>
+            <PopoverContent className="dark:bg-[#0C0E12]">
                 <section className="flex flex-col">
                     <div className="flex items-center gap-2.5 border-b border-[#E9EAEB] p-2 dark:border-[#22262F]">
                         {Avatar}
