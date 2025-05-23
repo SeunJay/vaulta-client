@@ -297,7 +297,7 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 		Reference:       reference,
 		Channel:         constants.TransactionChannelCrypto.ToString(),
 		Mode:            constants.TransactionModeCredit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoExternalToWallet.ToString(),
+		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
 		FromAmount:      amount,
 		FromCurrency:    currency,
