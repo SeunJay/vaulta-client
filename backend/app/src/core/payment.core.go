@@ -73,8 +73,8 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 	return response.Success(constant.Success, result)
 }
 
-// TransferCryptoFunds creates a new crypto wallet
-func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCryptoFundsDto, user *models.User, source *models.AuditSource) *response.Response {
+// CryptoWalletToWalletTransfer initiates a new crypto wallet-to-wallet transfer
+func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response {
 	// check if business id exists on record
 	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -95,14 +95,26 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		return response.BadRequest(err)
 	}
 
-	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	// you cannot transfer to self
+	if data.DestinationBusinessId == user.BusinessId {
+		c.log.Debug("destination business_id is equal to source business_id")
+		return response.BadRequest(message.ErrTransferToSelfNotAllowed)
+	}
+
+	// get destination business details
+	destBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": data.DestinationBusinessId})
 	if err != nil {
 		return response.BadRequest(err)
 	}
 
 	// using the token and network, search if we have the crypto wallet already created for business
 	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// confirm the existence of destination crypto wallet
+	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": destBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -119,58 +131,21 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
 
+	// find asset details in supported assets, if not available, fail fast
+	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
 	// generate unique reference id for external transaction
 	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 
-	var (
-		destination     models.TransactionDestination
-		destinationId   *uuid.UUID
-		transactionType = constants.TransactionTypeCryptoWalletToWallet
-	)
-
-	if data.DestinationBusinessId != nil {
-		// you cannot transfer to self
-		if *data.DestinationBusinessId == user.BusinessId {
-			c.log.Debug("destination business_id is equal to source business_id")
-			return response.BadRequest(message.ErrTransferToSelfNotAllowed)
-		}
-		// get destination business details
-		destBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": data.DestinationBusinessId})
-		if err != nil {
-			return response.BadRequest(err)
-		}
-
-		// using the token and network, search if we have the crypto wallet already created for destination business
-		destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": destBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
-		if err != nil {
-			return response.ServerError(err)
-		}
-
-		// set destination id and destination
-		destinationId = &destCryptoWallet.Id
-		destination = models.TransactionDestination{
-			Id:   destCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		}
-		data.Narration = fmt.Sprintf("Wallet Transfer to %s - %s", destBusiness.Slug, data.Narration)
+	// set destination
+	destination := models.TransactionDestination{
+		Id:   destCryptoWallet.ProviderReference,
+		Type: models.PeerTypeVaultAccount,
 	}
-
-	if data.ExternalWalletId != nil {
-		// get matching external wallet by id
-		externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": *data.ExternalWalletId, "currency": data.Token.ToString(), "network": data.Network.String()})
-		if err != nil {
-			return response.BadRequest(err)
-		}
-		// set destination id and destination
-		destinationId = &externalWallet.Id
-		destination = models.TransactionDestination{
-			Type:           models.PeerTypeInternalWallet,
-			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
-		}
-
-		data.Narration = fmt.Sprintf("Wallet Transfer to %s - %s", externalWallet.Slug, data.Narration)
-		transactionType = constants.TransactionTypeCryptoExternalToWallet
-	}
+	data.Narration = fmt.Sprintf("Wallet Transfer to %s - %s", destBusiness.Slug, data.Narration)
 
 	amount := models.BigFloat{Float: big.NewFloat(data.Amount)}
 	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
@@ -196,11 +171,11 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		Source:          constants.TransactionSourceCryptoWallet,
 		SourceId:        sourceCryptoWallet.Id,
 		Destination:     &trxDestination,
-		DestinationId:   destinationId,
+		DestinationId:   &destCryptoWallet.Id,
 		Reference:       externalTrxRef,
-		Channel:         constants.TransactionChannelCrypto.ToString(),
+		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: transactionType.ToString(),
+		TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAmount:      amount,
 		FromCurrency:    data.Token.ToString(),
@@ -216,7 +191,147 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		return response.ServerError(err)
 	}
 
-	// let's send it in the background
+	// let's send it to the background
+	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
+		// send to processor-data table
+		processorData := &models.ProcessorData{
+			Object:       "transaction",
+			ObjectRef:    transactionId,
+			Processor:    constants.ProviderFireblocks.String(),
+			ProcessorRef: processorReference,
+		}
+		processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+		if err != nil {
+			return
+		}
+	}(ctx, transaction.Id, transactionResponse.Id)
+
+	// debit source wallet to lien
+	amountFloat, _ := amount.Float64()
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, amountFloat); err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	if err = c.logCryptoWalletTransactionCreated(ctx, user, data, sourceCryptoWallet.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING CRYPTO WALLET TRANSACTION CREATED ACTION TO AUDIT LOG: %v", err)
+	}
+
+	return response.Success(constants.CryptoWalletTransactionSuccessfullyCreated, transaction)
+}
+
+// CryptoWalletToExternalWalletTransfer initiates a new crypto wallet to external wallet transfer
+func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response {
+	// check if business id exists on record
+	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that source business has been activated
+	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// confirm we can post debit transactions to the initiating business
+	if sourceBusiness.Status == constants.AccountStatusPND.ToString() {
+		return response.BadRequest(message.ErrLockedForDebitTransactions)
+	}
+
+	// assert that only supported crypto tokens are allowed
+	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
+		return response.BadRequest(err)
+	}
+
+	// using the token and network, search if we have the crypto wallet already created for business
+	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// get matching external wallet by id
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// if externalWallet is not active, fail fast
+	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
+		return response.BadRequest(message.ErrExternalWalletNotActive)
+	}
+
+	sourceBalance, err := c.GetBalanceByID(ctx, sourceCryptoWallet.BalanceId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	numericBodyAmount := models.BigFloat{Float: big.NewFloat(data.Amount)}
+
+	// let's ensure there is sufficient balance
+	if sourceBalance.AvailableBalance.Float.Cmp(numericBodyAmount.Float) == -1 {
+		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
+		return response.BadRequest(message.ErrInsufficientBalance)
+	}
+
+	// find asset details in supported assets, if not available, fail fast
+	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// generate unique reference id for external transaction
+	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+
+	// set destination
+	destination := models.TransactionDestination{
+		Type:           models.PeerTypeInternalWallet,
+		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
+	}
+	data.Narration = fmt.Sprintf("Wallet Transfer to %s - %s", externalWallet.Slug, data.Narration)
+
+	amount := models.BigFloat{Float: big.NewFloat(data.Amount)}
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: assetDetails.LegacyId,
+		Amount:  amount.String(),
+		Source: models.TransactionSource{
+			Id:   sourceCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination:  destination,
+		Note:         data.Narration,
+		ExternalTxId: &externalTrxRef,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+	trxDestination := constants.TransactionSourceCryptoWallet
+
+	// create a transaction record internally - the debit first
+	network := data.Network.String()
+	newDebitTxn := models.Transaction{
+		BusinessId:      sourceBusiness.Id,
+		Source:          constants.TransactionSourceCryptoWallet,
+		SourceId:        sourceCryptoWallet.Id,
+		Destination:     &trxDestination,
+		DestinationId:   &externalWallet.Id,
+		Reference:       externalTrxRef,
+		Channel:         constants.TransactionChannelApp.ToString(),
+		Mode:            constants.TransactionModeDebit.ToString(),
+		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
+		Status:          constants.TransactionStatusPending.ToString(),
+		FromAmount:      amount,
+		FromCurrency:    data.Token.ToString(),
+		FromNetwork:     &network,
+		ToAmount:        amount,
+		ToCurrency:      data.Token.ToString(),
+		ToNetwork:       &network,
+		Narration:       &data.Narration,
+	}
+
+	transaction, err := c.repo.CreateTransaction(ctx, &newDebitTxn)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// let's send it to the background
 	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
 		// send to processor-data table
 		processorData := &models.ProcessorData{

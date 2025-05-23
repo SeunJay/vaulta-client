@@ -61,7 +61,6 @@ type Operations interface {
 	CreateCryptoWallet(c *gin.Context)
 	GetSingleCryptoWallet(c *gin.Context)
 	GetAllCryptoWallets(c *gin.Context)
-	TransferCryptoFunds(c *gin.Context)
 
 	// external-wallet
 	CreateExternalWallet(c *gin.Context)
@@ -107,6 +106,10 @@ type Operations interface {
 	LogoutMiddleware() gin.HandlerFunc
 	PermissionMiddleware(permissions []constant.UserRole) gin.HandlerFunc
 	RateLimiter() gin.HandlerFunc
+
+	// payments
+	CryptoWalletToWalletTransfer(c *gin.Context)
+	CryptoWalletToExternalWalletTransfer(c *gin.Context)
 
 	// transaction
 	GetAllTransactions(c *gin.Context)
