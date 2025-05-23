@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math/big"
 
 	"github.com/google/uuid"
@@ -314,7 +315,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	var (
 		destination     models.TransactionDestination
 		destinationId   *uuid.UUID
-		transactionType = constants.TransactionTypeCryptoInternal
+		transactionType = constants.TransactionTypeCryptoWalletToWallet
 	)
 
 	if data.DestinationBusinessId != nil {
@@ -341,6 +342,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 			Id:   destCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		}
+		data.Narration = fmt.Sprintf("Wallet Transfer to %s - %s", destBusiness.Slug, data.Narration)
 	}
 
 	if data.ExternalWalletId != nil {
@@ -355,7 +357,9 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 			Type:           models.PeerTypeInternalWallet,
 			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
 		}
-		transactionType = constants.TransactionTypeCryptoExternal
+
+		data.Narration = fmt.Sprintf("Wallet Transfer to %s - %s", externalWallet.Slug, data.Narration)
+		transactionType = constants.TransactionTypeCryptoExternalToWallet
 	}
 
 	amount := models.BigFloat{Float: big.NewFloat(data.Amount)}

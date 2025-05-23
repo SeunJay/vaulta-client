@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net/http"
 	"strings"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -33,6 +34,7 @@ func (h *Handler) HandleFireBlockTransaction(c *gin.Context) {
 		result := h.core.HandleFireBlockTransaction(c, input)
 		c.JSON(result.Code, result)
 	}
+	c.JSON(http.StatusOK, true)
 }
 
 func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
