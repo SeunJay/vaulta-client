@@ -1,8 +1,10 @@
 import FileTypeIcon from "@/components/svg_components/FileTypeIcon";
+import JPGIcon from "@/components/svg_components/JPGIcon";
+import PDFIcon from "@/components/svg_components/PDFIcon";
+import PNGIcon from "@/components/svg_components/PNGIcon";
 import XIcon from "@/components/svg_components/XIcon";
 import { truncateText } from "@/lib/utils";
-import { EyeIcon } from "lucide-react";
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, useEffect, useMemo, useState } from "react";
 
 interface FileInputProps {
     className?: string;
@@ -20,7 +22,6 @@ const FileInput: FC<FileInputProps> = ({
     name,
     className,
     setFieldValue,
-    onChange,
     error,
     hint,
     disabled,
@@ -33,8 +34,17 @@ const FileInput: FC<FileInputProps> = ({
     useEffect(() => {
         if (file && documentType) {
             setPreview(documentType);
+            setFileType(documentType);
         }
     }, [documentType, file]);
+
+    const iconComponent = useMemo(() => {
+        if (fileType.includes("pdf")) return <PDFIcon width="20" height="20" />;
+        if (fileType.includes("png")) return <PNGIcon width="20" height="20" />;
+        if (fileType.includes("jpeg") || fileType.includes("jpg"))
+            return <JPGIcon width="20" height="20" />;
+        return null;
+    }, [fileType]);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.currentTarget.files?.[0] || null;
@@ -42,7 +52,6 @@ const FileInput: FC<FileInputProps> = ({
         if (file) {
             setFileType(file.type);
             const reader = new FileReader();
-            // reader.onloadend = () => setPreview(reader.result as string);
             reader.readAsDataURL(file);
         } else {
             setPreview(null);
@@ -71,7 +80,8 @@ const FileInput: FC<FileInputProps> = ({
                                     className="h-0 w-0"
                                 />
                             </div>
-                            <FileTypeIcon />
+                            {/* <FileTypeIcon /> */}
+                            {iconComponent}
                         </label>
                         <div className="flex h-full flex-1 items-center justify-between rounded-[8px] rounded-tl-none rounded-bl-none border border-[#D5D7DA] p-[10px]">
                             <span className="text-[14px] text-[#181D27]">

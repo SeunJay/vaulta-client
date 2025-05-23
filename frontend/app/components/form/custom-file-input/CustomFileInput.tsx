@@ -3,6 +3,7 @@ import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModa
 import ArrowUpIcon from "@/components/svg_components/ArrowUpIcon";
 import JPGIcon from "@/components/svg_components/JPGIcon";
 import PDFIcon from "@/components/svg_components/PDFIcon";
+import PNGIcon from "@/components/svg_components/PNGIcon";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import UploadProgressBar from "@/components/upload-progress-bar/UploadProgressBar";
 import { getFileExtension } from "@/lib/utils";
@@ -62,7 +63,8 @@ const CustomFileInput = ({
 
     const iconComponent = useMemo(() => {
         if (fileExtension === "pdf") return <PDFIcon />;
-        if (["png", "jpg", "jpeg"].includes(fileExtension)) return <JPGIcon />;
+        if (["png"].includes(fileExtension)) return <PNGIcon />;
+        if (["jpg", "jpeg"].includes(fileExtension)) return <JPGIcon />;
         return null;
     }, [fileExtension]);
 
