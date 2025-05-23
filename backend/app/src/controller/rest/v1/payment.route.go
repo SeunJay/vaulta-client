@@ -1,14 +1,18 @@
 package v1
 
 import (
+	"backend.app/src/common/constant"
 	"backend.app/src/controller/rest/v1/handlers"
 	"github.com/gin-gonic/gin"
 )
 
 func PaymentRoutes(server *gin.RouterGroup, handler handlers.Operations) {
-	auditLogs := server.Group("/payments", handler.AuthenticatedUserMiddleware())
+	payment := server.Group("/payments", handler.AuthenticatedUserMiddleware())
 	{
-		auditLogs.POST("", handler.TestDebitBalance)
+		payment.POST("", handler.TestDebitBalance)
+		payment.POST("/crypto-transfer",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
+			handler.TransferCryptoFunds)
 	}
 
 }
