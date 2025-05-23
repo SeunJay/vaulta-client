@@ -603,7 +603,6 @@ const EditDirector = ({ title, directorId }: Props) => {
                             <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                 <Label className="mb-[px] text-[13px] text-[#414651]">
                                     BVN
-                                    <span className="text-red-500">*</span>{" "}
                                 </Label>
 
                                 <Input

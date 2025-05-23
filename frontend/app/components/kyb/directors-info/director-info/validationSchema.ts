@@ -22,7 +22,7 @@ export interface DefaultDirector {
     valid_id_number: string;
     country_of_residence: string;
     citizenship: string;
-    bvn: string;
+    bvn?: string;
     address: string;
     state: string;
     city: string;
@@ -82,13 +82,7 @@ export const validationSchema = Yup.object().shape({
         .trim()
         .required("Country of residence is required"),
     citizenship: Yup.string().trim().required("Citizenship is required"),
-    bvn: Yup.string()
-        .trim()
-        .when("citizenship", {
-            is: "Nigeria",
-            then: schema => schema.required("BVN is required"),
-            otherwise: schema => schema.notRequired(),
-        }),
+    bvn: Yup.string().trim().notRequired(),
     address: Yup.string().trim().required("Address is required"),
     state: Yup.string().trim().required("State is required"),
     city: Yup.string().trim().required("City is required"),
