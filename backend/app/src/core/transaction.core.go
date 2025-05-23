@@ -120,7 +120,7 @@ func (c *Core) handleCompletedTransfer(ctx context.Context, data *dtos.FireBlock
 
 	// when it is external sources to wallet transfer
 	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleExternalToWalletCompleted(ctx, data)
+		return c.handleFireblocksExternalToWalletCompleted(ctx, data)
 	}
 
 	return response.BadRequest(errors.New("transfer type not supported"))
@@ -128,11 +128,7 @@ func (c *Core) handleCompletedTransfer(ctx context.Context, data *dtos.FireBlock
 
 func (c *Core) handleFailedTransfer(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleWalletToWalletFailed(ctx, data)
-	}
-
-	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleExternalToWalletFailed(ctx, data)
+		return c.handleFireblocksWalletToWalletFailed(ctx, data)
 	}
 
 	return response.BadRequest(errors.New("transfer type not supported"))
@@ -178,10 +174,10 @@ func (c *Core) handleWalletToWalletCompleted(ctx context.Context, data *dtos.Fir
 	}()
 
 	// then we handle the destination wallet funding
-	return c.handleFireBlocksWalletFunding(ctx, data)
+	return c.handleFireBlocksWalletFunding(ctx, data, &sourceWallet.BalanceId, false)
 }
 
-func (c *Core) handleExternalToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	// check if txn has been initially captured
 	// fetch processor data
 	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
@@ -194,10 +190,10 @@ func (c *Core) handleExternalToWalletCompleted(ctx context.Context, data *dtos.F
 	}
 
 	// then we handle the destination wallet funding
-	return c.handleFireBlocksWalletFunding(ctx, data)
+	return c.handleFireBlocksWalletFunding(ctx, data, nil, true)
 }
 
-func (c *Core) handleWalletToWalletFailed(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	// check if txn has been initially captured
 	// fetch processor data
 	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
@@ -217,7 +213,7 @@ func (c *Core) handleWalletToWalletFailed(ctx context.Context, data *dtos.FireBl
 	}
 
 	// get source wallet
-	_, err = c.getAndValidateWallet(ctx, debitTransaction.SourceId)
+	sourceWallet, err := c.getAndValidateWallet(ctx, debitTransaction.SourceId)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -228,20 +224,13 @@ func (c *Core) handleWalletToWalletFailed(ctx context.Context, data *dtos.FireBl
 		return response.ServerError(err)
 	}
 
-	// TODO: implement reversal logic
-	// return c.handleFireBlocksWalletReversal(ctx, data, sourceWallet)
+	_, err = c.ReverseLienToBalance(ctx, sourceWallet.BalanceId, debitTransaction)
+	if err != nil {
+		return response.ServerError(err)
+	}
 
 	return response.Success("success", true)
 }
-
-func (c *Core) handleExternalToWalletFailed(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
-	// TODO: Send appropriate message to Slack for monitoring
-	// c.notificationService.SendSlackAlert(ctx, fmt.Sprintf("External to wallet transfer failed: %s", data.Id))
-
-	return response.Success("success", nil)
-}
-
-// Helper functions to reduce code duplication
 
 func (c *Core) getAndValidateWallet(ctx context.Context, walletId uuid.UUID) (*models.CryptoWallet, error) {
 	wallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": walletId})
@@ -256,17 +245,11 @@ func (c *Core) getAndValidateWallet(ctx context.Context, walletId uuid.UUID) (*m
 	return wallet, nil
 }
 
-func (c *Core) updateTransactionStatus(ctx context.Context, transactionId uuid.UUID, status constant.TransactionStatus) error {
-	updateData := &models.Transaction{Status: string(status)}
-
-	if status == constant.TransactionStatusSuccess {
-		updateData.CompletedAt = helpers.PointerTime(time.Now().UTC())
-	}
-
-	return c.repo.UpdateTransactionByID(ctx, transactionId, updateData)
-}
-
-func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+// handleFireBlocksWalletFunding handles the funding/credit side to the wallet transaction gotten from fireblocks
+// -- optional params: sourceCryptoWalletBalanceId *uuid.UUID, and isExternal bool
+// if it is wallet-to-wallet, 'isExternal' will be false, and 'sourceCryptoWalletBalanceId' will be required
+// if it is external to wallet, 'isExternal' will be true, and 'sourceCryptoWalletBalanceId' will be nil
+func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto, sourceCryptoWalletBalanceId *uuid.UUID, isExternal bool) *response.Response {
 	// get destination wallet
 	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.DestinationAddress})
 	if err != nil {
@@ -315,36 +298,46 @@ func (c *Core) handleFireBlocksWalletFunding(ctx context.Context, data *dtos.Fir
 		return response.ServerError(err)
 	}
 
-	// get gl account
-	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": destinationWallet.DisplaySymbol, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
-	if err != nil {
-		return response.ServerError(err)
-	}
+	if isExternal {
+		// get gl account
+		glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": destinationWallet.DisplaySymbol, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+		if err != nil {
+			return response.ServerError(err)
+		}
 
-	glBalance, err := c.repo.GetBalanceById(ctx, glAccount.BalanceId)
-	if err != nil {
-		return response.ServerError(err)
-	}
+		glBalance, err := c.repo.GetBalanceById(ctx, glAccount.BalanceId)
+		if err != nil {
+			return response.ServerError(err)
+		}
 
-	// credit destination wallet from GL account
-	if _, err = c.CreditBalanceFromGl(ctx, destinationWallet.BalanceId, newCreditTxn.Id, []models.GlAccountSplit{
-		{
-			Amount:  amount,
-			Balance: *glBalance,
-		},
-	}, amount); err != nil {
-		return response.ServerError(err)
-	}
+		// credit destination wallet from GL account
+		if _, err = c.CreditBalanceFromGl(ctx, destinationWallet.BalanceId, newCreditTxn.Id, []models.GlAccountSplit{
+			{
+				Amount:  amount,
+				Balance: *glBalance,
+			},
+		}, amount); err != nil {
+			return response.ServerError(err)
+		}
 
-	// send crypto wallet funding notification
-	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
-		return response.ServerError(err)
+		// send crypto wallet funding notification
+		if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
+			return response.ServerError(err)
+		}
+	} else {
+		if sourceCryptoWalletBalanceId == nil {
+			return response.BadRequest(errors.New("source crypto wallet balance id is required"))
+		}
+		// credit source wallet from lien
+		if _, err = c.DebitLienToBalance(ctx, *sourceCryptoWalletBalanceId, destinationWallet.BalanceId, newCreditTxn); err != nil {
+			return response.ServerError(err)
+		}
 	}
 
 	return response.Success(constant.Success, nil)
 }
 
-// fireblocksWalletToWalletTransferFailed wallet to wallet transfer failed
+/*// fireblocksWalletToWalletTransferFailed wallet-to-wallet transfer failed
 func (c *Core) fireblocksWalletToWalletTransferFailed(ctx context.Context, debitTxn *models.Transaction) *response.Response {
 	if err := c.repo.UpdateTransactionByID(ctx, debitTxn.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed)}); err != nil {
 		return response.ServerError(err)
@@ -427,7 +420,7 @@ func (c *Core) fireblocksWalletToWalletTransferSuccessful(ctx context.Context, d
 	}
 
 	return nil
-}
+}*/
 
 // send transaction notification
 func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *models.Transaction, wallet *models.CryptoWallet, senderName string) error {

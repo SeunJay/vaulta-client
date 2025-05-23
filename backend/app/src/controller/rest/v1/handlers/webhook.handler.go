@@ -28,8 +28,11 @@ func (h *Handler) HandleFireBlockTransaction(c *gin.Context) {
 		return
 	}
 
-	result := h.core.HandleFireBlockTransaction(c, input)
-	c.JSON(result.Code, result)
+	// we're only treating this message type
+	if input.Type == "TRANSACTION_STATUS_UPDATED" {
+		result := h.core.HandleFireBlockTransaction(c, input)
+		c.JSON(result.Code, result)
+	}
 }
 
 func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {

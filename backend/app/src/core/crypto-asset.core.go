@@ -417,17 +417,6 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		}
 	}(ctx, transaction.Id, transactionResponse.Id)
 
-	/*// get gl account
-	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": data.Token.ToString(), "slug": fmt.Sprintf("%s-main", strings.ToLower(data.Token.ToString())), "provider": constants.ProviderFireblocks})
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	glBalance, err := c.repo.GetBalanceById(ctx, glAccount.BalanceId)
-	if err != nil {
-		return response.ServerError(err)
-	}*/
-
 	// debit source wallet to lien
 	amountFloat, _ := amount.Float64()
 	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, amountFloat); err != nil {
