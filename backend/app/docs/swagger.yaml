@@ -311,8 +311,7 @@ definitions:
     - bank-transfer
     - local
     - intl
-    - crypto-wallet-internal
-    - crypto-wallet-external
+    - crypto-wallet-to-wallet
     - crypto-wallet-funding
     type: string
     x-enum-varnames:
@@ -320,8 +319,7 @@ definitions:
     - TransactionTypeBankTransfer
     - TransactionTypeBankLocal
     - TransactionTypeBankIntl
-    - TransactionTypeCryptoInternal
-    - TransactionTypeCryptoExternal
+    - TransactionTypeCryptoWalletToWallet
     - TransactionTypeCryptoWalletFunding
   dtos.AcceptInviteDto:
     properties:
@@ -2297,43 +2295,6 @@ paths:
       summary: Gets Single Crypto Wallet
       tags:
       - Crypto Wallet
-  /v1/crypto-wallet/transfer:
-    post:
-      consumes:
-      - application/json
-      description: Transfers from crypto wallet to the other
-      parameters:
-      - description: data to transfer crypto funds
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/dtos.TransferCryptoFundsDto'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: desc
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/models.Transaction'
-              type: object
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Transfer Crypto Funds
-      tags:
-      - Crypto Wallet
   /v1/external-wallet:
     get:
       consumes:
@@ -3250,6 +3211,43 @@ paths:
       summary: Upload a Document
       tags:
       - KYB Documents Upload
+  /v1/payments/crypto-transfer:
+    post:
+      consumes:
+      - application/json
+      description: Transfers from crypto wallet to the other
+      parameters:
+      - description: data to transfer crypto funds
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.TransferCryptoFundsDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Transaction'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Transfer Crypto Funds
+      tags:
+      - Crypto Wallet
   /v1/transaction:
     get:
       consumes:
