@@ -1,16 +1,16 @@
-import React, { useState } from "react";
+import React from "react";
 import EditIcon from "@/components/svg_components/EditIcon";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import PreviewKybDoc from "../preview-kyb-doc/PreviewKybDoc";
 import useFetchUploadedFiles from "./useFetchUploadedFiles";
 import { formDocTypeToUrlMap } from ".";
 
 const SkeletonItem = () => (
     <div className="flex w-full items-center justify-between">
-        <Skeleton containerClassName="w-[40%] md:w-[30%]" height={14} />
+        <Skeleton className="h-[14px] w-[40%] md:w-[30%]" />
 
-        <Skeleton containerClassName="w-[40%] md:w-[30%]" height={14} />
+        <Skeleton className="h-[14px] w-[40%] md:w-[30%]" />
     </div>
 );
 

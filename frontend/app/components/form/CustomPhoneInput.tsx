@@ -1,4 +1,5 @@
 "use client";
+import { useTheme } from "@/context/ThemeContext";
 import React, { useEffect, useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
@@ -26,6 +27,8 @@ const CustomPhoneInput = ({
     error,
 }: PhoneInputProps) => {
     const [phone, setPhone] = useState("");
+    const { theme } = useTheme();
+    const isDarkMode = theme === "dark";
 
     useEffect(() => {
         if (defaultValue !== phone) {
@@ -45,12 +48,15 @@ const CustomPhoneInput = ({
                         handleChange?.({ target: { value, name } });
                     }
                 }}
-                className="h-full w-full dark:bg-[#000]"
+                className="h-full w-full dark:!bg-[#000]"
                 inputStyle={{
                     width: "100%",
                     height: "100%",
                     borderTopRightRadius: "10px",
                     borderBottomRightRadius: "10px",
+                    backgroundColor: isDarkMode ? "#0C0E12" : "#fff",
+                    color: isDarkMode ? "#fff" : "#000",
+                    border: isDarkMode ? "1px solid #373A41" : "1px solid #ccc",
                     // border: `${error && '1px solid red'}`
                 }}
                 disabled={disabled}

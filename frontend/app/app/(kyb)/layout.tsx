@@ -3,5 +3,5 @@ export default function KybLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    return <div className="w-full">{children}</div>;
+    return <div className="w-full border">{children}</div>;
 }

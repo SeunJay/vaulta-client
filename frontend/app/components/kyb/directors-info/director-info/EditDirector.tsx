@@ -59,8 +59,6 @@ const EditDirector = ({ title, directorId }: Props) => {
         removeDirectorInfo,
         deleteDirectorLoading,
         deletionSuccessful,
-        isFetching,
-        singleDirector,
     } = useSingleDirectorInfoController({
         directorId,
     });
@@ -181,7 +179,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                 )}
             </div>
             <form
-                className="no-scrollbar mt-4 h-auto w-full overflow-y-auto border border-[#fff] pt-4 pb-7"
+                className="no-scrollbar mt-4 h-auto w-full overflow-y-auto pt-4 pb-7"
                 onSubmit={singleDirectorInfoValues.handleSubmit}
             >
                 <div className="flex flex-col gap-6">

@@ -248,3 +248,28 @@ body {
     background-position: center;
     background-repeat: no-repeat;
 }
+
+/* Applies dark mode background to the entire phone input wrapper */
+.dark .custom-phone-input {
+    background-color: #0c0e12 !important;
+}
+
+/* Applies dark background to the flag dropdown container */
+.dark .custom-phone-input .react-international-phone-country-selector-button {
+    background-color: #0c0e12 !important;
+    color: white !important;
+    border: 1px solid #2c2c2c !important;
+}
+
+/* Optional: style the dropdown menu too */
+.dark .custom-phone-input .react-international-phone-country-selector-dropdown {
+    background-color: #0c0e12 !important;
+    color: white !important;
+    border: 1px solid #2c2c2c;
+}
+
+.dark
+    .custom-phone-input
+    .react-international-phone-country-selector-dropdown__list-item:hover {
+    background-color: #1a1a1a !important;
+}

@@ -1,9 +1,8 @@
 import Link from "next/link";
-import React, { use, useState } from "react";
+import React, { useState } from "react";
 import AccountBalanceCard from "./_partial/AccountBalanceCard";
 import YellowArrowRightIcon from "../svg_components/YellowArrowRightIcon";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
 import ViewAllAccountsModal from "../modals/accounts/ViewAllAccountsModal";
@@ -38,17 +37,9 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
             <div className="flex items-center justify-between">
                 {isLoading ? (
                     <>
-                        <Skeleton
-                            containerClassName="w-[100px] h-[14px]"
-                            height={14}
-                            baseColor="#f1f1f1"
-                        />
+                        <Skeleton className="h-[14px] w-[100px]" />
 
-                        <Skeleton
-                            containerClassName="w-[50px] h-[14px]"
-                            height={14}
-                            baseColor="#f1f1f1"
-                        />
+                        <Skeleton className="h-[14px] w-[50px]" />
                     </>
                 ) : !isLoading && allAccounts.length > 0 ? (
                     <>
@@ -74,12 +65,7 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
             <div className="no-scrollbar flex w-full flex-row gap-[16px] overflow-x-auto">
                 {isLoading ? (
                     Array.from({ length: 6 }).map((_, i) => (
-                        <Skeleton
-                            key={i}
-                            containerClassName="min-w-[240px] h-[96px]"
-                            height={96}
-                            baseColor="#f1f1f1"
-                        />
+                        <Skeleton key={i} className="h-[96px] min-w-[240px]" />
                     ))
                 ) : (
                     <>

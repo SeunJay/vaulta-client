@@ -1,6 +1,5 @@
 import React from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import useCompanyInfoController from "./useCompanyInfoController";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
@@ -12,9 +11,9 @@ import CompanyInfoForm from "./CompanyInfoForm";
 
 const SkeletonItem = () => (
     <div className="flex w-full items-center justify-between">
-        <Skeleton containerClassName="w-[40%] md:w-[30%]" height={14} />
+        <Skeleton className="h-[14px] w-[40%] md:w-[30%]" />
 
-        <Skeleton containerClassName="w-[40%] md:w-[30%]" height={14} />
+        <Skeleton className="h-[14px] w-[40%] md:w-[30%]" />
     </div>
 );
 
@@ -25,10 +24,10 @@ const CompanyInfo = () => {
     const { submitCompanyInfoValues, companyInfoLoading, approvalStatus } =
         useCompanyInfoController();
 
-        // xl:max-w-[700px]
+    // xl:max-w-[700px]
 
     return (
-        <div className="mt-[0px] h-auto w-full  2xl:max-w-[900px]">
+        <div className="mt-[0px] h-auto w-full 2xl:max-w-[900px]">
             <section className="flex w-full flex-col">
                 {!isEditMode ? (
                     <>
@@ -53,7 +52,7 @@ const CompanyInfo = () => {
                                 </button>
                             )}
                         </div>
-                        <div className="mb-5 flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] dark:border-[#45464b] px-3 py-3">
+                        <div className="mb-5 flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3 dark:border-[#45464b]">
                             {companyInfoLoading ? (
                                 Array.from({ length: 8 }).map((_, i) => (
                                     <SkeletonItem key={i} />
