@@ -5,6 +5,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html,
+body {
+    padding: 0;
+    /* avoid overriding bg here */
+}
+
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
