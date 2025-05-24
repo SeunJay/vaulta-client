@@ -101,20 +101,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.BadRequest(message.ErrTransferToSelfNotAllowed)
 	}
 
-	// get destination business details
-	destBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": data.DestinationBusinessId})
-	if err != nil {
-		return response.BadRequest(err)
-	}
-
 	// using the token and network, search if we have the crypto wallet already created for business
 	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	// confirm the existence of destination crypto wallet
-	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": destBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -129,6 +117,17 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	if sourceBalance.AvailableBalance.Float.Cmp(numericBodyAmount.Float) == -1 {
 		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
+	}
+	// get destination business details
+	destBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": data.DestinationBusinessId})
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// confirm the existence of destination crypto wallet
+	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": destBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
+		return response.ServerError(err)
 	}
 
 	// find asset details in supported assets, if not available, fail fast
@@ -248,17 +247,6 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	// get matching external wallet by id
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.Token.ToString(), "network": data.Network.String()})
-	if err != nil {
-		return response.BadRequest(err)
-	}
-
-	// if externalWallet is not active, fail fast
-	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
-		return response.BadRequest(message.ErrExternalWalletNotActive)
-	}
-
 	sourceBalance, err := c.GetBalanceByID(ctx, sourceCryptoWallet.BalanceId)
 	if err != nil {
 		return response.ServerError(err)
@@ -269,6 +257,17 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	if sourceBalance.AvailableBalance.Float.Cmp(numericBodyAmount.Float) == -1 {
 		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
+	}
+
+	// get matching external wallet by id
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// if externalWallet is not active, fail fast
+	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
+		return response.BadRequest(message.ErrExternalWalletNotActive)
 	}
 
 	// find asset details in supported assets, if not available, fail fast
