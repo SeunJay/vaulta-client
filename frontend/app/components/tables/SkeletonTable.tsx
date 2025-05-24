@@ -1,5 +1,4 @@
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface SkeletonTableProps {
     columnCount: number;
@@ -13,7 +12,7 @@ const SkeletonTable = ({ columnCount, rowCount = 10 }: SkeletonTableProps) => {
                 <tr>
                     {Array.from({ length: columnCount }).map((_, idx) => (
                         <th key={idx}>
-                            <Skeleton height={30} width="80%" />
+                            <Skeleton className="h-[30px] w-[80%]" />
                         </th>
                     ))}
                 </tr>
@@ -24,7 +23,7 @@ const SkeletonTable = ({ columnCount, rowCount = 10 }: SkeletonTableProps) => {
                         {Array.from({ length: columnCount }).map(
                             (_, colIdx) => (
                                 <td key={colIdx} className="px-3 py-2">
-                                    <Skeleton height={35} width="100%" />
+                                    <Skeleton className="h-[35px] w-full" />
                                 </td>
                             ),
                         )}
