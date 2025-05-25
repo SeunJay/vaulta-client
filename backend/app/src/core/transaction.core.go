@@ -116,7 +116,7 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	}
 
 	// update transaction to success then
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), CompletedAt: helpers.PointerTime(time.Now().UTC())})
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: helpers.PointerTime(time.Now().UTC())})
 	if err != nil {
 		return response.ServerError(err)
 	}
