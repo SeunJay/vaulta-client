@@ -1,8 +1,9 @@
 package core
 
 import (
-	"backend.app/src/dtos"
 	"context"
+
+	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
@@ -10,7 +11,7 @@ import (
 )
 
 // GetTransactionFee returns the total transaction fee for a currency based on a transaction type, and an optional amount value
-func (c *Core) GetTransactionFee(ctx context.Context, data dtos.GetTransactionFeeDto) *response.Response {
+func (c *Core) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response {
 	transactionFees, err := c.calculateTransactionFees(ctx, data.Currency, data.TransactionType, data.Amount, nil)
 	if err != nil {
 		return response.ServerError(err)
