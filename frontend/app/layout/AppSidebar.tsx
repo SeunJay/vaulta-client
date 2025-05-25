@@ -22,7 +22,6 @@ import { useTheme } from "@/context/ThemeContext";
 import { useAppSelector } from "@/redux/hook";
 import { getAuthData } from "@/redux/auth/authSlice";
 import { getNameInitials } from "@/lib/utils";
-import { persistor } from "@/redux/store";
 
 const AppSidebar = () => {
     const { theme } = useTheme();
@@ -68,7 +67,7 @@ const AppSidebar = () => {
     ];
 
     return (
-        <div className="sticky top-0 z-10 hidden h-screen w-[232px] flex-col justify-between border pb-[24px] xl:flex dark:bg-[#0C0E12]">
+        <div className="sticky top-0 z-10 hidden h-screen w-[232px] flex-col justify-between border border-t-0 border-b-0 border-[#F5F5F5] pb-[24px] xl:flex dark:border-[#545252] dark:bg-[#0C0E12]">
             <section className="mt-[24px] flex flex-col gap-[16px]">
                 <div className="ml-3.5 flex h-[32px] w-[85px] items-center justify-center gap-2 pl-[5px]">
                     <Image
