@@ -90,7 +90,7 @@ export default function EntitySharesItem({ entity }: Props) {
                         )}
                     </div>
                 </AccordionTrigger>
-                <AccordionContent className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] dark:border-[#45464b] px-3 py-3">
+                <AccordionContent className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3 dark:border-[#45464b]">
                     <KybInfoItem
                         name="Name"
                         value={

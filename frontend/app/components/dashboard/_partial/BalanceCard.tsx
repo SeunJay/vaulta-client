@@ -1,6 +1,5 @@
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import EyeIcon from "../../svg_components/EyeIcon";
 import CrossedEyeIcon from "../../svg_components/CrossedEyeIcon";
@@ -39,13 +38,7 @@ const BalanceCard = ({
     const currencySymbol = currencyNameToSymbol[currencyCode];
 
     if (isLoading) {
-        return (
-            <Skeleton
-                containerClassName="w-full h-[146px]"
-                height={146}
-                baseColor="#f1f1f1"
-            />
-        );
+        return <Skeleton className="h-[146px] w-full" />;
     }
 
     return (

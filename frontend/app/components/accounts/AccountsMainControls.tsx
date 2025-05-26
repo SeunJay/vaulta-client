@@ -46,6 +46,9 @@ const AccountsMainControls = () => {
         <section className="flex w-full flex-col items-center justify-between gap-[24px] md:flex-row">
             <FundModal
                 isOpen={fundModal}
+                symbol={symbol}
+                currencyCode={currencyCode}
+                balance={balance}
                 handleModalVisibility={handleFundModalVisibility}
             />
 

@@ -1,6 +1,5 @@
-import React, { useMemo } from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import React from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { DefaultDirector } from "./validationSchema";
 import { Business } from "@/types/business";
@@ -17,11 +16,7 @@ import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
 
 const SkeletonItem = () => (
     <div className="flex w-full items-center justify-between">
-        <Skeleton
-            width={"100%"}
-            className="h-[56px]"
-            containerClassName="w-full"
-        />
+        <Skeleton className="h-[56px] w-full" />
     </div>
 );
 

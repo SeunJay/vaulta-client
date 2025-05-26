@@ -9,7 +9,7 @@ export default function DashboardLayout({
     return (
         <div className="flex min-h-screen">
             <AppSidebar />
-            <main className="scrollbar-hide h-auto w-full overflow-auto py-0 lg:px-[32px] xl:pt-[32px]">
+            <main className="no-scrollbar h-auto w-full overflow-auto py-0 lg:px-[32px] xl:pt-[32px]">
                 <AppHeader />
                 {children}
             </main>

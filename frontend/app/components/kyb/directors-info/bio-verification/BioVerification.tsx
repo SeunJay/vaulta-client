@@ -4,8 +4,7 @@ import {
     updateDirectorsInfoKybEditMode,
 } from "@/redux/kyb/kybSlice";
 import React, { useMemo } from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 import useBioVerificationController from "./useBioVerificationController";
 import KybInfoItem from "../../kyb-info/KybInfoItem";
 import EditIcon from "@/components/svg_components/EditIcon";
@@ -14,9 +13,9 @@ import BioVerificationForm from "./BioVerificationForm";
 
 const SkeletonItem = () => (
     <div className="flex w-full items-center justify-between">
-        <Skeleton containerClassName="w-[40%] md:w-[30%]" height={14} />
+        <Skeleton className="h-[14px] w-[40%] md:w-[30%]" />
 
-        <Skeleton containerClassName="w-[40%] md:w-[30%]" height={14} />
+        <Skeleton className="h-[14px] w-[40%] md:w-[30%]" />
     </div>
 );
 
@@ -61,7 +60,7 @@ const BioVerification = () => {
                                 </button>
                             )}
                         </div>
-                        <div className="mb-5 flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] dark:border-[#45464b] px-3 py-3">
+                        <div className="mb-5 flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3 dark:border-[#45464b]">
                             {isFetching ? (
                                 Array.from({ length: 8 }).map((_, i) => (
                                     <SkeletonItem key={i} />

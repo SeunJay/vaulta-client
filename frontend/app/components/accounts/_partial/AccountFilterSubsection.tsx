@@ -25,7 +25,7 @@ const AccountFilterSubsection = ({
     checkedStatuses,
 }: Props) => {
     return (
-        <div className="flex h-[36px] w-full items-center justify-between px-[12px] py-[8px]">
+        <div className="flex h-[36px] w-full items-center justify-between px-[12px] py-[8px] dark:bg-[#0C0E12]">
             <span className="text-[13px] leading-[20px] font-normal text-[#535862] dark:text-[#fff]">
                 {label}
             </span>
@@ -47,7 +47,7 @@ const AccountFilterSubsection = ({
                             <Checkbox
                                 checked={checkedStatuses.includes(option)}
                                 onCheckedChange={() => onToggle(option)}
-                                className="!accent-yellow-300 data-[state=checked]:border-[#EAAA08] data-[state=checked]:bg-[#EAAA08] data-[state=checked]:text-white dark:data-[state=checked]:border-[#EAAA08] dark:data-[state=checked]:!bg-[#EAAA08] !cursor-pointer"
+                                className="!cursor-pointer !accent-yellow-300 data-[state=checked]:border-[#EAAA08] data-[state=checked]:bg-[#EAAA08] data-[state=checked]:text-white dark:data-[state=checked]:border-[#EAAA08] dark:data-[state=checked]:!bg-[#EAAA08]"
                             />
                             <label className="text-[13.5px] text-[#414651] dark:text-[#fff]">
                                 {option.charAt(0).toUpperCase() +

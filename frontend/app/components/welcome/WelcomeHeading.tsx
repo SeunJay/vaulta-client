@@ -1,7 +1,6 @@
 "use client";
 import React, { useMemo } from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import confetti from "../../public/images/confetti.svg";
 import { useFetchAuthUserQuery } from "@/apiSlices/auth/authAPISlice";
@@ -28,7 +27,7 @@ const WelcomeHeading = () => {
             </div>
             {isFetching ? (
                 <h2 className="m-0 text-center text-[27px] leading-[38px] font-semibold lg:text-[30px] lg:leading-[38px]">
-                    <Skeleton height={40} width={250} />
+                    <Skeleton className="h-[40px] w-[250px]" />
                 </h2>
             ) : (
                 <h2 className="m-0 text-center text-[27px] leading-[38px] font-semibold lg:text-[30px] lg:leading-[38px]">

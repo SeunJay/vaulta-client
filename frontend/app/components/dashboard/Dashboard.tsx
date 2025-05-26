@@ -18,6 +18,7 @@ import {
     updateActiveAccount,
 } from "@/redux/dashboard/dashboardSlice";
 import SwapCurrencyModal from "../modals/accounts/SwapCurrencyModal";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
@@ -30,7 +31,9 @@ const Dashboard = () => {
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
 
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode } = activeAccount;
+    const { currencyCode, balance } = activeAccount;
+
+    const symbol = currencyNameToSymbol[currencyCode];
 
     const dispatch = useAppDispatch();
 
@@ -72,6 +75,9 @@ const Dashboard = () => {
             />
             <FundModal
                 isOpen={fundModal}
+                symbol={symbol}
+                currencyCode={currencyCode}
+                balance={balance}
                 handleModalVisibility={handleFundModalVisibility}
             />
             <SwapCurrencyModal
