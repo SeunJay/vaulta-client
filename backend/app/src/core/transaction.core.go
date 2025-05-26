@@ -110,7 +110,7 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	}
 
 	// get source wallet
-	sourceWallet, err := c.getAndValidateWallet(ctx, debitTransaction.SourceId)
+	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -173,7 +173,7 @@ func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *d
 	}
 
 	// get source wallet
-	sourceWallet, err := c.getAndValidateWallet(ctx, debitTransaction.SourceId)
+	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -192,8 +192,8 @@ func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *d
 	return response.Success(constant.Success, nil)
 }
 
-func (c *Core) getAndValidateWallet(ctx context.Context, walletId uuid.UUID) (*models.CryptoWallet, error) {
-	wallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": walletId})
+func (c *Core) getAndValidateWallet(ctx context.Context, assetId string, walletId uuid.UUID) (*models.CryptoWallet, error) {
+	wallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": walletId, "asset_id": assetId})
 	if err != nil {
 		return nil, err
 	}
