@@ -8,8 +8,7 @@ import (
 func ExchangeRateRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	exchangeRates := server.Group("/exchange-rates", handler.AuthenticatedUserMiddleware())
 	{
-		exchangeRates.GET("/analytics", handler.GetExchangeRatesAnalytics)
-		exchangeRates.GET("/latest", handler.GetExchangeRates)
+		exchangeRates.GET("/analytics/:from_currency/:to_currency/interval", handler.GetExchangeRatesAnalytics)
+		exchangeRates.GET("/latest/:from_currency/:to_currency", handler.GetExchangeRates)
 	}
-
 }
