@@ -15,13 +15,20 @@ type (
 		Network constants.Network  `json:"network" validate:"required,is_enum"`
 	}
 
-	TransferCryptoFundsDto struct {
-		DestinationBusinessId *uuid.UUID         `json:"destination_business_id" validate:"required_without=ExternalWalletId,excluded_with=ExternalWalletId,omitempty,uuid"`
-		ExternalWalletId      *uuid.UUID         `json:"external_wallet_id" validate:"required_without=DestinationBusinessId,excluded_with=DestinationBusinessId,omitempty"`
+	CryptoWalletToWalletTransferDto struct {
+		DestinationBusinessId uuid.UUID          `json:"destination_business_id" validate:"required"`
 		Token                 constants.Currency `json:"token" validate:"required,is_enum"`
 		Network               constants.Network  `json:"network" validate:"required,is_enum"`
 		Amount                float64            `json:"amount" validate:"required"`
 		Narration             string             `json:"narration" validate:"required"`
+	}
+
+	CryptoWalletToExternalWalletTransferDto struct {
+		ExternalWalletId uuid.UUID          `json:"external_wallet_id" validate:"required"`
+		Token            constants.Currency `json:"token" validate:"required,is_enum"`
+		Network          constants.Network  `json:"network" validate:"required,is_enum"`
+		Amount           float64            `json:"amount" validate:"required"`
+		Narration        string             `json:"narration" validate:"required"`
 	}
 
 	CryptoWalletResponseDto struct {
