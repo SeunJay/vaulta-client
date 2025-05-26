@@ -665,6 +665,44 @@ definitions:
     - wallet_address
     - wallet_name
     type: object
+  dtos.CryptoWalletToExternalWalletTransferDto:
+    properties:
+      amount:
+        type: number
+      external_wallet_id:
+        type: string
+      narration:
+        type: string
+      network:
+        $ref: '#/definitions/constants.Network'
+      token:
+        $ref: '#/definitions/constants.Currency'
+    required:
+    - amount
+    - external_wallet_id
+    - narration
+    - network
+    - token
+    type: object
+  dtos.CryptoWalletToWalletTransferDto:
+    properties:
+      amount:
+        type: number
+      destination_business_id:
+        type: string
+      narration:
+        type: string
+      network:
+        $ref: '#/definitions/constants.Network'
+      token:
+        $ref: '#/definitions/constants.Currency'
+    required:
+    - amount
+    - destination_business_id
+    - narration
+    - network
+    - token
+    type: object
   dtos.EmailDto:
     properties:
       email:
@@ -1009,26 +1047,6 @@ definitions:
     - number_of_monthly_transaction
     - purpose_of_account
     - source_of_fund
-    type: object
-  dtos.TransferCryptoFundsDto:
-    properties:
-      amount:
-        type: number
-      destination_business_id:
-        type: string
-      external_wallet_id:
-        type: string
-      narration:
-        type: string
-      network:
-        $ref: '#/definitions/constants.Network'
-      token:
-        $ref: '#/definitions/constants.Currency'
-    required:
-    - amount
-    - narration
-    - network
-    - token
     type: object
   dtos.UpdateBeneficiaryDto:
     properties:
@@ -3298,18 +3316,18 @@ paths:
       summary: Upload a Document
       tags:
       - KYB Documents Upload
-  /v1/payments/crypto-transfer:
+  /v1/payments/crypto/wallet-to-external:
     post:
       consumes:
       - application/json
-      description: Transfers from crypto wallet to the other
+      description: Transfers from internal crypto wallet to exteral wallets
       parameters:
-      - description: data to transfer crypto funds
+      - description: ata to transfer from internal crypto wallet to external wallet
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/dtos.TransferCryptoFundsDto'
+          $ref: '#/definitions/dtos.CryptoWalletToExternalWalletTransferDto'
       produces:
       - application/json
       responses:
@@ -3332,9 +3350,46 @@ paths:
           schema:
             additionalProperties: true
             type: object
-      summary: Transfer Crypto Funds
+      summary: Crypto Internal Wallet To External Wallet Transfer
       tags:
-      - Crypto Wallet
+      - Payments
+  /v1/payments/wallet-to-wallet:
+    post:
+      consumes:
+      - application/json
+      description: Transfers between internal crypto wallets
+      parameters:
+      - description: data to transfer between internal crypto wallets
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CryptoWalletToWalletTransferDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Transaction'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Internal Crypto Wallet To Wallet Transfer
+      tags:
+      - Payments
   /v1/transaction:
     get:
       consumes:

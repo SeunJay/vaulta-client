@@ -2646,9 +2646,9 @@ const docTemplate = `{
                 }
             }
         },
-        "/v1/payments/crypto-transfer": {
+        "/v1/payments/crypto/wallet-to-external": {
             "post": {
-                "description": "Transfers from crypto wallet to the other",
+                "description": "Transfers from internal crypto wallet to exteral wallets",
                 "consumes": [
                     "application/json"
                 ],
@@ -2656,17 +2656,77 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Crypto Wallet"
+                    "Payments"
                 ],
-                "summary": "Transfer Crypto Funds",
+                "summary": "Crypto Internal Wallet To External Wallet Transfer",
                 "parameters": [
                     {
-                        "description": "data to transfer crypto funds",
+                        "description": "ata to transfer from internal crypto wallet to external wallet",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/dtos.TransferCryptoFundsDto"
+                            "$ref": "#/definitions/dtos.CryptoWalletToExternalWalletTransferDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.Transaction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/payments/wallet-to-wallet": {
+            "post": {
+                "description": "Transfers between internal crypto wallets",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Internal Crypto Wallet To Wallet Transfer",
+                "parameters": [
+                    {
+                        "description": "data to transfer between internal crypto wallets",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CryptoWalletToWalletTransferDto"
                         }
                     }
                 ],
@@ -3654,6 +3714,60 @@ const docTemplate = `{
                 }
             }
         },
+        "dtos.CryptoWalletToExternalWalletTransferDto": {
+            "type": "object",
+            "required": [
+                "amount",
+                "external_wallet_id",
+                "narration",
+                "network",
+                "token"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "external_wallet_id": {
+                    "type": "string"
+                },
+                "narration": {
+                    "type": "string"
+                },
+                "network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "token": {
+                    "$ref": "#/definitions/constants.Currency"
+                }
+            }
+        },
+        "dtos.CryptoWalletToWalletTransferDto": {
+            "type": "object",
+            "required": [
+                "amount",
+                "destination_business_id",
+                "narration",
+                "network",
+                "token"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "destination_business_id": {
+                    "type": "string"
+                },
+                "narration": {
+                    "type": "string"
+                },
+                "network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "token": {
+                    "$ref": "#/definitions/constants.Currency"
+                }
+            }
+        },
         "dtos.EmailDto": {
             "type": "object",
             "required": [
@@ -4132,35 +4246,6 @@ const docTemplate = `{
                 },
                 "source_of_fund": {
                     "$ref": "#/definitions/constants.SourceOfFunds"
-                }
-            }
-        },
-        "dtos.TransferCryptoFundsDto": {
-            "type": "object",
-            "required": [
-                "amount",
-                "narration",
-                "network",
-                "token"
-            ],
-            "properties": {
-                "amount": {
-                    "type": "number"
-                },
-                "destination_business_id": {
-                    "type": "string"
-                },
-                "external_wallet_id": {
-                    "type": "string"
-                },
-                "narration": {
-                    "type": "string"
-                },
-                "network": {
-                    "$ref": "#/definitions/constants.Network"
-                },
-                "token": {
-                    "$ref": "#/definitions/constants.Currency"
                 }
             }
         },
