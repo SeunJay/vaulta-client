@@ -123,7 +123,7 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 
 	// send debit transaction notification
 	go func() {
-		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, ""); err != nil {
+		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
 			c.log.Debug("unable to send debit transaction notification: ", err)
 			return
 		}
@@ -150,7 +150,7 @@ func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, da
 	if err != nil {
 		return response.ServerError(err)
 	}
-	return response.Success("success", true)
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
@@ -189,7 +189,7 @@ func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	return response.Success("success", true)
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) getAndValidateWallet(ctx context.Context, walletId uuid.UUID) (*models.CryptoWallet, error) {
@@ -208,7 +208,7 @@ func (c *Core) getAndValidateWallet(ctx context.Context, walletId uuid.UUID) (*m
 // handleFireBlocksWalletToWalletFunding handles the wallet-to-wallet funding based on transaction gotten from fireblocks
 func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto, sourceCryptoWalletBalanceId uuid.UUID) *response.Response {
 	// get destination wallet
-	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.DestinationAddress})
+	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.DestinationAddress})
 	if err != nil {
 		return response.ServerError(err)
 	}

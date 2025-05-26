@@ -107,7 +107,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.ServerError(err)
 	}
 
-	sourceBalance, err := c.GetBalanceByID(ctx, sourceCryptoWallet.BalanceId)
+	sourceBalance, err := c.findAndVerifyBalance(ctx, sourceCryptoWallet.BalanceId, 10)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -247,7 +247,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	sourceBalance, err := c.GetBalanceByID(ctx, sourceCryptoWallet.BalanceId)
+	sourceBalance, err := c.findAndVerifyBalance(ctx, sourceCryptoWallet.BalanceId, 10)
 	if err != nil {
 		return response.ServerError(err)
 	}
