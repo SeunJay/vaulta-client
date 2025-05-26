@@ -70,7 +70,7 @@ const TransactionProfileForm = () => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Expected Annual Turnover
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -100,7 +100,7 @@ const TransactionProfileForm = () => {
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Expected Monthly Turnover
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -132,7 +132,7 @@ const TransactionProfileForm = () => {
                         <div className="flex w-full flex-col gap-[1px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Number Of Monthly Transactions
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect
@@ -162,7 +162,7 @@ const TransactionProfileForm = () => {
                         <div className="flex w-full flex-col gap-[1px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Expected Transaction Currencies
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <MultiSelect
@@ -194,7 +194,7 @@ const TransactionProfileForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Purpose of Account
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Textarea
@@ -225,7 +225,7 @@ const TransactionProfileForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Source of Fund
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <SearchableSelect

@@ -82,6 +82,10 @@ type Operations interface {
 	GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response
 	GetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 
+	// exchange rates
+	GetExchangeRatesAnalytics(ctx context.Context, data *dtos.GetRatesAnalyticsDto) *response.Response
+	GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *response.Response
+
 	// external account
 	CreateExternalWallet(ctx context.Context, data *dtos.CreateExternalWalletDto, user *models.User, source *models.AuditSource) *response.Response
 	GetSingleExternalWallet(ctx context.Context, externalWalletId, businessId uuid.UUID) *response.Response
@@ -89,7 +93,7 @@ type Operations interface {
 	ToggleExternalWalletStatus(ctx context.Context, externalWalletId uuid.UUID, user *models.User, auditSource *models.AuditSource) *response.Response
 
 	// fee
-	GetTransactionFee(ctx context.Context, data dtos.GetTransactionFeeDto) *response.Response
+	GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response
 
 	// payments
 	CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response

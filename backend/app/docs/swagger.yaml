@@ -713,6 +713,29 @@ definitions:
     - postal_code
     - state
     type: object
+  dtos.GetRatesAnalyticsDto:
+    properties:
+      days_interval:
+        type: integer
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      to_currency:
+        $ref: '#/definitions/constants.Currency'
+    required:
+    - days_interval
+    - from_currency
+    - to_currency
+    type: object
+  dtos.GetRatesDto:
+    properties:
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      to_currency:
+        $ref: '#/definitions/constants.Currency'
+    required:
+    - from_currency
+    - to_currency
+    type: object
   dtos.GetTransactionFeeDto:
     properties:
       amount:
@@ -2295,6 +2318,70 @@ paths:
       summary: Gets Single Crypto Wallet
       tags:
       - Crypto Wallet
+  /v1/exchange-rates/analytics:
+    get:
+      consumes:
+      - application/json
+      description: Gets Exchange Rates Analytics
+      parameters:
+      - description: data to get rates analytics
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.GetRatesAnalyticsDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Exchange Rates Analytics
+      tags:
+      - Exchange Rate
+  /v1/exchange-rates/latest:
+    get:
+      consumes:
+      - application/json
+      description: Gets Latest Exchange Rates
+      parameters:
+      - description: data to get latest rates
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.GetRatesDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Latest Exchange Rates
+      tags:
+      - Exchange Rate
   /v1/external-wallet:
     get:
       consumes:
@@ -2425,7 +2512,7 @@ paths:
       summary: Toggle External Wallet Status
       tags:
       - External Wallet
-  /v1/fee}:
+  /v1/fee:
     get:
       consumes:
       - application/json

@@ -18,7 +18,7 @@ import (
 // @Success 200 {string} {object} response.Response{data= models.AmountFeeResponse} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/fee} [get]
+// @Router /v1/fee [get]
 func (h *Handler) GetTransactionFee(c *gin.Context) {
 	var input dtos.GetTransactionFeeDto
 	// bind input
@@ -33,6 +33,6 @@ func (h *Handler) GetTransactionFee(c *gin.Context) {
 		return
 	}
 
-	result := h.core.GetTransactionFee(c, input)
+	result := h.core.GetTransactionFee(c, &input)
 	c.JSON(result.Code, result)
 }

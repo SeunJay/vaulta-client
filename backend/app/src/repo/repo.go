@@ -111,6 +111,10 @@ type Operations interface {
 	GetAllEntities(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.EntityWithSharesResponse, error)
 	CountEntities(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error)
 
+	// exchange rates
+	GetExchangeRatesByInterval(ctx context.Context, filter map[string]any, interval int) ([]*models.SystemRate, error)
+	GetLatestExchangeRate(ctx context.Context, filter map[string]any) (*models.SystemRate, error)
+
 	// external wallets
 	CreateExternalWallet(ctx context.Context, externalWallet *models.ExternalWallet) (*models.ExternalWallet, error)
 	GetExternalWallet(ctx context.Context, filter map[string]any) (*models.ExternalWallet, error)

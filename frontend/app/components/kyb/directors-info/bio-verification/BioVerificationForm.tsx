@@ -23,7 +23,7 @@ const BioVerificationForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Full Name{" "}
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
@@ -47,7 +47,7 @@ const BioVerificationForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Email
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
@@ -71,7 +71,7 @@ const BioVerificationForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 City
-                                <span className="text-error-500">*</span>{" "}
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input

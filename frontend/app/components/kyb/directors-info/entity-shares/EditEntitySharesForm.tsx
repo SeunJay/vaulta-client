@@ -185,7 +185,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Entity Name
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -220,7 +220,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Incorporation Number
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -257,7 +257,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Country of Incorporation
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -293,7 +293,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Country of Operation
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -330,7 +330,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Address
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -366,7 +366,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         State
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -400,7 +400,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Postal Code
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -436,7 +436,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Shares
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -474,7 +474,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Politically Exposed Person
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -509,7 +509,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Incorporation Certificate
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>
@@ -547,7 +547,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                 <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Shareholding Details
-                                        <span className="text-error-500">
+                                        <span className="text-red-500">
                                             *
                                         </span>{" "}
                                     </Label>

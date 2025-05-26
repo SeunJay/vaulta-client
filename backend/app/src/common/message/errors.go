@@ -157,6 +157,7 @@ var (
 	ErrTransactionFeeNotFound               = errors.New("unable to get transaction fee")
 	ErrInvalidLienAmount                    = errors.New("invalid lien amount")
 	ErrLienAlreadyProcessed                 = errors.New("lien already processed")
+	ErrExchangeRateNotFound                 = errors.New("exchange rate not found")
 	ErrOperationNotSupported                = errors.New("operation not supported")
 	ErrEventTypeNotSupported                = errors.New("event status not supported")
 )

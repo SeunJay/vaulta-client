@@ -1179,6 +1179,102 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/exchange-rates/analytics": {
+            "get": {
+                "description": "Gets Exchange Rates Analytics",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Exchange Rate"
+                ],
+                "summary": "Gets Exchange Rates Analytics",
+                "parameters": [
+                    {
+                        "description": "data to get rates analytics",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.GetRatesAnalyticsDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/exchange-rates/latest": {
+            "get": {
+                "description": "Gets Latest Exchange Rates",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Exchange Rate"
+                ],
+                "summary": "Gets Latest Exchange Rates",
+                "parameters": [
+                    {
+                        "description": "data to get latest rates",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.GetRatesDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/external-wallet": {
             "get": {
                 "description": "Gets all external Wallets",
@@ -1377,7 +1473,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/v1/fee}": {
+        "/v1/fee": {
             "get": {
                 "description": "Gets a Transaction Fee",
                 "consumes": [
@@ -3622,6 +3718,40 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 200,
                     "minLength": 3
+                }
+            }
+        },
+        "dtos.GetRatesAnalyticsDto": {
+            "type": "object",
+            "required": [
+                "days_interval",
+                "from_currency",
+                "to_currency"
+            ],
+            "properties": {
+                "days_interval": {
+                    "type": "integer"
+                },
+                "from_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "to_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                }
+            }
+        },
+        "dtos.GetRatesDto": {
+            "type": "object",
+            "required": [
+                "from_currency",
+                "to_currency"
+            ],
+            "properties": {
+                "from_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "to_currency": {
+                    "$ref": "#/definitions/constants.Currency"
                 }
             }
         },

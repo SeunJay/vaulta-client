@@ -77,7 +77,7 @@ const KybDocuments = ({ updateEditMode }: Props) => {
                     )}
                 </div>
 
-                <div className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] dark:border-[#45464b] px-3 py-3">
+                <div className="flex w-full flex-col gap-4 border border-t-0 border-[#E9EAEB] px-3 py-3 dark:border-[#45464b]">
                     {isFetching
                         ? Array.from({ length: 11 }).map((_, i) => (
                               <SkeletonItem key={i} />
