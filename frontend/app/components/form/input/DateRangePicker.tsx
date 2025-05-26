@@ -163,6 +163,7 @@ export function DateRangePicker({
                             setYear(newMonth.getFullYear());
                         }}
                         numberOfMonths={isMobile ? 1 : 2}
+                        className="dark:bg-[#0C0E12]"
                         classNames={{
                             day_selected:
                                 "bg-[#CA8504] text-white hover:bg-[#CA8504] !rounded-full",

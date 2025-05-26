@@ -751,19 +751,6 @@ definitions:
     - postal_code
     - state
     type: object
-  dtos.GetRatesAnalyticsDto:
-    properties:
-      days_interval:
-        type: integer
-      from_currency:
-        $ref: '#/definitions/constants.Currency'
-      to_currency:
-        $ref: '#/definitions/constants.Currency'
-    required:
-    - days_interval
-    - from_currency
-    - to_currency
-    type: object
   dtos.GetRatesDto:
     properties:
       from_currency:
@@ -2342,12 +2329,21 @@ paths:
       - application/json
       description: Gets Exchange Rates Analytics
       parameters:
-      - description: data to get rates analytics
-        in: body
-        name: request
+      - description: The From Currency
+        in: path
+        name: from_currency
         required: true
-        schema:
-          $ref: '#/definitions/dtos.GetRatesAnalyticsDto'
+        type: string
+      - description: The To Currency
+        in: path
+        name: to_currency
+        required: true
+        type: string
+      - description: The Analytics Interval in days
+        in: path
+        name: interval
+        required: true
+        type: string
       produces:
       - application/json
       responses:
@@ -2368,7 +2364,7 @@ paths:
       summary: Gets Exchange Rates Analytics
       tags:
       - Exchange Rate
-  /v1/exchange-rates/latest:
+  /v1/exchange-rates/latest/{from_currency}/{to_currency}:
     get:
       consumes:
       - application/json

@@ -19,7 +19,6 @@ import GearIcon from "@/components/svg_components/GearIcon";
 import Image from "next/image";
 import SidebarItem from "./SidebarItem";
 
-
 export interface Props {
     isOpen: boolean;
     handleModalVisibility: (status: boolean) => void;
@@ -40,8 +39,9 @@ const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
     const pathname = usePathname();
     const [logout] = useLogoutMutation();
 
-    const isActive = (path: string) => pathname === path;
-    const activeColor = theme === "dark" ? "#fff" : "#CA8504";
+    const isActive = (path: string) =>
+        pathname === path || pathname.startsWith(`${path}/`);
+    const activeColor = theme === "dark" ? "#EAAA08" : "#CA8504";
     const defaultColor = theme === "dark" ? "#fff" : "#A4A7AE";
 
     const handleClick = (path: string) => {
@@ -57,7 +57,7 @@ const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
                 </SheetHeader>
                 <div className="mt-[-30px] flex h-full flex-col justify-between pb-[30px]">
                     <section className="mt-[24px] flex flex-col gap-[16px]">
-                        <div className="flex h-[32px] w-[85px] items-center gap-2 pl-[5px] lg:mx-0">
+                        <div className="ml-3.5 flex h-[32px] w-[85px] items-center gap-2 pl-[5px] lg:mx-0">
                             <Image
                                 src={vaultaLogo}
                                 className="h-full w-full"

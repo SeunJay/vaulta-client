@@ -1179,7 +1179,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/v1/exchange-rates/analytics": {
+        "/v1/exchange-rates/analytics/{from_currency}/{to_currency}/{interval}": {
             "get": {
                 "description": "Gets Exchange Rates Analytics",
                 "consumes": [
@@ -1194,13 +1194,25 @@ const docTemplate = `{
                 "summary": "Gets Exchange Rates Analytics",
                 "parameters": [
                     {
-                        "description": "data to get rates analytics",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.GetRatesAnalyticsDto"
-                        }
+                        "type": "string",
+                        "description": "The From Currency",
+                        "name": "from_currency",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "The To Currency",
+                        "name": "to_currency",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "The Analytics Interval in days",
+                        "name": "interval",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -1227,7 +1239,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/v1/exchange-rates/latest": {
+        "/v1/exchange-rates/latest/{from_currency}/{to_currency}": {
             "get": {
                 "description": "Gets Latest Exchange Rates",
                 "consumes": [
@@ -3832,25 +3844,6 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 200,
                     "minLength": 3
-                }
-            }
-        },
-        "dtos.GetRatesAnalyticsDto": {
-            "type": "object",
-            "required": [
-                "days_interval",
-                "from_currency",
-                "to_currency"
-            ],
-            "properties": {
-                "days_interval": {
-                    "type": "integer"
-                },
-                "from_currency": {
-                    "$ref": "#/definitions/constants.Currency"
-                },
-                "to_currency": {
-                    "$ref": "#/definitions/constants.Currency"
                 }
             }
         },

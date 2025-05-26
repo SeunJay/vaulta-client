@@ -1,6 +1,5 @@
 import React from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { DefaultEntity } from "./validationSchema";
@@ -16,11 +15,7 @@ import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
 
 const SkeletonItem = () => (
     <div className="flex w-full items-center justify-between">
-        <Skeleton
-            width={"100%"}
-            className="h-[56px]"
-            containerClassName="w-full"
-        />
+        <Skeleton className="h-[56px] w-full" />
     </div>
 );
 
@@ -40,7 +35,6 @@ const EntityShares = ({ entities, isFetching }: Props) => {
     return (
         <div className="mt-2 h-auto w-full">
             <section className="no-scrollbar flex h-auto w-full flex-col gap-5 overflow-y-auto">
-                {" "}
                 {!isDirectorsEditMode ? (
                     <>
                         {isFetching ? (

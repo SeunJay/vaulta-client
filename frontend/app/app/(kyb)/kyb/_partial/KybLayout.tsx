@@ -1,7 +1,6 @@
 "use client";
-import React, { useState } from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import React from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList } from "@/components/ui/tabs";
 import KybTabItem from "./KybTabItem";
 import BusinessInfo from "@/components/kyb/business-info/BusinessInfo";
@@ -38,14 +37,9 @@ const KybLayout = () => {
                     >
                         <div className="sticky top-[100px] h-fit">
                             <div className="hidden h-[72px] w-full items-center gap-[12px] rounded-[15px] border border-[#E9EAEB] bg-[#FAFAFA] px-4 py-2 md:w-[272px] xl:flex dark:border-[#45464b] dark:bg-[#0C0E12]">
-                                <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5]">
+                                <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full border">
                                     {isFetching ? (
-                                        <Skeleton
-                                            circle
-                                            height={40}
-                                            width={40}
-                                            containerClassName="flex items-center justify-center"
-                                        />
+                                        <Skeleton className="flex h-[40px] w-[40px] items-center justify-center rounded-full" />
                                     ) : (
                                         <span className="text-[15px] font-semibold text-[#717680]">
                                             {getNameInitials(
@@ -56,11 +50,11 @@ const KybLayout = () => {
                                     )}
                                 </div>
 
-                                <div className="gap-0.2 flex flex-1 flex-col">
+                                <div className="flex flex-1 flex-col gap-1.5">
                                     {isFetching ? (
                                         <>
-                                            <Skeleton height={20} width={100} />
-                                            <Skeleton height={20} width={100} />
+                                            <Skeleton className="h-[20px] w-[100px]" />
+                                            <Skeleton className="h-[20px] w-[100px]" />
                                         </>
                                     ) : (
                                         <>

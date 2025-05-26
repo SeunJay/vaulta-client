@@ -1,6 +1,7 @@
 import React from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
+
+//                             containerClassName="w-[15%]"
 
 const FormFieldsLoader = () => {
     return (
@@ -8,113 +9,57 @@ const FormFieldsLoader = () => {
             <div className="flex flex-col gap-6">
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[7px]">
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[30px]"
-                            containerClassName="w-[15%]"
-                        />
+                        <Skeleton className="h-[30px] w-[15%]" />
 
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[40px]"
-                            containerClassName="w-full"
-                        />
+                        <Skeleton className="h-[40px] w-full" />
                     </div>
                 </div>
 
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[7px]">
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[30px]"
-                            containerClassName="w-[15%]"
-                        />
+                        <Skeleton className="h-[30px] w-[15%]" />
 
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[40px]"
-                            containerClassName="w-full"
-                        />
+                        <Skeleton className="h-[40px] w-full" />
                     </div>
                 </div>
 
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[7px]">
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[30px]"
-                            containerClassName="w-[15%]"
-                        />
+                        <Skeleton className="h-[30px] w-[15%]" />
 
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[40px]"
-                            containerClassName="w-full"
-                        />
+                        <Skeleton className="h-[40px] w-full" />
                     </div>
                 </div>
 
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[7px]">
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[30px]"
-                            containerClassName="w-[15%]"
-                        />
+                        <Skeleton className="h-[30px] w-[15%]" />
 
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[40px]"
-                            containerClassName="w-full"
-                        />
+                        <Skeleton className="h-[40px] w-full" />
                     </div>
                 </div>
 
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[7px]">
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[30px]"
-                            containerClassName="w-[15%]"
-                        />
+                        <Skeleton className="h-[30px] w-[15%]" />
 
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[40px]"
-                            containerClassName="w-full"
-                        />
+                        <Skeleton className="h-[40px] w-full" />
                     </div>
                 </div>
 
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[7px]">
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[30px]"
-                            containerClassName="w-[15%]"
-                        />
+                        <Skeleton className="h-[30px] w-[15%]" />
 
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[40px]"
-                            containerClassName="w-full"
-                        />
+                        <Skeleton className="h-[40px] w-full" />
                     </div>
                 </div>
 
                 <div className="flex flex-col items-center gap-5 lg:flex-row">
                     <div className="flex w-full flex-col gap-[7px]">
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[30px]"
-                            containerClassName="w-[15%]"
-                        />
+                        <Skeleton className="h-[30px] w-[15%]" />
 
-                        <Skeleton
-                            width={"100%"}
-                            className="h-[40px]"
-                            containerClassName="w-full"
-                        />
+                        <Skeleton className="h-[40px] w-full" />
                     </div>
                 </div>
             </div>

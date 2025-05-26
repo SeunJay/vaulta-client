@@ -22,7 +22,6 @@ import { useTheme } from "@/context/ThemeContext";
 import { useAppSelector } from "@/redux/hook";
 import { getAuthData } from "@/redux/auth/authSlice";
 import { getNameInitials } from "@/lib/utils";
-import { persistor } from "@/redux/store";
 
 const AppSidebar = () => {
     const { theme } = useTheme();
@@ -68,7 +67,7 @@ const AppSidebar = () => {
     ];
 
     return (
-        <div className="sticky top-0 z-10 hidden h-screen w-[232px] flex-col justify-between border pb-[24px] xl:flex dark:bg-[#0C0E12]">
+        <div className="sticky top-0 z-10 hidden h-screen w-[232px] flex-col justify-between border border-t-0 border-b-0 border-[#F5F5F5] pb-[24px] xl:flex dark:border-[#545252] dark:bg-[#0C0E12]">
             <section className="mt-[24px] flex flex-col gap-[16px]">
                 <div className="ml-3.5 flex h-[32px] w-[85px] items-center justify-center gap-2 pl-[5px]">
                     <Image
@@ -101,19 +100,21 @@ const AppSidebar = () => {
 
             <div className="relative mx-auto flex h-[48px] w-[200px] items-center gap-[8px] px-1">
                 <Popover>
-                    <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] font-semibold text-[#717680] dark:text-[#fff]">
-                        {nameInitials}
-                    </span>
-
-                    <PopoverTrigger className="flex flex-1 cursor-pointer items-center justify-between">
-                        <h2 className="text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
-                            {`${firstName} ${lastName}`}
-                        </h2>
-
-                        <span className="mr-2.5 cursor-pointer">
-                            <ChevronRightIcon />
+                    <div className="flex items-center px-1.5">
+                        <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] font-semibold text-[#717680] dark:text-[#717680]">
+                            {nameInitials}
                         </span>
-                    </PopoverTrigger>
+
+                        <PopoverTrigger className="flex flex-1 cursor-pointer items-center justify-between">
+                            <h2 className="text-[14px] font-semibold text-[#717680] dark:text-[#fff]">
+                                {`${firstName} ${lastName}`}
+                            </h2>
+
+                            <span className="mr-2.5 cursor-pointer">
+                                <ChevronRightIcon />
+                            </span>
+                        </PopoverTrigger>
+                    </div>
                     <PopoverContent
                         side="right"
                         className="mb-2.5 ml-[0px] h-auto w-[236px] p-0"

@@ -5,13 +5,24 @@ import SwapIcon from "@/components/svg_components/SwapIcon";
 import BankTransferForm from "./BankTransferForm";
 import SwapForm from "./SwapForm";
 import CustomBaseModal from "../CustomBaseModal";
+import { countryNameToFlagMap } from "@/constants/maps";
+import Image from "next/image";
 
 interface Props {
     isOpen: boolean;
+    symbol: string;
+    currencyCode: string;
+    balance: string;
     handleModalVisibility: (status: boolean) => void;
 }
 
-const FundModal = ({ isOpen, handleModalVisibility }: Props) => {
+const FundModal = ({
+    isOpen,
+    handleModalVisibility,
+    symbol,
+    currencyCode,
+    balance,
+}: Props) => {
     const [activeTab, setActiveTab] = useState("bank-transfer");
 
     const modalRef = useRef<HTMLDivElement | null>(null);
@@ -35,6 +46,33 @@ const FundModal = ({ isOpen, handleModalVisibility }: Props) => {
                 </div>
             </div>
 
+            <div className="mt-[20px] flex w-full flex-col gap-[6px]">
+                <h2 className="m-0 text-[14px] font-medium text-[#414651] dark:text-white">
+                    Wallet
+                </h2>
+
+                <div className="flex items-center gap-[8px]">
+                    <span className="flex h-[32px] w-[32px] items-center justify-center">
+                        <Image
+                            src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
+                            alt="country flag"
+                            width={32}
+                            height={32}
+                            className="h-[32px] w-[32px] rounded-full"
+                        />
+                    </span>
+
+                    <div className="flex flex-col gap-[4px]">
+                        <h2 className="m-0 text-[14px] font-semibold text-[#717680]">
+                            {currencyCode} Available Balance
+                        </h2>
+                        <p className="m-0 text-[12px] text-[#717680]">
+                            {`${symbol}${balance}`}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <div className="mt-[20px] flex w-full flex-col gap-[12px]">
                 <h2 className="m-0 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                     How do you want to send money?
@@ -45,7 +83,7 @@ const FundModal = ({ isOpen, handleModalVisibility }: Props) => {
                     onValueChange={setActiveTab}
                     className="mt-7 gap-0 md:mt-0"
                 >
-                    <TabsList className="mx-auto min-h-[42px] w-full p-1 md:mx-0 md:w-fit">
+                    <TabsList className="mx-auto min-h-[42px] w-full bg-[#fafafa] p-1 md:mx-0 md:w-fit">
                         <div className="no-scrollbar mx-auto flex w-[95%] gap-[5px] overflow-auto md:w-full md:gap-[15px]">
                             <TabsTrigger
                                 value="bank-transfer"
