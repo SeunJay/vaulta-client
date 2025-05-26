@@ -107,16 +107,6 @@ export const averageAmountsByDay = (
         dayCounts[item.day] += 1;
     });
 
-    const dayOrder: string[] = [
-        "Sun",
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri",
-        "Sat",
-    ];
-
     const result: ExchangeRateDataPoint[] = Object.keys(daySums).map(day => {
         const avg = daySums[day] / dayCounts[day];
         return {
@@ -125,7 +115,5 @@ export const averageAmountsByDay = (
         };
     });
 
-    return result.sort((a, b) => {
-        return dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
-    });
+    return result.reverse();
 };

@@ -3,7 +3,6 @@ import CustomTable from "../tables/CustomTable";
 import { FormattedAllTransactions } from "@/apiSlices/transactions/transactionsAPI.types";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "../ui/button";
-import { ArrowUpDown } from "lucide-react";
 import {
     transactionDotClassMap,
     transactions,

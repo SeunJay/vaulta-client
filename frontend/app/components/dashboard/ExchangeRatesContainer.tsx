@@ -1,25 +1,14 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import CurrencyDropdown from "../form/input/CurrencySelect";
 import { Skeleton } from "@/components/ui/skeleton";
-import ExchangeRatesGraph, {
-    ExchangeRateData,
-} from "./_partial/ExchangeRatesGraph";
-import { GBNGraphData, NGNGraphData, USDGraphData } from "./_partial";
-import {
-    useFetchExchangeRatesQuery,
-    useFetchLatestExchangeRatesQuery,
-} from "@/apiSlices/exchange-rates/exchangeRatesAPISlice";
+import ExchangeRatesGraph from "./_partial/ExchangeRatesGraph";
+
 import formatCash from "@/lib/formatCash";
+import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 
 const currencyAmtMap: Record<string, number> = {
     NGN: 1560.35,
     GBP: 0.024,
-};
-
-const currencyGraphMap: Record<string, ExchangeRateData[]> = {
-    NGN: NGNGraphData,
-    GBP: GBNGraphData,
-    USD: USDGraphData,
 };
 
 const ExchangeRatesContainer = () => {
@@ -28,36 +17,10 @@ const ExchangeRatesContainer = () => {
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
     const [amount, setAmount] = useState(currencyAmtMap["NGN"]);
 
-    const {
-        data: latestExchangeRatesResponse,
-        isFetching: latestRatesFetching,
-    } = useFetchLatestExchangeRatesQuery({
+    const { isFetching, latestRate, exchangeRates } = useExchangeRates({
         from_currency: "NGN",
         to_currency: "USD",
     });
-
-    const latestRate = useMemo(() => {
-        if (!latestExchangeRatesResponse || latestRatesFetching) {
-            return 0;
-        }
-        return latestExchangeRatesResponse.data.rate / 100;
-    }, [latestExchangeRatesResponse]);
-
-    const { data: ratesAnalyticsResponse, isFetching: exchangeRatesFetching } =
-        useFetchExchangeRatesQuery({
-            from_currency: "NGN",
-            to_currency: "USD",
-            days_interval: 7,
-        });
-
-    const exchangeRates = useMemo(() => {
-        if (!ratesAnalyticsResponse || exchangeRatesFetching) {
-            return [];
-        }
-        return ratesAnalyticsResponse.data;
-    }, [ratesAnalyticsResponse]);
-
-    // console.log(exchangeRates);
 
     const handleReferenceCodeUpdate = (currencyCode: string) => {
         setReferenceCurrencyCode(currencyCode);
@@ -91,7 +54,7 @@ const ExchangeRatesContainer = () => {
                 </div>
 
                 <div className="flex w-full flex-col items-start justify-between gap-[12px] lg:flex-row lg:items-center">
-                    {latestRatesFetching ? (
+                    {isFetching ? (
                         <Skeleton className="h-[40px] w-[200px]" />
                     ) : (
                         <h2 className="m-0 text-[20px] font-semibold text-[#181D27] dark:text-[#fff]">
@@ -118,7 +81,7 @@ const ExchangeRatesContainer = () => {
 
                 <ExchangeRatesGraph
                     graphData={exchangeRates}
-                    isLoading={exchangeRatesFetching}
+                    isLoading={isFetching}
                 />
             </div>
         </section>
