@@ -31,12 +31,15 @@ const Kyb = () => {
                     </h2>
                 </div>
 
-                <Link
-                    href={"/welcome"}
-                    className="hidden h-[40px] w-[120px] items-center justify-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:flex dark:border-[#45464b] dark:text-[#fff]"
-                >
-                    Back
-                </Link>
+                <div className="flex items-center gap-3.5">
+                    <Link
+                        href={"/welcome"}
+                        className="hidden h-[40px] w-[120px] items-center justify-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:flex dark:border-[#45464b] dark:text-[#fff]"
+                    >
+                        Back
+                    </Link>
+                    <MobileUserProfile />
+                </div>
 
                 <section className="cursor-pointer md:hidden">
                     <MobileUserProfile />

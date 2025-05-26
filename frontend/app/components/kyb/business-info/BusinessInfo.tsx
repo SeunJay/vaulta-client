@@ -138,7 +138,7 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                                     >
                                         {label}
                                         {tabStatus[key] === "approved" ? (
-                                            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#ABEFC6] bg-[#ECFDF3]">
+                                            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#ABEFC6] bg-[#ECFDF3] dark:bg-[#053321]">
                                                 <CheckIcon strokeColor="#17B26A" />
                                             </span>
                                         ) : tabStatus[key] === "disputed" ? (
