@@ -3,6 +3,7 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { GenericObject } from "@/types";
+import { ExchangeRateDataPoint } from "@/apiSlices/exchange-rates/exchangeRatesAPI.types";
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -87,4 +88,44 @@ export const getCountryByPhoneNumber = (phoneNumber: string): string | null => {
         console.error("Invalid phone number:", error);
         return null;
     }
+};
+
+export const averageAmountsByDay = (
+    data: ExchangeRateDataPoint[],
+): ExchangeRateDataPoint[] => {
+    const daySums: Record<string, number> = {};
+    const dayCounts: Record<string, number> = {};
+    const firstOccurrenceMap: Record<string, ExchangeRateDataPoint> = {};
+
+    data.forEach(item => {
+        if (!daySums[item.day]) {
+            daySums[item.day] = 0;
+            dayCounts[item.day] = 0;
+            firstOccurrenceMap[item.day] = item;
+        }
+        daySums[item.day] += item.amount;
+        dayCounts[item.day] += 1;
+    });
+
+    const dayOrder: string[] = [
+        "Sun",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+    ];
+
+    const result: ExchangeRateDataPoint[] = Object.keys(daySums).map(day => {
+        const avg = daySums[day] / dayCounts[day];
+        return {
+            ...firstOccurrenceMap[day],
+            amount: avg,
+        };
+    });
+
+    return result.sort((a, b) => {
+        return dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
+    });
 };

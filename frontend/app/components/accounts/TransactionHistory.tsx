@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import SearchBar from "../form/input/SearchBar";
 import { ColumnDef } from "@tanstack/react-table";
@@ -17,8 +17,10 @@ import useTransactionsFilters from "@/hooks/transactions/useTransactionsFilters"
 import FilterPopover from "../ui/filters/FilterPopover";
 import AccountFilterSubsection from "./_partial/AccountFilterSubsection";
 import DateFilterSubsection from "../ui/filters/DateFilterSubsection";
+import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
 
 const TransactionHistory = () => {
+    const [viewTransactionModal, setViewTransactionModal] = useState(false);
     const {
         isFilterOpen,
         toggleFilterPopover,
@@ -39,6 +41,10 @@ const TransactionHistory = () => {
     const handleSearch = (query: string) => {};
 
     const handleCursorChange = (cursor: string) => {};
+
+    const handleTransactionDetailsModalVisibility = (status: boolean) => {
+        setViewTransactionModal(status);
+    };
 
     const columns = useMemo<ColumnDef<FormattedAllTransactions>[]>(
         () => [
@@ -206,6 +212,10 @@ const TransactionHistory = () => {
 
     return (
         <section className="mt-[24px]">
+            <ViewTransactionDetailsModal
+                isOpen={viewTransactionModal}
+                handleModalVisibility={handleTransactionDetailsModalVisibility}
+            />
             <div className="flex w-full items-center justify-between">
                 <h2 className="m-0 text-[16px] font-semibold text-[#181D27] dark:text-[#F7F7F7]">
                     Transaction History
@@ -282,7 +292,9 @@ const TransactionHistory = () => {
                 nextCursor={""}
                 handleCursorChange={handleCursorChange}
                 hasNextPage={false}
-                onSelectItem={item => {}}
+                onSelectItem={item => {
+                    setViewTransactionModal(true);
+                }}
                 resource="Transactions"
                 isShowControls={false}
             />
