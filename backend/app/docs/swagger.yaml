@@ -2323,7 +2323,7 @@ paths:
       summary: Gets Single Crypto Wallet
       tags:
       - Crypto Wallet
-  /v1/exchange-rates/analytics:
+  /v1/exchange-rates/analytics/{from_currency}/{to_currency}/{interval}:
     get:
       consumes:
       - application/json

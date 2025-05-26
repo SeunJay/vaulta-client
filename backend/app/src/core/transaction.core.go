@@ -275,7 +275,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 // handleFireBlocksExternalToWalletFunding handles the wallet funding from external sources based on transaction gotten from fireblocks
 func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) error {
 	// get destination wallet
-	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.DestinationAddress})
+	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.DestinationAddress})
 	if err != nil {
 		return err
 	}
@@ -331,7 +331,7 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 		return err
 	}
 
-	glBalance, err := c.repo.GetBalanceById(ctx, glAccount.BalanceId)
+	glBalance, err := c.findAndVerifyBalance(ctx, glAccount.BalanceId, 10)
 	if err != nil {
 		return err
 	}
