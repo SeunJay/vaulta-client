@@ -316,7 +316,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 	var (
 		destination     models.TransactionDestination
 		destinationId   *uuid.UUID
-		transactionType = constants.TransactionTypeCryptoInternal
+		transactionType = constants.TransactionTypeCryptoWalletToWallet
 	)
 
 	if data.DestinationBusinessId != nil {
@@ -357,7 +357,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 			Type:           models.PeerTypeInternalWallet,
 			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
 		}
-		transactionType = constants.TransactionTypeCryptoExternal
+		transactionType = constants.TransactionTypeCryptoWalletToWallet
 	}
 
 	amount := models.BigFloat{Float: big.NewFloat(data.Amount)}
@@ -386,7 +386,7 @@ func (c *Core) TransferCryptoFunds(ctx context.Context, data *dtos.TransferCrypt
 		Destination:     &trxDestination,
 		DestinationId:   destinationId,
 		Reference:       externalTrxRef,
-		Channel:         constants.TransactionChannelCrypto.ToString(),
+		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: transactionType.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),

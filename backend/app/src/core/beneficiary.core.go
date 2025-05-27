@@ -34,6 +34,7 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 		BusinessId:    user.BusinessId,
 		Status:        constant.BeneficiaryStatusActive.ToString(),
 		Currency:      data.Currency.ToString(),
+		Country:       data.Country.ToString(),
 		AccountName:   data.AccountName,
 		AccountNumber: data.AccountNumber,
 		BankName:      data.BankName,
