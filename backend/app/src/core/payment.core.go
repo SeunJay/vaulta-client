@@ -90,21 +90,39 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.BadRequest(message.ErrLockedForDebitTransactions)
 	}
 
+	// get destination crypto wallet by wallet address and token
+	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString()})
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
 	// assert that only supported crypto tokens are allowed
-	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
+	if err = data.Token.IsCryptoAndSupported(constants.Network(destCryptoWallet.Network)); err != nil {
 		return response.BadRequest(err)
 	}
 
 	// you cannot transfer to self
-	if data.DestinationBusinessId == user.BusinessId {
-		c.log.Debug("destination business_id is equal to source business_id")
+	if destCryptoWallet.BusinessId == user.BusinessId {
+		c.log.Debug("destination wallet business_id is equal to source business_id")
 		return response.BadRequest(message.ErrTransferToSelfNotAllowed)
 	}
 
-	// using the token and network, search if we have the crypto wallet already created for business
-	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	// check if destination business id exists on record
+	destBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": destCryptoWallet.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
+	}
+
+	// using the token and network, search if we have the crypto wallet already created for business
+	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// check also that source and destination networks are the same
+	if sourceCryptoWallet.Network != destCryptoWallet.Network {
+		c.log.Debug("source and destination networks are not the same")
+		return response.BadRequest(message.ErrNetworkMismatch)
 	}
 
 	sourceBalance, err := c.findAndVerifyBalance(ctx, sourceCryptoWallet.BalanceId, 10)
@@ -118,20 +136,9 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
-	// get destination business details
-	destBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": data.DestinationBusinessId})
-	if err != nil {
-		return response.BadRequest(err)
-	}
-
-	// confirm the existence of destination crypto wallet
-	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": destBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
-	if err != nil {
-		return response.ServerError(err)
-	}
 
 	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), sourceCryptoWallet.Network)
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -164,7 +171,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	trxDestination := constants.TransactionSourceCryptoWallet
 
 	// create a transaction record internally - the debit first
-	network := data.Network.String()
+	network := sourceCryptoWallet.Network
 	newDebitTxn := models.Transaction{
 		BusinessId:      sourceBusiness.Id,
 		Source:          constants.TransactionSourceCryptoWallet,
@@ -176,6 +183,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
+		FromAddress:     &sourceCryptoWallet.WalletAddress,
+		ToAddress:       &destCryptoWallet.WalletAddress,
 		FromAmount:      amount,
 		FromCurrency:    data.Token.ToString(),
 		FromNetwork:     &network,
@@ -316,6 +325,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
+		FromAddress:     &sourceCryptoWallet.WalletAddress,
+		ToAddress:       &externalWallet.WalletAddress,
 		FromAmount:      amount,
 		FromCurrency:    data.Token.ToString(),
 		FromNetwork:     &network,

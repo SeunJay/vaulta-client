@@ -322,15 +322,15 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 	return resp, nil
 }
 
-func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBalanceId uuid.UUID, txn *models.Transaction) (*models.BalanceTxnResponse, error) {
-	totalAmount := txn.FromAmount // !!! TODO add fee
+func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBalanceId uuid.UUID, debitTxn, creditTxn *models.Transaction) (*models.BalanceTxnResponse, error) {
+	totalAmount := debitTxn.FromAmount // !!! TODO add fee
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
 		return nil, err
 	}
 	// get lien
-	lien, err := c.repo.GetLien(ctx, helpers.Map{"balance_id": balanceId, "transaction_id": txn.Id})
+	lien, err := c.repo.GetLien(ctx, helpers.Map{"balance_id": balanceId, "transaction_id": debitTxn.Id})
 	if err != nil {
 		return nil, err
 	}
@@ -343,7 +343,7 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 		return nil, message.ErrInvalidLienAmount
 	}
 
-	balanceFields := balance.DecrementLien(totalAmount, txn.Id)
+	balanceFields := balance.DecrementLien(totalAmount, debitTxn.Id)
 	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
 	if err != nil {
 		return nil, err
@@ -356,7 +356,7 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 	}
 
 	//increment gl
-	_, err = c.repo.UpdateBalanceLedger(ctx, destinationBalance.Id, destinationBalance.IncrementBalance(totalAmount, txn.Id))
+	_, err = c.repo.UpdateBalanceLedger(ctx, destinationBalance.Id, destinationBalance.IncrementBalance(totalAmount, creditTxn.Id))
 	if err != nil {
 		return nil, err
 	}

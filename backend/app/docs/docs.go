@@ -1254,13 +1254,18 @@ const docTemplate = `{
                 "summary": "Gets Latest Exchange Rates",
                 "parameters": [
                     {
-                        "description": "data to get latest rates",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.GetRatesDto"
-                        }
+                        "type": "string",
+                        "description": "The From Currency",
+                        "name": "from_currency",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "The To Currency",
+                        "name": "to_currency",
+                        "in": "path",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -3615,7 +3620,7 @@ const docTemplate = `{
                 },
                 "account_number": {
                     "type": "string",
-                    "maxLength": 20,
+                    "maxLength": 30,
                     "minLength": 2
                 },
                 "ach_account_type": {
@@ -3657,7 +3662,7 @@ const docTemplate = `{
                 },
                 "routing_number": {
                     "type": "string",
-                    "maxLength": 150,
+                    "maxLength": 20,
                     "minLength": 2
                 },
                 "sort_code": {
@@ -3670,7 +3675,7 @@ const docTemplate = `{
                 },
                 "swift_code": {
                     "type": "string",
-                    "maxLength": 150,
+                    "maxLength": 20,
                     "minLength": 2
                 },
                 "zip_code": {
@@ -3757,26 +3762,22 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "amount",
-                "destination_business_id",
                 "narration",
-                "network",
-                "token"
+                "token",
+                "wallet_address"
             ],
             "properties": {
                 "amount": {
                     "type": "number"
                 },
-                "destination_business_id": {
-                    "type": "string"
-                },
                 "narration": {
                     "type": "string"
                 },
-                "network": {
-                    "$ref": "#/definitions/constants.Network"
-                },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "wallet_address": {
+                    "type": "string"
                 }
             }
         },
@@ -3844,21 +3845,6 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 200,
                     "minLength": 3
-                }
-            }
-        },
-        "dtos.GetRatesDto": {
-            "type": "object",
-            "required": [
-                "from_currency",
-                "to_currency"
-            ],
-            "properties": {
-                "from_currency": {
-                    "$ref": "#/definitions/constants.Currency"
-                },
-                "to_currency": {
-                    "$ref": "#/definitions/constants.Currency"
                 }
             }
         },

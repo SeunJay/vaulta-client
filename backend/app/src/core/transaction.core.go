@@ -115,11 +115,19 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		return response.ServerError(err)
 	}
 
-	// update transaction to success then
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: helpers.PointerTime(time.Now().UTC())})
+	// then we handle the destination wallet funding
+	creditResult := c.handleFireBlocksWalletToWalletFunding(ctx, data, sourceWallet.BalanceId, debitTransaction)
+	if creditResult.Error != nil {
+		return creditResult
+	}
+
+	// we update transaction to success then
+	completedAt := helpers.PointerTime(time.Now().UTC())
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
 	if err != nil {
 		return response.ServerError(err)
 	}
+	debitTransaction.CompletedAt = completedAt
 
 	// send debit transaction notification
 	go func() {
@@ -129,8 +137,7 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		}
 	}()
 
-	// then we handle the destination wallet funding
-	return c.handleFireBlocksWalletToWalletFunding(ctx, data, sourceWallet.BalanceId)
+	return creditResult
 }
 
 func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
@@ -206,7 +213,13 @@ func (c *Core) getAndValidateWallet(ctx context.Context, assetId string, walletI
 }
 
 // handleFireBlocksWalletToWalletFunding handles the wallet-to-wallet funding based on transaction gotten from fireblocks
-func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto, sourceCryptoWalletBalanceId uuid.UUID) *response.Response {
+func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto, sourceCryptoWalletBalanceId uuid.UUID, debitTxn *models.Transaction) *response.Response {
+	// get source wallet
+	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.SourceAddress})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
 	// get destination wallet
 	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.DestinationAddress})
 	if err != nil {
@@ -214,7 +227,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 	}
 	currency := destinationWallet.DisplaySymbol
 	network := data.AssetType
-	reference := helpers.GenerateUniqueReferenceId(12)
+	reference := helpers.GenerateUniqueReferenceId(16)
 	buildNarration := func(narration string) *string {
 		msg := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
 		msg = fmt.Sprintf("%s - %s", msg, narration)
@@ -223,16 +236,19 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 
 	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
+	destination := constants.TransactionSourceCryptoWallet
 	// create credit txn with transaction data
 	creditTransaction := &models.Transaction{
 		BusinessId:      destinationWallet.BusinessId,
 		Source:          constants.TransactionSourceCryptoWallet,
-		SourceId:        destinationWallet.Id,
+		SourceId:        sourceWallet.Id,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeCredit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
+		Destination:     &destination,
+		DestinationId:   &destinationWallet.Id,
 		FromAmount:      amount,
 		FromCurrency:    currency,
 		FromNetwork:     &network,
@@ -261,7 +277,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 	}
 
 	// credit source wallet from lien
-	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, newCreditTxn); err != nil {
+	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn); err != nil {
 		return response.ServerError(err)
 	}
 	// send crypto wallet funding notification
