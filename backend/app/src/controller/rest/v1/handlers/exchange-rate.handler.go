@@ -31,12 +31,7 @@ func (h *Handler) GetExchangeRatesAnalytics(c *gin.Context) {
 	input.FromCurrency = constants.Currency(c.Param("from_currency"))
 	input.ToCurrency = constants.Currency(c.Param("to_currency"))
 	input.DaysInterval = interval
-	// bind input
-	if err := c.BindJSON(&input); err != nil {
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
+
 	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
 		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
@@ -52,8 +47,9 @@ func (h *Handler) GetExchangeRatesAnalytics(c *gin.Context) {
 // @Description Gets Latest Exchange Rates
 // @Accept  json
 // @Produce  json
-// @Param   request   body     dtos.GetRatesDto   true  "data to get latest rates"
-// @Success 200 {string} {object} response.Response{data= models.SystemRate} "desc"
+// @Param   from_currency   path     string   true  "The From Currency"
+// @Param   to_currency   path     string   true  "The To Currency"
+// @Success 200 {string} {object} response.Response{data=models.SystemRate} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/exchange-rates/latest/{from_currency}/{to_currency} [get]
@@ -61,12 +57,7 @@ func (h *Handler) GetExchangeRates(c *gin.Context) {
 	var input dtos.GetRatesDto
 	input.FromCurrency = constants.Currency(c.Param("from_currency"))
 	input.ToCurrency = constants.Currency(c.Param("to_currency"))
-	// bind input
-	if err := c.BindJSON(&input); err != nil {
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
+
 	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
 		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)

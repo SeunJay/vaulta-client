@@ -1,19 +1,14 @@
 import React, { useState } from "react";
 import CurrencyDropdown from "../form/input/CurrencySelect";
-import ExchangeRatesGraph, {
-    ExchangeRateData,
-} from "./_partial/ExchangeRatesGraph";
-import { GBNGraphData, NGNGraphData, USDGraphData } from "./_partial";
+import { Skeleton } from "@/components/ui/skeleton";
+import ExchangeRatesGraph from "./_partial/ExchangeRatesGraph";
+
+import formatCash from "@/lib/formatCash";
+import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 
 const currencyAmtMap: Record<string, number> = {
     NGN: 1560.35,
     GBP: 0.024,
-};
-
-const currencyGraphMap: Record<string, ExchangeRateData[]> = {
-    NGN: NGNGraphData,
-    GBP: GBNGraphData,
-    USD: USDGraphData,
 };
 
 const ExchangeRatesContainer = () => {
@@ -21,6 +16,11 @@ const ExchangeRatesContainer = () => {
     const [referenceAmt, setReferenceAmt] = useState(1);
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
     const [amount, setAmount] = useState(currencyAmtMap["NGN"]);
+
+    const { isFetching, latestRate, exchangeRates } = useExchangeRates({
+        from_currency: "NGN",
+        to_currency: "USD",
+    });
 
     const handleReferenceCodeUpdate = (currencyCode: string) => {
         setReferenceCurrencyCode(currencyCode);
@@ -54,9 +54,14 @@ const ExchangeRatesContainer = () => {
                 </div>
 
                 <div className="flex w-full flex-col items-start justify-between gap-[12px] lg:flex-row lg:items-center">
-                    <h2 className="m-0 text-[20px] font-semibold text-[#181D27] dark:text-[#fff]">
-                        1 {referenceCurrencyCode} = 1,520.35 NGN
-                    </h2>
+                    {isFetching ? (
+                        <Skeleton className="h-[40px] w-[200px]" />
+                    ) : (
+                        <h2 className="m-0 text-[20px] font-semibold text-[#181D27] dark:text-[#fff]">
+                            1 {referenceCurrencyCode} ={" "}
+                            {formatCash("", latestRate)} NGN
+                        </h2>
+                    )}
 
                     <div className="flex w-full flex-col items-center gap-[12px] md:flex-row lg:w-[415px]">
                         <CurrencyDropdown
@@ -75,7 +80,8 @@ const ExchangeRatesContainer = () => {
                 </div>
 
                 <ExchangeRatesGraph
-                    graphData={currencyGraphMap[selectedCurrency]}
+                    graphData={exchangeRates}
+                    isLoading={isFetching}
                 />
             </div>
         </section>

@@ -53,12 +53,6 @@ const useLoginFormController = () => {
 
                 setIsLoading(false);
 
-                // if (!response.data.data.user.password_changed) {
-                //     router.push("/create-password");
-                // } else {
-                //     router.push("/welcome");
-                // }
-
                 if (
                     businessStatus !== "active" &&
                     !response.data.data.user.password_changed
