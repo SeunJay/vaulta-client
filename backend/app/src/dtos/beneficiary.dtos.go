@@ -9,15 +9,15 @@ import (
 type CreateBeneficiaryDto struct {
 	Currency      constants.Currency     `json:"currency" validate:"is_enum"`
 	Country       constants.Country      `json:"country" validate:"is_enum"`
-	AccountNumber string                 `json:"account_number" validate:"required,min=2,max=20"`
+	AccountNumber string                 `json:"account_number" validate:"required,min=2,max=30"`
 	AccountName   string                 `json:"account_name" validate:"required,min=2,max=200"`
 	BankName      string                 `json:"bank_name" validate:"required,min=2,max=120"`
 	BankAddress   *string                `json:"bank_address" validate:"required,lte=200"`
 	AccountType   *constants.AccountType `json:"ach_account_type" validate:"omitempty,is_enum"`
 
 	PaymentMethod constants.PaymentMethod `json:"payment_method" validate:"required,is_enum"`
-	RoutingNumber *string                 `json:"routing_number" validate:"omitempty,min=2,max=150"`
-	SwiftCode     *string                 `json:"swift_code" validate:"omitempty,min=2,max=150"`
+	RoutingNumber *string                 `json:"routing_number" validate:"omitempty,min=2,max=20"`
+	SwiftCode     *string                 `json:"swift_code" validate:"omitempty,min=2,max=20"`
 	BankCode      *string                 `json:"bank_code" validate:"omitempty,len=6"`
 	SortCode      *string                 `json:"sort_code" validate:"omitempty,len=6"`
 
