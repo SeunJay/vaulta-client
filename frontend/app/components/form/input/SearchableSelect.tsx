@@ -60,7 +60,7 @@ export default function SearchableSelect({
                         <ChevronDown className="ml-2 h-4 w-4" />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="max-h-auto w-full min-w-[var(--radix-popover-trigger-width)] overflow-y-auto dark:bg-[#0C0E12]">
+                <PopoverContent className="max-h-auto z-9999 w-full min-w-[var(--radix-popover-trigger-width)] overflow-y-auto dark:bg-[#0C0E12]">
                     <Command className="w-full dark:bg-[#0C0E12]">
                         <CommandInput placeholder="Search..." />
                         <CommandList className="max-h-[300px] overflow-y-auto">

@@ -25,13 +25,34 @@ interface Props {
     handleModalVisibility: (status: boolean) => void;
 }
 
+const currencyCodeToPaymentMethodMap: Record<string, string> = {
+    USD: "ach",
+    GBP: "swift",
+    NGN: "nuban",
+};
+
 const BeneficiaryModal = ({
     isOpen,
     currencyCode,
     handleModalVisibility,
 }: Props) => {
     const [currencies, setCurrencies] = useState(supportedCurrencies);
-    const { addBeneficiaryForm, isLoading } = useAddBeneficiaryController();
+    const { addBeneficiaryForm, isLoading } = useAddBeneficiaryController({
+        currencyCode,
+    });
+
+    useMemo(() => {
+        addBeneficiaryForm.setFieldValue(
+            "payment_method",
+            currencyCodeToPaymentMethodMap[currencyCode],
+        );
+    }, [currencyCode]);
+
+    // console.log(addBeneficiaryForm.errors, " errors");
+
+    const handlePaymentMethodChange = (method: string) => {
+        addBeneficiaryForm.setFieldValue("payment_method", method);
+    };
 
     useEffect(() => {
         if (addBeneficiaryForm.values.country.length === 0) return;
@@ -48,25 +69,45 @@ const BeneficiaryModal = ({
         return countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
     }, [addBeneficiaryForm.values.country]);
 
-    const selectedCurrency = useMemo(() => {
-        return addBeneficiaryForm.values.currency;
-    }, [addBeneficiaryForm.values.currency]);
+    // const selectedCurrency = useMemo(() => {
+    //     return addBeneficiaryForm.values.currency;
+    // }, [addBeneficiaryForm.values.currency]);
 
     const renderBankAccountTab = () => {
-        if (selectedCountry === "USD" && selectedCurrency === "USD") {
-            return <ACHSwiftTabs addBeneficiaryFormik={addBeneficiaryForm} />;
+        if (selectedCountry === "USD" && currencyCode === "USD") {
+            return (
+                <ACHSwiftTabs
+                    addBeneficiaryFormik={addBeneficiaryForm}
+                    handlePaymentMethodChange={handlePaymentMethodChange}
+                />
+            );
         }
 
-        if (selectedCountry === "GBP" && selectedCurrency === "GBP") {
-            return <LocalSwiftTabs addBeneficiaryFormik={addBeneficiaryForm} />;
+        if (selectedCountry === "GBP" && currencyCode === "GBP") {
+            return (
+                <LocalSwiftTabs
+                    addBeneficiaryFormik={addBeneficiaryForm}
+                    handlePaymentMethodChange={handlePaymentMethodChange}
+                />
+            );
         }
 
-        if (selectedCountry === "NGN" && selectedCurrency === "NGN") {
-            return <NGNTab addBeneficiaryFormik={addBeneficiaryForm} />;
+        if (selectedCountry === "NGN" && currencyCode === "NGN") {
+            return (
+                <NGNTab
+                    addBeneficiaryFormik={addBeneficiaryForm}
+                    handlePaymentMethodChange={handlePaymentMethodChange}
+                />
+            );
         }
 
-        if (selectedCountry !== selectedCurrency) {
-            return <SwiftTab addBeneficiaryFormik={addBeneficiaryForm} />;
+        if (selectedCountry?.length > 0 && selectedCountry !== currencyCode) {
+            return (
+                <SwiftTab
+                    addBeneficiaryFormik={addBeneficiaryForm}
+                    handlePaymentMethodChange={handlePaymentMethodChange}
+                />
+            );
         }
 
         return null;
@@ -122,6 +163,10 @@ const BeneficiaryModal = ({
                                         : false
                                 }
                                 hint={addBeneficiaryForm?.errors?.name}
+                                disabled={
+                                    addBeneficiaryForm.values.payment_method ===
+                                    "nuban"
+                                }
                             />
                         </div>
 
@@ -153,7 +198,7 @@ const BeneficiaryModal = ({
                             />
                         </div>
 
-                        <div className="flex w-full flex-col gap-[7px]">
+                        {/* <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Currency
                                 <span className="text-red-500">*</span>{" "}
@@ -178,7 +223,7 @@ const BeneficiaryModal = ({
                                         : false
                                 }
                             />
-                        </div>
+                        </div> */}
                     </section>
 
                     <div className="flex flex-col gap-[8px]">
@@ -187,126 +232,157 @@ const BeneficiaryModal = ({
                         </h2>
                         {renderBankAccountTab()}
                     </div>
+                    {selectedCountry !== "NGN" ? (
+                        <>
+                            <section className="flex flex-col gap-[8px]">
+                                <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
+                                    Beneficiary Address
+                                </h2>
 
-                    <section className="flex flex-col gap-[8px]">
-                        <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
-                            Billing Address
-                        </h2>
+                                <div className="flex flex-col gap-[8px] md:gap-[20px]">
+                                    <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
+                                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                                Address
+                                                <span className="text-red-500">
+                                                    *
+                                                </span>
+                                            </Label>
 
-                        <div className="flex flex-col gap-[8px] md:gap-[20px]">
-                            <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
-                                <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
-                                    <Label className="mb-[px] text-[13px] text-[#414651]">
-                                        Address
-                                        <span className="text-red-500">*</span>
-                                    </Label>
+                                            <Input
+                                                name="address"
+                                                value={
+                                                    addBeneficiaryForm.values
+                                                        .address
+                                                }
+                                                onChange={
+                                                    addBeneficiaryForm.handleChange
+                                                }
+                                                placeholder=""
+                                                type="type"
+                                                error={
+                                                    addBeneficiaryForm?.errors
+                                                        ?.address?.length
+                                                        ? addBeneficiaryForm
+                                                              ?.errors?.address
+                                                              ?.length > 0
+                                                        : false
+                                                }
+                                                hint={
+                                                    addBeneficiaryForm?.errors
+                                                        ?.address
+                                                }
+                                            />
+                                        </div>
 
-                                    <Input
-                                        name="address"
-                                        value={
-                                            addBeneficiaryForm.values.address
-                                        }
-                                        onChange={
-                                            addBeneficiaryForm.handleChange
-                                        }
-                                        placeholder=""
-                                        type="type"
-                                        error={
-                                            addBeneficiaryForm?.errors?.address
-                                                ?.length
-                                                ? addBeneficiaryForm?.errors
-                                                      ?.address?.length > 0
-                                                : false
-                                        }
-                                        hint={
-                                            addBeneficiaryForm?.errors?.address
-                                        }
-                                    />
+                                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                                State
+                                                <span className="text-red-500">
+                                                    *
+                                                </span>
+                                            </Label>
+
+                                            <Input
+                                                name="state"
+                                                value={
+                                                    addBeneficiaryForm.values
+                                                        .state
+                                                }
+                                                onChange={
+                                                    addBeneficiaryForm.handleChange
+                                                }
+                                                error={
+                                                    addBeneficiaryForm?.errors
+                                                        ?.state?.length
+                                                        ? addBeneficiaryForm
+                                                              ?.errors?.state
+                                                              ?.length > 0
+                                                        : false
+                                                }
+                                                hint={
+                                                    addBeneficiaryForm?.errors
+                                                        ?.state
+                                                }
+                                                placeholder=""
+                                                type="type"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
+                                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                                City
+                                                <span className="text-red-500">
+                                                    *
+                                                </span>
+                                            </Label>
+
+                                            <Input
+                                                name="city"
+                                                value={
+                                                    addBeneficiaryForm.values
+                                                        .city
+                                                }
+                                                onChange={
+                                                    addBeneficiaryForm.handleChange
+                                                }
+                                                placeholder=""
+                                                type="text"
+                                                error={
+                                                    addBeneficiaryForm?.errors
+                                                        ?.city?.length
+                                                        ? addBeneficiaryForm
+                                                              ?.errors?.city
+                                                              ?.length > 0
+                                                        : false
+                                                }
+                                                hint={
+                                                    addBeneficiaryForm?.errors
+                                                        ?.city
+                                                }
+                                            />
+                                        </div>
+
+                                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                                Zip Code
+                                                <span className="text-red-500">
+                                                    *
+                                                </span>
+                                            </Label>
+
+                                            <Input
+                                                name="zipCode"
+                                                value={
+                                                    addBeneficiaryForm.values
+                                                        .zipCode
+                                                }
+                                                onChange={
+                                                    addBeneficiaryForm.handleChange
+                                                }
+                                                error={
+                                                    addBeneficiaryForm?.errors
+                                                        ?.zipCode?.length
+                                                        ? addBeneficiaryForm
+                                                              ?.errors?.zipCode
+                                                              ?.length > 0
+                                                        : false
+                                                }
+                                                hint={
+                                                    addBeneficiaryForm?.errors
+                                                        ?.zipCode
+                                                }
+                                                placeholder=""
+                                                type="text"
+                                            />
+                                        </div>
+                                    </div>
                                 </div>
-
-                                <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
-                                    <Label className="mb-[px] text-[13px] text-[#414651]">
-                                        State
-                                        <span className="text-red-500">*</span>
-                                    </Label>
-
-                                    <Input
-                                        name="state"
-                                        value={addBeneficiaryForm.values.state}
-                                        onChange={
-                                            addBeneficiaryForm.handleChange
-                                        }
-                                        error={
-                                            addBeneficiaryForm?.errors?.state
-                                                ?.length
-                                                ? addBeneficiaryForm?.errors
-                                                      ?.state?.length > 0
-                                                : false
-                                        }
-                                        hint={addBeneficiaryForm?.errors?.state}
-                                        placeholder=""
-                                        type="type"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
-                                <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
-                                    <Label className="mb-[px] text-[13px] text-[#414651]">
-                                        City
-                                        <span className="text-red-500">*</span>
-                                    </Label>
-
-                                    <Input
-                                        name="city"
-                                        value={addBeneficiaryForm.values.city}
-                                        onChange={
-                                            addBeneficiaryForm.handleChange
-                                        }
-                                        placeholder=""
-                                        type="text"
-                                        error={
-                                            addBeneficiaryForm?.errors?.city
-                                                ?.length
-                                                ? addBeneficiaryForm?.errors
-                                                      ?.city?.length > 0
-                                                : false
-                                        }
-                                        hint={addBeneficiaryForm?.errors?.city}
-                                    />
-                                </div>
-
-                                <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
-                                    <Label className="mb-[px] text-[13px] text-[#414651]">
-                                        Zip Code
-                                        <span className="text-red-500">*</span>
-                                    </Label>
-
-                                    <Input
-                                        name="zipCode"
-                                        value={
-                                            addBeneficiaryForm.values.zipCode
-                                        }
-                                        onChange={
-                                            addBeneficiaryForm.handleChange
-                                        }
-                                        error={
-                                            addBeneficiaryForm?.errors?.zipCode
-                                                ?.length
-                                                ? addBeneficiaryForm?.errors
-                                                      ?.zipCode?.length > 0
-                                                : false
-                                        }
-                                        hint={
-                                            addBeneficiaryForm?.errors?.zipCode
-                                        }
-                                        placeholder=""
-                                        type="text"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </section>
+                            </section>
+                        </>
+                    ) : null}
 
                     <div className="mx-auto mt-[12px] mb-[20px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:mb-0 md:flex-row md:gap-3">
                         <Button

@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
+import { X } from "lucide-react";
 
 export interface Props {
     isOpen: boolean;
@@ -41,12 +42,25 @@ const ViewTransactionDetailsModal = ({
         <Sheet open={isOpen} onOpenChange={handleModalVisibility}>
             <SheetContent
                 side="right"
-                className="h-screen w-full !gap-0 pb-[30px] md:max-w-[480px]"
+                className="mx-auto h-screen w-[95%] !gap-0 pb-[30px] md:max-w-[480px] [&>button:first-of-type]:hidden"
             >
                 <SheetHeader>
                     <div className="flex items-center justify-between">
                         <SheetTitle>Transaction Details</SheetTitle>
                         <SheetDescription></SheetDescription>
+
+                        <button
+                            className="hover:bg-muted focus:ring-ring absolute top-1.5 right-1.5 z-100 rounded-md p-2 focus:outline-none"
+                            aria-label="Close"
+                            onClick={() => {
+                                handleModalVisibility(false);
+                            }}
+                        >
+                            <X
+                                className="text-muted-foreground h-5 w-5"
+                                size={1}
+                            />
+                        </button>
                     </div>
                 </SheetHeader>
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { FormikProps } from "formik";
@@ -8,9 +8,17 @@ import CloseIcon from "@/components/svg_components/CloseIcon";
 
 interface Props {
     addBeneficiaryFormik: FormikProps<IAddBeneficiaryForm>;
+    handlePaymentMethodChange: (method: string) => void;
 }
 
-const SwiftTab = ({ addBeneficiaryFormik }: Props) => {
+const SwiftTab = ({
+    addBeneficiaryFormik,
+    handlePaymentMethodChange,
+}: Props) => {
+    useEffect(() => {
+        handlePaymentMethodChange("swift");
+    }, []);
+
     return (
         <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-2.5">
             <div className="flex w-full flex-col gap-[7px]">
@@ -19,18 +27,18 @@ const SwiftTab = ({ addBeneficiaryFormik }: Props) => {
                 </Label>
 
                 <Input
-                    name="accountNumber"
-                    value={addBeneficiaryFormik.values.accountNumber}
+                    name="account_number"
+                    value={addBeneficiaryFormik.values.account_number}
                     onChange={addBeneficiaryFormik.handleChange}
                     placeholder="Enter account number"
                     type="number"
                     error={
-                        addBeneficiaryFormik?.errors?.accountNumber?.length
-                            ? addBeneficiaryFormik?.errors?.accountNumber
+                        addBeneficiaryFormik?.errors?.account_number?.length
+                            ? addBeneficiaryFormik?.errors?.account_number
                                   ?.length > 0
                             : false
                     }
-                    hint={addBeneficiaryFormik?.errors?.accountNumber}
+                    hint={addBeneficiaryFormik?.errors?.account_number}
                 />
             </div>
 
@@ -40,17 +48,18 @@ const SwiftTab = ({ addBeneficiaryFormik }: Props) => {
                 </Label>
 
                 <Input
-                    name="bicCode"
-                    value={addBeneficiaryFormik.values.bicCode}
+                    name="swift_code"
+                    value={addBeneficiaryFormik.values.swift_code}
                     onChange={addBeneficiaryFormik.handleChange}
                     placeholder="Enter BIC code"
                     type="number"
                     error={
-                        addBeneficiaryFormik?.errors?.bicCode?.length
-                            ? addBeneficiaryFormik?.errors?.bicCode?.length > 0
+                        addBeneficiaryFormik?.errors?.swift_code?.length
+                            ? addBeneficiaryFormik?.errors?.swift_code?.length >
+                              0
                             : false
                     }
-                    hint={addBeneficiaryFormik?.errors?.bicCode}
+                    hint={addBeneficiaryFormik?.errors?.swift_code}
                 />
             </div>
 

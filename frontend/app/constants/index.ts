@@ -144,6 +144,21 @@ export const hexColors = [
     "#0086C9",
 ];
 
+export const accountTypeOptions = [
+    {
+        label: "Checking",
+        value: "checking",
+    },
+    {
+        label: "Savings",
+        value: "savings",
+    },
+    {
+        label: "Current",
+        value: "current",
+    },
+];
+
 export const businessRegistrationTypes = [
     {
         label: "Sole Proprietorship",
