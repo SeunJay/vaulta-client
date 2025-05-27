@@ -48,7 +48,7 @@ const BeneficiaryModal = ({
         );
     }, [currencyCode]);
 
-    console.log(addBeneficiaryForm.errors, " errors");
+    // console.log(addBeneficiaryForm.errors, " errors");
 
     const handlePaymentMethodChange = (method: string) => {
         addBeneficiaryForm.setFieldValue("payment_method", method);
@@ -84,7 +84,12 @@ const BeneficiaryModal = ({
         }
 
         if (selectedCountry === "GBP" && currencyCode === "GBP") {
-            return <LocalSwiftTabs addBeneficiaryFormik={addBeneficiaryForm} />;
+            return (
+                <LocalSwiftTabs
+                    addBeneficiaryFormik={addBeneficiaryForm}
+                    handlePaymentMethodChange={handlePaymentMethodChange}
+                />
+            );
         }
 
         if (selectedCountry === "NGN" && currencyCode === "NGN") {

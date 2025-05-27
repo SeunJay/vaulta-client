@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,6 +17,10 @@ const ACHSwiftTabs = ({
     handlePaymentMethodChange,
 }: Props) => {
     const [activeTab, setActiveTab] = useState("ach");
+
+    useEffect(() => {
+        handlePaymentMethodChange("ach");
+    }, []);
 
     const handleTabChange = (value: string) => {
         setActiveTab(value);

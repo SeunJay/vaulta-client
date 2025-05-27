@@ -97,7 +97,7 @@ const SinglePayout = () => {
     return (
         <section className="auto flex w-full flex-col gap-[24px]">
             <BeneficiaryModal
-                isOpen={true}
+                isOpen={addBeneficiaryModalOpen}
                 currencyCode={currencyCode}
                 handleModalVisibility={handleBeneficiaryModalVisibility}
             />

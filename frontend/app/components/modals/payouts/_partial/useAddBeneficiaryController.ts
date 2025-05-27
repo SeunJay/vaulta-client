@@ -17,7 +17,7 @@ export interface IAddBeneficiaryForm {
     zipCode: string;
     account_number: string | number;
     swift_code?: string | number;
-    sortCode?: string;
+    sort_code?: string;
     bank_code?: string;
     bank_name?: string;
     routing_number?: string;
@@ -35,7 +35,7 @@ const initialValues: IAddBeneficiaryForm = {
     zipCode: "",
     account_number: "",
     swift_code: "",
-    sortCode: "",
+    sort_code: "",
     bank_code: "",
     bank_name: "",
     routing_number: "",
@@ -76,7 +76,11 @@ const getValidationSchema = ({}: IValidationSchema) =>
             then: schema => schema.required("Swift code is required"),
             otherwise: schema => schema.notRequired(),
         }),
-        sortCode: Yup.number().notRequired(),
+        sort_code: Yup.number().when("payment_method", {
+            is: "faster-payment",
+            then: schema => schema.required("Sort code is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
         bank_code: Yup.number().notRequired(),
         bank_name: Yup.string().required("Bank name is required"),
         routing_number: Yup.string().when("payment_method", {
