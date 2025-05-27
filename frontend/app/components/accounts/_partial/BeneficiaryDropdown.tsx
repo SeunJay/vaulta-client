@@ -8,7 +8,6 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { PopoverPortal } from "@radix-ui/react-popover";
 
 import {
     Command,
@@ -32,22 +31,28 @@ export interface Beneficiary {
 }
 
 interface Props {
+    name: string;
     className?: string;
     selectedBeneficiary: string;
     currencyCode: string;
+    onChange?: any;
     beneficiaries: Beneficiary[];
     handleBeneficiaryChange: (beneficiary: string) => void;
     handleBeneficiaryModalVisibility: (status: boolean) => void;
     containerRef?: React.RefObject<HTMLElement | null>;
+    hint?: string; // Optional hint text
+    error?: boolean | string;
 }
 
 export default function BeneficiaryDropdown({
+    name,
     className,
     selectedBeneficiary,
     handleBeneficiaryChange,
-    containerRef,
     beneficiaries,
     currencyCode,
+    onChange,
+    hint,
     handleBeneficiaryModalVisibility,
 }: Props) {
     const [open, setOpen] = useState(false);
@@ -55,7 +60,7 @@ export default function BeneficiaryDropdown({
     const selected = beneficiaries.find(cur => cur.id === selectedBeneficiary);
 
     return (
-        <div className="w-full">
+        <div className="relative w-full">
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild className="cursor-pointer">
                     <Button
@@ -96,97 +101,102 @@ export default function BeneficiaryDropdown({
                         </div>
                     </Button>
                 </PopoverTrigger>
-                <PopoverPortal container={containerRef?.current}>
-                    <PopoverContent
-                        forceMount
-                        sideOffset={4}
-                        className="max-h-auto left-0 z-[100px] w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0 dark:bg-[#181D27]"
-                    >
-                        <Command className="w-full" value={selectedBeneficiary}>
-                            <div className="flex items-center justify-between border border-[#E9EAEB] p-[12px] dark:border-[#373A41] dark:bg-[#0C0E12]">
-                                <button
-                                    className="flex cursor-pointer items-center gap-[8px]"
-                                    onClick={() => {
-                                        handleBeneficiaryModalVisibility(true);
-                                    }}
-                                >
-                                    <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41]">
-                                        <AddUsersIcon />
-                                    </span>
-                                    <span className="text-[14px] leading-[20px] font-semibold text-[#717680]">
-                                        Add Beneficiary
-                                    </span>
-                                </button>
-                                <ChevronRight className="text-primary h-4 w-4" />
-                            </div>
-                            <CommandList className="no-scrollbar flex max-h-[300px] flex-col gap-[8px] overflow-y-auto p-[20px] dark:bg-[#0C0E12]">
-                                {beneficiaries.length > 0 ? (
-                                    beneficiaries.map(beneficiary => (
-                                        <CommandItem
-                                            key={beneficiary.id}
-                                            value={beneficiary.id}
-                                            onSelect={value => {
-                                                handleBeneficiaryChange(value);
-                                                setOpen(false);
-                                            }}
-                                            className="flex h-[58px] cursor-pointer items-center justify-between p-[8px] pb-[20px]"
-                                        >
-                                            <div className="flex items-center gap-[8px]">
-                                                <span
-                                                    className="relative flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-white"
-                                                    style={{
-                                                        backgroundColor:
-                                                            beneficiary.backgroundColor,
-                                                    }}
-                                                >
-                                                    {getNameInitials(
-                                                        beneficiary.name,
-                                                    )}
+                <PopoverContent
+                    forceMount
+                    sideOffset={4}
+                    className="max-h-auto left-0 z-[100px] w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0 dark:bg-[#181D27]"
+                >
+                    <Command className="w-full" value={selectedBeneficiary}>
+                        <div className="flex items-center justify-between border border-[#E9EAEB] p-[12px] dark:border-[#373A41] dark:bg-[#0C0E12]">
+                            <button
+                                className="flex cursor-pointer items-center gap-[8px]"
+                                onClick={() => {
+                                    handleBeneficiaryModalVisibility(true);
+                                }}
+                            >
+                                <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41]">
+                                    <AddUsersIcon />
+                                </span>
+                                <span className="text-[14px] leading-[20px] font-semibold text-[#717680]">
+                                    Add Beneficiary
+                                </span>
+                            </button>
+                            <ChevronRight className="text-primary h-4 w-4" />
+                        </div>
+                        <CommandList className="no-scrollbar flex max-h-[300px] flex-col gap-[8px] overflow-y-auto p-[20px] dark:bg-[#0C0E12]">
+                            {beneficiaries.length > 0 ? (
+                                beneficiaries.map(beneficiary => (
+                                    <CommandItem
+                                        key={beneficiary.id}
+                                        value={beneficiary.id}
+                                        onSelect={value => {
+                                            onChange({
+                                                target: { value, name },
+                                            });
+                                            handleBeneficiaryChange(value);
+                                            setOpen(false);
+                                        }}
+                                        className="flex h-[58px] cursor-pointer items-center justify-between p-[8px] pb-[20px]"
+                                    >
+                                        <div className="flex items-center gap-[8px]">
+                                            <span
+                                                className="relative flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-white"
+                                                style={{
+                                                    backgroundColor:
+                                                        beneficiary.backgroundColor,
+                                                }}
+                                            >
+                                                {getNameInitials(
+                                                    beneficiary.name,
+                                                )}
 
-                                                    <Image
-                                                        src={`data:image/png;base64,${countryNameToFlagMap[beneficiary.country]}`}
-                                                        alt="country flag"
-                                                        width={13}
-                                                        height={13}
-                                                        className="absolute right-0 bottom-0 z-20 flex h-[13px] w-[13px] items-center justify-center rounded-full border-2 border-[#fff]"
-                                                    />
+                                                <Image
+                                                    src={`data:image/png;base64,${countryNameToFlagMap[beneficiary.country]}`}
+                                                    alt="country flag"
+                                                    width={13}
+                                                    height={13}
+                                                    className="absolute right-0 bottom-0 z-20 flex h-[13px] w-[13px] items-center justify-center rounded-full border-2 border-[#fff]"
+                                                />
+                                            </span>
+                                            <div className="flex flex-col gap-[6px]">
+                                                <span className="text-[14px] leading-[20px] font-semibold text-[#717680] dark:text-[#fff]">
+                                                    {beneficiary.name}
                                                 </span>
-                                                <div className="flex flex-col gap-[6px]">
-                                                    <span className="text-[14px] leading-[20px] font-semibold text-[#717680] dark:text-[#fff]">
-                                                        {beneficiary.name}
-                                                    </span>
 
-                                                    <span className="text-[12px] leading-[18px] text-[#717680]">{`${beneficiary.accountNumber} | ${beneficiary.bank}`}</span>
-                                                </div>
+                                                <span className="text-[12px] leading-[18px] text-[#717680]">{`${beneficiary.accountNumber} | ${beneficiary.bank}`}</span>
                                             </div>
-                                            {selectedBeneficiary ===
-                                                beneficiary.id && (
-                                                <Check className="h-4 w-4 text-[#CA8504]" />
-                                            )}
-                                        </CommandItem>
-                                    ))
-                                ) : (
-                                    <div className="flex h-[112px] w-full flex-col items-center gap-[16px]">
-                                        <span className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] border border-[#D5D7DA]">
-                                            <AlertCircle />
-                                        </span>
-
-                                        <div className="flex flex-col gap-[4px]">
-                                            <h2 className="m-0 text-center text-[16px] font-semibold text-[#181D27] dark:text-[#fff]">
-                                                {currencyCode} beneficiary not
-                                                found
-                                            </h2>
-                                            <p className="text-center text-[14px] text-[#535862]">
-                                                All your beneficiaries will
-                                                appear here
-                                            </p>
                                         </div>
+                                        {selectedBeneficiary ===
+                                            beneficiary.id && (
+                                            <Check className="h-4 w-4 text-[#CA8504]" />
+                                        )}
+                                    </CommandItem>
+                                ))
+                            ) : (
+                                <div className="flex h-[112px] w-full flex-col items-center gap-[16px]">
+                                    <span className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] border border-[#D5D7DA]">
+                                        <AlertCircle />
+                                    </span>
+
+                                    <div className="flex flex-col gap-[4px]">
+                                        <h2 className="m-0 text-center text-[16px] font-semibold text-[#181D27] dark:text-[#fff]">
+                                            {currencyCode} beneficiary not found
+                                        </h2>
+                                        <p className="text-center text-[14px] text-[#535862]">
+                                            All your beneficiaries will appear
+                                            here
+                                        </p>
                                     </div>
-                                )}
-                            </CommandList>
-                        </Command>
-                    </PopoverContent>
-                </PopoverPortal>
+                                </div>
+                            )}
+                        </CommandList>
+                    </Command>
+                </PopoverContent>
+                {hint && (
+                    <p className={`absolute text-xs ${"text-red-500"}`}>
+                        {hint}
+                    </p>
+                )}
             </Popover>
         </div>
     );

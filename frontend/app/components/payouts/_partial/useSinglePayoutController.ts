@@ -15,6 +15,7 @@ const SUPPORTED_FORMATS = [
 
 const getValidationSchema = (balance: number) =>
     Yup.object().shape({
+        beneficiary: Yup.string().required("Beneficiary is required"),
         amount: Yup.number()
             .required("Amount is required")
             .moreThan(0, "Amount must be greater than 0")
@@ -47,6 +48,7 @@ const getValidationSchema = (balance: number) =>
     });
 
 const initialValues = {
+    beneficiary: "",
     amount: "",
     remarks: "",
     invoice: null as File | null,

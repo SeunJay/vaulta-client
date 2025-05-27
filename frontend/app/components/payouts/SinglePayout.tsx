@@ -97,7 +97,7 @@ const SinglePayout = () => {
     return (
         <section className="auto flex w-full flex-col gap-[24px]">
             <BeneficiaryModal
-                isOpen={addBeneficiaryModalOpen}
+                isOpen={true}
                 currencyCode={currencyCode}
                 handleModalVisibility={handleBeneficiaryModalVisibility}
             />
@@ -122,14 +122,24 @@ const SinglePayout = () => {
                             </Label>
 
                             <BeneficiaryDropdown
+                                name="beneficiary"
                                 selectedBeneficiary={selectedBeneficiary}
                                 beneficiaries={beneficiaries}
                                 currencyCode={currencyCode}
+                                onChange={singlePayoutForm.handleChange}
                                 handleBeneficiaryChange={
                                     handleBeneficiaryChange
                                 }
                                 handleBeneficiaryModalVisibility={
                                     handleBeneficiaryModalVisibility
+                                }
+                                hint={singlePayoutForm?.errors?.beneficiary}
+                                error={
+                                    singlePayoutForm?.errors?.beneficiary
+                                        ?.length
+                                        ? singlePayoutForm?.errors?.beneficiary
+                                              ?.length > 0
+                                        : false
                                 }
                             />
                         </div>

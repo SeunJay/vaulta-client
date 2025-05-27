@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { FormikProps } from "formik";
@@ -6,9 +6,14 @@ import { IAddBeneficiaryForm } from "./useAddBeneficiaryController";
 
 interface Props {
     addBeneficiaryFormik: FormikProps<IAddBeneficiaryForm>;
+    handlePaymentMethodChange: (method: string) => void;
 }
 
-const NGNTab = ({ addBeneficiaryFormik }: Props) => {
+const NGNTab = ({ handlePaymentMethodChange, addBeneficiaryFormik }: Props) => {
+    useEffect(() => {
+        handlePaymentMethodChange("nuban");
+    }, []);
+
     return (
         <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-2.5">
             <div className="flex w-full flex-col gap-[7px]">
@@ -17,18 +22,18 @@ const NGNTab = ({ addBeneficiaryFormik }: Props) => {
                 </Label>
 
                 <Input
-                    name="accountNumber"
-                    value={addBeneficiaryFormik.values.accountNumber}
+                    name="account_number"
+                    value={addBeneficiaryFormik.values.account_number}
                     onChange={addBeneficiaryFormik.handleChange}
                     placeholder="Enter account number"
                     type="number"
                     error={
-                        addBeneficiaryFormik?.errors?.accountNumber?.length
-                            ? addBeneficiaryFormik?.errors?.accountNumber
+                        addBeneficiaryFormik?.errors?.account_number?.length
+                            ? addBeneficiaryFormik?.errors?.account_number
                                   ?.length > 0
                             : false
                     }
-                    hint={addBeneficiaryFormik?.errors?.accountNumber}
+                    hint={addBeneficiaryFormik?.errors?.account_number}
                 />
             </div>
 
@@ -38,17 +43,18 @@ const NGNTab = ({ addBeneficiaryFormik }: Props) => {
                 </Label>
 
                 <Input
-                    name="bankName"
-                    value={addBeneficiaryFormik.values.bankName}
+                    name="bank_name"
+                    value={addBeneficiaryFormik.values.bank_name}
                     onChange={addBeneficiaryFormik.handleChange}
                     placeholder="Enter bank name"
                     type="text"
                     error={
-                        addBeneficiaryFormik?.errors?.bankName?.length
-                            ? addBeneficiaryFormik?.errors?.bankName?.length > 0
+                        addBeneficiaryFormik?.errors?.bank_name?.length
+                            ? addBeneficiaryFormik?.errors?.bank_name?.length >
+                              0
                             : false
                     }
-                    hint={addBeneficiaryFormik?.errors?.bankName}
+                    hint={addBeneficiaryFormik?.errors?.bank_name}
                 />
             </div>
         </div>
