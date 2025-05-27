@@ -208,6 +208,7 @@ func (c *Core) DebitBalanceToLien(ctx context.Context, balanceId uuid.UUID, tran
 	bigAmount := models.BigFloat{}
 	bigAmount.SetFloat(amount)
 	// check for insufficient balance
+	// TODO: confirm that it works
 	if balance.AvailableBalance.Cmp(bigAmount.Float) > 1 {
 		return nil, message.ErrInsufficientBalance
 	}
@@ -343,7 +344,7 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 		return nil, message.ErrInvalidLienAmount
 	}
 
-	balanceFields := balance.DecrementLien(totalAmount, txn.Id)
+	balanceFields := balance.CreditBalanceFromLien(totalAmount, txn.Id)
 	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
 	if err != nil {
 		return nil, err

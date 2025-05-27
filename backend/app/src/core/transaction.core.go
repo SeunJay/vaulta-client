@@ -207,6 +207,12 @@ func (c *Core) getAndValidateWallet(ctx context.Context, assetId string, walletI
 
 // handleFireBlocksWalletToWalletFunding handles the wallet-to-wallet funding based on transaction gotten from fireblocks
 func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto, sourceCryptoWalletBalanceId uuid.UUID) *response.Response {
+	// get source wallet
+	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.SourceAddress})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
 	// get destination wallet
 	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.DestinationAddress})
 	if err != nil {
@@ -223,16 +229,19 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 
 	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
+	destination := constants.TransactionSourceCryptoWallet
 	// create credit txn with transaction data
 	creditTransaction := &models.Transaction{
 		BusinessId:      destinationWallet.BusinessId,
 		Source:          constants.TransactionSourceCryptoWallet,
-		SourceId:        destinationWallet.Id,
+		SourceId:        sourceWallet.Id,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeCredit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
+		Destination:     &destination,
+		DestinationId:   &destinationWallet.Id,
 		FromAmount:      amount,
 		FromCurrency:    currency,
 		FromNetwork:     &network,
