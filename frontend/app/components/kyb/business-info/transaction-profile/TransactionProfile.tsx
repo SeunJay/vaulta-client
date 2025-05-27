@@ -1,6 +1,5 @@
 import React from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { getKybEditMode, updateKybEditMode } from "@/redux/kyb/kybSlice";
@@ -12,9 +11,9 @@ import TransactionProfileForm from "./TransactionProfileForm";
 
 const SkeletonItem = () => (
     <div className="flex w-full items-center justify-between">
-        <Skeleton containerClassName="w-[40%] md:w-[30%]" height={14} />
+        <Skeleton className="h-[14px] w-[40%] md:w-[30%]" />
 
-        <Skeleton containerClassName="w-[40%] md:w-[30%]" height={14} />
+        <Skeleton className="h-[14px] w-[40%] md:w-[30%]" />
     </div>
 );
 

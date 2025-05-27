@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import "react-loading-skeleton/dist/skeleton.css";
 
 import {
     ColumnDef,

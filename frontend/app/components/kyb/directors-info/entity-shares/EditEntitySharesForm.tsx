@@ -147,7 +147,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
             {renderDeleteConfirmModal()}
             <div className="flex w-full items-center justify-between">
                 <button
-                    className="m-0 flex cursor-pointer items-center gap-1.5 text-[15px] font-medium text-[#181D27]"
+                    className="m-0 flex cursor-pointer items-center gap-1.5 text-[15px] font-medium text-[#181D27] dark:text-white"
                     onClick={() =>
                         dispatch(updateDirectorsInfoKybEditMode(false))
                     }
@@ -177,7 +177,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                 <>
                     {" "}
                     <form
-                        className="no-scrollbar mt-4 h-[800px] w-full overflow-y-auto px-4 pt-4 pb-7"
+                        className="no-scrollbar mt-4 h-auto w-full overflow-y-auto px-4 pt-4 pb-7"
                         onSubmit={singleEntityWithSharesValues.handleSubmit}
                     >
                         <div className="flex flex-col gap-6">

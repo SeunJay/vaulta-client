@@ -27,6 +27,11 @@ module.exports = {
                 "light-300": "-10px 10px 20px 0px rgba(218, 213, 213, 0.10)",
                 "dark-100": "0px 2px 10px 0px rgba(46, 52, 56, 0.10)",
                 "dark-200": "2px 0px 20px 0px rgba(39, 36, 36, 0.04)",
+                skeuomorphic: `
+          inset 0px 0px 0px 1px rgba(10, 13, 18, 0.18),
+          inset 0px -2px 0px 0px rgba(10, 13, 18, 0.05),
+          0px 1px 2px 0px rgba(10, 13, 18, 0.05)
+        `,
             },
             backgroundImage: {},
             screens: {

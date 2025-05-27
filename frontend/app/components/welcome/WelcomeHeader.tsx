@@ -1,7 +1,6 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     Popover,
     PopoverContent,
@@ -75,18 +74,13 @@ const WelcomeHeader = () => {
                     {isFetching ? (
                         <>
                             <div className="flex items-center gap-[8px]">
-                                <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] text-[16px] font-semibold text-[#717680]">
-                                    <Skeleton
-                                        circle
-                                        height={40}
-                                        width={40}
-                                        containerClassName="flex items-center justify-center"
-                                    />
+                                <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full text-[16px] font-semibold text-[#717680]">
+                                    <Skeleton className="flex h-[40px] w-[40px] items-center justify-center rounded-full" />
                                 </span>
 
-                                <p className="m-0 text-[14px] font-semibold text-[#717680]">
-                                    <Skeleton height={20} width={120} />
-                                </p>
+                                <div className="m-0 text-[14px] font-semibold text-[#717680]">
+                                    <Skeleton className="h-[20px] w-[120px]" />
+                                </div>
                             </div>
                             <ChevronDownIcon />
                         </>

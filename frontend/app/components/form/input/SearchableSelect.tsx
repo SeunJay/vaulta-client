@@ -52,7 +52,7 @@ export default function SearchableSelect({
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
-                        className={`h-[44px] w-full justify-between rounded-lg ${hint && "border border-red-500"} ${disabled && "!bg-gray-100"}`}
+                        className={`h-[44px] w-full justify-between rounded-lg dark:bg-[#0C0E12] ${hint && "border border-red-500"} ${disabled && "!bg-gray-100"}`}
                     >
                         {selected
                             ? options.find(opt => opt.value === selected)?.label
@@ -60,8 +60,8 @@ export default function SearchableSelect({
                         <ChevronDown className="ml-2 h-4 w-4" />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="max-h-auto w-full min-w-[var(--radix-popover-trigger-width)] overflow-y-auto">
-                    <Command className="w-full">
+                <PopoverContent className="max-h-auto w-full min-w-[var(--radix-popover-trigger-width)] overflow-y-auto dark:bg-[#0C0E12]">
+                    <Command className="w-full dark:bg-[#0C0E12]">
                         <CommandInput placeholder="Search..." />
                         <CommandList className="max-h-[300px] overflow-y-auto">
                             {options.map(option => (

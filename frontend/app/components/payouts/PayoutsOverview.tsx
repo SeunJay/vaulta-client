@@ -1,12 +1,6 @@
 "use client";
-import React, { useState } from "react";
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover";
+import React from "react";
 import { Button } from "@/components/ui/button";
-import FilterLinesIcon from "../svg_components/FilterLinesIcon";
 import SearchBar from "../form/input/SearchBar";
 import Link from "next/link";
 import { FormattedAllPayouts } from "@/apiSlices/payouts/payoutsAPI.types";

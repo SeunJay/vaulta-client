@@ -8,7 +8,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useCreateAccountMutation } from "@/apiSlices/accounts/accountAPISlice";
 import { toast } from "react-toastify";
 
-const supportedCurrencies = ["USD", "NGN", "GBP"];
+const supportedCurrencies = ["USD", "NGN", "GBP", "EUR"];
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;

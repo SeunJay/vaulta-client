@@ -131,6 +131,7 @@ var (
 	ErrExternalWalletNotFound               = errors.New("external wallet not found")
 	ErrExternalWalletAlreadyExists          = errors.New("external wallet already exists")
 	ErrExternalWalletSlugAlreadyExists      = errors.New("external wallet with slug already exists")
+	ErrExternalWalletNotActive              = errors.New("external wallet not active")
 	ErrInvalidEventKey                      = errors.New("invalid event key")
 	ErrInvalidFlowId                        = errors.New("invalid flow id")
 	ErrInvalidTransaction                   = errors.New("invalid transaction")
@@ -157,6 +158,8 @@ var (
 	ErrInvalidLienAmount                    = errors.New("invalid lien amount")
 	ErrLienAlreadyProcessed                 = errors.New("lien already processed")
 	ErrExchangeRateNotFound                 = errors.New("exchange rate not found")
+	ErrOperationNotSupported                = errors.New("operation not supported")
+	ErrEventTypeNotSupported                = errors.New("event status not supported")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation
