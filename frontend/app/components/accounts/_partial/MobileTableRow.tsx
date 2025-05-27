@@ -2,9 +2,10 @@ import {
     transactionDotClassMap,
     transactionStatusClassMap,
 } from "@/components/dashboard/_partial";
+import ViewTransactionDetailsModal from "@/components/modals/transactions/ViewTransactionDetailsModal";
 import InflowIcon from "@/components/svg_components/InflowIcon";
 import OutFlowIcon from "@/components/svg_components/OutFlowIcon";
-import React from "react";
+import React, { useState } from "react";
 
 interface Props {
     category: string;
@@ -21,10 +22,22 @@ const MobileTableRow = ({
     status,
     dateCreated,
 }: Props) => {
+    const [viewTransactionModal, setViewTransactionModal] = useState(false);
+    const handleTransactionDetailsModalVisibility = (status: boolean) => {
+        setViewTransactionModal(status);
+    };
+
     const isInflow = category.toLowerCase() === "inflow";
     const transactionStatus = status.toLowerCase();
     return (
-        <div className="flex h-[72px] w-full items-center justify-between border border-t-0 border-r-0 border-l-0 border-b-[#E9EAEB] md:hidden dark:border-b-[#22262F]">
+        <div
+            className="flex h-[72px] w-full items-center justify-between border border-t-0 border-r-0 border-l-0 border-b-[#E9EAEB] md:hidden dark:border-b-[#22262F]"
+            onClick={() => handleTransactionDetailsModalVisibility(true)}
+        >
+            <ViewTransactionDetailsModal
+                isOpen={viewTransactionModal}
+                handleModalVisibility={handleTransactionDetailsModalVisibility}
+            />
             <div className="flex items-center gap-[12px]">
                 <span
                     className={`flex h-[24px] w-[24px] items-center justify-center rounded-[4.8px] border ${isInflow ? "border-[#ABEFC6] bg-[#ECFDF3] dark:border-[#085D3A] dark:bg-[#053321]" : "border-[#FECDCA] bg-[#FEF3F2] dark:border-[#912018] dark:bg-[#55160C]"}`}

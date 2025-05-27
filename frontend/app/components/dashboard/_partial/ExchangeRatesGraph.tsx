@@ -8,6 +8,7 @@ import {
     AreaChart,
     Area,
 } from "recharts";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const graphData = [
     {
@@ -69,56 +70,63 @@ export interface ExchangeRateData {
 }
 
 interface Props {
+    isLoading?: boolean;
     graphData: ExchangeRateData[];
 }
 
-const ExchangeRatesGraph = ({ graphData }: Props) => {
+const ExchangeRatesGraph = ({ isLoading, graphData }: Props) => {
     const { theme } = useTheme();
 
     return (
         <div className="w-full">
-            <ResponsiveContainer
-                width="100%"
-                height={250}
-                className={"h-[300px] !p-0 lg:h-[200px] xl:h-[300px]"}
-            >
-                <AreaChart data={graphData}>
-                    <Area
-                        name="Amount"
-                        dataKey="amount"
-                        stroke="#CA8504"
-                        strokeWidth={2}
-                        enableBackground={200}
-                        fill={
-                            theme === "dark" ? "" : "rgba(244, 238, 235, 0.28)"
-                        }
-                    />
-                    <XAxis
-                        dataKey="day"
-                        axisLine={false}
-                        tickLine={false}
-                        style={{
-                            fontSize: "11px",
-                            paddingRight: "5px",
-                            marginLeft: "10px",
-                            border: "1px solid gray",
-                            color: theme === "dark" ? "#fff" : "#535862",
-                        }}
-                    />
-                    <YAxis
-                        axisLine={false}
-                        tickLine={false}
-                        style={{
-                            fontSize: "12px",
-                            paddingRight: "5px",
-                            marginLeft: "10px",
-                            border: "1px solid gray",
-                            color: theme === "dark" ? "#fff" : "#535862",
-                        }}
-                    />
-                    <Tooltip content={<CustomTooltip />} />
-                </AreaChart>
-            </ResponsiveContainer>
+            {isLoading ? (
+                <Skeleton className="h-[250px] w-full" />
+            ) : (
+                <ResponsiveContainer
+                    width="100%"
+                    height={250}
+                    className={"h-[300px] !p-0 lg:h-[200px] xl:h-[300px]"}
+                >
+                    <AreaChart data={graphData}>
+                        <Area
+                            name="Amount"
+                            dataKey="amount"
+                            stroke="#CA8504"
+                            strokeWidth={2}
+                            enableBackground={200}
+                            fill={
+                                theme === "dark"
+                                    ? ""
+                                    : "rgba(244, 238, 235, 0.28)"
+                            }
+                        />
+                        <XAxis
+                            dataKey="day"
+                            axisLine={false}
+                            tickLine={false}
+                            style={{
+                                fontSize: "11px",
+                                paddingRight: "5px",
+                                marginLeft: "10px",
+                                border: "1px solid gray",
+                                color: theme === "dark" ? "#fff" : "#535862",
+                            }}
+                        />
+                        <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            style={{
+                                fontSize: "12px",
+                                paddingRight: "5px",
+                                marginLeft: "10px",
+                                border: "1px solid gray",
+                                color: theme === "dark" ? "#fff" : "#535862",
+                            }}
+                        />
+                        <Tooltip content={<CustomTooltip />} />
+                    </AreaChart>
+                </ResponsiveContainer>
+            )}
         </div>
     );
 };

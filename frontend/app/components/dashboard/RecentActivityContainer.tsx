@@ -1,9 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import CustomTable from "../tables/CustomTable";
 import { FormattedAllTransactions } from "@/apiSlices/transactions/transactionsAPI.types";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "../ui/button";
-import { ArrowUpDown } from "lucide-react";
 import {
     transactionDotClassMap,
     transactions,
@@ -12,9 +11,16 @@ import {
 import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import MobileTableRow from "../accounts/_partial/MobileTableRow";
+import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
 
 const RecentActivityContainer = () => {
+    const [viewTransactionModal, setViewTransactionModal] = useState(false);
+
     const handleCursorChange = (cursor: string) => {};
+
+    const handleTransactionDetailsModalVisibility = (status: boolean) => {
+        setViewTransactionModal(status);
+    };
 
     const columns: ColumnDef<FormattedAllTransactions>[] = [
         {
@@ -167,6 +173,10 @@ const RecentActivityContainer = () => {
 
     return (
         <div className="w-full">
+            <ViewTransactionDetailsModal
+                isOpen={viewTransactionModal}
+                handleModalVisibility={handleTransactionDetailsModalVisibility}
+            />
             <div className="lg:hidden">
                 {transactions.map((transaction, i) => (
                     <MobileTableRow
@@ -194,7 +204,9 @@ const RecentActivityContainer = () => {
                 nextCursor={""}
                 handleCursorChange={handleCursorChange}
                 hasNextPage={false}
-                onSelectItem={item => {}}
+                onSelectItem={item => {
+                    setViewTransactionModal(true);
+                }}
                 resource="Transactions"
                 isShowControls={false}
             />
