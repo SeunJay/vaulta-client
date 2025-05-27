@@ -227,7 +227,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 	}
 	currency := destinationWallet.DisplaySymbol
 	network := data.AssetType
-	reference := helpers.GenerateUniqueReferenceId(12)
+	reference := helpers.GenerateUniqueReferenceId(16)
 	buildNarration := func(narration string) *string {
 		msg := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
 		msg = fmt.Sprintf("%s - %s", msg, narration)

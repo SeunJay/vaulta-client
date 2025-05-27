@@ -578,7 +578,7 @@ definitions:
         minLength: 2
         type: string
       account_number:
-        maxLength: 20
+        maxLength: 30
         minLength: 2
         type: string
       ach_account_type:
@@ -609,7 +609,7 @@ definitions:
       payment_method:
         $ref: '#/definitions/constants.PaymentMethod'
       routing_number:
-        maxLength: 150
+        maxLength: 20
         minLength: 2
         type: string
       sort_code:
@@ -619,7 +619,7 @@ definitions:
         minLength: 2
         type: string
       swift_code:
-        maxLength: 150
+        maxLength: 20
         minLength: 2
         type: string
       zip_code:
@@ -688,20 +688,17 @@ definitions:
     properties:
       amount:
         type: number
-      destination_business_id:
-        type: string
       narration:
         type: string
-      network:
-        $ref: '#/definitions/constants.Network'
       token:
         $ref: '#/definitions/constants.Currency'
+      wallet_address:
+        type: string
     required:
     - amount
-    - destination_business_id
     - narration
-    - network
     - token
+    - wallet_address
     type: object
   dtos.EmailDto:
     properties:
@@ -750,16 +747,6 @@ definitions:
     - full_business_address
     - postal_code
     - state
-    type: object
-  dtos.GetRatesDto:
-    properties:
-      from_currency:
-        $ref: '#/definitions/constants.Currency'
-      to_currency:
-        $ref: '#/definitions/constants.Currency'
-    required:
-    - from_currency
-    - to_currency
     type: object
   dtos.GetTransactionFeeDto:
     properties:
@@ -2370,12 +2357,16 @@ paths:
       - application/json
       description: Gets Latest Exchange Rates
       parameters:
-      - description: data to get latest rates
-        in: body
-        name: request
+      - description: The From Currency
+        in: path
+        name: from_currency
         required: true
-        schema:
-          $ref: '#/definitions/dtos.GetRatesDto'
+        type: string
+      - description: The To Currency
+        in: path
+        name: to_currency
+        required: true
+        type: string
       produces:
       - application/json
       responses:
