@@ -12,7 +12,7 @@ type CreateBeneficiaryDto struct {
 	AccountNumber string                 `json:"account_number" validate:"required,min=2,max=30"`
 	AccountName   string                 `json:"account_name" validate:"required,min=2,max=200"`
 	BankName      string                 `json:"bank_name" validate:"required,min=2,max=120"`
-	BankAddress   *string                `json:"bank_address" validate:"required,lte=200"`
+	BankAddress   *string                `json:"bank_address" validate:"omitempty,lte=200"`
 	AccountType   *constants.AccountType `json:"ach_account_type" validate:"omitempty,is_enum"`
 
 	PaymentMethod constants.PaymentMethod `json:"payment_method" validate:"required,is_enum"`
