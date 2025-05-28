@@ -273,11 +273,6 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 	//var totalSplitAmount *big.Float
 	totalAmount := txn.FromAmount // !!! TODO add fee
 
-	// this unused
-	//for i := 0; i < len(glSplit); i++ {
-	//	totalSplitAmount = new(big.Float).Add(totalSplitAmount, totalAmount.Float)
-	//}
-
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
