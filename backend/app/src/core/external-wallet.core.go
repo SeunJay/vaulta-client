@@ -103,7 +103,7 @@ func (c *Core) GetExternalWallets(ctx context.Context, user *models.User, query 
 		return response.ServerError(err)
 	}
 
-	externalWalletsDto := make([]*dtos.ExternalWalletResponseDto, 0)
+	externalWalletsDto := make([]*dtos.ExternalWalletResponseDto, len(result.Wallets))
 	for i, wallet := range result.Wallets {
 		externalWalletsDto[i] = parseToExternalWalletDto(wallet)
 	}

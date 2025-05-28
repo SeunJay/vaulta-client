@@ -74,6 +74,11 @@ func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos
 		return c.handleFireblocksWalletToWalletCompleted(ctx, data)
 	}
 
+	// when it is wallet to external wallet transfer
+	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "ONE_TIME_ADDRESS" {
+		return c.handleFireblocksWalletToExternalCompleted(ctx, data)
+	}
+
 	// when it is external sources to wallet transfer
 	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
 		return c.handleFireblocksExternalToWalletCompleted(ctx, data)
@@ -138,6 +143,74 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	}()
 
 	return creditResult
+}
+
+func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	// check if txn has been initially captured
+	// fetch processor data
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
+	if err != nil { // if no record found, then we need not proceed with this request
+		return response.ServerError(err)
+	}
+
+	// get initial debit transaction
+	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// we only expect pending status
+	if debitTransaction.Status != string(constant.TransactionStatusPending) {
+		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
+	}
+
+	// get source wallet
+	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	currency := sourceWallet.DisplaySymbol
+	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
+	amount := models.BigFloat{Float: amountBigFloat}
+
+	// get gl account
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	glBalance, err := c.findAndVerifyBalance(ctx, glAccount.BalanceId, 10)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// credit destination wallet from GL account
+	if _, err = c.DebitLienToGl(ctx, sourceWallet.BalanceId, debitTransaction, []models.GlAccountSplit{
+		{
+			Amount:  amount,
+			Balance: *glBalance,
+		},
+	}); err != nil {
+		return response.ServerError(err)
+	}
+
+	// we update transaction to success then
+	completedAt := helpers.PointerTime(time.Now().UTC())
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	debitTransaction.CompletedAt = completedAt
+
+	// send debit transaction notification
+	go func() {
+		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
+			c.log.Debug("unable to send debit transaction notification: ", err)
+			return
+		}
+	}()
+
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
@@ -305,16 +378,18 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 	}
 	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
+	destination := constants.TransactionSourceCryptoWallet
 	// create credit txn with transaction data
 	creditTransaction := &models.Transaction{
 		BusinessId:      destinationWallet.BusinessId,
 		Source:          constants.TransactionSourceCryptoWallet,
-		SourceId:        destinationWallet.Id,
+		DestinationId:   &destinationWallet.Id,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeCredit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
+		Destination:     &destination,
 		FromAmount:      amount,
 		FromCurrency:    currency,
 		FromNetwork:     &network,
