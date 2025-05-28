@@ -3,9 +3,9 @@ import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FormikProps } from "formik";
-import { IAddBeneficiaryForm } from "./useAddBeneficiaryController";
 import SearchableSelect from "@/components/form/input/SearchableSelect";
 import { accountTypeOptions } from "@/constants";
+import { IAddBeneficiaryForm } from "./validationSchema";
 
 interface Props {
     addBeneficiaryFormik: FormikProps<IAddBeneficiaryForm>;

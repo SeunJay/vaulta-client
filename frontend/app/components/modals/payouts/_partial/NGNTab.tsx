@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { FormikProps } from "formik";
-import { IAddBeneficiaryForm } from "./useAddBeneficiaryController";
+import { IAddBeneficiaryForm } from "./validationSchema";
 
 interface Props {
     addBeneficiaryFormik: FormikProps<IAddBeneficiaryForm>;
