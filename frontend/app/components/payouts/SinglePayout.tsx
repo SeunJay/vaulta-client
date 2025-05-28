@@ -15,6 +15,9 @@ import BeneficiaryDropdown, {
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
 import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
 import { hexColors } from "@/constants";
+import { useFetchBeneficiariesQuery } from "@/apiSlices/beneficiary/beneficiaryAPISlice";
+import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
+import SuccessIcon from "../svg_components/SuccessIcon";
 
 let rawBeneficiaries = [
     {
@@ -66,6 +69,8 @@ const assignBackgroundColors = (beneficiaries: Beneficiary[]): Beneficiary[] =>
     }));
 
 const SinglePayout = () => {
+    const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
+        useState(false);
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
     const [isConfirmation, setIsPayoutConfirmation] = useState(false);
     const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
@@ -73,6 +78,11 @@ const SinglePayout = () => {
     const { activeAccount } = useAppSelector(getDashboardData);
     const { currencyCode, balance, id } = activeAccount;
     const symbol = currencyNameToSymbol[currencyCode] || "";
+
+    const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
+
+    const handleBeneficiaryConfirmModalVisibility = (status: boolean) =>
+        setBeneficiaryConfirmModal(status);
 
     const { singlePayoutForm } = useSinglePayoutController({
         balance: Number(balance),
@@ -94,12 +104,31 @@ const SinglePayout = () => {
     const handleBeneficiaryModalVisibility = (status: boolean) =>
         setAddBeneficiaryModalOpen(status);
 
+    const renderConfirmModal = () => {
+        const modal = (
+            <ConfirmationModal
+                isOpen={beneficiaryConfirmModal}
+                title={`Beneficiary Added`}
+                description={`Beneficiary successfully added.`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleBeneficiaryConfirmModalVisibility}
+            />
+        );
+
+        return modal;
+    };
+
     return (
         <section className="auto flex w-full flex-col gap-[24px]">
+            {renderConfirmModal()}
             <BeneficiaryModal
                 isOpen={addBeneficiaryModalOpen}
                 currencyCode={currencyCode}
                 handleModalVisibility={handleBeneficiaryModalVisibility}
+                handleConfirmModalVisibility={
+                    handleBeneficiaryConfirmModalVisibility
+                }
             />
             {!isConfirmation ? (
                 <>

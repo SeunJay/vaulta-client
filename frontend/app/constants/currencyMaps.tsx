@@ -10,7 +10,7 @@ export const currencyNameToSymbol: Record<string, string> = {
     USDT: "$",
     USDC: "$",
     GBP: "£",
-    CAD: "$",
+    EUR: "€",
 };
 
 export const currencyNameToCountry: Record<string, string> = {

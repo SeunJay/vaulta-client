@@ -10,17 +10,28 @@ import CloseIcon from "@/components/svg_components/CloseIcon";
 interface Props {
     addBeneficiaryFormik: FormikProps<IAddBeneficiaryForm>;
     handlePaymentMethodChange: (method: string) => void;
+    tabToHide?: string;
 }
 
 const LocalSwiftTabs = ({
     handlePaymentMethodChange,
     addBeneficiaryFormik,
+    tabToHide,
 }: Props) => {
-    const [activeTab, setActiveTab] = useState("faster-payment");
+    const [activeTab, setActiveTab] = useState(
+        tabToHide ? "sepa" : "faster-payment",
+    );
 
     useEffect(() => {
         handlePaymentMethodChange("faster-payment");
     }, []);
+
+    useEffect(() => {
+        if (tabToHide) {
+            handlePaymentMethodChange("sepa");
+            handleTabChange("sepa");
+        }
+    }, [tabToHide]);
 
     const handleTabChange = (value: string) => {
         setActiveTab(value);
@@ -35,12 +46,14 @@ const LocalSwiftTabs = ({
         >
             <TabsList className="mt-[4px] min-h-[40px] w-fit bg-white p-1 md:m-[8px] md:mx-0 md:w-fit">
                 <div className="mx-auto flex w-fit gap-[8px] overflow-auto md:w-full">
-                    <TabsTrigger
-                        value="faster-payment"
-                        className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
-                    >
-                        Faster Payment
-                    </TabsTrigger>
+                    {!tabToHide && (
+                        <TabsTrigger
+                            value="faster-payment"
+                            className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
+                        >
+                            Faster Payment
+                        </TabsTrigger>
+                    )}
                     <TabsTrigger
                         value="sepa"
                         className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
@@ -200,6 +213,28 @@ const LocalSwiftTabs = ({
                                     : false
                             }
                             hint={addBeneficiaryFormik?.errors?.bank_name}
+                        />
+                    </div>
+
+                    <div className="flex w-full flex-col gap-[7px]">
+                        <Label className="mb-[px] text-[13px] text-[#414651]">
+                            Bank Address
+                        </Label>
+
+                        <Input
+                            name="bank_address"
+                            value={addBeneficiaryFormik.values.bank_address}
+                            onChange={addBeneficiaryFormik.handleChange}
+                            placeholder="Enter bank name"
+                            type="type"
+                            error={
+                                addBeneficiaryFormik?.errors?.bank_address
+                                    ?.length
+                                    ? addBeneficiaryFormik?.errors?.bank_address
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={addBeneficiaryFormik?.errors?.bank_address}
                         />
                     </div>
 

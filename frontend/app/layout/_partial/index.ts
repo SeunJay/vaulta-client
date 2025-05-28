@@ -25,7 +25,7 @@ export const routeHeaderTextsMap: Record<string, RouteHeaderTexts> = {
         description: "Manage your payouts here.",
     },
     "fx-transfers": {
-        header: "FX Transfer",
+        header: "Instant FX",
         description: "Manage your FX transfers here.",
     },
     settings: {
