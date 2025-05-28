@@ -1,6 +1,5 @@
 import CrossedEyeIcon from "@/components/svg_components/CrossedEyeIcon";
 import EyeIcon from "@/components/svg_components/EyeIcon";
-import { formatNumberWithCommas } from "@/lib/utils";
 import React, { FC, useState } from "react";
 
 interface InputProps {

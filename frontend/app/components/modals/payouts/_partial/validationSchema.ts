@@ -1,0 +1,142 @@
+import * as Yup from "yup";
+
+interface IValidationSchema {}
+
+export interface IAddBeneficiaryForm {
+    account_name: string;
+    country: string;
+    // currency: string;
+    address: string;
+    bank_address: string;
+    state: string;
+    city: string;
+    zip_code: string;
+    account_number: string | number;
+    swift_code?: string | number;
+    sort_code?: string;
+    bank_code?: string;
+    bank_name?: string;
+    routing_number?: string | number;
+    wire_routing_number?: string | number;
+    swift_routing_number?: string | number;
+    ach_account_type: string;
+    payment_method: string;
+    email: string;
+}
+
+export const getValidationSchema = ({}: IValidationSchema) =>
+    Yup.object({
+        account_name: Yup.string().required("Account name is required"),
+        country: Yup.string().required("Country is required"),
+        // currency: Yup.string().required("Currency is required"),
+        email: Yup.string()
+            .email("Email is invalid")
+            .when("payment_method", {
+                is: "nuban",
+                then: schema => schema.notRequired(),
+                otherwise: schema => schema.required("Email is required"),
+            }),
+        address: Yup.string().when("payment_method", {
+            is: "nuban",
+            then: schema => schema.notRequired(),
+            otherwise: schema => schema.required("Address is required"),
+        }),
+        bank_address: Yup.string().when("payment_method", {
+            is: "nuban",
+            then: schema => schema.notRequired(),
+            otherwise: schema => schema.required("Bank address is required"),
+        }),
+        state: Yup.string().when("payment_method", {
+            is: "nuban",
+            then: schema => schema.notRequired(),
+            otherwise: schema => schema.required("State is required"),
+        }),
+        city: Yup.string().when("payment_method", {
+            is: "nuban",
+            then: schema => schema.notRequired(),
+            otherwise: schema => schema.required("City is required"),
+        }),
+        zip_code: Yup.string().when("payment_method", {
+            is: "nuban",
+            then: schema => schema.notRequired(),
+            otherwise: schema => schema.required("Zip code is required"),
+        }),
+        account_number: Yup.string().when("payment_method", (value, schema) => {
+            const paymentMethod = value as unknown as string[];
+
+            switch (paymentMethod[0]) {
+                case "nuban":
+                    return schema
+                        .min(
+                            10,
+                            "NUBAN account number must be exactly 10 digits",
+                        )
+                        .max(
+                            10,
+                            "NUBAN account number must be exactly 10 digits",
+                        )
+                        .required("Account number is required");
+                case "swift":
+                    return schema
+                        .min(
+                            8,
+                            "SWIFT account number must be at least 8 digits",
+                        )
+                        .max(
+                            12,
+                            "SWIFT account number cannot be more than 12 digits",
+                        )
+                        .required("Account number is required");
+                default:
+                    return schema
+                        .min(8, "Account number must be at least 8 digits")
+                        .max(12, "Account number cannot exceed 12 digits")
+                        .required("Account number is required");
+            }
+        }),
+        swift_code: Yup.string().when("payment_method", {
+            is: "swift",
+            then: schema => schema.required("Swift code is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
+        sort_code: Yup.string()
+            .min(6, "Sort code must be exactly 6 digits")
+            .max(6, "Sort code must be exactly 6 digits")
+            .when("payment_method", {
+                is: "faster-payment",
+                then: schema => schema.required("Sort code is required"),
+                otherwise: schema => schema.notRequired(),
+            }),
+        bank_code: Yup.string().notRequired(),
+        bank_name: Yup.string().required("Bank name is required"),
+        routing_number: Yup.string()
+            .min(9, "Routing number must be exactly 9 digits")
+            .max(9, "Routing number must be exactly 9 digits")
+            .when("payment_method", {
+                is: "ach",
+                then: schema => schema.required("Routing number is required"),
+                otherwise: schema => schema.notRequired(),
+            }),
+        wire_routing_number: Yup.string()
+            .min(9, "Routing number must be exactly 9 digits")
+            .max(9, "Routing number must be exactly 9 digits")
+            .when("payment_method", {
+                is: "wire",
+                then: schema => schema.required("Routing number is required"),
+                otherwise: schema => schema.notRequired(),
+            }),
+        swift_routing_number: Yup.string()
+            .min(9, "Routing number must be exactly 9 digits")
+            .max(9, "Routing number must be exactly 9 digits")
+            .when("payment_method", {
+                is: "swift",
+                then: schema => schema.required("Routing number is required"),
+                otherwise: schema => schema.notRequired(),
+            }),
+        payment_method: Yup.string(),
+        ach_account_type: Yup.string().when("payment_method", {
+            is: "ach",
+            then: schema => schema.required("ACH account type is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
+    });

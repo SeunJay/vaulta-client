@@ -67,7 +67,7 @@ const ACHSwiftTabs = ({
                             value={addBeneficiaryFormik.values.account_number}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter account number"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.account_number
                                     ?.length
@@ -89,7 +89,7 @@ const ACHSwiftTabs = ({
                             value={addBeneficiaryFormik.values.routing_number}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter routing number"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.routing_number
                                     ?.length
@@ -183,7 +183,7 @@ const ACHSwiftTabs = ({
                             value={addBeneficiaryFormik.values.account_number}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter account number"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.account_number
                                     ?.length
@@ -201,19 +201,24 @@ const ACHSwiftTabs = ({
                         </Label>
 
                         <Input
-                            name="routing_number"
-                            value={addBeneficiaryFormik.values.routing_number}
+                            name="wire_routing_number"
+                            value={
+                                addBeneficiaryFormik.values.wire_routing_number
+                            }
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter routing number"
-                            type="number"
+                            type="text"
                             error={
-                                addBeneficiaryFormik?.errors?.routing_number
-                                    ?.length
+                                addBeneficiaryFormik?.errors
+                                    ?.wire_routing_number?.length
                                     ? addBeneficiaryFormik?.errors
-                                          ?.routing_number?.length > 0
+                                          ?.wire_routing_number?.length > 0
                                     : false
                             }
-                            hint={addBeneficiaryFormik?.errors?.routing_number}
+                            hint={
+                                addBeneficiaryFormik?.errors
+                                    ?.wire_routing_number
+                            }
                         />
                     </div>
 
@@ -237,6 +242,28 @@ const ACHSwiftTabs = ({
                             hint={addBeneficiaryFormik?.errors?.bank_name}
                         />
                     </div>
+
+                    <div className="flex w-full flex-col gap-[7px]">
+                        <Label className="mb-[px] text-[13px] text-[#414651]">
+                            Bank Address
+                        </Label>
+
+                        <Input
+                            name="bank_address"
+                            value={addBeneficiaryFormik.values.bank_address}
+                            onChange={addBeneficiaryFormik.handleChange}
+                            placeholder="Enter bank name"
+                            type="type"
+                            error={
+                                addBeneficiaryFormik?.errors?.bank_address
+                                    ?.length
+                                    ? addBeneficiaryFormik?.errors?.bank_address
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={addBeneficiaryFormik?.errors?.bank_address}
+                        />
+                    </div>
                 </div>
             </TabsContent>
             <TabsContent value="swift" className="w-full">
@@ -251,7 +278,7 @@ const ACHSwiftTabs = ({
                             value={addBeneficiaryFormik.values.account_number}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter account number"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.account_number
                                     ?.length
@@ -269,19 +296,24 @@ const ACHSwiftTabs = ({
                         </Label>
 
                         <Input
-                            name="routing_number"
-                            value={addBeneficiaryFormik.values.routing_number}
+                            name="swift_routing_number"
+                            value={
+                                addBeneficiaryFormik.values.swift_routing_number
+                            }
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter routing number"
-                            type="number"
+                            type="text"
                             error={
-                                addBeneficiaryFormik?.errors?.routing_number
-                                    ?.length
+                                addBeneficiaryFormik?.errors
+                                    ?.swift_routing_number?.length
                                     ? addBeneficiaryFormik?.errors
-                                          ?.routing_number?.length > 0
+                                          ?.swift_routing_number?.length > 0
                                     : false
                             }
-                            hint={addBeneficiaryFormik?.errors?.routing_number}
+                            hint={
+                                addBeneficiaryFormik?.errors
+                                    ?.swift_routing_number
+                            }
                         />
                     </div>
 
@@ -295,7 +327,7 @@ const ACHSwiftTabs = ({
                             value={addBeneficiaryFormik.values.swift_code}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter BIC code"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.swift_code?.length
                                     ? addBeneficiaryFormik?.errors?.swift_code

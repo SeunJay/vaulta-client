@@ -80,7 +80,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.account_number}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter BIC code"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.account_number
                                     ?.length
@@ -102,7 +102,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.sort_code}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter account number"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.sort_code?.length
                                     ? addBeneficiaryFormik?.errors?.sort_code
@@ -123,7 +123,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.bank_name}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter bank name"
-                            type="type"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.bank_name?.length
                                     ? addBeneficiaryFormik?.errors?.bank_name
@@ -162,7 +162,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.account_number}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter account number"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.account_number
                                     ?.length
@@ -184,7 +184,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.swift_code}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter BIC code"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.swift_code?.length
                                     ? addBeneficiaryFormik?.errors?.swift_code
@@ -205,7 +205,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.bank_name}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter bank name"
-                            type="type"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.bank_name?.length
                                     ? addBeneficiaryFormik?.errors?.bank_name
@@ -226,7 +226,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.bank_address}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter bank name"
-                            type="type"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.bank_address
                                     ?.length
@@ -266,7 +266,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.account_number}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter account number"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.account_number
                                     ?.length
@@ -284,19 +284,24 @@ const LocalSwiftTabs = ({
                         </Label>
 
                         <Input
-                            name="routing_number"
-                            value={addBeneficiaryFormik.values.routing_number}
+                            name="swift_routing_number"
+                            value={
+                                addBeneficiaryFormik.values.swift_routing_number
+                            }
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter routing number"
-                            type="number"
+                            type="text"
                             error={
-                                addBeneficiaryFormik?.errors?.routing_number
-                                    ?.length
+                                addBeneficiaryFormik?.errors
+                                    ?.swift_routing_number?.length
                                     ? addBeneficiaryFormik?.errors
-                                          ?.routing_number?.length > 0
+                                          ?.swift_routing_number?.length > 0
                                     : false
                             }
-                            hint={addBeneficiaryFormik?.errors?.routing_number}
+                            hint={
+                                addBeneficiaryFormik?.errors
+                                    ?.swift_routing_number
+                            }
                         />
                     </div>
 
@@ -310,7 +315,7 @@ const LocalSwiftTabs = ({
                             value={addBeneficiaryFormik.values.swift_code}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter BIC code"
-                            type="number"
+                            type="text"
                             error={
                                 addBeneficiaryFormik?.errors?.swift_code?.length
                                     ? addBeneficiaryFormik?.errors?.swift_code

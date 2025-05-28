@@ -31,7 +31,7 @@ const SwiftTab = ({
                     value={addBeneficiaryFormik.values.account_number}
                     onChange={addBeneficiaryFormik.handleChange}
                     placeholder="Enter account number"
-                    type="number"
+                    type="text"
                     error={
                         addBeneficiaryFormik?.errors?.account_number?.length
                             ? addBeneficiaryFormik?.errors?.account_number
@@ -52,7 +52,7 @@ const SwiftTab = ({
                     value={addBeneficiaryFormik.values.swift_code}
                     onChange={addBeneficiaryFormik.handleChange}
                     placeholder="Enter BIC code"
-                    type="number"
+                    type="text"
                     error={
                         addBeneficiaryFormik?.errors?.swift_code?.length
                             ? addBeneficiaryFormik?.errors?.swift_code?.length >
@@ -60,6 +60,28 @@ const SwiftTab = ({
                             : false
                     }
                     hint={addBeneficiaryFormik?.errors?.swift_code}
+                />
+            </div>
+
+            <div className="flex w-full flex-col gap-[7px]">
+                <Label className="mb-[px] text-[13px] text-[#414651]">
+                    Routing
+                </Label>
+
+                <Input
+                    name="swift_routing_number"
+                    value={addBeneficiaryFormik.values.swift_routing_number}
+                    onChange={addBeneficiaryFormik.handleChange}
+                    placeholder="Enter routing number"
+                    type="text"
+                    error={
+                        addBeneficiaryFormik?.errors?.swift_routing_number
+                            ?.length
+                            ? addBeneficiaryFormik?.errors?.swift_routing_number
+                                  ?.length > 0
+                            : false
+                    }
+                    hint={addBeneficiaryFormik?.errors?.swift_routing_number}
                 />
             </div>
 

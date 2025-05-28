@@ -16,49 +16,6 @@ import { useFetchBeneficiariesQuery } from "@/apiSlices/beneficiary/beneficiaryA
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 
-let rawBeneficiaries = [
-    {
-        id: "1",
-        name: "Tunde Dada",
-        country: "USD",
-        bank: "Zenith Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-    {
-        id: "2",
-        name: "Kayode Ajayi",
-        country: "USD",
-        bank: "Access Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-    {
-        id: "3",
-        name: "Chidinma Faith",
-        country: "USD",
-        bank: "Zenith Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-    {
-        id: "4",
-        name: "Chidinma Faith",
-        country: "USD",
-        bank: "Zenith Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-    {
-        id: "5",
-        name: "Chidinma Faith",
-        country: "USD",
-        bank: "Zenith Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-];
-
 const SinglePayout = () => {
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
         useState(false);
@@ -82,8 +39,12 @@ const SinglePayout = () => {
     const beneficiaries = useMemo(() => {
         if (!beneficiariesResponse) return [];
 
-        return beneficiariesResponse.beneficiaries;
-    }, [beneficiariesResponse]);
+        return beneficiariesResponse.beneficiaries.filter(
+            beneficiary =>
+                beneficiary.currency.toLowerCase() ===
+                currencyCode.toLowerCase(),
+        );
+    }, [beneficiariesResponse, currencyCode]);
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);
