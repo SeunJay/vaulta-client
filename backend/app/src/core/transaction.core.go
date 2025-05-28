@@ -184,7 +184,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		return response.ServerError(err)
 	}
 
-	// credit destination wallet from GL account
+	// credit GL account from lien
 	if _, err = c.DebitLienToGl(ctx, sourceWallet.BalanceId, debitTransaction, []models.GlAccountSplit{
 		{
 			Amount:  amount,
@@ -470,8 +470,48 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 		"subject":        "Transaction Notification",
 		"txnTime":        helpers.FormatTime(*txn.CompletedAt, "Africa/Lagos"),
 	}
+	hashUrl := c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
+	if hashUrl != nil {
+		content["hashUrl"] = *hashUrl
+	}
 	emailUser := &models.NotificationUser{
 		Email: business.Email,
 	}
 	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateCryptoTransactionTransfer, content)
+}
+
+type explorerBaseURLs struct {
+	Testnet1 string `json:"testnet1"`
+	Testnet2 string `json:"testnet2"`
+	Mainnet  string `json:"mainnet"`
+}
+
+func getBLockChainExplorerURL() map[constants.Network]explorerBaseURLs {
+	return map[constants.Network]explorerBaseURLs{
+		constants.NetworkERC20: {
+			Testnet1: "https://sepolia.etherscan.io/tx/",
+			Mainnet:  "https://etherscan.io/tx/",
+		},
+		constants.NetworkTRC20: {
+			Testnet1: "https://nile.tronscan.org/?_gl=1*1lk81pj*_ga*MTE1NjY1NzA1LjE3NDg0MjM2NjU.*_ga_TBLE5BZDE8*czE3NDg0MjM2NjUkbzEkZzEkdDE3NDg0MjQwMzIkajE2JGwwJGgw#/transaction/",
+			Testnet2: "https://shasta.tronscan.org/?_gl=1*1lk81pj*_ga*MTE1NjY1NzA1LjE3NDg0MjM2NjU.*_ga_TBLE5BZDE8*czE3NDg0MjM2NjUkbzEkZzEkdDE3NDg0MjQwMzIkajE2JGwwJGgw#/",
+			Mainnet:  "https://tronscan.org/#/transaction/",
+		},
+		constants.NetworkBEP20: {
+			Testnet1: "https://testnet.bscscan.com/tx/",
+			Mainnet:  "https://bscscan.com/tx/",
+		},
+	}
+}
+func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, network constants.Network) *string {
+	if txHash == nil {
+		return nil
+	}
+	list := getBLockChainExplorerURL()
+	url := list[network].Testnet1
+	if appMode == "prod" {
+		url = list[network].Mainnet
+	}
+	res := fmt.Sprintf("%s%s", url, *txHash)
+	return &res
 }
