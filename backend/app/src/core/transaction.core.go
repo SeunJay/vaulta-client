@@ -74,6 +74,11 @@ func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos
 		return c.handleFireblocksWalletToWalletCompleted(ctx, data)
 	}
 
+	// when it is wallet to external wallet transfer
+	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "ONE_TIME_ADDRESS" {
+		return c.handleFireblocksWalletToExternalCompleted(ctx, data)
+	}
+
 	// when it is external sources to wallet transfer
 	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
 		return c.handleFireblocksExternalToWalletCompleted(ctx, data)
@@ -138,6 +143,74 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	}()
 
 	return creditResult
+}
+
+func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	// check if txn has been initially captured
+	// fetch processor data
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
+	if err != nil { // if no record found, then we need not proceed with this request
+		return response.ServerError(err)
+	}
+
+	// get initial debit transaction
+	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// we only expect pending status
+	if debitTransaction.Status != string(constant.TransactionStatusPending) {
+		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
+	}
+
+	// get source wallet
+	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	currency := sourceWallet.DisplaySymbol
+	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
+	amount := models.BigFloat{Float: amountBigFloat}
+
+	// get gl account
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	glBalance, err := c.findAndVerifyBalance(ctx, glAccount.BalanceId, 10)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// credit GL account from lien
+	if _, err = c.DebitLienToGl(ctx, sourceWallet.BalanceId, debitTransaction, []models.GlAccountSplit{
+		{
+			Amount:  amount,
+			Balance: *glBalance,
+		},
+	}); err != nil {
+		return response.ServerError(err)
+	}
+
+	// we update transaction to success then
+	completedAt := helpers.PointerTime(time.Now().UTC())
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	debitTransaction.CompletedAt = completedAt
+
+	// send debit transaction notification
+	go func() {
+		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
+			c.log.Debug("unable to send debit transaction notification: ", err)
+			return
+		}
+	}()
+
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
@@ -305,16 +378,18 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 	}
 	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
+	destination := constants.TransactionSourceCryptoWallet
 	// create credit txn with transaction data
 	creditTransaction := &models.Transaction{
 		BusinessId:      destinationWallet.BusinessId,
 		Source:          constants.TransactionSourceCryptoWallet,
-		SourceId:        destinationWallet.Id,
+		DestinationId:   &destinationWallet.Id,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeCredit.ToString(),
 		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
+		Destination:     &destination,
 		FromAmount:      amount,
 		FromCurrency:    currency,
 		FromNetwork:     &network,
@@ -395,8 +470,48 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 		"subject":        "Transaction Notification",
 		"txnTime":        helpers.FormatTime(*txn.CompletedAt, "Africa/Lagos"),
 	}
+	hashUrl := c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
+	if hashUrl != nil {
+		content["hashUrl"] = *hashUrl
+	}
 	emailUser := &models.NotificationUser{
 		Email: business.Email,
 	}
 	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateCryptoTransactionTransfer, content)
+}
+
+type explorerBaseURLs struct {
+	Testnet1 string `json:"testnet1"`
+	Testnet2 string `json:"testnet2"`
+	Mainnet  string `json:"mainnet"`
+}
+
+func getBLockChainExplorerURL() map[constants.Network]explorerBaseURLs {
+	return map[constants.Network]explorerBaseURLs{
+		constants.NetworkERC20: {
+			Testnet1: "https://sepolia.etherscan.io/tx/",
+			Mainnet:  "https://etherscan.io/tx/",
+		},
+		constants.NetworkTRC20: {
+			Testnet1: "https://nile.tronscan.org/?_gl=1*1lk81pj*_ga*MTE1NjY1NzA1LjE3NDg0MjM2NjU.*_ga_TBLE5BZDE8*czE3NDg0MjM2NjUkbzEkZzEkdDE3NDg0MjQwMzIkajE2JGwwJGgw#/transaction/",
+			Testnet2: "https://shasta.tronscan.org/?_gl=1*1lk81pj*_ga*MTE1NjY1NzA1LjE3NDg0MjM2NjU.*_ga_TBLE5BZDE8*czE3NDg0MjM2NjUkbzEkZzEkdDE3NDg0MjQwMzIkajE2JGwwJGgw#/",
+			Mainnet:  "https://tronscan.org/#/transaction/",
+		},
+		constants.NetworkBEP20: {
+			Testnet1: "https://testnet.bscscan.com/tx/",
+			Mainnet:  "https://bscscan.com/tx/",
+		},
+	}
+}
+func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, network constants.Network) *string {
+	if txHash == nil {
+		return nil
+	}
+	list := getBLockChainExplorerURL()
+	url := list[network].Testnet1
+	if appMode == "prod" {
+		url = list[network].Mainnet
+	}
+	res := fmt.Sprintf("%s%s", url, *txHash)
+	return &res
 }

@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"fmt"
-	"math/big"
 	"time"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -270,13 +269,9 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 	return resp, nil
 }
 
-func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []*models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
-	var totalSplitAmount *big.Float
+func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
+	//var totalSplitAmount *big.Float
 	totalAmount := txn.FromAmount // !!! TODO add fee
-
-	for i := 0; i < len(glSplit); i++ {
-		totalSplitAmount = new(big.Float).Add(totalSplitAmount, totalAmount.Float)
-	}
 
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)

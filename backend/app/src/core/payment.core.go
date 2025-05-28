@@ -290,7 +290,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 
 	// set destination
 	destination := models.TransactionDestination{
-		Type:           models.PeerTypeInternalWallet,
+		Type:           models.PeerTypeOneTimeAddress,
 		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
 	}
 	data.Narration = fmt.Sprintf("Wallet Transfer to %s - %s", externalWallet.Slug, data.Narration)

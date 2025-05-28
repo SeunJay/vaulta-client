@@ -42,6 +42,14 @@
         <td>Time</td>:
         <td>{{.txnTime}}</td>
     </tr>
+    <tr>
+        {{if .hashUrl}}
+        <td>Hash URL</td>
+        <td>
+            <a href="{{.hashUrl}}">{{.hashUrl}}</a>
+        </td>
+        {{end}}
+    </tr>
 
 </table>
 
