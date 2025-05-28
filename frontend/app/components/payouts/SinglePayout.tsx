@@ -9,12 +9,9 @@ import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import FileInput from "../form/input/FileInput";
-import BeneficiaryDropdown, {
-    Beneficiary,
-} from "../accounts/_partial/BeneficiaryDropdown";
+import BeneficiaryDropdown from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
 import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
-import { hexColors } from "@/constants";
 import { useFetchBeneficiariesQuery } from "@/apiSlices/beneficiary/beneficiaryAPISlice";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
@@ -62,12 +59,6 @@ let rawBeneficiaries = [
     },
 ];
 
-const assignBackgroundColors = (beneficiaries: Beneficiary[]): Beneficiary[] =>
-    beneficiaries.map((b, i) => ({
-        ...b,
-        backgroundColor: hexColors[i % hexColors.length],
-    }));
-
 const SinglePayout = () => {
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
         useState(false);
@@ -88,10 +79,11 @@ const SinglePayout = () => {
         balance: Number(balance),
     });
 
-    const beneficiaries = useMemo(
-        () => assignBackgroundColors(rawBeneficiaries),
-        [],
-    );
+    const beneficiaries = useMemo(() => {
+        if (!beneficiariesResponse) return [];
+
+        return beneficiariesResponse.beneficiaries;
+    }, [beneficiariesResponse]);
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);

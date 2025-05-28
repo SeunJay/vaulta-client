@@ -26,7 +26,7 @@ const NGNTab = ({ handlePaymentMethodChange, addBeneficiaryFormik }: Props) => {
                     value={addBeneficiaryFormik.values.account_number}
                     onChange={addBeneficiaryFormik.handleChange}
                     placeholder="Enter account number"
-                    type="number"
+                    type="text"
                     error={
                         addBeneficiaryFormik?.errors?.account_number?.length
                             ? addBeneficiaryFormik?.errors?.account_number

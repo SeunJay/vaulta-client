@@ -57,3 +57,11 @@ export interface FetchBeneficiariesResponse extends BaseAPIResponse {
         };
     };
 }
+
+export interface FormattedBeneficiary extends Beneficiary {
+    backgroundColor: string;
+}
+
+export interface FetchFormattedBeneficiariesResponse {
+    beneficiaries: FormattedBeneficiary[];
+}

@@ -4,6 +4,8 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { GenericObject } from "@/types";
 import { ExchangeRateDataPoint } from "@/apiSlices/exchange-rates/exchangeRatesAPI.types";
+import { hexColors } from "@/constants";
+import { Beneficiary, FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -117,3 +119,11 @@ export const averageAmountsByDay = (
 
     return result.reverse();
 };
+
+export const assignBackgroundColors = (
+    beneficiaries: Beneficiary[],
+): FormattedBeneficiary[] =>
+    beneficiaries.map((b, i) => ({
+        ...b,
+        backgroundColor: hexColors[i % hexColors.length],
+    }));

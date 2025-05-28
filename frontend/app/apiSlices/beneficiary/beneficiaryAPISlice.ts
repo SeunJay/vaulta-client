@@ -3,7 +3,9 @@ import { BaseAPIResponse } from "@/types";
 import {
     BeneficiaryPayload,
     FetchBeneficiariesResponse,
+    FetchFormattedBeneficiariesResponse,
 } from "./beneficiaryAPI.types";
+import { assignBackgroundColors } from "@/lib/utils";
 
 export const beneficiaryAPISlice = apiService
     .enhanceEndpoints({
@@ -22,12 +24,25 @@ export const beneficiaryAPISlice = apiService
                 }),
                 invalidatesTags: ["Beneficiary"],
             }),
-            fetchBeneficiaries: build.query<FetchBeneficiariesResponse, null>({
+            // FetchFormattedBeneficiariesResponse
+            fetchBeneficiaries: build.query<
+                FetchFormattedBeneficiariesResponse,
+                null
+            >({
                 query: () => ({
                     method: "GET",
                     url: "/beneficiary",
                 }),
                 providesTags: ["Beneficiary"],
+                transformResponse: (response: FetchBeneficiariesResponse) => {
+                    const beneficiaries = assignBackgroundColors(
+                        response.data.beneficiaries,
+                    );
+
+                    return {
+                        beneficiaries,
+                    };
+                },
             }),
         }),
     });

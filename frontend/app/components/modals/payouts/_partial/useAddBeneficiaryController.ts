@@ -131,19 +131,15 @@ const useAddBeneficiaryController = ({ currencyCode }: Params) => {
                     routing_number: values.routing_number
                         ? values.routing_number.toString()
                         : "",
-                    bank_code: values.payment_method === "nuban" ? "058" : "",
+                    bank_code:
+                        values.payment_method === "nuban" ? "000058" : "",
                 };
 
                 const streamlinedPayload = removeEmptyObjectKeys(
                     payload,
                 ) as BeneficiaryPayload;
 
-                const response =
-                    await createBeneficiary(streamlinedPayload).unwrap();
-                console.log(response);
-
-                // if (response.status === APIStatus.Success) {
-                // }
+                await createBeneficiary(streamlinedPayload).unwrap();
             } catch (error: any) {
                 toast.error(error.data.message, {
                     position: "top-left",

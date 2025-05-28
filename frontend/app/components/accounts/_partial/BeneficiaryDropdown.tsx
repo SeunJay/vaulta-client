@@ -20,6 +20,7 @@ import { countryNameToFlagMap } from "@/constants/maps";
 import AddUsersIcon from "@/components/svg_components/AddUsersIcon";
 import { getNameInitials } from "@/lib/utils";
 import AlertCircle from "@/components/svg_components/AlertCircle";
+import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 
 export interface Beneficiary {
     id: string;
@@ -36,7 +37,7 @@ interface Props {
     selectedBeneficiary: string;
     currencyCode: string;
     onChange?: any;
-    beneficiaries: Beneficiary[];
+    beneficiaries: FormattedBeneficiary[];
     handleBeneficiaryChange: (beneficiary: string) => void;
     handleBeneficiaryModalVisibility: (status: boolean) => void;
     containerRef?: React.RefObject<HTMLElement | null>;
@@ -76,10 +77,12 @@ export default function BeneficiaryDropdown({
                                             selected?.backgroundColor,
                                     }}
                                 >
-                                    {getNameInitials(selected?.name || "")}
+                                    {getNameInitials(
+                                        selected?.account_name || "",
+                                    )}
 
                                     <Image
-                                        src={`data:image/png;base64,${countryNameToFlagMap[selected.country]}`}
+                                        src={`data:image/png;base64,${countryNameToFlagMap[selected.currency]}`}
                                         alt="country flag"
                                         width={10}
                                         height={10}
@@ -88,7 +91,7 @@ export default function BeneficiaryDropdown({
                                 </span>
                             )}
                             <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                                {selected?.name}
+                                {selected?.account_name}
                             </span>
                         </div>
                         <div className="ml-2 flex cursor-pointer items-center gap-3">
@@ -147,11 +150,11 @@ export default function BeneficiaryDropdown({
                                                 }}
                                             >
                                                 {getNameInitials(
-                                                    beneficiary.name,
+                                                    beneficiary.account_name,
                                                 )}
 
                                                 <Image
-                                                    src={`data:image/png;base64,${countryNameToFlagMap[beneficiary.country]}`}
+                                                    src={`data:image/png;base64,${countryNameToFlagMap[beneficiary.currency]}`}
                                                     alt="country flag"
                                                     width={13}
                                                     height={13}
@@ -160,10 +163,10 @@ export default function BeneficiaryDropdown({
                                             </span>
                                             <div className="flex flex-col gap-[6px]">
                                                 <span className="text-[14px] leading-[20px] font-semibold text-[#717680] dark:text-[#fff]">
-                                                    {beneficiary.name}
+                                                    {beneficiary.account_name}
                                                 </span>
 
-                                                <span className="text-[12px] leading-[18px] text-[#717680]">{`${beneficiary.accountNumber} | ${beneficiary.bank}`}</span>
+                                                <span className="text-[12px] leading-[18px] text-[#717680]">{`${beneficiary.account_number} | ${beneficiary.bank_name}`}</span>
                                             </div>
                                         </div>
                                         {selectedBeneficiary ===
