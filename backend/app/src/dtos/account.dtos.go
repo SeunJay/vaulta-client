@@ -56,4 +56,16 @@ type (
 		Accounts []*AccountResponseDto `json:"accounts"`
 		PageInfo models.PagingInfo     `json:"paging"`
 	}
+
+	VerifyAccountNumberDto struct {
+		AccountNumber string `validate:"required,len=10"`
+		BankCode      string `validate:"required,len=6"`
+	}
+
+	VerifiedAccountDto struct {
+		AccountName   string `json:"account_name"`
+		AccountNumber string `json:"account_number"`
+		BankCode      string `json:"bank_code"`
+		BankName      string `json:"bank_name"`
+	}
 )

@@ -20,6 +20,7 @@ import (
 	"backend.app/src/services/redisservice"
 	"backend.app/src/services/tokenservice"
 	"backend.app/src/services/upload"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	api "github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
@@ -39,6 +40,7 @@ type Core struct {
 	cron              *gocron.Scheduler
 	log               *logger.Logger
 	slack             *slack.Slack
+	banking           banking.Banking
 }
 
 //go:generate mockgen -source core.go -destination ./mock/mock_core.go -package mock_core Operations
@@ -66,6 +68,10 @@ type Operations interface {
 	ChangePassword(ctx context.Context, data *dtos.ChangePasswordDto, user *models.User) *response.Response
 	ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response
 	RefreshTokens(ctx context.Context, user *models.User) *response.Response
+
+	// banking
+	GetAllBanks(ctx context.Context) *response.Response
+	VerifyAccountNumber(ctx context.Context, data *dtos.VerifyAccountNumberDto) *response.Response
 
 	// beneficiary
 	CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficiaryDto, user *models.User, source *models.AuditSource) *response.Response
@@ -164,6 +170,10 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		cron:              gocron.NewScheduler(time.UTC),
 		log:               log,
 		slack:             slack.NewSlack(config, log),
+		banking: *banking.NewBanking(&banking.Config{
+			AnchorSecretKey: config.AnchorSecretKey,
+			AnchorBaseUrl:   config.AnchorBaseUrl,
+		}),
 	}
 	op := Operations(&c)
 
