@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { FormikProps } from "formik";
-import { IAddBeneficiaryForm } from "./useAddBeneficiaryController";
+import { IAddBeneficiaryForm } from "./validationSchema";
 
 interface Props {
     addBeneficiaryFormik: FormikProps<IAddBeneficiaryForm>;
@@ -26,7 +26,7 @@ const NGNTab = ({ handlePaymentMethodChange, addBeneficiaryFormik }: Props) => {
                     value={addBeneficiaryFormik.values.account_number}
                     onChange={addBeneficiaryFormik.handleChange}
                     placeholder="Enter account number"
-                    type="number"
+                    type="text"
                     error={
                         addBeneficiaryFormik?.errors?.account_number?.length
                             ? addBeneficiaryFormik?.errors?.account_number

@@ -1,5 +1,11 @@
 import { apiService } from "../index";
 import { BaseAPIResponse } from "@/types";
+import {
+    BeneficiaryPayload,
+    FetchBeneficiariesResponse,
+    FetchFormattedBeneficiariesResponse,
+} from "./beneficiaryAPI.types";
+import { assignBackgroundColors } from "@/lib/utils";
 
 export const beneficiaryAPISlice = apiService
     .enhanceEndpoints({
@@ -7,14 +13,39 @@ export const beneficiaryAPISlice = apiService
     })
     .injectEndpoints({
         endpoints: build => ({
-            createBeneficiary: build.query<BaseAPIResponse, null>({
-                query: () => ({
+            createBeneficiary: build.mutation<
+                BaseAPIResponse,
+                BeneficiaryPayload
+            >({
+                query: data => ({
                     method: "POST",
+                    url: "/beneficiary",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Beneficiary"],
+            }),
+            // FetchFormattedBeneficiariesResponse
+            fetchBeneficiaries: build.query<
+                FetchFormattedBeneficiariesResponse,
+                null
+            >({
+                query: () => ({
+                    method: "GET",
                     url: "/beneficiary",
                 }),
                 providesTags: ["Beneficiary"],
+                transformResponse: (response: FetchBeneficiariesResponse) => {
+                    const beneficiaries = assignBackgroundColors(
+                        response.data.beneficiaries,
+                    );
+
+                    return {
+                        beneficiaries,
+                    };
+                },
             }),
         }),
     });
 
-export const { useCreateBeneficiaryQuery } = beneficiaryAPISlice;
+export const { useCreateBeneficiaryMutation, useFetchBeneficiariesQuery } =
+    beneficiaryAPISlice;

@@ -9,63 +9,16 @@ import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import FileInput from "../form/input/FileInput";
-import BeneficiaryDropdown, {
-    Beneficiary,
-} from "../accounts/_partial/BeneficiaryDropdown";
+import BeneficiaryDropdown from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
 import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
-import { hexColors } from "@/constants";
-
-let rawBeneficiaries = [
-    {
-        id: "1",
-        name: "Tunde Dada",
-        country: "USD",
-        bank: "Zenith Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-    {
-        id: "2",
-        name: "Kayode Ajayi",
-        country: "USD",
-        bank: "Access Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-    {
-        id: "3",
-        name: "Chidinma Faith",
-        country: "USD",
-        bank: "Zenith Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-    {
-        id: "4",
-        name: "Chidinma Faith",
-        country: "USD",
-        bank: "Zenith Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-    {
-        id: "5",
-        name: "Chidinma Faith",
-        country: "USD",
-        bank: "Zenith Bank",
-        accountNumber: "0694875423",
-        backgroundColor: "",
-    },
-];
-
-const assignBackgroundColors = (beneficiaries: Beneficiary[]): Beneficiary[] =>
-    beneficiaries.map((b, i) => ({
-        ...b,
-        backgroundColor: hexColors[i % hexColors.length],
-    }));
+import { useFetchBeneficiariesQuery } from "@/apiSlices/beneficiary/beneficiaryAPISlice";
+import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
+import SuccessIcon from "../svg_components/SuccessIcon";
 
 const SinglePayout = () => {
+    const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
+        useState(false);
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
     const [isConfirmation, setIsPayoutConfirmation] = useState(false);
     const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
@@ -74,14 +27,24 @@ const SinglePayout = () => {
     const { currencyCode, balance, id } = activeAccount;
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
+    const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
+
+    const handleBeneficiaryConfirmModalVisibility = (status: boolean) =>
+        setBeneficiaryConfirmModal(status);
+
     const { singlePayoutForm } = useSinglePayoutController({
         balance: Number(balance),
     });
 
-    const beneficiaries = useMemo(
-        () => assignBackgroundColors(rawBeneficiaries),
-        [],
-    );
+    const beneficiaries = useMemo(() => {
+        if (!beneficiariesResponse) return [];
+
+        return beneficiariesResponse.beneficiaries.filter(
+            beneficiary =>
+                beneficiary.currency.toLowerCase() ===
+                currencyCode.toLowerCase(),
+        );
+    }, [beneficiariesResponse, currencyCode]);
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);
@@ -94,12 +57,31 @@ const SinglePayout = () => {
     const handleBeneficiaryModalVisibility = (status: boolean) =>
         setAddBeneficiaryModalOpen(status);
 
+    const renderConfirmModal = () => {
+        const modal = (
+            <ConfirmationModal
+                isOpen={beneficiaryConfirmModal}
+                title={`Beneficiary Added`}
+                description={`Beneficiary successfully added.`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleBeneficiaryConfirmModalVisibility}
+            />
+        );
+
+        return modal;
+    };
+
     return (
         <section className="auto flex w-full flex-col gap-[24px]">
+            {renderConfirmModal()}
             <BeneficiaryModal
                 isOpen={addBeneficiaryModalOpen}
                 currencyCode={currencyCode}
                 handleModalVisibility={handleBeneficiaryModalVisibility}
+                handleConfirmModalVisibility={
+                    handleBeneficiaryConfirmModalVisibility
+                }
             />
             {!isConfirmation ? (
                 <>

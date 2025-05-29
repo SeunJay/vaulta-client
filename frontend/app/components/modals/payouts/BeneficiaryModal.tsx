@@ -23,6 +23,7 @@ interface Props {
     isOpen: boolean;
     currencyCode: string;
     handleModalVisibility: (status: boolean) => void;
+    handleConfirmModalVisibility: (status: boolean) => void;
 }
 
 const currencyCodeToPaymentMethodMap: Record<string, string> = {
@@ -35,11 +36,22 @@ const BeneficiaryModal = ({
     isOpen,
     currencyCode,
     handleModalVisibility,
+    handleConfirmModalVisibility,
 }: Props) => {
     const [currencies, setCurrencies] = useState(supportedCurrencies);
-    const { addBeneficiaryForm, isLoading } = useAddBeneficiaryController({
-        currencyCode,
-    });
+    const { addBeneficiaryForm, isLoading, isSuccess } =
+        useAddBeneficiaryController({
+            currencyCode,
+        });
+
+    useEffect(() => {
+        if (isSuccess) {
+            handleConfirmModalVisibility(true);
+            handleModalVisibility(false);
+        }
+    }, [isSuccess]);
+
+    const paymentMethod = addBeneficiaryForm.values.payment_method;
 
     useMemo(() => {
         addBeneficiaryForm.setFieldValue(
@@ -73,12 +85,25 @@ const BeneficiaryModal = ({
     //     return addBeneficiaryForm.values.currency;
     // }, [addBeneficiaryForm.values.currency]);
 
-    const renderBankAccountTab = () => {
+    const renderPaymentMethodTab = () => {
         if (selectedCountry === "USD" && currencyCode === "USD") {
             return (
                 <ACHSwiftTabs
                     addBeneficiaryFormik={addBeneficiaryForm}
                     handlePaymentMethodChange={handlePaymentMethodChange}
+                />
+            );
+        }
+
+        if (
+            (selectedCountry === "GBP" && currencyCode === "USD") ||
+            (selectedCountry === "GBP" && currencyCode === "EUR")
+        ) {
+            return (
+                <LocalSwiftTabs
+                    addBeneficiaryFormik={addBeneficiaryForm}
+                    handlePaymentMethodChange={handlePaymentMethodChange}
+                    tabToHide="faster-payment"
                 />
             );
         }
@@ -151,18 +176,19 @@ const BeneficiaryModal = ({
                             </Label>
 
                             <Input
-                                name="name"
-                                value={addBeneficiaryForm.values.name}
+                                name="account_name"
+                                value={addBeneficiaryForm.values.account_name}
                                 onChange={addBeneficiaryForm.handleChange}
                                 placeholder="Enter name"
                                 type="text"
                                 error={
-                                    addBeneficiaryForm?.errors?.name?.length
-                                        ? addBeneficiaryForm?.errors?.name
-                                              ?.length > 0
+                                    addBeneficiaryForm?.errors?.account_name
+                                        ?.length
+                                        ? addBeneficiaryForm?.errors
+                                              ?.account_name?.length > 0
                                         : false
                                 }
-                                hint={addBeneficiaryForm?.errors?.name}
+                                hint={addBeneficiaryForm?.errors?.account_name}
                                 disabled={
                                     addBeneficiaryForm.values.payment_method ===
                                     "nuban"
@@ -230,9 +256,9 @@ const BeneficiaryModal = ({
                         <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
                             Bank account Details
                         </h2>
-                        {renderBankAccountTab()}
+                        {renderPaymentMethodTab()}
                     </div>
-                    {selectedCountry !== "NGN" ? (
+                    {paymentMethod !== "nuban" ? (
                         <>
                             <section className="flex flex-col gap-[8px]">
                                 <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
@@ -240,6 +266,37 @@ const BeneficiaryModal = ({
                                 </h2>
 
                                 <div className="flex flex-col gap-[8px] md:gap-[20px]">
+                                    <div className="flex w-full flex-col gap-[7px]">
+                                        <Label className="mb-[px] text-[13px] text-[#414651]">
+                                            Email
+                                            <span className="text-red-500">
+                                                *
+                                            </span>
+                                        </Label>
+
+                                        <Input
+                                            name="email"
+                                            value={
+                                                addBeneficiaryForm.values.email
+                                            }
+                                            onChange={
+                                                addBeneficiaryForm.handleChange
+                                            }
+                                            placeholder=""
+                                            type="type"
+                                            error={
+                                                addBeneficiaryForm?.errors
+                                                    ?.email?.length
+                                                    ? addBeneficiaryForm?.errors
+                                                          ?.email?.length > 0
+                                                    : false
+                                            }
+                                            hint={
+                                                addBeneficiaryForm?.errors
+                                                    ?.email
+                                            }
+                                        />
+                                    </div>
                                     <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-3">
                                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                             <Label className="mb-[px] text-[13px] text-[#414651]">
@@ -354,25 +411,25 @@ const BeneficiaryModal = ({
                                             </Label>
 
                                             <Input
-                                                name="zipCode"
+                                                name="zip_code"
                                                 value={
                                                     addBeneficiaryForm.values
-                                                        .zipCode
+                                                        .zip_code
                                                 }
                                                 onChange={
                                                     addBeneficiaryForm.handleChange
                                                 }
                                                 error={
                                                     addBeneficiaryForm?.errors
-                                                        ?.zipCode?.length
+                                                        ?.zip_code?.length
                                                         ? addBeneficiaryForm
-                                                              ?.errors?.zipCode
+                                                              ?.errors?.zip_code
                                                               ?.length > 0
                                                         : false
                                                 }
                                                 hint={
                                                     addBeneficiaryForm?.errors
-                                                        ?.zipCode
+                                                        ?.zip_code
                                                 }
                                                 placeholder=""
                                                 type="text"
@@ -389,7 +446,10 @@ const BeneficiaryModal = ({
                             variant="ghost"
                             className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
                             type="button"
-                            onClick={() => handleModalVisibility(false)}
+                            onClick={() => {
+                                handleModalVisibility(false);
+                                // handleConfirmModalVisibility(true);
+                            }}
                         >
                             Cancel
                         </Button>
