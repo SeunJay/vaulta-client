@@ -12,6 +12,7 @@ type SignUpBusinessDto struct {
 	Email             string                 `json:"email" validate:"required,email"`
 	BusinessName      string                 `json:"business_name" validate:"required,min=2,max=100"`
 	Website           string                 `json:"website" validate:"required,url"`
+	Description       *string                `json:"description" validate:"omitempty,min=2,max=500"`
 	PhoneNumber       *string                `json:"phone_number" validate:"omitempty,is_phone"`
 	Country           string                 `json:"country" validate:"required,len=2"`
 	BusinessType      constants.BusinessType `json:"business_type" validate:"required,is_enum"`
@@ -23,6 +24,7 @@ type UpdateBusinessDto struct {
 	Email             *string                 `json:"email,omitempty" validate:"omitempty,email"`
 	CompanyName       *string                 `json:"company_name,omitempty" validate:"omitempty,min=2,max=100"`
 	Website           *string                 `json:"website,omitempty" validate:"omitempty,url"`
+	Description       *string                 `json:"description" validate:"omitempty,min=2,max=500"`
 	PhoneNumber       *string                 `json:"phone_number,omitempty" validate:"omitempty,is_phone"`
 	BusinessType      *constants.BusinessType `json:"business_type,omitempty" validate:"omitempty,is_enum"`
 	OtherBusinessType *string                 `json:"other_business_type,omitempty" validate:"required_if=BusinessType others,min=2,max=50"`
