@@ -83,7 +83,7 @@ func (r Redis) JsonSetArray(ctx context.Context, key string, value interface{}) 
 	return val.Err()
 }
 
-func (r Redis) JsonGet(ctx context.Context, key string) (interface{}, error) {
+func (r Redis) JsonGet(ctx context.Context, key string) (any, error) {
 	return r.Client.Do(ctx, "JSON.GET", key).Result()
 }
 

@@ -47,6 +47,10 @@ type Operations interface {
 	ChangePassword(c *gin.Context)
 	Me(c *gin.Context)
 
+	// banks
+	GetAllBanks(c *gin.Context)
+	VerifyAccountNumber(c *gin.Context)
+
 	// beneficiary
 	CreateBeneficiary(c *gin.Context)
 	UpdateBeneficiary(c *gin.Context)

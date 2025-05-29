@@ -27,6 +27,9 @@ const (
 
 	AuditLogsSuccessfullyFetched = "audit logs successfully fetched"
 
+	BanksFetchedSuccessfully          = "banks fetched successfully"
+	AccountNumberVerifiedSuccessfully = "account number verified successfully"
+
 	RoleSuccessfullyCreated    = "role successfully created"
 	RolesSuccessfullyFetched   = "roles successfully fetched"
 	RoleNotSuccessfullyCreated = "role not successfully created"

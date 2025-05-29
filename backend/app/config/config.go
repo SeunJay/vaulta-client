@@ -50,6 +50,8 @@ type ConfigType struct {
 	FireblocksApiKey                  string `validate:"required"`
 	FireBlocksWebhookPrivateKey       string `validate:"required"`
 	NexusEventChannelId               string `validate:"required"`
+	AnchorSecretKey                   string `validate:"required"`
+	AnchorBaseUrl                     string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -99,6 +101,8 @@ func GetConfig() *ConfigType {
 		FireblocksApiKey:                  os.Getenv("FIREBLOCKS_API_KEY"),
 		FireBlocksWebhookPrivateKey:       os.Getenv("FIREBLOCKS_WEBHOOK_PRIVATE_KEY"),
 		NexusEventChannelId:               os.Getenv("NEXUS_EVENT_CHANNEL_ID"),
+		AnchorSecretKey:                   os.Getenv("ANCHOR_SECRET_KEY"),
+		AnchorBaseUrl:                     os.Getenv("ANCHOR_BASE_URL"),
 	}
 
 	validate := validator.New()

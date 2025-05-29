@@ -14,4 +14,9 @@ const (
 	RedisKeyPasswordRetries     RedisKey = "password:retries"
 	RedisKeyValidateBvn         RedisKey = "bvn:validate"
 	RedisKeyBalanceLock         RedisKey = "balance:lock"
+	RedisKeyBankingAllBanks     RedisKey = "banking:all:banks"
 )
+
+func (r RedisKey) ToString() string {
+	return string(r)
+}

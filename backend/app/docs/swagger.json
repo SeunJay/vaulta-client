@@ -719,6 +719,108 @@
                 }
             }
         },
+        "/v1/banks": {
+            "get": {
+                "description": "Gets All Nigerian Banks",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank"
+                ],
+                "summary": "Get All Nigerian Banks",
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.Beneficiary"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/banks/resolve/{account_number}/{bank_code}": {
+            "get": {
+                "description": "Gets The Resolved Account Info For A Nigerian Account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank"
+                ],
+                "summary": "Gets The Resolved Account Info For A Nigerian Account",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The account number being resolved",
+                        "name": "account_number",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "The bank code of the bank",
+                        "name": "bank_code",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/beneficiary": {
             "get": {
                 "description": "Gets all Beneficiaries",
@@ -3015,7 +3117,7 @@
             "enum": [
                 "fintech",
                 "agriculture",
-                "eductaion",
+                "education",
                 "shipping",
                 "manufacturing",
                 "real-estate",
@@ -3596,7 +3698,6 @@
             "required": [
                 "account_name",
                 "account_number",
-                "bank_address",
                 "bank_name",
                 "payment_method"
             ],
@@ -4155,6 +4256,11 @@
                 },
                 "country": {
                     "type": "string"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "minLength": 2
                 },
                 "email": {
                     "type": "string"
