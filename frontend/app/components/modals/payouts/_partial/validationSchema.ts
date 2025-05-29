@@ -13,6 +13,7 @@ export interface IAddBeneficiaryForm {
     zip_code: string;
     account_number: string | number;
     swift_code?: string | number;
+    sepa_swift_code?: string | number;
     sort_code?: string;
     bank_code?: string;
     bank_name?: string;
@@ -83,8 +84,19 @@ export const getValidationSchema = ({}: IValidationSchema) =>
                             "SWIFT account number must be at least 8 digits",
                         )
                         .max(
-                            12,
-                            "SWIFT account number cannot be more than 12 digits",
+                            34,
+                            "SWIFT account number cannot be more than 34 digits",
+                        )
+                        .required("Account number is required");
+                case "sepa":
+                    return schema
+                        .min(
+                            8,
+                            "SWIFT account number must be at least 8 digits",
+                        )
+                        .max(
+                            34,
+                            "SWIFT account number cannot be more than 34 digits",
                         )
                         .required("Account number is required");
                 default:
@@ -96,6 +108,11 @@ export const getValidationSchema = ({}: IValidationSchema) =>
         }),
         swift_code: Yup.string().when("payment_method", {
             is: "swift",
+            then: schema => schema.required("Swift code is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
+        sepa_swift_code: Yup.string().when("payment_method", {
+            is: "sepa",
             then: schema => schema.required("Swift code is required"),
             otherwise: schema => schema.notRequired(),
         }),

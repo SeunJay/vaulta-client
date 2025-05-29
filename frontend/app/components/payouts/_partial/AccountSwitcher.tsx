@@ -62,7 +62,11 @@ const AccountSwitcher = ({ id, currencyCode, balance }: Props) => {
                                 className="flex h-[17.5px] w-[17.5px] cursor-pointer items-center justify-center rounded-full border border-[#E9EAEB]"
                                 onClick={() => setOpen(!open)}
                             >
-                                <ChevronDownIcon />
+                                <ChevronDownIcon
+                                    strokeColor={`${isDarkMode ? "#fff" : "#181D27"}`}
+                                    width="16"
+                                    height="16"
+                                />
                             </span>
                         </PopoverTrigger>
                         <PopoverContent className="flex h-auto w-[220px] flex-col p-[8px]">

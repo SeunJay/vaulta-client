@@ -39,17 +39,20 @@ const BeneficiaryModal = ({
     handleConfirmModalVisibility,
 }: Props) => {
     const [currencies, setCurrencies] = useState(supportedCurrencies);
-    const { addBeneficiaryForm, isLoading, isSuccess } =
+    const { addBeneficiaryForm, isLoading, isSuccess, resetForm } =
         useAddBeneficiaryController({
             currencyCode,
         });
 
     useEffect(() => {
         if (isSuccess) {
+            resetForm();
             handleConfirmModalVisibility(true);
             handleModalVisibility(false);
         }
     }, [isSuccess]);
+
+    console.log(addBeneficiaryForm.errors, "errors");
 
     const paymentMethod = addBeneficiaryForm.values.payment_method;
 
@@ -59,8 +62,6 @@ const BeneficiaryModal = ({
             currencyCodeToPaymentMethodMap[currencyCode],
         );
     }, [currencyCode]);
-
-    // console.log(addBeneficiaryForm.errors, " errors");
 
     const handlePaymentMethodChange = (method: string) => {
         addBeneficiaryForm.setFieldValue("payment_method", method);
@@ -189,10 +190,10 @@ const BeneficiaryModal = ({
                                         : false
                                 }
                                 hint={addBeneficiaryForm?.errors?.account_name}
-                                disabled={
-                                    addBeneficiaryForm.values.payment_method ===
-                                    "nuban"
-                                }
+                                // disabled={
+                                //     addBeneficiaryForm.values.payment_method ===
+                                //     "nuban"
+                                // }
                             />
                         </div>
 
@@ -448,7 +449,7 @@ const BeneficiaryModal = ({
                             type="button"
                             onClick={() => {
                                 handleModalVisibility(false);
-                                // handleConfirmModalVisibility(true);
+                                resetForm();
                             }}
                         >
                             Cancel

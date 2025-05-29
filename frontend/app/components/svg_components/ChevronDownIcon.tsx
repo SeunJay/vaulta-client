@@ -1,15 +1,21 @@
 import React from "react";
 
 interface Props {
+    width?: string;
+    height?: string;
     strokeColor?: string;
 }
 
-const ChevronDownIcon = ({ strokeColor = "#A4A7AE" }: Props) => {
+const ChevronDownIcon = ({
+    width = "20",
+    height = "20",
+    strokeColor = "#A4A7AE",
+}: Props) => {
     return (
         <div>
             <svg
-                width="20"
-                height="20"
+                width={width}
+                height={height}
                 viewBox="0 0 20 20"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
