@@ -358,6 +358,28 @@ const ACHSwiftTabs = ({
                             hint={addBeneficiaryFormik?.errors?.bank_name}
                         />
                     </div>
+
+                    <div className="flex w-full flex-col gap-[7px]">
+                        <Label className="mb-[px] text-[13px] text-[#414651]">
+                            Bank Address
+                        </Label>
+
+                        <Input
+                            name="bank_address"
+                            value={addBeneficiaryFormik.values.bank_address}
+                            onChange={addBeneficiaryFormik.handleChange}
+                            placeholder="Enter bank name"
+                            type="type"
+                            error={
+                                addBeneficiaryFormik?.errors?.bank_address
+                                    ?.length
+                                    ? addBeneficiaryFormik?.errors?.bank_address
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={addBeneficiaryFormik?.errors?.bank_address}
+                        />
+                    </div>
                 </div>
             </TabsContent>
         </Tabs>

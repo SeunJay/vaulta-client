@@ -83,8 +83,8 @@ export const getValidationSchema = ({}: IValidationSchema) =>
                             "SWIFT account number must be at least 8 digits",
                         )
                         .max(
-                            12,
-                            "SWIFT account number cannot be more than 12 digits",
+                            34,
+                            "SWIFT account number cannot be more than 34 digits",
                         )
                         .required("Account number is required");
                 default:
