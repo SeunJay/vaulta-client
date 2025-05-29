@@ -180,18 +180,19 @@ const LocalSwiftTabs = ({
                         </Label>
 
                         <Input
-                            name="swift_code"
-                            value={addBeneficiaryFormik.values.swift_code}
+                            name="sepa_swift_code"
+                            value={addBeneficiaryFormik.values.sepa_swift_code}
                             onChange={addBeneficiaryFormik.handleChange}
                             placeholder="Enter BIC code"
                             type="text"
                             error={
-                                addBeneficiaryFormik?.errors?.swift_code?.length
-                                    ? addBeneficiaryFormik?.errors?.swift_code
-                                          ?.length > 0
+                                addBeneficiaryFormik?.errors?.sepa_swift_code
+                                    ?.length
+                                    ? addBeneficiaryFormik?.errors
+                                          ?.sepa_swift_code?.length > 0
                                     : false
                             }
-                            hint={addBeneficiaryFormik?.errors?.swift_code}
+                            hint={addBeneficiaryFormik?.errors?.sepa_swift_code}
                         />
                     </div>
 

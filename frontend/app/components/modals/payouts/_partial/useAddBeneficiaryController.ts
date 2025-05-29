@@ -20,6 +20,7 @@ const initialValues: IAddBeneficiaryForm = {
     zip_code: "",
     account_number: "",
     swift_code: "",
+    sepa_swift_code: "",
     sort_code: "",
     bank_code: "",
     bank_name: "",
@@ -53,6 +54,10 @@ const buildPayload = (
         account_number: values.account_number.toString(),
         routing_number: routing_number?.toString(),
         bank_code: payment_method === "nuban" ? "000058" : "",
+        swift_code:
+            payment_method === "swift"
+                ? values.swift_code
+                : values.sepa_swift_code,
     };
 
     return removeEmptyObjectKeys(payload) as BeneficiaryPayload;
