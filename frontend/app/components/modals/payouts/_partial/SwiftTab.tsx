@@ -87,6 +87,27 @@ const SwiftTab = ({
 
             <div className="flex w-full flex-col gap-[7px]">
                 <Label className="mb-[px] text-[13px] text-[#414651]">
+                    Bank Name
+                </Label>
+
+                <Input
+                    name="bank_name"
+                    value={addBeneficiaryFormik.values.bank_name}
+                    onChange={addBeneficiaryFormik.handleChange}
+                    placeholder="Enter bank name"
+                    type="type"
+                    error={
+                        addBeneficiaryFormik?.errors?.bank_name?.length
+                            ? addBeneficiaryFormik?.errors?.bank_name?.length >
+                              0
+                            : false
+                    }
+                    hint={addBeneficiaryFormik?.errors?.bank_name}
+                />
+            </div>
+
+            <div className="flex w-full flex-col gap-[7px]">
+                <Label className="mb-[px] text-[13px] text-[#414651]">
                     Bank Address
                 </Label>
 

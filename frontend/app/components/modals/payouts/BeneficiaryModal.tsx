@@ -39,13 +39,14 @@ const BeneficiaryModal = ({
     handleConfirmModalVisibility,
 }: Props) => {
     const [currencies, setCurrencies] = useState(supportedCurrencies);
-    const { addBeneficiaryForm, isLoading, isSuccess } =
+    const { addBeneficiaryForm, isLoading, isSuccess, resetForm } =
         useAddBeneficiaryController({
             currencyCode,
         });
 
     useEffect(() => {
         if (isSuccess) {
+            resetForm();
             handleConfirmModalVisibility(true);
             handleModalVisibility(false);
         }
@@ -54,8 +55,6 @@ const BeneficiaryModal = ({
     console.log(addBeneficiaryForm.errors, "errors");
 
     const paymentMethod = addBeneficiaryForm.values.payment_method;
-
-    console.log(paymentMethod, " paymentMethod");
 
     useMemo(() => {
         addBeneficiaryForm.setFieldValue(
@@ -450,7 +449,7 @@ const BeneficiaryModal = ({
                             type="button"
                             onClick={() => {
                                 handleModalVisibility(false);
-                                // handleConfirmModalVisibility(true);
+                                resetForm();
                             }}
                         >
                             Cancel

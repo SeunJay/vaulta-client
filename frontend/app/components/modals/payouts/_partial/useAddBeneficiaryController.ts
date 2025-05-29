@@ -81,6 +81,7 @@ const useAddBeneficiaryController = ({ currencyCode }: Params) => {
         addBeneficiaryForm,
         isLoading,
         isSuccess,
+        resetForm: addBeneficiaryForm.resetForm,
     };
 };
 
