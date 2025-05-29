@@ -42,6 +42,7 @@ const AccountCard = ({
         const modal = (
             <ViewAccountModal
                 isOpen={modalVisible}
+                currencyCode={currencyCode}
                 handleModalVisibility={handleModalVisibility}
             />
         );

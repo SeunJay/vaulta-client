@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
     Dialog,
     DialogContent,
@@ -6,17 +6,68 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
+import { Check } from "lucide-react";
+import SmallCopyIcon from "@/components/svg_components/SmallCopyIcon";
 
 interface Props {
     isOpen: boolean;
+    currencyCode: string;
     handleModalVisibility: (status: boolean) => void;
 }
 
-const ViewAccountModal = ({ isOpen, handleModalVisibility }: Props) => {
+interface InfoSummaryProps {
+    heading: string;
+    value: string;
+    isCopy?: boolean;
+}
+
+const InfoSummary = ({ heading, value, isCopy }: InfoSummaryProps) => {
+    const [isCopied, setIsCopied] = useState(false);
+
+    const handleCopy = async (textToCopy: string) => {
+        try {
+            await navigator.clipboard.writeText(textToCopy);
+            setIsCopied(true);
+
+            setTimeout(() => setIsCopied(false), 1500); // reset copied message
+        } catch (err) {
+            console.error("Failed to copy: ", err);
+        }
+    };
+    return (
+        <div className="flex w-full items-center justify-between">
+            <h2 className="m-0 text-[14px] font-normal text-[#535862]">
+                {heading}
+            </h2>
+            <h2 className="m-0 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] md:gap-[7px] dark:text-[#fff]">
+                {value}
+                {isCopy && (
+                    <button
+                        className="cursor-pointer"
+                        onClick={() => handleCopy(value)}
+                    >
+                        {isCopied ? (
+                            <Check color="#067647" size={15} />
+                        ) : (
+                            <SmallCopyIcon />
+                        )}
+                    </button>
+                )}
+            </h2>
+        </div>
+    );
+};
+
+const ViewAccountModal = ({
+    currencyCode,
+    isOpen,
+    handleModalVisibility,
+}: Props) => {
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="!max-w-[640px] gap-0 overflow-hidden pb-[25px] dark:border dark:border-[#373A41]">
-                <DialogHeader className="flex flex-col gap-[16px]">
+            <DialogContent className="w-[95%] gap-[18px] overflow-hidden p-3 pb-[25px] md:p-6 dark:border dark:border-[#373A41]">
+                <DialogHeader className="flex flex-col !items-start gap-[16px]">
                     <div className="flex flex-col gap-[4px]">
                         <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-[#fff]">
                             View Details
@@ -25,58 +76,101 @@ const ViewAccountModal = ({ isOpen, handleModalVisibility }: Props) => {
                         <DialogDescription className="m-0 text-[14px] leading-[20px] font-normal text-[#535862] dark:text-[#76797f]"></DialogDescription>
                     </div>
                 </DialogHeader>
+                {currencyCode === "NGN" && (
+                    <InfoSummaryCard heading=" Account Information">
+                        <InfoSummary
+                            heading="Account Name"
+                            value="Tunde Dada"
+                            isCopy
+                        />
+                        <InfoSummary heading="Bank Name" value="GTBank" />
+                        <InfoSummary
+                            heading="Account Number"
+                            value="1234567899"
+                            isCopy
+                        />
+                    </InfoSummaryCard>
+                )}
+                {currencyCode === "USD" && (
+                    <InfoSummaryCard heading=" Account Information">
+                        <InfoSummary
+                            heading="Account Name"
+                            value="Tunde Dada"
+                            isCopy
+                        />
+                        <InfoSummary heading="Bank Name" value="GTBank" />
+                        <InfoSummary
+                            heading="Account Number"
+                            value="1234567899"
+                            isCopy
+                        />
+                        <InfoSummary heading="Account Type" value="Savings" />
+                        <InfoSummary
+                            heading="Routing Number"
+                            value="121000248"
+                            isCopy
+                        />
+                        <InfoSummary
+                            heading="Swift Code"
+                            value="WFBIUS6S"
+                            isCopy
+                        />
+                        <InfoSummary
+                            heading="Bank Address"
+                            value="1 Churchill Place, London, E14 5HP"
+                        />
+                    </InfoSummaryCard>
+                )}
+                {currencyCode === "GBP" || currencyCode === "EUR" ? (
+                    <InfoSummaryCard heading=" Account Information">
+                        <InfoSummary
+                            heading="Account Name"
+                            value="Tunde Dada"
+                            isCopy
+                        />
+                        <InfoSummary heading="Bank Name" value="GTBank" />
+                        <InfoSummary
+                            heading="Account Number"
+                            value="1234567899"
+                            isCopy
+                        />
+                        <InfoSummary
+                            heading="Virtual IBAN"
+                            value="GB29BUKB20000012345678"
+                            isCopy
+                        />
+                        <InfoSummary
+                            heading="Sort code"
+                            value="121000248"
+                            isCopy
+                        />
+                        <InfoSummary heading="BIC" value="1234567899" isCopy />
+                        <InfoSummary
+                            heading="Bank Address"
+                            value="1 Churchill Place, London, E14 5HP"
+                        />
+                    </InfoSummaryCard>
+                ) : null}
 
-                <div className="mt-4 flex w-full items-center rounded-tl-[8px] rounded-tr-[8px] bg-[#FAFAFA] px-[12px] py-[10px] dark:border dark:border-[#373A41] dark:bg-[#000]">
-                    <h2 className="text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
-                        Account Information
-                    </h2>
-                </div>
-                <div className="flex w-full flex-col gap-[13px] rounded-br-[8px] rounded-bl-[8px] border border-t-0 border-[#E9EAEB] px-[12px] py-[16px] dark:border-[#373A41]">
-                    <div className="flex w-full items-center justify-between">
-                        <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                            Account Name
-                        </h2>
-                        <h2 className="m-0 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
-                            Tunde Dada
-                        </h2>
-                    </div>
-
-                    <div className="flex w-full items-center justify-between">
-                        <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                            Account Number
-                        </h2>
-                        <h2 className="m-0 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
-                            1234567899
-                        </h2>
-                    </div>
-
-                    <div className="flex w-full items-center justify-between">
-                        <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                            Routing Number
-                        </h2>
-                        <h2 className="m-0 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
-                            1234567899
-                        </h2>
-                    </div>
-
-                    <div className="flex w-full items-center justify-between">
-                        <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                            Account Type
-                        </h2>
-                        <h2 className="m-0 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
-                            Savings
-                        </h2>
-                    </div>
-
-                    <div className="flex w-full items-center justify-between">
-                        <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                            Bank Address
-                        </h2>
-                        <h2 className="m-0 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
-                            5a Columbia Street, 5th FLoor, US
-                        </h2>
-                    </div>
-                </div>
+                {currencyCode === "USDC" || currencyCode === "USDT" ? (
+                    <InfoSummaryCard heading=" Account Information">
+                        <InfoSummary
+                            heading="Account Name"
+                            value="Tunde Dada"
+                            isCopy
+                        />
+                        <InfoSummary
+                            heading="Network"
+                            value="Ethereum (ERC-20)"
+                        />
+                        <InfoSummary heading="Token Type" value="USDT" />
+                        <InfoSummary
+                            heading="Wallet Address"
+                            value="TPM8vF2WysK7P3iFc1KZKVuP8S6kXXqYvG"
+                            isCopy
+                        />
+                    </InfoSummaryCard>
+                ) : null}
             </DialogContent>
         </Dialog>
     );

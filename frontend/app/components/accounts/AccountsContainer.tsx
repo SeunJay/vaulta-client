@@ -29,26 +29,28 @@ const AccountsContainer = () => {
             ) : !isLoading && allAccounts.length > 0 ? (
                 <div className="grid h-auto w-full grid-cols-1 gap-[16px] gap-x-[16px] md:grid-cols-3 2xl:grid-cols-3">
                     {allAccounts.length > 0 &&
-                        allAccounts.map((acct, i) => (
-                            <AccountCard
-                                key={i}
-                                id={acct.id}
-                                currencyCode={acct.currency}
-                                symbol={currencyNameToSymbol[acct.currency]}
-                                balance={acct.balance}
-                                allAccounts={allAccounts}
-                                isActive={activeAccount.id === acct.id}
-                                onClick={() => {
-                                    dispatch(
-                                        updateActiveAccount({
-                                            id: acct.id,
-                                            currencyCode: acct.currency,
-                                            balance: acct.balance,
-                                        }),
-                                    );
-                                }}
-                            />
-                        ))}
+                        allAccounts.map(
+                            ({ id, currency, balance, ...rest }, i) => (
+                                <AccountCard
+                                    key={i}
+                                    id={id}
+                                    currencyCode={currency}
+                                    symbol={currencyNameToSymbol[currency]}
+                                    balance={balance}
+                                    allAccounts={allAccounts}
+                                    isActive={activeAccount.id === id}
+                                    onClick={() => {
+                                        dispatch(
+                                            updateActiveAccount({
+                                                id,
+                                                currencyCode: currency,
+                                                balance,
+                                            }),
+                                        );
+                                    }}
+                                />
+                            ),
+                        )}
                 </div>
             ) : (
                 <section className="mx-auto flex h-[200px] items-center justify-center">
