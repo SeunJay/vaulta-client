@@ -28,7 +28,7 @@ interface ISearchableSelectProps {
     selected: string;
     defaultSelected?: string;
     onChange?: any;
-    handleSelected: (role: string) => void;
+    handleSelected?: (role: string) => void;
     hint?: string; // Optional hint text
     error?: boolean | string;
     disabled?: boolean;
@@ -100,7 +100,7 @@ export default function CustomCountryDropdown({
                                     key={option.value}
                                     value={option.value}
                                     onSelect={value => {
-                                        handleSelected(value);
+                                        handleSelected?.(value);
                                         onChange({ target: { value, name } });
                                         setOpen(false);
                                     }}

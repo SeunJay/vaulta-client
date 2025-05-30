@@ -11,12 +11,12 @@ export interface IAddBeneficiaryForm {
     state: string;
     city: string;
     zip_code: string;
-    account_number: string | number;
+    account_number: string;
     swift_code?: string | number;
     sepa_swift_code?: string | number;
     sort_code?: string;
     bank_code?: string;
-    bank_name?: string;
+    bank_name: string;
     routing_number?: string | number;
     wire_routing_number?: string | number;
     swift_routing_number?: string | number;
