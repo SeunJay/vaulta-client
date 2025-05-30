@@ -96,6 +96,7 @@ func (h *Handler) GetSingleBeneficiary(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
+// @Tags Beneficiary
 // @Summary Get All Beneficiaries
 // @Description Gets all Beneficiaries
 // @Accept  json

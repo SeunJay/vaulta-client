@@ -26,4 +26,5 @@ func BeneficiaryRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.DeleteBeneficiary)
 	}
+
 }
