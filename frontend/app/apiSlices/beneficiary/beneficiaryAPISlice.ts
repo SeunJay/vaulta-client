@@ -24,7 +24,6 @@ export const beneficiaryAPISlice = apiService
                 }),
                 invalidatesTags: ["Beneficiary"],
             }),
-            // FetchFormattedBeneficiariesResponse
             fetchBeneficiaries: build.query<
                 FetchFormattedBeneficiariesResponse,
                 null
