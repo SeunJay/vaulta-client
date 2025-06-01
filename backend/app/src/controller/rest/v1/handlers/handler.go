@@ -6,11 +6,11 @@ import (
 	"backend.app/config"
 	"backend.app/database"
 
-	"backend.app/pkg/logger"
 	"backend.app/pkg/middleware"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/core"
+	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/Vaulta-Inc/go-internals/models"
 
 	"github.com/gin-gonic/gin"
@@ -128,6 +128,7 @@ type Operations interface {
 	HandleMetaMapIncNumberVerification(c *gin.Context)
 	HandleMetaMapDirectorVerification(c *gin.Context)
 	HandleMetaMapTaxNumberVerification(c *gin.Context)
+	HandleMetaMapBvnVerification(c *gin.Context)
 
 	HandleFireBlockTransaction(c *gin.Context)
 }

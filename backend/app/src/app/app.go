@@ -11,9 +11,10 @@ import (
 	"backend.app/database"
 
 	"backend.app/pkg/httpserver"
-	"backend.app/pkg/logger"
+
 	v1 "backend.app/src/controller/rest/v1"
 	"backend.app/src/controller/rest/v1/handlers"
+	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/gin-gonic/gin"
 )
 

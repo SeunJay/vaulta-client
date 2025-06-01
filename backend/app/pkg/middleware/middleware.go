@@ -11,16 +11,18 @@ import (
 
 	"backend.app/config"
 	"backend.app/database"
-	"backend.app/pkg/logger"
+
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"backend.app/src/repo"
-	"backend.app/src/services/redisservice"
+
 	"backend.app/src/services/tokenservice"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/services/redisservice"
 )
 
 const (

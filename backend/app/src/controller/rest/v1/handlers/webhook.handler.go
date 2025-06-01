@@ -66,6 +66,30 @@ func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
+func (h *Handler) HandleMetaMapBvnVerification(c *gin.Context) {
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	if err != nil {
+		//return nil, err
+	}
+	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
+	// MetaMapCompanyInfo
+	// var input dtos.MetaMapCompanyInfo
+	// // bind input
+	// if err := c.BindJSON(&input); err != nil {
+	// 	result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+	// 	c.JSON(result.Code, result)
+	// 	return
+	// }
+	// !!! TODO verify using whitelisting
+	// input, err := h.verifyMetaMapVerification(c)
+
+	//result := h.core.HandleMetaMapIncNumberVerification(c, &input)
+	//c.JSON(result.Code, result)
+	c.JSON(200, nil)
+}
+
 func (h *Handler) HandleMetaMapTaxNumberVerification(c *gin.Context) {
 	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {

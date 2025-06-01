@@ -6,11 +6,11 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/stretchr/testify/suite"
 	"gorm.io/gorm"
 
 	"backend.app/database"
-	"backend.app/pkg/logger"
 )
 
 type Suite struct {

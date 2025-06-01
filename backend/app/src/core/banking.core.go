@@ -5,10 +5,74 @@ import (
 	"encoding/json"
 
 	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
+
+// create ngn account
+func (c *Core) requestNGNAccount(ctx context.Context, business *models.Business) error {
+
+	// ensure business has a nigerian with a valid bvn as one if its directors
+	bvnDirector, err := c.businessHasDirectorWithBvn(ctx, business)
+	if err != nil {
+		return err
+	}
+	if bvnDirector == nil {
+		return message.ErrBusinessNeedsNGNDirector
+	}
+
+	/// TODO !!! multiple NGN accounts would be created for all available NGN account providers
+
+	// check if business is already created with provider
+	existingBusinessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"business_id": business.Id, "provider": constants.ProviderAnchor.String()})
+	if err != nil && err != message.ErrBusinessProviderNotFound {
+		return err
+	}
+	if existingBusinessProvider != nil {
+		return message.ErrAccountRequestFailed
+	}
+	// create business with provider(s)
+	anchorData, err := c.banking.Anchor.CreateBusinessCustomer(business, *bvnDirector.Bvn, []*models.Director{bvnDirector})
+	if err != nil {
+		return err
+	}
+
+	// create business provider on business
+	businessProvider := models.BusinessProvider{
+		BusinessId: business.Id,
+		Provider:   constants.ProviderAnchor.String(),
+		ProviderId: anchorData.Id,
+		KYBStatus:  anchorData.Attributes.Verification.Status,
+		Comment:    &anchorData.Attributes.Verification.Comment,
+	}
+
+	if _, err = c.repo.CreateBusinessProvider(ctx, &businessProvider); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (c *Core) businessHasDirectorWithBvn(ctx context.Context, business *models.Business) (*models.Director, error) {
+	var bvnDirector *models.Director
+	directors, err := c.repo.GetMultipleDirectors(ctx, helpers.Map{"business_id": business.Id, "citizenship": constants.CountryNG.ToString()})
+	if err != nil {
+		return nil, err
+	}
+
+	for _, director := range directors {
+		if director.Bvn != nil {
+			bvnDirector = director
+			break
+		}
+	}
+
+	return bvnDirector, nil
+}
 
 // GetAllBanks get all nigerian banks
 func (c *Core) GetAllBanks(ctx context.Context) *response.Response {

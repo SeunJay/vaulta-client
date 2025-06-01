@@ -5,11 +5,12 @@ import (
 	"path/filepath"
 
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/slack-go/slack"
 
 	"backend.app/config"
-	"backend.app/pkg/logger"
+
 	"backend.app/src/common/constant"
 )
 
@@ -25,6 +26,7 @@ func NewSlack(config *config.ConfigType, log *logger.Logger) *Slack {
 		log:          log,
 		veeBotClient: slack.New(config.VeeBotAuthToken),
 	}
+
 }
 
 func (s *Slack) sendSlackVeeBotMessage(job models.NotificationJob) error {
