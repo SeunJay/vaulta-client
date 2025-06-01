@@ -43,6 +43,10 @@ const (
 	BeneficiariesFetchedSuccessfully = "beneficiaries fetched successfully"
 	BeneficiaryDeletedSuccessfully   = "beneficiary deleted successfully"
 
+	DirectorLastNameDoesNotMatch    = "director last name does not match"
+	DirectorFirstNameDoesNotMatch   = "director first name does not match"
+	DirectorDateOfBirthDoesNotMatch = "director date of birth does not match"
+
 	CompanyNameDoesNotMatch                        = "company name does not match"
 	CompanyNotActive                               = "company not active"
 	IncorporationDateDoesNotMatch                  = "incorporation date does not match"

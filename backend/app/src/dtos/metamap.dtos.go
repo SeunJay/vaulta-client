@@ -143,3 +143,14 @@ type MetaMapCompanyData struct {
 	Status           string `json:"status"`
 	RegistrationDate string `json:"registrationDate"`
 }
+type MetaMapBvnVerificationDto struct {
+	Data  *MetaMapBvnVerificationData `json:"data,omitempty"`
+	Error *MetaMapStepError           `json:"error,omitempty"`
+}
+type MetaMapBvnVerificationData struct {
+	Bvn         string `json:"bvn"`
+	FirstName   string `json:"firstName"`
+	LastName    string `json:"lastName"`
+	Gender      string `json:"gender"`
+	DateOfBirth string `json:"dateOfBirth"`
+}
