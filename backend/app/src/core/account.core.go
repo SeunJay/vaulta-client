@@ -19,8 +19,11 @@ import (
 func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
 	// check if business id exists on record
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
-	if err != nil {
+	if err != nil && err != message.ErrBusinessNotFound {
 		return response.ServerError(err)
+	}
+	if business == nil {
+		return response.BadRequest(message.ErrBusinessNotFound)
 	}
 	// confirm that business has been activated
 	if business.Status != constants.BusinessStatusActive.ToString() {
@@ -34,6 +37,17 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	}
 	if account != nil {
 		return response.BadRequest(message.ErrAccountForCurrencyAlreadyExists)
+	}
+
+	// handle currency
+	switch data.Currency {
+	case constants.CurrencyNGN:
+		err = c.requestNGNAccount(ctx, business)
+	default:
+		return response.ServerError(message.ErrCurrencyNotYetImplemented)
+	}
+	if err != nil {
+		return response.ServerError(err)
 	}
 
 	// create an internal ledger for this account
@@ -54,6 +68,8 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	if err != nil {
 		return response.ServerError(err)
 	}
+
+	// create account creation approval request
 
 	// add to audit log
 	if err = c.logAccountCreated(ctx, user, data, account.Id, source); err != nil {

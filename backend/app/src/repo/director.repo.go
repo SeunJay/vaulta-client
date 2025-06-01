@@ -23,7 +23,7 @@ func (r *Repo) CreateDirector(ctx context.Context, director *models.Director) (*
 		if strings.Contains(db.Error.Error(), "duplicate key value") {
 			return nil, errors.New("an error occurred")
 		}
-		return nil, errors.New("an error occurred")
+		return nil, message.ErrSomethingWentWrong
 	}
 	return director, nil
 }
@@ -35,7 +35,7 @@ func (r *Repo) GetDirector(ctx context.Context, filter map[string]any) (*models.
 	db = db.Find(&director)
 	if db.Error != nil {
 		r.log.Error("Basic::GetDirector error: %v, (%v)", "record not found", db.Error)
-		return nil, errors.New("something went wrong")
+		return nil, message.ErrSomethingWentWrong
 	}
 
 	// means no record was found
@@ -52,7 +52,7 @@ func (r *Repo) GetMultipleDirectors(ctx context.Context, filter map[string]any) 
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Director{}).Where(filter).Find(&directors)
 	if db.Error != nil {
 		r.log.Error("Basic::GetMultipleDirectors error: %v, (%v)", "record not found", db.Error)
-		return directors, errors.New("something went wrong")
+		return directors, message.ErrSomethingWentWrong
 	}
 	return directors, nil
 }
@@ -145,7 +145,7 @@ func (r *Repo) GetAllDirectors(ctx context.Context, businessId uuid.UUID, query 
 	db.Count(&queryCount)
 	if db.Error != nil {
 		r.log.Error("Basic::GetAll error: %v, (%v)", "record not found", db.Error)
-		return nil, errors.New("record not found")
+		return nil, message.ErrSomethingWentWrong
 	}
 
 	hasPagination := len(directors) > query.Limit

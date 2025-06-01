@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/Vaulta-Inc/go-internals/logger"
+	"github.com/Vaulta-Inc/go-internals/services/redisservice"
 	"github.com/go-redis/redis/v8"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
@@ -11,9 +13,6 @@ import (
 	"backend.app/config"
 	gormsqlmock "backend.app/database/gorm_sql_mock"
 	"backend.app/database/postgresdb"
-
-	"backend.app/pkg/logger"
-	"backend.app/src/services/redisservice"
 )
 
 // Database The object that holds all database connections
@@ -24,7 +23,7 @@ type Database struct {
 
 // ConnectDB The function that initiates all database connections
 func ConnectDB(config *config.ConfigType, log *logger.Logger) Database {
-	redis := redisservice.NewConnection(config)
+	redis := redisservice.NewConnection(config.RedisUri)
 	db := Database{
 		RedisClient: redis.Client,
 		BusinessDb:  postgresdb.ConnectPostgresDB(config),

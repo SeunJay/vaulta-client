@@ -52,6 +52,9 @@ func (c *Core) SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto)
 		BusinessType:           data.BusinessType.ToString(),
 		PhoneNumber:            data.PhoneNumber,
 	}
+	if data.Description != nil {
+		newBusiness.Description = *data.Description
+	}
 
 	business, err := c.repo.CreateBusiness(ctx, newBusiness)
 	if err != nil {

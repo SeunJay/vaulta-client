@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/Vaulta-Inc/go-internals/logger"
 	_ "github.com/lib/pq"
 	"github.com/pressly/goose"
 
 	"backend.app/config"
-	"backend.app/pkg/logger"
 )
 
 func IsLocal() bool {
@@ -17,6 +17,7 @@ func IsLocal() bool {
 }
 
 func runMigrations(env *config.ConfigType, log *logger.Logger) {
+
 	dbConnectionString := fmt.Sprintf("postgres://%s:%s@%s:%s/%s",
 		env.PGUser,
 		env.PGPassword,

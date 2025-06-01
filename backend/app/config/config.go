@@ -40,6 +40,11 @@ type ConfigType struct {
 	PostmarkToken                     string `validate:"required"`
 	FireBaseAuthKey                   string
 	VeeBotAuthToken                   string `validate:"required"`
+	MetamapBaseUrl                    string `validate:"required"`
+	MetamapClientId                   string `validate:"required"`
+	MetamapClientSecret               string `validate:"required"`
+	Base64SecretKey                   string `validate:"required"`
+	MetaMapBvnWebhookUrl              string `validate:"required"`
 	MetaMapWebhookSecret              string `validate:"required"`
 	MetaMapBioVerificationFlowId      string `validate:"required"`
 	MetaMapBusinessVerificationFlowId string `validate:"required"`
@@ -91,10 +96,15 @@ func GetConfig() *ConfigType {
 		PostmarkToken:                     os.Getenv("POSTMARK_TOKEN"),
 		FireBaseAuthKey:                   os.Getenv("FIREBASE_AUTH_KEY"),
 		VeeBotAuthToken:                   os.Getenv("VEE_BOT_AUTH_TOKEN"),
+		MetamapBaseUrl:                    os.Getenv("METAMAP_BASE_URL"),
+		MetamapClientId:                   os.Getenv("METAMAP_CLIENT_ID"),
+		MetamapClientSecret:               os.Getenv("METAMAP_CLIENT_SECRET"),
+		Base64SecretKey:                   os.Getenv("BASE64_SECRET_KEY"),
 		MetaMapWebhookSecret:              os.Getenv("META_MAP_WEBHOOK_SECRET"),
 		MetaMapBioVerificationFlowId:      os.Getenv("META_MAP_BIO_VERIFICATION_FLOW_ID"),
 		MetaMapBusinessVerificationFlowId: os.Getenv("META_MAP_BUSINESS_VERIFICATION_FLOW_ID"),
 		MetaMapDirectorVerificationFlowId: os.Getenv("META_MAP_DIRECTOR_VERIFICATION_FLOW_ID"),
+		MetaMapBvnWebhookUrl:              os.Getenv("METAMAP_BVN_WEBHOOK_URL"),
 		MetamapBiometricsLink:             os.Getenv("METAMAP_BIOMETRICS_LINK"),
 		FireblocksBaseURL:                 os.Getenv("FIREBLOCKS_BASE_URL"),
 		FireblocksPrivateKeyBase64:        os.Getenv("FIREBLOCKS_PRIVATE_KEY_BASE64"),
