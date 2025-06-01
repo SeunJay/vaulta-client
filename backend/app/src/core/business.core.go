@@ -149,3 +149,69 @@ func (c *Core) registerCompanyInfoVerification(ctx context.Context, business *mo
 
 	return response.Success(constant.Success, nil)
 }
+
+func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response {
+	if event.Error != nil {
+		return response.BadRequest(errors.New(event.Error.Message))
+	}
+
+	if event.Data != nil {
+		data := event.Data
+		// get director with bvn number
+		director, err := c.repo.GetDirector(ctx, helpers.Map{"bvn": data.Bvn})
+		if err != nil {
+			return response.ServerError(err)
+		}
+		// check company status
+		firstName, lastName := helpers.ExtractFirstNameAndLastName(director.FullName)
+		if strings.ToLower(data.LastName) != strings.ToLower(lastName) {
+			// invalidate director last name
+			reason := constant.DirectorLastNameDoesNotMatch
+			return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
+		}
+		if strings.ToLower(data.FirstName) != strings.ToLower(firstName) {
+			// invalidate director first name
+			reason := constant.DirectorFirstNameDoesNotMatch
+			return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
+		}
+
+		// compare company registration date
+		dateOfBirth := helpers.StringToDateTime(helpers.ExtractDateFromDateTime(event.Data.DateOfBirth), constants.TimeLayout1)
+		if !dateOfBirth.Equal(director.DateOfBirth) {
+			// invalidate director date of birth info
+			reason := constant.DirectorDateOfBirthDoesNotMatch
+			return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
+		}
+
+		// validate company info
+		return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionApproved, nil)
+	}
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) registerDirectorBvnVerification(ctx context.Context, director *models.Director, decision constant.KYBDecision, reason *string) *response.Response {
+	var directorUpdate models.Director
+	if decision == constant.KYBDecisionApproved {
+		director.BvnVerified = true
+	}
+
+	directorUpdate.BvnVerificationStatus = helpers.PointerString(decision.ToString())
+
+	directorHistory := director.DirectorDecisionHistory
+	directorHistory.Status = decision.ToString()
+	decisionData := models.DecisionData{
+		Decision:    decision.ToString(),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: fmt.Sprintf("provider"),
+		Reason:      reason,
+	}
+	directorHistory.History = append(directorHistory.History, decisionData)
+	directorUpdate.DirectorDecisionHistory = directorHistory
+
+	// update director data
+	if err := c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constant.Success, nil)
+}

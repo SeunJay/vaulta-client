@@ -29,14 +29,7 @@ func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto
 	if business.KYB.DirectorsInformation.SignedOff {
 		return response.BadRequest(message.ErrDirectorsInfoAlreadySignedOff)
 	}
-	// validate bvn if provided
-	if data.Bvn != nil {
-		firstName, lastName := helpers.ExtractFirstNameAndLastName(data.FullName)
-		if err = c.metaMap.VerifyBvnNumber(ctx, *data.Bvn, firstName, lastName); err != nil {
-			c.log.Debug(">>>>> BVN Validation err : %v", err)
-			return response.BadRequest(message.ErrBvnVerificationNotSuccessful)
-		}
-	}
+
 	// ensure shares is less than or equal to 100 %
 	numOfShares, err := c.repo.TotalDirector(ctx, business.Id, "shares_held")
 	if err != nil {
