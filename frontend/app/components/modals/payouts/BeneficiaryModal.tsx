@@ -8,7 +8,6 @@ import CloseIcon from "@/components/svg_components/CloseIcon";
 import useAddBeneficiaryController from "./_partial/useAddBeneficiaryController";
 import { countries, supportedCurrencies } from "@/constants";
 import CustomCountryDropdown from "@/components/form/CustomCountryDropdown";
-import CustomCurrencyDropdown from "@/components/form/CustomCurrencyDropdown";
 import {
     countryNameToCurrencyCodeMap,
     countryNameToSupportedCurrenciesMap,
@@ -18,6 +17,7 @@ import LocalSwiftTabs from "./_partial/LocalSwiftTabs";
 import NGNTab from "./_partial/NGNTab";
 import SwiftTab from "./_partial/SwiftTab";
 import { currencyNameToCountry } from "@/constants/currencyMaps";
+import { useLazyFetchAccountNameQuery } from "@/apiSlices/banks/banksAPISlice";
 
 interface Props {
     isOpen: boolean;
@@ -44,6 +44,8 @@ const BeneficiaryModal = ({
             currencyCode,
         });
 
+    const [triggerFetchAccountName, { data }] = useLazyFetchAccountNameQuery();
+
     useEffect(() => {
         if (isSuccess) {
             resetForm();
@@ -52,11 +54,36 @@ const BeneficiaryModal = ({
         }
     }, [isSuccess]);
 
-    console.log(addBeneficiaryForm.errors, "errors");
+    useEffect(() => {
+        if (
+            addBeneficiaryForm.values.account_number.length === 10 &&
+            addBeneficiaryForm.values.bank_code
+        ) {
+            triggerFetchAccountName({
+                account_number: addBeneficiaryForm.values.account_number,
+                bank_code: addBeneficiaryForm.values.bank_code,
+            });
+        } else {
+            addBeneficiaryForm.setFieldValue("account_name", "");
+        }
+    }, [
+        addBeneficiaryForm.values.account_number,
+        addBeneficiaryForm.values.bank_code,
+    ]);
+
+    useEffect(() => {
+        if (!data) return;
+        const accountName = data.data.account_name;
+
+        addBeneficiaryForm.setFieldValue("account_name", accountName);
+    }, [data]);
 
     const paymentMethod = addBeneficiaryForm.values.payment_method;
 
-    useMemo(() => {
+    const selectedCountry =
+        countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
+
+    useEffect(() => {
         addBeneficiaryForm.setFieldValue(
             "payment_method",
             currencyCodeToPaymentMethodMap[currencyCode],
@@ -77,14 +104,6 @@ const BeneficiaryModal = ({
 
         setCurrencies(updatedCurrencies ?? []);
     }, [addBeneficiaryForm.values.country]);
-
-    const selectedCountry = useMemo(() => {
-        return countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
-    }, [addBeneficiaryForm.values.country]);
-
-    // const selectedCurrency = useMemo(() => {
-    //     return addBeneficiaryForm.values.currency;
-    // }, [addBeneficiaryForm.values.currency]);
 
     const renderPaymentMethodTab = () => {
         if (selectedCountry === "USD" && currencyCode === "USD") {
@@ -139,7 +158,6 @@ const BeneficiaryModal = ({
         return null;
     };
 
-    // !h-[550px]
     return (
         <CustomBaseModal
             isOpen={isOpen}
@@ -190,10 +208,10 @@ const BeneficiaryModal = ({
                                         : false
                                 }
                                 hint={addBeneficiaryForm?.errors?.account_name}
-                                // disabled={
-                                //     addBeneficiaryForm.values.payment_method ===
-                                //     "nuban"
-                                // }
+                                disabled={
+                                    addBeneficiaryForm.values.payment_method ===
+                                    "nuban"
+                                }
                             />
                         </div>
 
@@ -213,7 +231,6 @@ const BeneficiaryModal = ({
                                     addBeneficiaryForm.values.country ||
                                     currencyNameToCountry[currencyCode]
                                 }
-                                handleSelected={value => {}}
                                 onChange={addBeneficiaryForm.handleChange}
                                 hint={addBeneficiaryForm?.errors?.country}
                                 error={
@@ -224,33 +241,6 @@ const BeneficiaryModal = ({
                                 }
                             />
                         </div>
-
-                        {/* <div className="flex w-full flex-col gap-[7px]">
-                            <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Currency
-                                <span className="text-red-500">*</span>{" "}
-                            </Label>
-
-                            <CustomCurrencyDropdown
-                                name="currency"
-                                options={currencies}
-                                defaultSelected={currencyCode}
-                                selected={
-                                    addBeneficiaryForm.values.currency ||
-                                    currencyCode
-                                }
-                                handleSelected={value => {}}
-                                onChange={addBeneficiaryForm.handleChange}
-                                hint={addBeneficiaryForm?.errors?.currency}
-                                // disabled
-                                error={
-                                    addBeneficiaryForm?.errors?.currency?.length
-                                        ? addBeneficiaryForm?.errors?.currency
-                                              ?.length > 0
-                                        : false
-                                }
-                            />
-                        </div> */}
                     </section>
 
                     <div className="flex flex-col gap-[8px]">
@@ -284,7 +274,7 @@ const BeneficiaryModal = ({
                                                 addBeneficiaryForm.handleChange
                                             }
                                             placeholder=""
-                                            type="type"
+                                            type="email"
                                             error={
                                                 addBeneficiaryForm?.errors
                                                     ?.email?.length
@@ -317,7 +307,7 @@ const BeneficiaryModal = ({
                                                     addBeneficiaryForm.handleChange
                                                 }
                                                 placeholder=""
-                                                type="type"
+                                                type="text"
                                                 error={
                                                     addBeneficiaryForm?.errors
                                                         ?.address?.length
@@ -363,7 +353,7 @@ const BeneficiaryModal = ({
                                                         ?.state
                                                 }
                                                 placeholder=""
-                                                type="type"
+                                                type="text"
                                             />
                                         </div>
                                     </div>

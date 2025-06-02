@@ -10,9 +10,10 @@ import (
 	"gorm.io/gorm"
 
 	"backend.app/database"
-	"backend.app/pkg/logger"
+
 	"backend.app/src/model"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/Vaulta-Inc/go-internals/models"
 )
 
@@ -41,6 +42,7 @@ type Repo struct {
 
 //go:generate mockgen -source repo.go -destination ./mock/mock_repo.go -package mock_repo Operations
 type Operations interface {
+
 	// account
 	CreateAccount(ctx context.Context, account *models.Account) (*models.Account, error)
 	GetAccount(ctx context.Context, filter map[string]any) (*models.Account, error)
@@ -76,6 +78,10 @@ type Operations interface {
 	CreateBusiness(ctx context.Context, business *models.Business) (*models.Business, error)
 	GetBusiness(ctx context.Context, filter map[string]any) (*models.Business, error)
 	UpdateBusinessByID(ctx context.Context, id uuid.UUID, business *models.Business) error
+
+	// business provider
+	CreateBusinessProvider(ctx context.Context, businessProvider *models.BusinessProvider) (*models.BusinessProvider, error)
+	GetBusinessProvider(ctx context.Context, filter map[string]any) (*models.BusinessProvider, error)
 
 	// crypto-asset
 	CreateCryptoWallet(ctx context.Context, cryptoAsset *models.CryptoWallet) (*models.CryptoWallet, error)

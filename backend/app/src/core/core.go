@@ -13,17 +13,20 @@ import (
 	"backend.app/integrations/email"
 	"backend.app/integrations/push"
 	"backend.app/integrations/slack"
-	"backend.app/pkg/logger"
+
 	"backend.app/pkg/middleware"
 	"backend.app/src/dtos"
 	"backend.app/src/repo"
-	"backend.app/src/services/redisservice"
+
 	"backend.app/src/services/tokenservice"
 	"backend.app/src/services/upload"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	api "github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
+	"github.com/Vaulta-Inc/go-internals/integrations/metamap"
+	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/Vaulta-Inc/go-internals/services/redisservice"
 )
 
 type Core struct {
@@ -41,6 +44,7 @@ type Core struct {
 	log               *logger.Logger
 	slack             *slack.Slack
 	banking           banking.Banking
+	metaMap           *metamap.Metamap
 }
 
 //go:generate mockgen -source core.go -destination ./mock/mock_core.go -package mock_core Operations
@@ -143,6 +147,7 @@ type Operations interface {
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
 	HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionEventDto) *response.Response
 	HandleMetaMapIncNumberVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response
+	HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response
 }
 
 func New(db *database.Database, config *config.ConfigType, middleware *middleware.Middleware, log *logger.Logger) Operations {
@@ -176,6 +181,12 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 			AnchorSecretKey: config.AnchorSecretKey,
 			AnchorBaseUrl:   config.AnchorBaseUrl,
 		}),
+		metaMap: metamap.NewMetamap(&metamap.MetaMapConfig{
+			BaseUrl:         config.MetamapBaseUrl,
+			ClientId:        config.MetamapClientId,
+			ClientSecret:    config.MetamapClientSecret,
+			Base64SecretKey: config.Base64SecretKey,
+		}, log, redis),
 	}
 	op := Operations(&c)
 

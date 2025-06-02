@@ -14,10 +14,11 @@ import (
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"backend.app/src/repo"
-	"backend.app/src/services/redisservice"
+
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/services/redisservice"
 )
 
 var defaultTtl = "1h"
