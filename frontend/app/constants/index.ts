@@ -190,6 +190,28 @@ export const businessRegistrationTypes = [
     },
 ];
 
+export const cryptoNetworksOptions = [
+    {
+        label: "ETH20",
+        value: "ETH20",
+    },
+    {
+        label: "TRC20",
+        value: "TRC20",
+    },
+];
+
+export const cryptoAssetsOptions = [
+    {
+        label: "USDT",
+        value: "USDT",
+    },
+    {
+        label: "USDC",
+        value: "USDC",
+    },
+];
+
 export const countryPhoneNumberCodes = [
     { code: "AF", label: "+93" },
     { code: "AX", label: "++358-18" },

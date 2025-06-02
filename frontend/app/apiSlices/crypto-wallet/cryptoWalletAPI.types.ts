@@ -1,4 +1,5 @@
 import { BaseAPIResponse } from "@/types";
+import { AccountDetails } from "../accounts/accountsAPI.types";
 
 export interface CreateCryptoWalletPayload {
     network: string;
@@ -23,6 +24,7 @@ export interface CryptoWallet {
     network: string;
     provider: string;
     provider_reference: string;
+    details: AccountDetails | null;
     status: string;
     created_at: string;
     updated_at: string;

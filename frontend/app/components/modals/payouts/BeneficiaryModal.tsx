@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button";
 import CustomBaseModal from "../CustomBaseModal";
 import CloseIcon from "@/components/svg_components/CloseIcon";
 import useAddBeneficiaryController from "./_partial/useAddBeneficiaryController";
-import { countries, supportedCurrencies } from "@/constants";
+import {
+    countries,
+    cryptoAssetsOptions,
+    cryptoNetworksOptions,
+    supportedCurrencies,
+} from "@/constants";
 import CustomCountryDropdown from "@/components/form/CustomCountryDropdown";
 import {
     countryNameToCurrencyCodeMap,
@@ -18,6 +23,8 @@ import NGNTab from "./_partial/NGNTab";
 import SwiftTab from "./_partial/SwiftTab";
 import { currencyNameToCountry } from "@/constants/currencyMaps";
 import { useLazyFetchAccountNameQuery } from "@/apiSlices/banks/banksAPISlice";
+import { beneficiaryAddressRequiredMethods } from "./_partial/validationSchema";
+import Dropdown from "@/components/form/Dropdown";
 
 interface Props {
     isOpen: boolean;
@@ -30,6 +37,8 @@ const currencyCodeToPaymentMethodMap: Record<string, string> = {
     USD: "ach",
     GBP: "swift",
     NGN: "nuban",
+    USDC: "crypto",
+    USDT: "crypto",
 };
 
 const BeneficiaryModal = ({
@@ -215,41 +224,168 @@ const BeneficiaryModal = ({
                             />
                         </div>
 
-                        <div className="flex w-full flex-col gap-[7px]">
-                            <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Country
-                                <span className="text-red-500">*</span>{" "}
-                            </Label>
+                        {currencyCodeToPaymentMethodMap[currencyCode] ===
+                            "crypto" && (
+                            <>
+                                <div className="flex w-full flex-col gap-[7px]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Email Address
+                                        <span className="text-red-500">*</span>
+                                    </Label>
 
-                            <CustomCountryDropdown
-                                name="country"
-                                options={countries}
-                                defaultSelected={
-                                    currencyNameToCountry[currencyCode]
-                                }
-                                selected={
-                                    addBeneficiaryForm.values.country ||
-                                    currencyNameToCountry[currencyCode]
-                                }
-                                onChange={addBeneficiaryForm.handleChange}
-                                hint={addBeneficiaryForm?.errors?.country}
-                                error={
-                                    addBeneficiaryForm?.errors?.country?.length
-                                        ? addBeneficiaryForm?.errors?.country
-                                              ?.length > 0
-                                        : false
-                                }
-                            />
-                        </div>
+                                    <Input
+                                        name="email"
+                                        value={addBeneficiaryForm.values.email}
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        placeholder=""
+                                        type="email"
+                                        error={
+                                            addBeneficiaryForm?.errors?.email
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.email?.length > 0
+                                                : false
+                                        }
+                                        hint={addBeneficiaryForm?.errors?.email}
+                                    />
+                                </div>
+
+                                <div className="flex w-full flex-col gap-[7px]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Asset
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <Dropdown
+                                        name="asset"
+                                        options={cryptoAssetsOptions}
+                                        selected={
+                                            addBeneficiaryForm.values.asset
+                                        }
+                                        handleSelected={() => {}}
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        hint={addBeneficiaryForm?.errors?.asset}
+                                        error={
+                                            addBeneficiaryForm?.errors?.asset
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.asset?.length > 0
+                                                : false
+                                        }
+                                    />
+                                </div>
+
+                                <div className="flex w-full flex-col gap-[7px]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Network
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <Dropdown
+                                        name="network"
+                                        options={cryptoNetworksOptions}
+                                        selected={
+                                            addBeneficiaryForm.values.network
+                                        }
+                                        handleSelected={() => {}}
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        hint={
+                                            addBeneficiaryForm?.errors?.network
+                                        }
+                                        error={
+                                            addBeneficiaryForm?.errors?.network
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.network?.length > 0
+                                                : false
+                                        }
+                                    />
+                                </div>
+
+                                <div className="flex w-full flex-col gap-[7px]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Wallet Address
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <Input
+                                        name="wallet_address"
+                                        value={
+                                            addBeneficiaryForm.values
+                                                .wallet_address
+                                        }
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        placeholder=""
+                                        type="type"
+                                        error={
+                                            addBeneficiaryForm?.errors
+                                                ?.wallet_address?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.wallet_address?.length >
+                                                  0
+                                                : false
+                                        }
+                                        hint={
+                                            addBeneficiaryForm?.errors
+                                                ?.wallet_address
+                                        }
+                                    />
+                                </div>
+                            </>
+                        )}
+
+                        {currencyCodeToPaymentMethodMap[currencyCode] !==
+                            "crypto" && (
+                            <div className="flex w-full flex-col gap-[7px]">
+                                <Label className="mb-[px] text-[13px] text-[#414651]">
+                                    Country
+                                    <span className="text-red-500">*</span>{" "}
+                                </Label>
+
+                                <CustomCountryDropdown
+                                    name="country"
+                                    options={countries}
+                                    defaultSelected={
+                                        currencyNameToCountry[currencyCode]
+                                    }
+                                    selected={
+                                        addBeneficiaryForm.values.country ||
+                                        currencyNameToCountry[currencyCode]
+                                    }
+                                    onChange={addBeneficiaryForm.handleChange}
+                                    hint={addBeneficiaryForm?.errors?.country}
+                                    error={
+                                        addBeneficiaryForm?.errors?.country
+                                            ?.length
+                                            ? addBeneficiaryForm?.errors
+                                                  ?.country?.length > 0
+                                            : false
+                                    }
+                                />
+                            </div>
+                        )}
                     </section>
+                    {currencyCodeToPaymentMethodMap[currencyCode] !==
+                        "crypto" && (
+                        <div className="flex flex-col gap-[8px]">
+                            <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
+                                Bank account Details
+                            </h2>
+                            {renderPaymentMethodTab()}
+                        </div>
+                    )}
 
-                    <div className="flex flex-col gap-[8px]">
-                        <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
-                            Bank account Details
-                        </h2>
-                        {renderPaymentMethodTab()}
-                    </div>
-                    {paymentMethod !== "nuban" ? (
+                    {beneficiaryAddressRequiredMethods.includes(
+                        paymentMethod,
+                    ) ? (
                         <>
                             <section className="flex flex-col gap-[8px]">
                                 <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">

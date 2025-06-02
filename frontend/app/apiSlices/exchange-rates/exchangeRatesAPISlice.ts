@@ -24,14 +24,16 @@ export const exchangeRatesAPISlice = apiService
                 }),
                 providesTags: ["ExchangeRates"],
                 transformResponse: (response: FetchExchangeRateResponse) => {
-                    const dataPoints = response.data.map(point => ({
-                        ...point,
-                        day: point.day.slice(0, 3),
-                        dayAbbrev: point.day.slice(0, 3),
-                        amount: point.has_minor
-                            ? point.amount / 100
-                            : point.amount,
-                    }));
+                    const dataPoints = response.data
+                        ? response.data.map(point => ({
+                              ...point,
+                              day: point.day.slice(0, 3),
+                              dayAbbrev: point.day.slice(0, 3),
+                              amount: point.has_minor
+                                  ? point.amount / 100
+                                  : point.amount,
+                          }))
+                        : [];
 
                     return {
                         ...response,
