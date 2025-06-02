@@ -154,6 +154,17 @@ func parseCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.Crypt
 
 // findSupportedAsset finds asset details from supported assets
 func (c *Core) findSupportedAsset(ctx context.Context, token, network string) (*models.AssetDetails, error) {
+	// only call fireblocks when it's prod
+	if c.Config.AppEnv != "prod" {
+		assetId, err := constants.GetCrytpoAssetId(constants.Currency(token), constants.Network(network))
+		if err != nil {
+			return nil, err
+		}
+		return &models.AssetDetails{
+			LegacyId:      assetId,
+			DisplaySymbol: token,
+		}, nil
+	}
 	deprecated := false
 	supportedAssetsPaginated, err := c.fireblocksService.GetSupportedAssetsPaginated(ctx, &models.GetPagedSupportedAssetsRequest{
 		Symbol:     &token,
