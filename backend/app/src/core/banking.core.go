@@ -15,7 +15,6 @@ import (
 
 // create ngn account
 func (c *Core) requestNGNAccount(ctx context.Context, business *models.Business) error {
-
 	// ensure business has a nigerian with a valid bvn as one if its directors
 	bvnDirector, err := c.businessHasDirectorWithBvn(ctx, business)
 	if err != nil {
