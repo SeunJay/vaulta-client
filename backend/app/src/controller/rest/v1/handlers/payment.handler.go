@@ -59,6 +59,62 @@ func (h *Handler) CryptoWalletToWalletTransfer(c *gin.Context) {
 }
 
 // @Tags Payments
+// @Summary Get Internal Crypto Wallet To Wallet Transfer Fee
+// @Description Get fees for intra crypto wallets transfers
+// @Accept  json
+// @Produce  json
+// @Param   request   body     dtos.CryptoWalletToWalletTransferDto   true  "data to transfer between internal crypto wallets"
+// @Success 201 {object} response.Response{data=dtos.CryptoTransactionFeeResponseDto} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/payments/fees/wallet-to-wallet [get]
+func (h *Handler) GetCryptoWalletToWalletTransferFee(c *gin.Context) {
+	var input dtos.CryptoWalletToWalletTransferDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.GetCryptoWalletToWalletTransferFee(c, &input, user)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Payments
+// @Summary Get Internal Crypto Wallet To External Wallet Transfer Fee
+// @Description Get fees for crypto transfers to external wallet
+// @Accept  json
+// @Produce  json
+// @Param   request   body     dtos.CryptoWalletToExternalWalletTransferDto   true  "data to transfer between internal crypto wallets"
+// @Success 201 {object} response.Response{data=dtos.CryptoTransactionFeeResponseDto} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/payments/fees/wallet-to-external [get]
+func (h *Handler) GetCryptoWalletToExternalWalletTransferFee(c *gin.Context) {
+	var input dtos.CryptoWalletToExternalWalletTransferDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.GetCryptoWalletToExternalFeeEstimate(c, &input, user)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Payments
 // @Summary Crypto Internal Wallet To External Wallet Transfer
 // @Description Transfers from internal crypto wallet to exteral wallets
 // @Accept  json
