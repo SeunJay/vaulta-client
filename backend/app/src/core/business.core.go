@@ -80,6 +80,7 @@ func (c *Core) sendCompanyInfoVerificationNotification(ctx context.Context, stat
 // HandleMetaMapIncNumberVerification handle the meta map registration number verification
 func (c *Core) HandleMetaMapIncNumberVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response {
 	if event.Error != nil {
+		c.log.Debug(">>>> HandleMetaMapIncNumberVerification Error : %v", event.Error.Message)
 		return response.BadRequest(errors.New(event.Error.Message))
 	}
 
@@ -152,6 +153,7 @@ func (c *Core) registerCompanyInfoVerification(ctx context.Context, business *mo
 
 func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response {
 	if event.Error != nil {
+		c.log.Debug(">>>> HandleMetaMapBvnVerification Error : %v", event.Error.Message)
 		return response.BadRequest(errors.New(event.Error.Message))
 	}
 
