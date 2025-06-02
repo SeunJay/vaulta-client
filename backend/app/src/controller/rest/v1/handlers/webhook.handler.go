@@ -68,11 +68,11 @@ func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
 	// MetaMapCompanyInfo
 	//var input dtos.MetaMapCompanyInfo
 	// bind input
-	if err := c.BindJSON(&input); err != nil {
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
+	// if err := c.BindJSON(&input); err != nil {
+	// 	result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+	// 	c.JSON(result.Code, result)
+	// 	return
+	// }
 	// !!! TODO verify using whitelisting
 	// input, err := h.verifyMetaMapVerification(c)
 
