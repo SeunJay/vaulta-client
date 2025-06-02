@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
-
 	"github.com/google/uuid"
 
 	"backend.app/src/common/message"
@@ -125,39 +123,6 @@ func (c *Core) GetSingleExternalWallet(ctx context.Context, externalWalletId, bu
 	}
 
 	return response.Success(constants.ExternalWalletSuccessfullyFetched, parseToExternalWalletDto(externalWallet))
-}
-
-// ToggleExternalWalletStatus toggles the status of an external wallet by its id
-func (c *Core) ToggleExternalWalletStatus(ctx context.Context, externalWalletId uuid.UUID, user *models.User, auditSource *models.AuditSource) *response.Response {
-	existingWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": externalWalletId, "business_id": user.BusinessId})
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	update := map[string]interface{}{}
-
-	status := constants.ExternalWalletStatus(existingWallet.Status)
-	switch status {
-	case constants.ExternalWalletStatusInactive, constants.ExternalWalletStatusPending:
-		status = constants.ExternalWalletStatusActive
-		// resetting the deactivated_at field
-		update["deactivated_at"] = nil
-	default:
-		status = constants.ExternalWalletStatusInactive
-		update["deactivated_at"] = helpers.PointerTime(time.Now().UTC())
-	}
-	update["status"] = status
-
-	err = c.repo.UpdateExternalWalletByID(ctx, externalWalletId, user.BusinessId, update)
-	if err != nil {
-		return response.ServerError(err)
-	}
-	// add to audit log
-	if err = c.logExternalWalletCreated(ctx, user, status, externalWalletId, auditSource); err != nil {
-		c.log.Debug(">>>>> ERROR ADDING EXTERNAL WALLET STATUS UPDATED ACTION TO AUDIT LOG: %v", err)
-	}
-
-	return response.Success(constants.ExternalWalletStatusSuccessfullyUpdated(status.String()), nil)
 }
 
 // parseCryptoWalletWithBalance parses crypto wallet details with internal balance object

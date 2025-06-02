@@ -100,7 +100,6 @@ type Operations interface {
 	CreateExternalWallet(ctx context.Context, data *dtos.CreateExternalWalletDto, user *models.User, source *models.AuditSource) *response.Response
 	GetSingleExternalWallet(ctx context.Context, externalWalletId, businessId uuid.UUID) *response.Response
 	GetExternalWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
-	ToggleExternalWalletStatus(ctx context.Context, externalWalletId uuid.UUID, user *models.User, auditSource *models.AuditSource) *response.Response
 
 	// fee
 	GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response

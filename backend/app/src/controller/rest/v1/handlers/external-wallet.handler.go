@@ -77,26 +77,3 @@ func (h *Handler) GetSingleExternalWallet(c *gin.Context) {
 	result := h.core.GetSingleExternalWallet(c, id, user.BusinessId)
 	c.JSON(result.Code, result)
 }
-
-// @Tags External Wallet
-// @Summary Toggle External Wallet Status
-// @Description Toggles a External Wallet Status
-// @Accept  json
-// @Produce  json
-// @Param   id   path     string   true  "External Wallet Id"
-// @Success 200 {string} {object} response.Response{} "desc"
-// @Failure 400 {object} map[string]interface{} "Invalid input"
-// @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/external-wallet/{id}/toggle [patch]
-func (h *Handler) ToggleExternalWalletStatus(c *gin.Context) {
-	id, err := uuid.Parse(c.Param("id"))
-	if err != nil {
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
-
-	user := c.MustGet("authUser").(*models.User)
-	result := h.core.ToggleExternalWalletStatus(c, id, user, getSource(c))
-	c.JSON(result.Code, result)
-}
