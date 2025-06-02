@@ -19,7 +19,7 @@ type (
 		WalletAddress string             `json:"wallet_address" validate:"required"`
 		Token         constants.Currency `json:"token" validate:"required,is_enum"`
 		Amount        float64            `json:"amount" validate:"required"`
-		Narration     string             `json:"narration" validate:"required"`
+		Narration     *string            `json:"narration,omitempty"`
 	}
 
 	CryptoWalletToExternalWalletTransferDto struct {
@@ -27,7 +27,7 @@ type (
 		Token            constants.Currency `json:"token" validate:"required,is_enum"`
 		Network          constants.Network  `json:"network" validate:"required,is_enum"`
 		Amount           float64            `json:"amount" validate:"required"`
-		Narration        string             `json:"narration" validate:"required"`
+		Narration        *string            `json:"narration,omitempty"`
 	}
 
 	CryptoWalletResponseDto struct {
@@ -51,5 +51,10 @@ type (
 	CryptoWalletsResponseDto struct {
 		CryptoWallets []*CryptoWalletResponseDto `json:"crypto_wallets"`
 		PageInfo      models.PagingInfo          `json:"paging"`
+	}
+
+	CryptoTransactionFeeResponseDto struct {
+		Fee        float64 `json:"fee"`
+		NetworkFee float64 `json:"network_fee"`
 	}
 )

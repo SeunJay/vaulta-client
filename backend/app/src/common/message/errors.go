@@ -161,6 +161,7 @@ var (
 	ErrExchangeRateNotFound                 = errors.New("exchange rate not found")
 	ErrOperationNotSupported                = errors.New("operation not supported")
 	ErrEventTypeNotSupported                = errors.New("event status not supported")
+	ErrNetworkFeeExpired                    = errors.New("network fee expired. please get a new quote")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation

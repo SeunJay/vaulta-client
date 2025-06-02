@@ -128,7 +128,8 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 
 	// we update transaction to success then
 	completedAt := helpers.PointerTime(time.Now().UTC())
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
+	isFeeProcessed := true
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt, IsFeeProcessed: &isFeeProcessed})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -174,12 +175,23 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	amount := models.BigFloat{Float: amountBigFloat}
 
 	// get gl account
-	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+	glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	glBalance, err := c.findAndVerifyBalance(ctx, glAccount.BalanceId, 10)
+	glMainBalance, err := c.findAndVerifyBalance(ctx, glMainAccount.BalanceId, 10)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// get fees gl account
+	glFeesAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	glFeesBalance, err := c.findAndVerifyBalance(ctx, glFeesAccount.BalanceId, 10)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -188,7 +200,11 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	if _, err = c.DebitLienToGl(ctx, sourceWallet.BalanceId, debitTransaction, []models.GlAccountSplit{
 		{
 			Amount:  amount,
-			Balance: *glBalance,
+			Balance: *glMainBalance,
+		},
+		{
+			Amount:  models.BigFloat{Float: big.NewFloat(*debitTransaction.Fee)},
+			Balance: *glFeesBalance,
 		},
 	}); err != nil {
 		return response.ServerError(err)
@@ -196,7 +212,8 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 
 	// we update transaction to success then
 	completedAt := helpers.PointerTime(time.Now().UTC())
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
+	isFeeProcessed := true
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt, IsFeeProcessed: &isFeeProcessed})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -339,7 +356,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// create processor data and processor data
+	// create processor data
 	if _, err = c.repo.CreateProcessorData(ctx, &models.ProcessorData{
 		Object:       "transaction",
 		ObjectRef:    newCreditTxn.Id,
@@ -349,10 +366,27 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 		return response.ServerError(err)
 	}
 
-	// credit source wallet from lien
-	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn); err != nil {
+	// credit destination wallet and deduct the fee from lien
+	// get fees gl account
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+	if err != nil {
 		return response.ServerError(err)
 	}
+
+	glBalance, err := c.findAndVerifyBalance(ctx, glAccount.BalanceId, 10)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if _, err = c.DebitLienToBalanceWithGLSplit(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, []models.GlAccountSplit{
+		{
+			Amount:  models.BigFloat{Float: big.NewFloat(*debitTxn.Fee)},
+			Balance: *glBalance,
+		},
+	}); err != nil {
+		return response.ServerError(err)
+	}
+
 	// send crypto wallet funding notification
 	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
 		return response.ServerError(err)
@@ -407,7 +441,7 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 	if err != nil {
 		return err
 	}
-	// create processor data and processor data
+	// create processor data
 	if _, err = c.repo.CreateProcessorData(ctx, &models.ProcessorData{
 		Object:       "transaction",
 		ObjectRef:    newCreditTxn.Id,
