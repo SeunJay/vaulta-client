@@ -57,8 +57,16 @@ func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
 	h.log.Debug(">>>>>>>> METMAP ERROR : %v", err)
 	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
 
-	// MetaMapCompanyInfo
 	var input dtos.MetaMapCompanyInfo
+	err = json.Unmarshal([]byte(buf.String()), &input)
+	if err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	// MetaMapCompanyInfo
+	//var input dtos.MetaMapCompanyInfo
 	// bind input
 	if err := c.BindJSON(&input); err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
