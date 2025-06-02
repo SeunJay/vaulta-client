@@ -464,11 +464,6 @@ func (c *Core) GetCryptoWalletToWalletTransferFee(ctx context.Context, data *dto
 		c.log.Debug("unable to delete fee by key on redis: %v", err)
 	}
 
-	internalFees, err := c.getTotalCryptoTransactionFees(ctx, data.Token, data.Amount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
 	// check if business id exists on record
 	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -501,16 +496,15 @@ func (c *Core) GetCryptoWalletToWalletTransferFee(ctx context.Context, data *dto
 		return response.BadRequest(err)
 	}
 
-	// you cannot transfer to self
-	if destCryptoWallet.BusinessId == user.BusinessId {
-		c.log.Debug("destination wallet business_id is equal to source business_id")
-		return response.BadRequest(message.ErrTransferToSelfNotAllowed)
-	}
-
 	// check also that source and destination networks are the same
 	if sourceCryptoWallet.Network != destCryptoWallet.Network {
 		c.log.Debug("source and destination networks are not the same")
 		return response.BadRequest(message.ErrNetworkMismatch)
+	}
+
+	internalFees, err := c.getTotalCryptoTransactionFees(ctx, data.Token, data.Amount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	if err != nil {
+		return response.ServerError(err)
 	}
 
 	// find asset details in supported assets, if not available, fail fast
@@ -566,11 +560,6 @@ func (c *Core) GetCryptoWalletToExternalFeeEstimate(ctx context.Context, data *d
 		c.log.Debug("unable to delete fee by key on redis: %v", err)
 	}
 
-	internalFees, err := c.getTotalCryptoTransactionFees(ctx, data.Token, data.Amount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
 	// check if business id exists on record
 	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -601,6 +590,11 @@ func (c *Core) GetCryptoWalletToExternalFeeEstimate(ctx context.Context, data *d
 	// if externalWallet is not active, fail fast
 	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
 		return response.BadRequest(message.ErrExternalWalletNotActive)
+	}
+
+	internalFees, err := c.getTotalCryptoTransactionFees(ctx, data.Token, data.Amount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	if err != nil {
+		return response.ServerError(err)
 	}
 
 	// find asset details in supported assets, if not available, fail fast
