@@ -51,11 +51,11 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 }
 
 func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
-	// body := c.Copy().Request.Body
-	// buf := new(strings.Builder)
-	// _, err := io.Copy(buf, body)
-	// h.log.Debug(">>>>>>>> METMAP ERROR : %v", err)
-	// h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	h.log.Debug(">>>>>>>> METMAP ERROR : %v", err)
+	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
 
 	// MetaMapCompanyInfo
 	var input dtos.MetaMapCompanyInfo
