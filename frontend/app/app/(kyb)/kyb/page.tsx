@@ -38,7 +38,9 @@ const Kyb = () => {
                     >
                         Back
                     </Link>
-                    <MobileUserProfile />
+                    <div className="hidden md:block">
+                        <MobileUserProfile />
+                    </div>
                 </div>
 
                 <section className="cursor-pointer md:hidden">

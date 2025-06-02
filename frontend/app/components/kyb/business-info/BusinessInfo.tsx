@@ -86,7 +86,7 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                 <section className="flex h-[600px] w-full flex-col gap-[32px]">
                     <div className="flex items-center justify-between">
                         <div className="flex w-full flex-col gap-[8px]">
-                            <h2 className="m-0 hidden text-[18px] font-medium text-[#181D27] xl:block dark:text-[#fff]">
+                            <h2 className="m-0 hidden text-[15px] font-medium text-[#181D27] md:text-[18px] xl:block dark:text-white">
                                 Business Information
                             </h2>
 
