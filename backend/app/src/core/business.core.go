@@ -80,15 +80,15 @@ func (c *Core) sendCompanyInfoVerificationNotification(ctx context.Context, stat
 // HandleMetaMapIncNumberVerification handle the meta map registration number verification
 func (c *Core) HandleMetaMapIncNumberVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response {
 	c.log.Debug(">>>> HandleMetaMapIncNumberVerification body : %v", event)
-	if event.Error != nil {
+	if event.Error != nil && event.Data == nil {
 		c.log.Debug(">>>> HandleMetaMapIncNumberVerification Error : %v", event.Error.Message)
 		return response.BadRequest(errors.New(event.Error.Message))
 	}
 
 	if event.Data != nil {
 		// get business with registration number
-		rcNumber := strings.TrimPrefix(event.Data.CacNumber, event.Data.Type)
-		business, err := c.repo.GetBusiness(ctx, helpers.Map{"incorporation_number": rcNumber})
+		// rcNumber := strings.TrimPrefix(event.Data.CacNumber, event.Data.Type)
+		business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": event.MetaData.BusinessId})
 		if err != nil {
 			return response.ServerError(err)
 		}

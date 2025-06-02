@@ -128,8 +128,13 @@ type MetaMapDeviceInfo struct {
 
 // MetaMapCompanyInfo the meta map company info data object
 type MetaMapCompanyInfo struct {
-	Data  *MetaMapCompanyData `json:"data,omitempty"`
-	Error *MetaMapStepError   `json:"error,omitempty"`
+	Data     *MetaMapCompanyData `json:"data,omitempty"`
+	Error    *MetaMapStepError   `json:"error,omitempty"`
+	MetaData IncMetaData         `json:"metadata"`
+}
+
+type IncMetaData struct {
+	BusinessId string `json:"business_id"`
 }
 
 // MetaMapCompanyInfo the meta map company data object
