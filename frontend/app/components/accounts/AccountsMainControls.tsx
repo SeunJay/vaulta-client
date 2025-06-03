@@ -23,7 +23,7 @@ const AccountsMainControls = () => {
     const [confirmModal, setConfirmModal] = useState(false);
 
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance, id } = activeAccount;
+    const { currencyCode, balance, id, network } = activeAccount;
 
     const symbol = currencyNameToSymbol[currencyCode];
 
@@ -46,6 +46,7 @@ const AccountsMainControls = () => {
                 symbol={symbol}
                 currencyCode={currencyCode}
                 balance={balance}
+                network={network}
                 handleModalVisibility={handleFundModalVisibility}
             />
 
