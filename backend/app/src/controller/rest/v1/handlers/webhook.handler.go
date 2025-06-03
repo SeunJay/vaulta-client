@@ -3,6 +3,7 @@ package handlers
 import (
 	"crypto"
 	"crypto/rsa"
+	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/sha512"
 	"encoding/base64"
@@ -14,6 +15,7 @@ import (
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/gin-gonic/gin"
 
@@ -121,6 +123,19 @@ func (h *Handler) HandleMetaMapDirectorVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
+func (h *Handler) HandleAnchorVirtualNubanWebhook(c *gin.Context) {
+	input, err := h.verifyVirtualNubanRequest(c)
+	if err != nil {
+		h.log.Debug(">>>>>> VirtualNubanWebhook : %v", err)
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	result := h.core.HandleVirtualNuban(c, input)
+	h.log.Debug(">>>>>>>> VIRTUAL NUBAN WEBHOOK RESULT : %v", result)
+	c.JSON(result.Code, result)
+}
+
 func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
 	signature := c.GetHeader("x-signature")
 	body := c.Copy().Request.Body
@@ -186,5 +201,28 @@ func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocks
 		return nil, err
 	}
 	h.log.Debug(">>>>>> FireBlockWebhook REQUEST BODY : %v", reqBody)
+	return &reqBody, nil
+}
+
+func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.VirtualNubanDto, error) {
+	signature := c.GetHeader("x-anchor-signature")
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	if err != nil {
+		return nil, err
+	}
+
+	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
+	h.log.Debug(">>>>>>>> HASH : %s", hash)
+	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
+	if hash != signature {
+		return nil, errors.New("invalid signature key")
+	}
+	var reqBody banking.VirtualNubanDto
+	err = json.Unmarshal([]byte(buf.String()), &reqBody)
+	if err != nil {
+		return nil, err
+	}
 	return &reqBody, nil
 }

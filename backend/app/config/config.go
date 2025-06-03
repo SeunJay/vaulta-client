@@ -57,6 +57,7 @@ type ConfigType struct {
 	NexusEventChannelId               string `validate:"required"`
 	AnchorSecretKey                   string `validate:"required"`
 	AnchorBaseUrl                     string `validate:"required"`
+	AnchorWebhookSecretKey            string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -113,6 +114,7 @@ func GetConfig() *ConfigType {
 		NexusEventChannelId:               os.Getenv("NEXUS_EVENT_CHANNEL_ID"),
 		AnchorSecretKey:                   os.Getenv("ANCHOR_SECRET_KEY"),
 		AnchorBaseUrl:                     os.Getenv("ANCHOR_BASE_URL"),
+		AnchorWebhookSecretKey:            os.Getenv("ANCHOR_BASE_URL"),
 	}
 
 	validate := validator.New()

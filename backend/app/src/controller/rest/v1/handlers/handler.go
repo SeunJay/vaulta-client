@@ -129,6 +129,7 @@ type Operations interface {
 	HandleMetaMapDirectorVerification(c *gin.Context)
 	HandleMetaMapTaxNumberVerification(c *gin.Context)
 	HandleMetaMapBvnVerification(c *gin.Context)
+	HandleAnchorVirtualNubanWebhook(c *gin.Context)
 
 	HandleFireBlockTransaction(c *gin.Context)
 }

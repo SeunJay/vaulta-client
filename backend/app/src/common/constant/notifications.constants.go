@@ -14,6 +14,7 @@ const (
 	NotificationChannelSlack NotificationChannel = "slack"
 
 	NotificationTemplateUserInvitation                  NotificationTemplate = "user.invitation"
+	NotificationTemplateAccountActivated                NotificationTemplate = "account.activated"
 	NotificationTemplateBusinessInvitation              NotificationTemplate = "business.invitation"
 	NotificationTemplateUserInvitationAccepted          NotificationTemplate = "user.invitation-accepted"
 	NotificationTemplateConfirmLoginToken               NotificationTemplate = "admin.confirm-login-token"
@@ -50,6 +51,7 @@ func (n NotificationTemplate) GetMap() map[NotificationTemplate][]NotificationCh
 		NotificationTemplateConfirmEmail:                    {NotificationChannelEmail},
 		NotificationTemplateEmailConfirmed:                  {NotificationChannelEmail},
 		NotificationTemplateBiometricsVerificationCompleted: {NotificationChannelEmail},
+		NotificationTemplateAccountActivated:                {NotificationChannelEmail},
 		NotificationTemplateDirectorVerificationCompleted:   {NotificationChannelEmail},
 		NotificationTemplateBusinessVerificationCompleted:   {NotificationChannelEmail},
 		NotificationTemplatePasswordResetSuccessful:         {NotificationChannelEmail},

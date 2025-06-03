@@ -14,5 +14,6 @@ func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		webhook.POST("/meta-map/directors-verification", handler.HandleMetaMapDirectorVerification)
 		webhook.POST("/meta-map/bvn-verification", handler.HandleMetaMapBvnVerification)
 		webhook.POST("/fire-blocks/transactions", handler.HandleFireBlockTransaction)
+		webhook.POST("/anchor/virtual-nuban", handler.HandleAnchorVirtualNubanWebhook)
 	}
 }
