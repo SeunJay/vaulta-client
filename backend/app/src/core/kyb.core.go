@@ -8,6 +8,7 @@ import (
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
@@ -171,6 +172,17 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 
 	var directorUpdate models.Director
 	directorUpdate.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
+
+	historyData := director.DirectorDecisionHistory
+	historyData.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
+	decision := models.DecisionData{
+		Decision:    getDecisionFromStatus(constant.MetaMapStatus(event.Status)),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: "provider",
+	}
+	historyData.History = append(historyData.History, decision)
+	directorUpdate.DirectorDecisionHistory = historyData
+
 	// update biometrics user
 	if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
 		return response.ServerError(err)
@@ -207,7 +219,18 @@ func (c *Core) processDirectorVerificationInputCompleted(ctx context.Context, ev
 
 	var directorUpdate models.Director
 	directorUpdate.Status = constant.KYBDecisionVerificationStarted.ToString()
-	// update biometrics user
+
+	historyData := director.DirectorDecisionHistory
+	historyData.Status = constants.KYBDecisionVerificationSubmitted.ToString()
+	decision := models.DecisionData{
+		Decision:    constants.KYBDecisionVerificationSubmitted.ToString(),
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: "provider",
+	}
+	historyData.History = append(historyData.History, decision)
+	directorUpdate.DirectorDecisionHistory = historyData
+
+	// update director
 	if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
 		return response.ServerError(err)
 	}

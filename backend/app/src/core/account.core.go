@@ -81,6 +81,8 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 		c.log.Debug(">>>>> ERROR ADDING ACCOUNT CREATED ACTION TO AUDIT LOG: %v", err)
 	}
 
+	// !!! TODO - send notification to slack channel
+
 	return response.Success(constants.AccountSuccessfullyCreated, account)
 }
 
