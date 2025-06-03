@@ -79,7 +79,7 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 		WalletTag:          data.WalletTag,
 		AssetId:            &assetDetails.LegacyId,
 		Provider:           constants.ProviderFireblocks.String(),
-		Status:             constants.ExternalWalletStatusPending.String(),
+		Status:             constants.ExternalWalletStatusInactive.String(),
 	}
 	externalWallet, err = c.repo.CreateExternalWallet(ctx, externalWallet)
 	if err != nil {
