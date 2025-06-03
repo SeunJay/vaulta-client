@@ -1,6 +1,5 @@
 "use client";
 import React, { useState } from "react";
-import AccountCard from "./_partial/AccountCard";
 import { Button } from "@/components/ui/button";
 import MoneyNoteIcon from "../svg_components/MoneyNoteIcon";
 import PlusIcon from "../svg_components/PlusIcon";
@@ -29,8 +28,6 @@ const AccountsMainControls = () => {
 
     const symbol = currencyNameToSymbol[currencyCode];
 
-    const { allAccounts } = useFetchAllAccounts();
-
     const handleModalVisibility = (status: boolean) => {
         setCreateAccountModal(status);
     };
@@ -45,6 +42,7 @@ const AccountsMainControls = () => {
     return (
         <section className="flex w-full flex-col items-start justify-between gap-[24px] md:flex-row md:items-center">
             <FundModal
+                id={id}
                 isOpen={fundModal}
                 symbol={symbol}
                 currencyCode={currencyCode}
@@ -69,13 +67,6 @@ const AccountsMainControls = () => {
             <h2 className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-white">
                 All Accounts
             </h2>
-            {/* <AccountCard
-                id={id}
-                currencyCode={currencyCode}
-                symbol={symbol}
-                balance={balance}
-                allAccounts={allAccounts}
-            /> */}
 
             <div className="flex w-full items-center gap-[16px] md:mx-0 md:w-[290px]">
                 <Button

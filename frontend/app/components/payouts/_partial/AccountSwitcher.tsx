@@ -55,12 +55,14 @@ const AccountSwitcher = ({ id, currencyCode, balance }: Props) => {
             <div className="flex flex-col gap-[6px]">
                 <Popover open={open} onOpenChange={setOpen}>
                     <div className="flex items-center gap-3.5 text-[14px] font-semibold text-[#717680]">
-                        <span>{currencyCode} Available Balance</span>
+                        <span>{currencyCode} Balance</span>
 
                         <PopoverTrigger asChild>
                             <span
                                 className="flex h-[17.5px] w-[17.5px] cursor-pointer items-center justify-center rounded-full border border-[#E9EAEB]"
-                                onClick={() => setOpen(!open)}
+                                onClick={() => {
+                                    setOpen(!open);
+                                }}
                             >
                                 <ChevronDownIcon
                                     strokeColor={`${isDarkMode ? "#fff" : "#181D27"}`}
@@ -69,7 +71,7 @@ const AccountSwitcher = ({ id, currencyCode, balance }: Props) => {
                                 />
                             </span>
                         </PopoverTrigger>
-                        <PopoverContent className="flex h-auto w-[220px] flex-col p-[8px]">
+                        <PopoverContent className="z-9999 flex h-auto w-[220px] flex-col p-[8px]">
                             {allAccounts.map(acct => (
                                 <div
                                     className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${id === acct.id && !isDarkMode ? "bg-[#fafafa]" : id === acct.id && isDarkMode ? "bg-[#22262F]" : ""}`}

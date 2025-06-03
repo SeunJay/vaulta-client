@@ -31,7 +31,7 @@ const Dashboard = () => {
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
 
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance } = activeAccount;
+    const { id, currencyCode, balance } = activeAccount;
 
     const symbol = currencyNameToSymbol[currencyCode];
 
@@ -74,6 +74,7 @@ const Dashboard = () => {
                 handleConfirmModalVisibility={handleConfirmModalVisibility}
             />
             <FundModal
+                id={id}
                 isOpen={fundModal}
                 symbol={symbol}
                 currencyCode={currencyCode}

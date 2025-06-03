@@ -61,7 +61,7 @@ const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
     }, [amt]);
 
     return (
-        <div className="h-[90px] w-full rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] p-[16px]">
+        <div className="h-[90px] w-full rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] p-[16px] dark:border-[#373A41] dark:bg-[#0C0E12]">
             <section className="flex h-full w-full flex-col gap-[4px]">
                 <div className="flex items-center justify-between">
                     <label className="m-0 text-[14px] leading-[20px] font-medium text-[#181D27] dark:text-[#fff]">
@@ -89,7 +89,7 @@ const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
                         <div className="flex flex-col gap-[6px]">
                             <Popover open={open} onOpenChange={setOpen}>
                                 <div className="flex items-center gap-2 text-[14px] font-semibold text-[#717680]">
-                                    <span className="font-normal text-[#181D27]">
+                                    <span className="font-normal text-[#181D27] dark:text-white">
                                         {currencyCode}
                                     </span>
 

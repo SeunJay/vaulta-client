@@ -9,55 +9,13 @@ import {
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import { Check } from "lucide-react";
 import SmallCopyIcon from "@/components/svg_components/SmallCopyIcon";
+import InfoSummary from "@/components/ui/info-summary/InfoSummary";
 
 interface Props {
     isOpen: boolean;
     currencyCode: string;
     handleModalVisibility: (status: boolean) => void;
 }
-
-interface InfoSummaryProps {
-    heading: string;
-    value: string;
-    isCopy?: boolean;
-}
-
-const InfoSummary = ({ heading, value, isCopy }: InfoSummaryProps) => {
-    const [isCopied, setIsCopied] = useState(false);
-
-    const handleCopy = async (textToCopy: string) => {
-        try {
-            await navigator.clipboard.writeText(textToCopy);
-            setIsCopied(true);
-
-            setTimeout(() => setIsCopied(false), 1500); // reset copied message
-        } catch (err) {
-            console.error("Failed to copy: ", err);
-        }
-    };
-    return (
-        <div className="flex w-full items-center justify-between">
-            <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                {heading}
-            </h2>
-            <h2 className="m-0 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] md:gap-[7px] dark:text-[#fff]">
-                {value}
-                {isCopy && (
-                    <button
-                        className="cursor-pointer"
-                        onClick={() => handleCopy(value)}
-                    >
-                        {isCopied ? (
-                            <Check color="#067647" size={15} />
-                        ) : (
-                            <SmallCopyIcon />
-                        )}
-                    </button>
-                )}
-            </h2>
-        </div>
-    );
-};
 
 const ViewAccountModal = ({
     currencyCode,
