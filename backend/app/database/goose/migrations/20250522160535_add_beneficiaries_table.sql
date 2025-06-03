@@ -33,5 +33,3 @@ ALTER TABLE "beneficiaries" ADD FOREIGN KEY ("business_id") REFERENCES "business
 -- +goose StatementBegin
 drop table "beneficiaries";
 -- +goose StatementEnd
-
-
