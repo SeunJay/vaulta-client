@@ -7,7 +7,6 @@ import CreateAccountModal from "../modals/dashboard/CreateAccountModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import FundModal from "../modals/accounts/FundModal";
-import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";

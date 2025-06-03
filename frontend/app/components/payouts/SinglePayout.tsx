@@ -24,7 +24,7 @@ const SinglePayout = () => {
     const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
         useState(false);
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance, id } = activeAccount;
+    const { currencyCode, balance, id, network } = activeAccount;
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
     const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
@@ -56,6 +56,8 @@ const SinglePayout = () => {
 
     const handleBeneficiaryModalVisibility = (status: boolean) =>
         setAddBeneficiaryModalOpen(status);
+
+    console.log(network, " network");
 
     const renderConfirmModal = () => {
         const modal = (
@@ -94,6 +96,7 @@ const SinglePayout = () => {
                             id={id}
                             currencyCode={currencyCode}
                             balance={balance}
+                            network={network ?? ""}
                         />
                     </div>
                     <div className="flex flex-col gap-[24px]">

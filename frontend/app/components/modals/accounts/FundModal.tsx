@@ -11,6 +11,7 @@ interface Props {
     id: string;
     currencyCode: string;
     balance: string;
+    network: string;
     handleModalVisibility: (status: boolean) => void;
 }
 
@@ -21,6 +22,7 @@ const FundModal = ({
     currencyCode,
     balance,
     id,
+    network,
 }: Props) => {
     const [activeTab, setActiveTab] = useState("asset-transfer");
 
@@ -55,6 +57,7 @@ const FundModal = ({
                         id={id}
                         currencyCode={currencyCode}
                         balance={balance}
+                        network={network ?? ""}
                     />
                 </div>
             )}

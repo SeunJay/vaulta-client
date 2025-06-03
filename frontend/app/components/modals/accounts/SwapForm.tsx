@@ -1,8 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import CopyIcon from "@/components/svg_components/CopyIcon";
-import CurrencyDropdown from "@/components/form/input/CurrencySelect";
 import FXCurrencyInput from "@/components/form/input/FXCurrencyInput";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { useAppSelector } from "@/redux/hook";

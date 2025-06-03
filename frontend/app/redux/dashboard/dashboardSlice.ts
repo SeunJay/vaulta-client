@@ -6,6 +6,7 @@ interface IDashboardSlice {
         id: string;
         currencyCode: string;
         balance: string;
+        network: string;
     };
 }
 
@@ -13,6 +14,7 @@ interface IUpdateActiveAccountPayload {
     id: string;
     currencyCode: string;
     balance: string;
+    network: string;
 }
 
 const initialState: IDashboardSlice = {
@@ -20,6 +22,7 @@ const initialState: IDashboardSlice = {
         id: "",
         currencyCode: "",
         balance: "",
+        network: "",
     },
 };
 
@@ -35,6 +38,7 @@ export const dashboardSlice = createSlice({
             state.activeAccount.currencyCode = payload.currencyCode;
             state.activeAccount.balance = payload.balance;
             state.activeAccount.id = payload.id;
+            state.activeAccount.network = payload.network;
         },
     },
 });

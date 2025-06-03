@@ -31,7 +31,7 @@ const Dashboard = () => {
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
 
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { id, currencyCode, balance } = activeAccount;
+    const { id, currencyCode, balance, network } = activeAccount;
 
     const symbol = currencyNameToSymbol[currencyCode];
 
@@ -45,6 +45,7 @@ const Dashboard = () => {
                     id: firstAccount?.id,
                     currencyCode: firstAccount?.currency,
                     balance: firstAccount?.balance,
+                    network: firstAccount?.network ?? "",
                 }),
             );
         }
@@ -79,6 +80,7 @@ const Dashboard = () => {
                 symbol={symbol}
                 currencyCode={currencyCode}
                 balance={balance}
+                network={network}
                 handleModalVisibility={handleFundModalVisibility}
             />
             <SwapCurrencyModal
