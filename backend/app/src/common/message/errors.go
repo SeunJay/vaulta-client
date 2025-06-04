@@ -166,7 +166,6 @@ var (
 	ErrOperationNotSupported                = errors.New("operation not supported")
 	ErrEventTypeNotSupported                = errors.New("event status not supported")
 	ErrCurrencyNotYetImplemented            = errors.New("currency not yet implement")
-	ErrNetworkFeeExpired                    = errors.New("network fee expired. please try again")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation

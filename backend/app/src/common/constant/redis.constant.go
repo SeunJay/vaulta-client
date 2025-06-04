@@ -15,7 +15,6 @@ const (
 	RedisKeyValidateBvn         RedisKey = "bvn:validate"
 	RedisKeyBalanceLock         RedisKey = "balance:lock"
 	RedisKeyBankingAllBanks     RedisKey = "banking:all:banks"
-	RedisKeyCryptoGetNetworkFee RedisKey = "crypto:get:network:fee"
 )
 
 func (r RedisKey) ToString() string {
