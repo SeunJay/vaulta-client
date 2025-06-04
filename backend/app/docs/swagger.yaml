@@ -221,6 +221,7 @@ definitions:
     - business-with-name-exists
     - invalid-input
     - server-error
+    - service-unavailable
     - success
     - resource-not-found
     - token-expired
@@ -239,6 +240,7 @@ definitions:
     - HttpStatusBusinessWithNameExists
     - HttpStatusInvalidInput
     - HttpStatusServerError
+    - HttpStatusServiceUnavailable
     - HttpStatusSuccess
     - HttpStatusResourceNotFound
     - HttpStatusTokenExpired
@@ -663,6 +665,13 @@ definitions:
     - token
     - wallet_address
     - wallet_name
+    type: object
+  dtos.CryptoTransactionFeeResponseDto:
+    properties:
+      fee:
+        type: number
+      network_fee:
+        type: number
     type: object
   dtos.CryptoWalletToExternalWalletTransferDto:
     properties:
@@ -1429,10 +1438,22 @@ definitions:
         type: string
       failure_reason:
         type: string
+      fee:
+        type: number
+      from_account_name:
+        type: string
+      from_account_number:
+        type: string
+      from_account_type:
+        type: string
       from_address:
         type: string
       from_amount:
         $ref: '#/definitions/models.BigFloat'
+      from_bank_address:
+        type: string
+      from_bank_name:
+        type: string
       from_currency:
         type: string
       from_network:
@@ -2117,6 +2138,8 @@ paths:
             additionalProperties: true
             type: object
       summary: Get All Beneficiaries
+      tags:
+      - Beneficiary
     post:
       consumes:
       - application/json
@@ -2553,37 +2576,6 @@ paths:
             additionalProperties: true
             type: object
       summary: Gets Single External Wallet
-      tags:
-      - External Wallet
-  /v1/external-wallet/{id}/toggle:
-    patch:
-      consumes:
-      - application/json
-      description: Toggles a External Wallet Status
-      parameters:
-      - description: External Wallet Id
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: desc
-          schema:
-            type: string
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Toggle External Wallet Status
       tags:
       - External Wallet
   /v1/fee:
@@ -3407,6 +3399,80 @@ paths:
             additionalProperties: true
             type: object
       summary: Crypto Internal Wallet To External Wallet Transfer
+      tags:
+      - Payments
+  /v1/payments/fees/wallet-to-external:
+    get:
+      consumes:
+      - application/json
+      description: Get fees for crypto transfers to external wallet
+      parameters:
+      - description: data to transfer between internal crypto wallets
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CryptoWalletToExternalWalletTransferDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Internal Crypto Wallet To External Wallet Transfer Fee
+      tags:
+      - Payments
+  /v1/payments/fees/wallet-to-wallet:
+    get:
+      consumes:
+      - application/json
+      description: Get fees for intra crypto wallets transfers
+      parameters:
+      - description: data to transfer between internal crypto wallets
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CryptoWalletToWalletTransferDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Internal Crypto Wallet To Wallet Transfer Fee
       tags:
       - Payments
   /v1/payments/wallet-to-wallet:
