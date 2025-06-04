@@ -22,9 +22,11 @@ import { useTheme } from "@/context/ThemeContext";
 import { useAppSelector } from "@/redux/hook";
 import { getAuthData } from "@/redux/auth/authSlice";
 import { getNameInitials } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
 const AppSidebar = () => {
     const { theme } = useTheme();
+    const { updateAuthStatus } = useAuth();
     const router = useRouter();
     const pathname = usePathname();
     const [logout] = useLogoutMutation();
@@ -47,6 +49,7 @@ const AppSidebar = () => {
     const handleSignOut = async () => {
         await logout(null);
         // persistor.purge();
+        updateAuthStatus(false);
         localStorage.clear();
         router.push("/");
     };

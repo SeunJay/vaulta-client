@@ -84,6 +84,7 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
                                                 id: acct.id,
                                                 currencyCode: acct.currency,
                                                 balance: acct.balance,
+                                                network: acct?.network ?? "",
                                             }),
                                         );
                                     }}

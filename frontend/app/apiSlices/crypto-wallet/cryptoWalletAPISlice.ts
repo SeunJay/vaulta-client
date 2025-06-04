@@ -2,9 +2,13 @@ import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
 import {
     CreateCryptoWalletPayload,
+    FetchCryptoWalletResponse,
     FetchCryptoWalletsResponse,
 } from "./cryptoWalletAPI.types";
-import { FormattedAccountsResponse } from "../accounts/accountsAPI.types";
+import {
+    FormattedAccountResponse,
+    FormattedAccountsResponse,
+} from "../accounts/accountsAPI.types";
 
 export const cryptoWalletAPISlice = apiService
     .enhanceEndpoints({
@@ -36,10 +40,11 @@ export const cryptoWalletAPISlice = apiService
                         accounts: response.data.crypto_wallets.map(account => ({
                             id: account.id,
                             business_id: account.business_id,
-                            balance: account.balance.total,
+                            balance: account.balance.available,
                             balance_id: account.asset_id,
                             wallet_address: account.wallet_address,
                             network: account.network,
+                            details: account.details,
                             currency: account.display_symbol,
                             status: account.status,
                             created_at: account.created_at,
@@ -48,8 +53,40 @@ export const cryptoWalletAPISlice = apiService
                     };
                 },
             }),
+            fetchOneCryptoWallet: build.query<
+                FormattedAccountResponse,
+                { id: string }
+            >({
+                query: ({ id }) => ({
+                    method: "GET",
+                    url: `/crypto-wallet/${id}`,
+                }),
+                providesTags: ["Wallets"],
+                transformResponse: (response: FetchCryptoWalletResponse) => {
+                    const account = response.data;
+
+                    return {
+                        data: {
+                            id: account.id,
+                            business_id: account.business_id,
+                            balance: account.balance.available,
+                            balance_id: account.balance_id,
+                            currency: account.display_symbol,
+                            status: account.status,
+                            wallet_address: account.wallet_address,
+                            network: account.network,
+                            details: account.details,
+                            created_at: account.created_at,
+                            updated_at: account.updated_at,
+                        },
+                    };
+                },
+            }),
         }),
     });
 
-export const { useCreateCryptoWalletMutation, useFetchCryptoWalletsQuery } =
-    cryptoWalletAPISlice;
+export const {
+    useCreateCryptoWalletMutation,
+    useFetchCryptoWalletsQuery,
+    useFetchOneCryptoWalletQuery,
+} = cryptoWalletAPISlice;

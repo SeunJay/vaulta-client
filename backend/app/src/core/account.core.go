@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -70,11 +71,17 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	}
 
 	// create account creation approval request
+	requestedBy := fmt.Sprintf("%s %s (%s)", user.FirstName, user.LastName, user.Email)
+	if err = c.createApproval(ctx, constants.ApprovalTypeCreateAccount, "account", requestedBy, account.Id); err != nil {
+		return response.ServerError(err)
+	}
 
 	// add to audit log
 	if err = c.logAccountCreated(ctx, user, data, account.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING ACCOUNT CREATED ACTION TO AUDIT LOG: %v", err)
 	}
+
+	// !!! TODO - send notification to slack channel
 
 	return response.Success(constants.AccountSuccessfullyCreated, account)
 }

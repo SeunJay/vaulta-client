@@ -79,17 +79,22 @@ func (c *Core) sendCompanyInfoVerificationNotification(ctx context.Context, stat
 
 // HandleMetaMapIncNumberVerification handle the meta map registration number verification
 func (c *Core) HandleMetaMapIncNumberVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response {
-	if event.Error != nil {
-		return response.BadRequest(errors.New(event.Error.Message))
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": event.MetaData.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	c.log.Debug(">>>> HandleMetaMapIncNumberVerification body : %v", event)
+	if event.Error != nil && event.Data == nil {
+		c.log.Debug(">>>> HandleMetaMapIncNumberVerification Error : %v", event.Error.Message)
+		reason := fmt.Sprintf("company with incorporation number %s not found", business.IncorporationNumber)
+		return c.registerCompanyInfoVerification(ctx, business, constant.KYBDecisionRejected, &reason)
 	}
 
 	if event.Data != nil {
 		// get business with registration number
-		rcNumber := strings.TrimPrefix(event.Data.CacNumber, event.Data.Type)
-		business, err := c.repo.GetBusiness(ctx, helpers.Map{"incorporation_number": rcNumber})
-		if err != nil {
-			return response.ServerError(err)
-		}
+		// rcNumber := strings.TrimPrefix(event.Data.CacNumber, event.Data.Type)
+
 		// check company status
 		if strings.ToLower(event.Data.Status) != string(constant.BusinessStatusActive) {
 			// invalidate company info
@@ -151,7 +156,9 @@ func (c *Core) registerCompanyInfoVerification(ctx context.Context, business *mo
 }
 
 func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response {
+	c.log.Debug(">>>> HandleMetaMapBvnVerification body : %v", event)
 	if event.Error != nil {
+		c.log.Debug(">>>> HandleMetaMapBvnVerification Error : %v", event.Error.Message)
 		return response.BadRequest(errors.New(event.Error.Message))
 	}
 

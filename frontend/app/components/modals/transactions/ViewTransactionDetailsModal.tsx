@@ -7,9 +7,11 @@ import {
     SheetHeader,
     SheetTitle,
 } from "@/components/ui/sheet";
+import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 import { Button } from "@/components/ui/button";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import { X } from "lucide-react";
+import TransactionReceiptPDF from "@/components/receipt/TransactionReceiptPDF";
 
 export interface Props {
     isOpen: boolean;
@@ -137,9 +139,14 @@ const ViewTransactionDetailsModal = ({
                         type="button"
                         variant={"primary"}
                         className="flex h-[60px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] outline-none md:h-[42px]"
-                        onClick={() => handleModalVisibility(false)}
                     >
-                        Download Receipt
+                        <PDFDownloadLink
+                            className="text-white"
+                            document={<TransactionReceiptPDF />}
+                            fileName="receipt.pdf"
+                        >
+                            Download Receipt
+                        </PDFDownloadLink>
                     </Button>
                 </div>
             </SheetContent>

@@ -46,6 +46,12 @@ github.com/Vaulta-Inc/go-internals v0.0.0-20250601164308-05d7f7a460dc h1:d+SSaUQ
 github.com/Vaulta-Inc/go-internals v0.0.0-20250601164308-05d7f7a460dc/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
 github.com/Vaulta-Inc/go-internals v0.0.0-20250601204141-9ff02c05618f h1:A9eGYceYMYdCzkjiAJhScSexl8Veo6/St6lHQgBLNZM=
 github.com/Vaulta-Inc/go-internals v0.0.0-20250601204141-9ff02c05618f/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250602084752-c01bcacc3b82 h1:uavP/jo71N9pTB2JDVoO5YMutirAxRWxU+C4tsx7x8s=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250602084752-c01bcacc3b82/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250602094618-639d9246833c h1:EIZ5ZmnCMK2KEv5txlCW2wfvZ3Wt11jglcJq2/gm7YA=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250602094618-639d9246833c/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250602120242-2d14c0707a12 h1:N7k0xCatS+uA8UWfK/4PrdmLg7QZrVKS2jY3NsxiD/U=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250602120242-2d14c0707a12/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
 github.com/aead/siphash v1.0.1/go.mod h1:Nywa3cDsYNNK3gaciGTWPwHt0wlpNV15vwmswBAUSII=
 github.com/aws/aws-sdk-go v1.51.11 h1:El5VypsMIz7sFwAAj/j06JX9UGs4KAbAIEaZ57bNY4s=
 github.com/aws/aws-sdk-go v1.51.11/go.mod h1:LF8svs817+Nz+DmiMQKTO3ubZ/6IaTpq3TjupRn3Eqk=

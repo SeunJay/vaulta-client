@@ -20,9 +20,11 @@ import {
 import { getNameInitials } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { Switch } from "../ui/switch";
+import { useAuth } from "@/context/AuthContext";
 
 const WelcomeHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
+    const { updateAuthStatus } = useAuth();
 
     const { data, isFetching } = useFetchAuthUserQuery(null);
     const router = useRouter();
@@ -38,6 +40,7 @@ const WelcomeHeader = () => {
     const handleSignOut = async () => {
         await logout(null);
         // persistor.purge();
+        updateAuthStatus(false);
         localStorage.clear();
         router.push("/");
     };

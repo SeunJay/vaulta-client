@@ -1,8 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import CopyIcon from "@/components/svg_components/CopyIcon";
-import CurrencyDropdown from "@/components/form/input/CurrencySelect";
 import FXCurrencyInput from "@/components/form/input/FXCurrencyInput";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { useAppSelector } from "@/redux/hook";
@@ -95,7 +93,7 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
                 />
 
                 <motion.span
-                    className="absolute top-[37%] left-[45%] z-10 flex h-[50px] w-[50px] cursor-pointer items-center justify-center rounded-full border-3 border-[#E9EAEB] bg-[#F5F5F5]"
+                    className="absolute top-[37%] left-[45%] z-10 flex h-[50px] w-[50px] cursor-pointer items-center justify-center rounded-full border-3 border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41] dark:bg-[#0C0E12]"
                     animate={controls}
                     onClick={handleSwap}
                 >
@@ -103,7 +101,7 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
                 </motion.span>
             </div>
 
-            <div className="flex h-[42px] w-full items-center justify-between rounded-[8px] border border-[#E9EAEB] p-[12px]">
+            <div className="flex h-[42px] w-full items-center justify-between rounded-[8px] border border-[#E9EAEB] p-[12px] dark:border-[#373A41]">
                 <p className="text-[12px] leading-[18px] text-[#535862]">
                     Exchange rate (refreshed every 30 secs)
                 </p>
@@ -116,18 +114,18 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
 
             <div className="flex w-full flex-col gap-[8px]">
                 <div className="flex items-center justify-between">
-                    <h2 className="m-0 text-[12px] font-normal text-[#535862]">
+                    <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
                         Fee
                     </h2>
-                    <h2 className="m-0 text-[12px] font-medium text-[#181D27]">
+                    <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
                         {currencyNameToSymbol[receiverAccount.currencyCode]}10
                     </h2>
                 </div>
                 <div className="flex items-center justify-between">
-                    <h2 className="m-0 text-[12px] font-normal text-[#535862]">
+                    <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
                         Total Amount Receivable
                     </h2>
-                    <h2 className="m-0 text-[12px] font-medium text-[#181D27]">
+                    <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
                         10 {receiverAccount.currencyCode}
                     </h2>
                 </div>
