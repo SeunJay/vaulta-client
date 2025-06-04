@@ -110,7 +110,7 @@ func (h *Handler) GetCryptoWalletToExternalWalletTransferFee(c *gin.Context) {
 		return
 	}
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.GetCryptoWalletToExternalFeeEstimate(c, &input, user)
+	result := h.core.GetCryptoWalletToExternalWalletTransferFee(c, &input, user)
 	c.JSON(result.Code, result)
 }
 

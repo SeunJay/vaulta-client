@@ -207,7 +207,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		ToCurrency:      data.Token.ToString(),
 		ToNetwork:       &network,
 		Narration:       &narration,
-		Fee:             &fee.Fee,
+		Fee:             fee.Fee,
 	}
 
 	transaction, err := c.repo.CreateTransaction(ctx, &newDebitTxn)
@@ -378,7 +378,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		ToCurrency:      data.Token.ToString(),
 		ToNetwork:       &network,
 		Narration:       &narration,
-		Fee:             &fee.Fee,
+		Fee:             fee.Fee,
 	}
 
 	transaction, err := c.repo.CreateTransaction(ctx, &newDebitTxn)

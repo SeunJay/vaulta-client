@@ -202,7 +202,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 			Balance: *glMainBalance,
 		},
 		{
-			Amount:  models.BigFloat{Float: big.NewFloat(*debitTransaction.Fee)},
+			Amount:  models.BigFloat{Float: big.NewFloat(debitTransaction.Fee)},
 			Balance: *glFeesBalance,
 		},
 	}); err != nil {
@@ -378,7 +378,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 
 	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, []models.GlAccountSplit{
 		{
-			Amount:  models.BigFloat{Float: big.NewFloat(*debitTxn.Fee)},
+			Amount:  models.BigFloat{Float: big.NewFloat(debitTxn.Fee)},
 			Balance: *glBalance,
 		},
 	}); err != nil {
