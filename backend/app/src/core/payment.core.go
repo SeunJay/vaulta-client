@@ -160,11 +160,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Id:   destCryptoWallet.ProviderReference,
 		Type: models.PeerTypeVaultAccount,
 	}
-	narration := fmt.Sprintf("Wallet Transfer to %s", destBusiness.Slug)
-	if data.Narration != nil {
-		narration = fmt.Sprintf("%s - %s", narration, *data.Narration)
-		data.Narration = &narration
-	}
+	narration := fmt.Sprintf("Wallet Transfer to %s - %s", destBusiness.Slug, data.Narration)
 
 	amount := models.BigFloat{Float: big.NewFloat(data.Amount)}
 
@@ -210,7 +206,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		ToAmount:        amount,
 		ToCurrency:      data.Token.ToString(),
 		ToNetwork:       &network,
-		Narration:       data.Narration,
+		Narration:       &narration,
 		Fee:             &fee.Fee,
 	}
 
@@ -370,11 +366,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Type:           models.PeerTypeOneTimeAddress,
 		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
 	}
-	narration := fmt.Sprintf("Wallet Transfer to %s", externalWallet.Slug)
-	if data.Narration != nil {
-		narration = fmt.Sprintf("%s - %s", narration, *data.Narration)
-		data.Narration = &narration
-	}
+	narration := fmt.Sprintf("Wallet Transfer to %s - %s", externalWallet.Slug, data.Narration)
 
 	amount := models.BigFloat{Float: big.NewFloat(data.Amount)}
 	// let's deduct total fees from the total amount
@@ -419,7 +411,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		ToAmount:        amount,
 		ToCurrency:      data.Token.ToString(),
 		ToNetwork:       &network,
-		Narration:       data.Narration,
+		Narration:       &narration,
 		Fee:             &fee.Fee,
 	}
 

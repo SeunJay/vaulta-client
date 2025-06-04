@@ -378,7 +378,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 		return response.ServerError(err)
 	}
 
-	if _, err = c.DebitLienToBalanceWithGLSplit(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, []models.GlAccountSplit{
+	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, []models.GlAccountSplit{
 		{
 			Amount:  models.BigFloat{Float: big.NewFloat(*debitTxn.Fee)},
 			Balance: *glBalance,
