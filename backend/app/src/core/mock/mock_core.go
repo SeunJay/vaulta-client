@@ -73,6 +73,20 @@ func (mr *MockOperationsMockRecorder) ChangePassword(ctx, data, user any) *gomoc
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangePassword", reflect.TypeOf((*MockOperations)(nil).ChangePassword), ctx, data, user)
 }
 
+// Complete2FA mocks base method.
+func (m *MockOperations) Complete2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Complete2FA", ctx, input, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// Complete2FA indicates an expected call of Complete2FA.
+func (mr *MockOperationsMockRecorder) Complete2FA(ctx, input, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Complete2FA", reflect.TypeOf((*MockOperations)(nil).Complete2FA), ctx, input, source)
+}
+
 // CreateAccount mocks base method.
 func (m *MockOperations) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
@@ -213,6 +227,20 @@ func (mr *MockOperationsMockRecorder) GetAccounts(ctx, user, query any) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAccounts", reflect.TypeOf((*MockOperations)(nil).GetAccounts), ctx, user, query)
 }
 
+// GetAllBanks mocks base method.
+func (m *MockOperations) GetAllBanks(ctx context.Context) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllBanks", ctx)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetAllBanks indicates an expected call of GetAllBanks.
+func (mr *MockOperationsMockRecorder) GetAllBanks(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllBanks", reflect.TypeOf((*MockOperations)(nil).GetAllBanks), ctx)
+}
+
 // GetAllBeneficiaries mocks base method.
 func (m *MockOperations) GetAllBeneficiaries(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -339,6 +367,20 @@ func (mr *MockOperationsMockRecorder) GetCryptoWallets(ctx, user, query any) *go
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCryptoWallets", reflect.TypeOf((*MockOperations)(nil).GetCryptoWallets), ctx, user, query)
 }
 
+// GetExchangeRatesAnalytics mocks base method.
+func (m *MockOperations) GetExchangeRatesAnalytics(ctx context.Context, data *dtos.GetRatesAnalyticsDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetExchangeRatesAnalytics", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetExchangeRatesAnalytics indicates an expected call of GetExchangeRatesAnalytics.
+func (mr *MockOperationsMockRecorder) GetExchangeRatesAnalytics(ctx, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetExchangeRatesAnalytics", reflect.TypeOf((*MockOperations)(nil).GetExchangeRatesAnalytics), ctx, data)
+}
+
 // GetExternalWallets mocks base method.
 func (m *MockOperations) GetExternalWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -351,6 +393,20 @@ func (m *MockOperations) GetExternalWallets(ctx context.Context, user *models.Us
 func (mr *MockOperationsMockRecorder) GetExternalWallets(ctx, user, query any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetExternalWallets", reflect.TypeOf((*MockOperations)(nil).GetExternalWallets), ctx, user, query)
+}
+
+// GetLatestRate mocks base method.
+func (m *MockOperations) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetLatestRate", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetLatestRate indicates an expected call of GetLatestRate.
+func (mr *MockOperationsMockRecorder) GetLatestRate(ctx, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetLatestRate", reflect.TypeOf((*MockOperations)(nil).GetLatestRate), ctx, data)
 }
 
 // GetSingleAccount mocks base method.
@@ -452,7 +508,7 @@ func (mr *MockOperationsMockRecorder) GetSingleTransaction(ctx, transactionId, b
 }
 
 // GetTransactionFee mocks base method.
-func (m *MockOperations) GetTransactionFee(ctx context.Context, data dtos.GetTransactionFeeDto) *response.Response {
+func (m *MockOperations) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetTransactionFee", ctx, data)
 	ret0, _ := ret[0].(*response.Response)
@@ -477,6 +533,20 @@ func (m *MockOperations) HandleFireBlockTransaction(ctx context.Context, event *
 func (mr *MockOperationsMockRecorder) HandleFireBlockTransaction(ctx, event any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleFireBlockTransaction", reflect.TypeOf((*MockOperations)(nil).HandleFireBlockTransaction), ctx, event)
+}
+
+// HandleMetaMapBvnVerification mocks base method.
+func (m *MockOperations) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleMetaMapBvnVerification", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleMetaMapBvnVerification indicates an expected call of HandleMetaMapBvnVerification.
+func (mr *MockOperationsMockRecorder) HandleMetaMapBvnVerification(ctx, event any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleMetaMapBvnVerification", reflect.TypeOf((*MockOperations)(nil).HandleMetaMapBvnVerification), ctx, event)
 }
 
 // HandleMetaMapIncNumberVerification mocks base method.
@@ -505,6 +575,20 @@ func (m *MockOperations) HandleMetaMapVerification(ctx context.Context, event *d
 func (mr *MockOperationsMockRecorder) HandleMetaMapVerification(ctx, event any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleMetaMapVerification", reflect.TypeOf((*MockOperations)(nil).HandleMetaMapVerification), ctx, event)
+}
+
+// Initiate2FA mocks base method.
+func (m *MockOperations) Initiate2FA(ctx context.Context, input dtos.Initiate2FADto, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Initiate2FA", ctx, input, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// Initiate2FA indicates an expected call of Initiate2FA.
+func (mr *MockOperationsMockRecorder) Initiate2FA(ctx, input, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Initiate2FA", reflect.TypeOf((*MockOperations)(nil).Initiate2FA), ctx, input, source)
 }
 
 // InviteCollaborator mocks base method.
@@ -883,6 +967,34 @@ func (m *MockOperations) UploadDocument(ctx context.Context, data *dtos.UploadDo
 func (mr *MockOperationsMockRecorder) UploadDocument(ctx, data, user, source any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UploadDocument", reflect.TypeOf((*MockOperations)(nil).UploadDocument), ctx, data, user, source)
+}
+
+// Verify2FA mocks base method.
+func (m *MockOperations) Verify2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Verify2FA", ctx, input, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// Verify2FA indicates an expected call of Verify2FA.
+func (mr *MockOperationsMockRecorder) Verify2FA(ctx, input, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Verify2FA", reflect.TypeOf((*MockOperations)(nil).Verify2FA), ctx, input, source)
+}
+
+// VerifyAccountNumber mocks base method.
+func (m *MockOperations) VerifyAccountNumber(ctx context.Context, data *dtos.VerifyAccountNumberDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "VerifyAccountNumber", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// VerifyAccountNumber indicates an expected call of VerifyAccountNumber.
+func (mr *MockOperationsMockRecorder) VerifyAccountNumber(ctx, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VerifyAccountNumber", reflect.TypeOf((*MockOperations)(nil).VerifyAccountNumber), ctx, data)
 }
 
 // VerifyBusinessEmail mocks base method.

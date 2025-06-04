@@ -13,12 +13,11 @@ import (
 	"backend.app/integrations/email"
 	"backend.app/integrations/push"
 	"backend.app/integrations/slack"
-
 	"backend.app/pkg/middleware"
 	"backend.app/src/dtos"
 	"backend.app/src/repo"
-
 	"backend.app/src/services/tokenservice"
+	"backend.app/src/services/twofaservice"
 	"backend.app/src/services/upload"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	api "github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
@@ -30,6 +29,7 @@ import (
 )
 
 type Core struct {
+	twoFAService twofaservice.TwoFAService
 	repo         repo.Operations
 	Config       *config.ConfigType
 	TokenService tokenservice.TokenOperations
@@ -63,6 +63,9 @@ type Operations interface {
 	InviteCollaborator(ctx context.Context, user *models.User, data *dtos.EmailDto, source *models.AuditSource) *response.Response
 	InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response
 	AcceptInvite(ctx context.Context, user *models.User, data *dtos.AcceptInviteDto, source *models.AuditSource) *response.Response
+	Initiate2FA(ctx context.Context, input dtos.Initiate2FADto, source *models.AuditSource) *response.Response
+	Complete2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response
+	Verify2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response
 
 	SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto) *response.Response
 	ResendBusinessEmailConfirmation(ctx context.Context, data *dtos.EmailDto) *response.Response
@@ -154,6 +157,8 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 	redis := redisservice.Redis{Client: db.RedisClient}
 	tokenService := tokenservice.NewTokenService(&redis, repos, config)
 
+	twoFAService := twofaservice.NewTwoFAService(log)
+
 	// initialize fireblocks
 	fireblocksService, err := api.NewFireblocks(config.FireblocksBaseURL, config.FireblocksPrivateKeyBase64, config.FireblocksApiKey, config.AppEnv)
 	if err != nil {
@@ -161,6 +166,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 	}
 
 	c := Core{
+		twoFAService:  twoFAService,
 		repo:          repos,
 		redisService:  redis,
 		Config:        config,

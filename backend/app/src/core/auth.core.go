@@ -4,17 +4,18 @@ import (
 	"context"
 	"fmt"
 	"strings"
-
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/models"
-	"github.com/Vaulta-Inc/go-internals/response"
+	"time"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/response"
 )
 
+const twoFAIssuer = "Vaulta Inc" // TODO: change to name of business app
 // SignUpBusiness signs up a new business
 func (c *Core) SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto) *response.Response {
 	// check if business with email already exists
@@ -467,4 +468,143 @@ func (c *Core) generateTokens(ctx context.Context, user *models.User) (*dtos.Aut
 
 	// return user with token
 	return &authUser, nil
+}
+
+// Initiate2FA handles the 2FA process initialization
+func (c *Core) Initiate2FA(ctx context.Context, input dtos.Initiate2FADto, source *models.AuditSource) *response.Response {
+	user, err := c.repo.GetUserByEmail(ctx, input.Email)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	if user.Status != constant.UserStatusActive.ToString() {
+		return response.BadRequest(err, constants.HttpStatusInactiveUser)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(message.ErrBusinessNotFound)
+	}
+
+	// check if business is active
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// check if the user has completed 2FA prior now
+	if user.TwoFaSetupAt != nil && user.TwoFaKey != nil {
+		c.log.Debug("2fa already set up")
+		return response.BadRequest(message.Err2faAlreadySetup)
+	}
+
+	key, err := c.twoFAService.GenerateNewKey(twoFAIssuer, user.Email)
+	if err != nil {
+		return response.ServerError(message.ErrUnableToGenerate2fa)
+	}
+
+	// store the details in the DB
+	user.TwoFaKey = &key.Secret
+
+	err = c.repo.UpdateUserByID(ctx, user.Id, user)
+	if err != nil {
+		return response.ServerError(message.ErrUnableToGenerate2fa)
+	}
+
+	// TODO: send to audit log
+	return response.Success(constants.TwoFAInitiatedSuccessfully, dtos.TwoFADetailsResponseDto{
+		QRCode: key.QRImage,
+	})
+}
+
+// Complete2FA handles the 2FA process completion
+func (c *Core) Complete2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+	user, err := c.repo.GetUserByEmail(ctx, input.Email)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	if user.Status != constant.UserStatusActive.ToString() {
+		return response.BadRequest(err, constants.HttpStatusInactiveUser)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(message.ErrBusinessNotFound)
+	}
+
+	// check if business is active
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// check if the user has initiated 2FA prior now
+	if user.TwoFaKey == nil {
+		c.log.Debug("2fa not set up")
+		return response.BadRequest(message.Err2faNotSetup)
+	}
+
+	if c.Config.AppEnv != "prod" {
+		if !strings.EqualFold(input.Code, "123456") {
+			return response.BadRequest(message.ErrInvalid2faCode)
+		}
+	} else {
+		if invalid := c.twoFAService.ValidateCode(input.Code, *user.TwoFaKey); !invalid {
+			return response.BadRequest(message.ErrInvalid2faCode)
+		}
+	}
+
+	// store the details in the DB
+	user.TwoFaSetupAt = helpers.PointerTime(time.Now().UTC())
+
+	err = c.repo.UpdateUserByID(ctx, user.Id, user)
+	if err != nil {
+		return response.ServerError(message.ErrSomethingWentWrong)
+	}
+
+	// TODO: send to audit log
+
+	return nil
+}
+
+// Verify2FA handles verifying the 2FA code
+func (c *Core) Verify2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+	user, err := c.repo.GetUserByEmail(ctx, input.Email)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	if user.Status != constant.UserStatusActive.ToString() {
+		return response.BadRequest(err, constants.HttpStatusInactiveUser)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(message.ErrBusinessNotFound)
+	}
+
+	// check if business is active
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// check if the user has initiated 2FA prior now
+	if user.TwoFaKey == nil || user.TwoFaSetupAt == nil {
+		c.log.Debug("2fa not set up")
+		return response.BadRequest(message.Err2faNotSetup)
+	}
+
+	if c.Config.AppEnv != "prod" {
+		if !strings.EqualFold(input.Code, "123456") {
+			return response.BadRequest(message.ErrInvalid2faCode)
+		}
+	} else {
+		if isValid := c.twoFAService.ValidateCode(input.Code, *user.TwoFaKey); !isValid {
+			return response.BadRequest(message.ErrInvalid2faCode)
+		}
+	}
+
+	//TODO: plug this into the login flow to generate a token here and not in login function
+	// generate tokens
+	// TODO: send to audit log
+	return response.Success(constants.TwoFAVerifiedSuccessfully, true)
 }
