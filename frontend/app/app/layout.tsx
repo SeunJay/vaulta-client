@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -39,7 +40,9 @@ export default function RootLayout({
                     <ToastProvider>
                         <ReduxProvider>
                             <ReactQueryProvider>
-                                <ThemeProvider>{children}</ThemeProvider>
+                                <ThemeProvider>
+                                    <AuthProvider>{children}</AuthProvider>
+                                </ThemeProvider>
                             </ReactQueryProvider>
                         </ReduxProvider>
                     </ToastProvider>

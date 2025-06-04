@@ -5,6 +5,7 @@ import { authAPISlice } from "@/apiSlices/auth/authAPISlice";
 interface IAuthSlice {
     email: string;
     resetPasswordOTP: string;
+    authRedirectPath: string;
     authUser: {
         firstName: string;
         lastName: string;
@@ -15,6 +16,7 @@ interface IAuthSlice {
 const initialState: IAuthSlice = {
     email: "",
     resetPasswordOTP: "",
+    authRedirectPath: "/dashboard",
     authUser: {
         firstName: "",
         lastName: "",
@@ -38,6 +40,13 @@ export const authSlice = createSlice({
             const { payload } = action;
             state.resetPasswordOTP = payload;
         },
+        updateAuthRedirectPath: (
+            state: IAuthSlice,
+            action: PayloadAction<string>,
+        ) => {
+            const { payload } = action;
+            state.authRedirectPath = payload;
+        },
     },
     extraReducers: builder => {
         builder.addMatcher(
@@ -52,7 +61,8 @@ export const authSlice = createSlice({
 });
 
 const { actions, reducer } = authSlice;
-export const { setEmail, setResetPasswordOTP } = actions;
+export const { setEmail, setResetPasswordOTP, updateAuthRedirectPath } =
+    actions;
 
 export const getAuthData = (state: RootState): IAuthSlice => state.auth;
 

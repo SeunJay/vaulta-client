@@ -55,3 +55,11 @@ export interface FetchAccountsResponse extends BaseAPIResponse {
 export interface FormattedAccountsResponse extends BaseAPIResponse {
     accounts: FormattedAccount[];
 }
+
+export interface FetchAccountResponse extends BaseAPIResponse {
+    data: Account;
+}
+
+export interface FormattedAccountResponse {
+    data: FormattedAccount;
+}

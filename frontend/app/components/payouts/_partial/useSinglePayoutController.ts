@@ -60,7 +60,6 @@ const useSinglePayoutController = ({ balance }: Params) => {
         validationSchema: getValidationSchema(balance),
         onSubmit: async values => {
             // Handle form submission
-            console.log("Form submitted with values:", values);
         },
     });
 
