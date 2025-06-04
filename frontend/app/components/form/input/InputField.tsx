@@ -52,7 +52,6 @@ const Input: FC<InputProps> = ({
         inputClasses += ` bg-transparent text-gray-800 border-gray-300  focus:ring-brand-500/10 dark:border-gray-700 dark:bg-[#0C0E12] dark:text-white/90 dark:focus:border-brand-800`;
     }
 
-    // console.log(inputClasses);
 
     return (
         <div className="relative">

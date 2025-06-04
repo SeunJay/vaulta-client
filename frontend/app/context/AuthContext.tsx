@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 interface AuthContextProps {
     isAuthenticated: boolean;
     token: string | null;
+    updateAuthStatus: (status: boolean) => void;
 }
 
 const AuthContext = createContext<AuthContextProps | undefined>(undefined);
@@ -14,16 +15,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [token, setToken] = useState<string | null>(null);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
+    const updateAuthStatus = (status: boolean) => setIsAuthenticated(status);
+
     useEffect(() => {
         const storedToken = getLocalStorageItem("accessToken");
-        if (storedToken && isTokenValid(storedToken)) {
+        if (storedToken) {
             setToken(storedToken);
             setIsAuthenticated(true);
         }
     }, []);
 
     return (
-        <AuthContext.Provider value={{ isAuthenticated, token }}>
+        <AuthContext.Provider
+            value={{ isAuthenticated, token, updateAuthStatus }}
+        >
             {children}
         </AuthContext.Provider>
     );

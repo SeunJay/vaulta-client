@@ -30,13 +30,6 @@ const ViewAccountModal = ({
     const { data, isFetching } = cryptoAssets.includes(currencyCode)
         ? useFetchOneCryptoWalletQuery({ id })
         : useFetchOneAccountQuery({ id });
-    // console.log(data, " response");
-
-    const accountDetails = useMemo(() => {
-        if (!data) return;
-
-        return data.data;
-    }, [data]);
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>

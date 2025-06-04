@@ -57,8 +57,6 @@ const SinglePayout = () => {
     const handleBeneficiaryModalVisibility = (status: boolean) =>
         setAddBeneficiaryModalOpen(status);
 
-    console.log(network, " network");
-
     const renderConfirmModal = () => {
         const modal = (
             <ConfirmationModal
