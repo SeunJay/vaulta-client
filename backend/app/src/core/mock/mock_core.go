@@ -339,18 +339,18 @@ func (mr *MockOperationsMockRecorder) GetBusiness(ctx, user any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBusiness", reflect.TypeOf((*MockOperations)(nil).GetBusiness), ctx, user)
 }
 
-// GetCryptoWalletToExternalFeeEstimate mocks base method.
-func (m *MockOperations) GetCryptoWalletToExternalFeeEstimate(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User) *response.Response {
+// GetCryptoWalletToExternalWalletTransferFee mocks base method.
+func (m *MockOperations) GetCryptoWalletToExternalWalletTransferFee(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetCryptoWalletToExternalFeeEstimate", ctx, data, user)
+	ret := m.ctrl.Call(m, "GetCryptoWalletToExternalWalletTransferFee", ctx, data, user)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
-// GetCryptoWalletToExternalFeeEstimate indicates an expected call of GetCryptoWalletToExternalFeeEstimate.
-func (mr *MockOperationsMockRecorder) GetCryptoWalletToExternalFeeEstimate(ctx, data, user any) *gomock.Call {
+// GetCryptoWalletToExternalWalletTransferFee indicates an expected call of GetCryptoWalletToExternalWalletTransferFee.
+func (mr *MockOperationsMockRecorder) GetCryptoWalletToExternalWalletTransferFee(ctx, data, user any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCryptoWalletToExternalFeeEstimate", reflect.TypeOf((*MockOperations)(nil).GetCryptoWalletToExternalFeeEstimate), ctx, data, user)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCryptoWalletToExternalWalletTransferFee", reflect.TypeOf((*MockOperations)(nil).GetCryptoWalletToExternalWalletTransferFee), ctx, data, user)
 }
 
 // GetCryptoWalletToWalletTransferFee mocks base method.
@@ -547,6 +547,20 @@ func (m *MockOperations) HandleFireBlockTransaction(ctx context.Context, event *
 func (mr *MockOperationsMockRecorder) HandleFireBlockTransaction(ctx, event any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleFireBlockTransaction", reflect.TypeOf((*MockOperations)(nil).HandleFireBlockTransaction), ctx, event)
+}
+
+// HandleMetaMapBvnVerification mocks base method.
+func (m *MockOperations) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleMetaMapBvnVerification", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleMetaMapBvnVerification indicates an expected call of HandleMetaMapBvnVerification.
+func (mr *MockOperationsMockRecorder) HandleMetaMapBvnVerification(ctx, event any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleMetaMapBvnVerification", reflect.TypeOf((*MockOperations)(nil).HandleMetaMapBvnVerification), ctx, event)
 }
 
 // HandleMetaMapIncNumberVerification mocks base method.
@@ -911,20 +925,6 @@ func (m *MockOperations) TestDebitBalance(ctx context.Context, data *dtos.Transf
 func (mr *MockOperationsMockRecorder) TestDebitBalance(ctx, data, user any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TestDebitBalance", reflect.TypeOf((*MockOperations)(nil).TestDebitBalance), ctx, data, user)
-}
-
-// ToggleExternalWalletStatus mocks base method.
-func (m *MockOperations) ToggleExternalWalletStatus(ctx context.Context, externalWalletId uuid.UUID, user *models.User, auditSource *models.AuditSource) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ToggleExternalWalletStatus", ctx, externalWalletId, user, auditSource)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// ToggleExternalWalletStatus indicates an expected call of ToggleExternalWalletStatus.
-func (mr *MockOperationsMockRecorder) ToggleExternalWalletStatus(ctx, externalWalletId, user, auditSource any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ToggleExternalWalletStatus", reflect.TypeOf((*MockOperations)(nil).ToggleExternalWalletStatus), ctx, externalWalletId, user, auditSource)
 }
 
 // UpdateBeneficiary mocks base method.
