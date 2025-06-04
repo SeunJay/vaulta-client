@@ -22,6 +22,9 @@ func AuthRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		auth.POST("/login", handler.Login)
 		auth.GET("/self", handler.AuthenticatedUserMiddleware(), handler.Me)
 		auth.PUT("/logout", handler.LogoutMiddleware())
+		auth.POST("/initiate-2fa", handler.Initiate2FA)
+		auth.POST("/complete-2fa", handler.Complete2FA)
+		auth.POST("/verify-2fa", handler.Verify2FA)
 	}
 
 }
