@@ -317,7 +317,7 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 	return resp, nil
 }
 
-// DebitLienToBalance DebitLienToBalanceWithGLSplit extended to allow debiting lien to balance, and to spread the crediting to several point
+// DebitLienToBalance extended to allow debiting lien to balance, and to spread the crediting to several points
 func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBalanceId uuid.UUID, debitTxn, creditTxn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
 	totalAmount := debitTxn.FromAmount
 	// get balance
