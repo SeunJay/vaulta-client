@@ -128,8 +128,7 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 
 	// we update transaction to success then
 	completedAt := helpers.PointerTime(time.Now().UTC())
-	isFeeProcessed := true
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt, IsFeeProcessed: &isFeeProcessed})
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -212,8 +211,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 
 	// we update transaction to success then
 	completedAt := helpers.PointerTime(time.Now().UTC())
-	isFeeProcessed := true
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt, IsFeeProcessed: &isFeeProcessed})
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
 	if err != nil {
 		return response.ServerError(err)
 	}
