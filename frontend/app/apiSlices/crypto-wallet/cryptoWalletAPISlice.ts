@@ -40,6 +40,7 @@ export const cryptoWalletAPISlice = apiService
                         accounts: response.data.crypto_wallets.map(account => ({
                             id: account.id,
                             business_id: account.business_id,
+                            account_name: account.display_name,
                             balance: account.balance.available,
                             balance_id: account.asset_id,
                             wallet_address: account.wallet_address,
@@ -70,6 +71,7 @@ export const cryptoWalletAPISlice = apiService
                             id: account.id,
                             business_id: account.business_id,
                             balance: account.balance.available,
+                            account_name: account.display_name,
                             balance_id: account.balance_id,
                             currency: account.display_symbol,
                             status: account.status,

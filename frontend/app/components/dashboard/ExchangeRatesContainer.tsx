@@ -17,10 +17,11 @@ const ExchangeRatesContainer = () => {
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
     const [amount, setAmount] = useState(currencyAmtMap["NGN"]);
 
-    const { isFetching, latestRate, exchangeRates } = useExchangeRates({
-        from_currency: "NGN",
-        to_currency: "USD",
-    });
+    const { isFetching, latestRate, exchangeRates, relativeTime } =
+        useExchangeRates({
+            from_currency: "NGN",
+            to_currency: "USD",
+        });
 
     const handleReferenceCodeUpdate = (currencyCode: string) => {
         setReferenceCurrencyCode(currencyCode);
@@ -44,7 +45,7 @@ const ExchangeRatesContainer = () => {
                             Live Exchange Rate
                         </h2>
                         <p className="m-0 text-[12px] font-normal text-[#717680]">
-                            Updated 2 mins ago
+                            Updated {relativeTime}
                         </p>
                     </div>
 

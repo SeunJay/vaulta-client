@@ -37,6 +37,7 @@ export interface FormattedAccount {
     business_id: string;
     balance: string;
     balance_id?: string;
+    account_name?: string;
     wallet_address?: string;
     network?: string;
     details?: AccountDetails | null;

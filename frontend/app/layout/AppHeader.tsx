@@ -121,7 +121,7 @@ const AppHeader = () => {
                     </button>
                     <BellIcon />
 
-                    <div className="flex h-auto w-auto items-center gap-[6px] pl-[7px]">
+                    <div className="relative flex h-auto w-auto items-center gap-[6px] pl-[7px]">
                         <div className="flex items-center gap-[8px]">
                             <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] text-[16px] font-semibold text-[#717680]">
                                 {getNameInitials(`${firstName} ${lastName}`)}
@@ -132,10 +132,10 @@ const AppHeader = () => {
                             </p>
                         </div>
                         <Popover>
-                            <PopoverTrigger>
+                            <PopoverTrigger className="cursor-pointer">
                                 <ChevronDownIcon />
                             </PopoverTrigger>
-                            <PopoverContent className="">
+                            <PopoverContent className="absolute right-[-10px]">
                                 <section className="flex flex-col">
                                     <div className="flex items-center gap-2.5 border-b border-[#E9EAEB] p-2 dark:border-[#22262F]">
                                         <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-[#717680] dark:text-[#fff]">

@@ -2,6 +2,7 @@ import {
     useFetchExchangeRatesQuery,
     useFetchLatestExchangeRatesQuery,
 } from "@/apiSlices/exchange-rates/exchangeRatesAPISlice";
+import { getRelativeTime } from "@/lib/utils";
 import { useMemo } from "react";
 
 interface ExchangeRateParams {
@@ -28,11 +29,20 @@ const useExchangeRates = ({
             days_interval: 7,
         });
 
+    console.log(latestExchangeRatesResponse?.data.created_at);
+
     const latestRate = useMemo(() => {
         if (!latestExchangeRatesResponse || latestRatesFetching) {
             return 0;
         }
         return latestExchangeRatesResponse.data.rate / 100;
+    }, [latestExchangeRatesResponse]);
+
+    const relativeTime = useMemo(() => {
+        if (!latestExchangeRatesResponse || latestRatesFetching) {
+            return "";
+        }
+        return getRelativeTime(latestExchangeRatesResponse.data.created_at);
     }, [latestExchangeRatesResponse]);
 
     const exchangeRates = useMemo(() => {
@@ -46,6 +56,7 @@ const useExchangeRates = ({
         latestRate,
         exchangeRates,
         isFetching: latestRatesFetching || exchangeRatesFetching,
+        relativeTime,
     };
 };
 

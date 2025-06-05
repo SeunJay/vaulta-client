@@ -51,9 +51,7 @@ const ViewAccountModal = ({
                             <InfoSummaryCard heading=" Account Information">
                                 <InfoSummary
                                     heading="Account Name"
-                                    value={
-                                        data?.data.details?.account_name ?? ""
-                                    }
+                                    value={data?.data.account_name ?? ""}
                                     isCopy
                                 />
                                 <InfoSummary
@@ -79,9 +77,7 @@ const ViewAccountModal = ({
                             <InfoSummaryCard heading=" Account Information">
                                 <InfoSummary
                                     heading="Account Name"
-                                    value={
-                                        data?.data.details?.account_name ?? ""
-                                    }
+                                    value={data?.data.account_name ?? ""}
                                     isCopy
                                 />
                                 <InfoSummary
@@ -129,9 +125,7 @@ const ViewAccountModal = ({
                             <InfoSummaryCard heading=" Account Information">
                                 <InfoSummary
                                     heading="Account Name"
-                                    value={
-                                        data?.data.details?.account_name ?? ""
-                                    }
+                                    value={data?.data.account_name ?? ""}
                                     isCopy
                                 />
                                 <InfoSummary
@@ -176,10 +170,10 @@ const ViewAccountModal = ({
                         {isFetching && data === undefined ? (
                             <Skeleton className="h-[200px] w-full" />
                         ) : (
-                            <InfoSummaryCard heading=" Account Information">
+                            <InfoSummaryCard heading="Wallet Information">
                                 <InfoSummary
-                                    heading="Account Name"
-                                    value="Tunde Dada"
+                                    heading="Wallet Name"
+                                    value={data?.data.account_name ?? ""}
                                     isCopy
                                 />
                                 <InfoSummary
