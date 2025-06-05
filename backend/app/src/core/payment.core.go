@@ -166,12 +166,12 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 	narration := fmt.Sprintf("Wallet Transfer to %s - %s", destBusiness.Slug, data.Narration)
 
-	// amount sent to provider will be - data.Amount + networkFee
-	amountSentToProvider := models.BigFloat{Float: big.NewFloat(data.Amount + fee.NetworkFee)}
+	// amount sent to provider will be - data.Amount
+	amountBigFloat := models.BigFloat{Float: big.NewFloat(data.Amount)}
 
 	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
 		AssetID: assetDetails.LegacyId,
-		Amount:  amountSentToProvider.String(),
+		Amount:  amountBigFloat.String(),
 		Source: models.TransactionSource{
 			Id:   sourceCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
@@ -184,6 +184,11 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.ServerError(err)
 	}
 	trxDestination := constants.TransactionSourceCryptoWallet
+
+	// add total fees
+	// aggregating all fees for now. we might want to separate in the future,
+	// so we can send to respective gl accounts
+	totalFees := fee.Fee + fee.NetworkFee
 
 	// create a transaction record internally - the debit first
 	network := sourceCryptoWallet.Network
@@ -200,14 +205,14 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &destCryptoWallet.WalletAddress,
-		FromAmount:      numericBodyAmount,
+		FromAmount:      numericBodyAmount, // total amount deducted from initiator
 		FromCurrency:    data.Token.ToString(),
 		FromNetwork:     &network,
-		ToAmount:        models.BigFloat{Float: big.NewFloat(data.Amount)}, // original amount sent
+		ToAmount:        amountBigFloat, // original amount sent
 		ToCurrency:      data.Token.ToString(),
 		ToNetwork:       &network,
 		Narration:       &narration,
-		Fee:             fee.Fee,
+		Fee:             totalFees,
 		FeeCurrency:     data.Token.ToString(),
 	}
 
@@ -338,12 +343,17 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 	narration := fmt.Sprintf("Wallet Transfer to %s - %s", externalWallet.Slug, data.Narration)
 
-	// amount sent to provider will be - data.Amount + networkFee
-	amountSentToProvider := models.BigFloat{Float: big.NewFloat(data.Amount + fee.NetworkFee)}
+	// amount sent to provider will be - data.Amount
+	amountBigFloat := models.BigFloat{Float: big.NewFloat(data.Amount)}
+
+	// add total fees
+	// aggregating all fees for now. we might want to separate in the future,
+	// so we can send to respective gl accounts
+	totalFees := fee.Fee + fee.NetworkFee
 
 	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
 		AssetID: assetDetails.LegacyId,
-		Amount:  amountSentToProvider.String(),
+		Amount:  amountBigFloat.String(),
 		Source: models.TransactionSource{
 			Id:   sourceCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
@@ -372,14 +382,14 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &externalWallet.WalletAddress,
-		FromAmount:      numericBodyAmount,
+		FromAmount:      numericBodyAmount, // total amount deducted from initiator
 		FromCurrency:    data.Token.ToString(),
 		FromNetwork:     &network,
-		ToAmount:        models.BigFloat{Float: big.NewFloat(data.Amount)}, // original amount sent
+		ToAmount:        amountBigFloat, // original amount sent
 		ToCurrency:      data.Token.ToString(),
 		ToNetwork:       &network,
 		Narration:       &narration,
-		Fee:             fee.Fee,
+		Fee:             totalFees,
 		FeeCurrency:     data.Token.ToString(),
 	}
 

@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/google/uuid"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
 )
 
 // createBalance creates a new balance
@@ -319,7 +319,7 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 
 // DebitLienToBalance extended to allow debiting lien to balance, and to spread the crediting to several points
 func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBalanceId uuid.UUID, debitTxn, creditTxn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
-	totalAmount := debitTxn.FromAmount
+	totalAmount := debitTxn.ToAmount
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
