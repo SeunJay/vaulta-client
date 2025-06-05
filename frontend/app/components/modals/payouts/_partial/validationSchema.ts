@@ -13,7 +13,7 @@ interface IValidationSchema {}
 export interface IAddBeneficiaryForm {
     account_name: string;
     country: string;
-    // currency: string;
+    currency: string;
     address: string;
     bank_address: string;
     state: string;

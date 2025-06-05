@@ -13,6 +13,7 @@ interface Params {
 const initialValues: IAddBeneficiaryForm = {
     account_name: "",
     country: "",
+    currency: "",
     address: "",
     bank_address: "",
     state: "",

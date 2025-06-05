@@ -25,6 +25,7 @@ import { currencyNameToCountry } from "@/constants/currencyMaps";
 import { useLazyFetchAccountNameQuery } from "@/apiSlices/banks/banksAPISlice";
 import { beneficiaryAddressRequiredMethods } from "./_partial/validationSchema";
 import Dropdown from "@/components/form/Dropdown";
+import CustomCurrencyDropdown from "@/components/form/CustomCurrencyDropdown";
 
 interface Props {
     isOpen: boolean;
@@ -344,33 +345,75 @@ const BeneficiaryModal = ({
 
                         {currencyCodeToPaymentMethodMap[currencyCode] !==
                             "crypto" && (
-                            <div className="flex w-full flex-col gap-[7px]">
-                                <Label className="mb-[px] text-[13px] text-[#414651]">
-                                    Country
-                                    <span className="text-red-500">*</span>{" "}
-                                </Label>
+                            <>
+                                <div className="flex w-full flex-col gap-[7px]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Country
+                                        <span className="text-red-500">
+                                            *
+                                        </span>{" "}
+                                    </Label>
 
-                                <CustomCountryDropdown
-                                    name="country"
-                                    options={countries}
-                                    defaultSelected={
-                                        currencyNameToCountry[currencyCode]
-                                    }
-                                    selected={
-                                        addBeneficiaryForm.values.country ||
-                                        currencyNameToCountry[currencyCode]
-                                    }
-                                    onChange={addBeneficiaryForm.handleChange}
-                                    hint={addBeneficiaryForm?.errors?.country}
-                                    error={
-                                        addBeneficiaryForm?.errors?.country
-                                            ?.length
-                                            ? addBeneficiaryForm?.errors
-                                                  ?.country?.length > 0
-                                            : false
-                                    }
-                                />
-                            </div>
+                                    <CustomCountryDropdown
+                                        name="country"
+                                        options={countries}
+                                        defaultSelected={
+                                            currencyNameToCountry[currencyCode]
+                                        }
+                                        selected={
+                                            addBeneficiaryForm.values.country ||
+                                            currencyNameToCountry[currencyCode]
+                                        }
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        hint={
+                                            addBeneficiaryForm?.errors?.country
+                                        }
+                                        error={
+                                            addBeneficiaryForm?.errors?.country
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.country?.length > 0
+                                                : false
+                                        }
+                                    />
+                                </div>
+
+                                <div className="flex w-full flex-col gap-[7px]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Currency
+                                        <span className="text-red-500">
+                                            *
+                                        </span>{" "}
+                                    </Label>
+
+                                    <CustomCurrencyDropdown
+                                        name="currency"
+                                        options={currencies}
+                                        defaultSelected={currencyCode}
+                                        selected={
+                                            addBeneficiaryForm.values
+                                                .currency || currencyCode
+                                        }
+                                        handleSelected={value => {}}
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        hint={
+                                            addBeneficiaryForm?.errors?.currency
+                                        }
+                                        disabled
+                                        error={
+                                            addBeneficiaryForm?.errors?.currency
+                                                ?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.currency?.length > 0
+                                                : false
+                                        }
+                                    />
+                                </div>
+                            </>
                         )}
                     </section>
                     {currencyCodeToPaymentMethodMap[currencyCode] !==
