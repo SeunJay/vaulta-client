@@ -3393,6 +3393,19 @@ const docTemplate = `{
                 "PaymentMethodFasterPayment"
             ]
         },
+        "constants.Provider": {
+            "type": "string",
+            "enum": [
+                "fireblocks",
+                "vaulta",
+                "anchor"
+            ],
+            "x-enum-varnames": [
+                "ProviderFireblocks",
+                "ProviderVaulta",
+                "ProviderAnchor"
+            ]
+        },
         "constants.SourceOfFunds": {
             "type": "string",
             "enum": [
@@ -3424,6 +3437,7 @@ const docTemplate = `{
                 "bank-transfer",
                 "local",
                 "intl",
+                "payout",
                 "crypto-wallet-to-wallet",
                 "crypto-wallet-funding"
             ],
@@ -3432,6 +3446,7 @@ const docTemplate = `{
                 "TransactionTypeBankTransfer",
                 "TransactionTypeBankLocal",
                 "TransactionTypeBankIntl",
+                "TransactionTypePayout",
                 "TransactionTypeCryptoWalletToWallet",
                 "TransactionTypeCryptoWalletFunding"
             ]
@@ -4891,6 +4906,28 @@ const docTemplate = `{
                 }
             }
         },
+        "models.FeeBreakdown": {
+            "type": "object",
+            "properties": {
+                "fee": {
+                    "type": "number"
+                },
+                "provider": {
+                    "$ref": "#/definitions/constants.Provider"
+                }
+            }
+        },
+        "models.FeeBreakdownData": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.FeeBreakdown"
+                    }
+                }
+            }
+        },
         "models.PagingInfo": {
             "type": "object",
             "properties": {
@@ -4972,6 +5009,9 @@ const docTemplate = `{
                 "agreed_rate": {
                     "type": "number"
                 },
+                "bank_code": {
+                    "type": "string"
+                },
                 "business_id": {
                     "type": "string"
                 },
@@ -5002,6 +5042,12 @@ const docTemplate = `{
                 },
                 "fee": {
                     "type": "number"
+                },
+                "fee_breakdown": {
+                    "$ref": "#/definitions/models.FeeBreakdownData"
+                },
+                "fee_currency": {
+                    "type": "string"
                 },
                 "from_account_name": {
                     "type": "string"
@@ -5040,7 +5086,16 @@ const docTemplate = `{
                 "narration": {
                     "type": "string"
                 },
+                "payment_method": {
+                    "type": "string"
+                },
                 "reference": {
+                    "type": "string"
+                },
+                "routing_number": {
+                    "type": "string"
+                },
+                "sort_code": {
                     "type": "string"
                 },
                 "source": {
@@ -5052,6 +5107,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "description": "pending, success, failure",
+                    "type": "string"
+                },
+                "swift_code": {
                     "type": "string"
                 },
                 "system_rate_id": {
