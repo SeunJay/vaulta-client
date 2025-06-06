@@ -454,11 +454,6 @@ func (c *Core) GetCryptoWalletToWalletTransferFee(ctx context.Context, data *dto
 		return response.BadRequest(message.ErrBusinessNotActive)
 	}
 
-	// confirm we can post debit transactions to the initiating business
-	if sourceBusiness.Status == constants.AccountStatusPND.ToString() {
-		return response.BadRequest(message.ErrLockedForDebitTransactions)
-	}
-
 	// using the token and network, search if we have the crypto wallet already created for business
 	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString()})
 	if err != nil {
@@ -565,11 +560,6 @@ func (c *Core) GetCryptoWalletToExternalWalletTransferFee(ctx context.Context, d
 	// confirm that source business has been activated
 	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
 		return response.BadRequest(message.ErrBusinessNotActive)
-	}
-
-	// confirm we can post debit transactions to the initiating business
-	if sourceBusiness.Status == constants.AccountStatusPND.ToString() {
-		return response.BadRequest(message.ErrLockedForDebitTransactions)
 	}
 
 	// using the token and network, search if we have the crypto wallet already created for business
