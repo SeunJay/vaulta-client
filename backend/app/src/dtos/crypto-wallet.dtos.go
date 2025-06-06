@@ -52,4 +52,9 @@ type (
 		CryptoWallets []*CryptoWalletResponseDto `json:"crypto_wallets"`
 		PageInfo      models.PagingInfo          `json:"paging"`
 	}
+
+	CryptoTransactionFeeResponseDto struct {
+		Fee        float64 `json:"fee"`
+		NetworkFee float64 `json:"network_fee"`
+	}
 )
