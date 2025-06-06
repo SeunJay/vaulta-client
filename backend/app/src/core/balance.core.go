@@ -337,7 +337,7 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 
 	// update totalAmount with amount from glAccountSplitArray
 	for _, split := range glSplit {
-		totalAmount.Add(totalAmount.Float, split.Amount.Float)
+		totalAmount.Float = helpers.SumBigFloat(totalAmount.Float, split.Amount.Float)
 	}
 
 	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {
