@@ -9,19 +9,19 @@ alter table transactions
     add fee_breakdown jsonb default null;
 
 alter table transactions
-    add from_account_type varchar(50);
+    add from_account_type varchar(50) default null;
 
 alter table transactions
-    add from_account_name varchar;
+    add from_account_name varchar default null;
 
 alter table transactions
-    add from_account_number varchar;
+    add from_account_number varchar default null;
 
 alter table transactions
-    add from_bank_name varchar;
+    add from_bank_name varchar default null;
 
 alter table transactions
-    add from_bank_address varchar(255);
+    add from_bank_address varchar(255) default null;
 
 
 -- +goose Down
