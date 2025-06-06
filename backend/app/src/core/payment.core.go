@@ -148,10 +148,10 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.ServerError(err)
 	}
 	// add amount + internal fee + network fee
-	numericBodyAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
+	totalAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
 
 	// let's ensure there is sufficient balance
-	if sourceBalance.AvailableBalance.Float.Cmp(numericBodyAmount.Float) == -1 {
+	if sourceBalance.AvailableBalance.Float.Cmp(totalAmount.Float) == -1 {
 		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
@@ -245,8 +245,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}(ctx, transaction.Id, transactionResponse.Id)
 
 	// debit source wallet to lien
-	numericBodyAmountFloat, _ := numericBodyAmount.Float64()
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, numericBodyAmountFloat); err != nil {
+	totalAmountFloat, _ := totalAmount.Float64()
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmountFloat); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -333,10 +333,10 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 	// add amount + internal fee + network fee
-	numericBodyAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
+	totalBodyAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
 
 	// let's ensure there is sufficient balance
-	if sourceBalance.AvailableBalance.Float.Cmp(numericBodyAmount.Float) == -1 {
+	if sourceBalance.AvailableBalance.Float.Cmp(totalBodyAmount.Float) == -1 {
 		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
@@ -430,8 +430,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}(ctx, transaction.Id, transactionResponse.Id)
 
 	// debit source wallet to lien
-	numericBodyAmountFloat, _ := numericBodyAmount.Float64()
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, numericBodyAmountFloat); err != nil {
+	totalAmountFloat, _ := totalBodyAmount.Float64()
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmountFloat); err != nil {
 		return response.ServerError(err)
 	}
 
