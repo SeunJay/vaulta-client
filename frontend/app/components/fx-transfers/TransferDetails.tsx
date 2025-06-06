@@ -81,14 +81,14 @@ const TransferDetails = () => {
 
             <div className="relative flex flex-col gap-[12px]">
                 <FXCurrencyInput
-                    labelText="Send from"
+                    labelText="You send"
                     account={senderAccount}
                     accounts={allAccounts}
                     onChange={handleSenderAccountChange}
                 />
 
                 <FXCurrencyInput
-                    labelText="Send to"
+                    labelText="Recipient gets"
                     account={receiverAccount}
                     accounts={allAccounts}
                     onChange={handleReceiverAccountChange}
