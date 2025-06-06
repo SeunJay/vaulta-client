@@ -173,7 +173,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
 
-	// get gl account
+	// get gl main account
 	glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
 	if err != nil {
 		return response.ServerError(err)
@@ -184,28 +184,37 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		return response.ServerError(err)
 	}
 
-	// get fees gl account
-	glFeesAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	glFeesBalance, err := c.findAndVerifyBalance(ctx, glFeesAccount.BalanceId, 10)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	// credit GL account from lien
-	if _, err = c.DebitLienToGl(ctx, sourceWallet.BalanceId, debitTransaction, []models.GlAccountSplit{
+	// get fees breakdown from debit transaction
+	glAccountSplits := []models.GlAccountSplit{
 		{
 			Amount:  amount,
 			Balance: *glMainBalance,
 		},
-		{
-			Amount:  models.BigFloat{Float: big.NewFloat(debitTransaction.Fee)},
-			Balance: *glFeesBalance,
-		},
-	}); err != nil {
+	}
+	if debitTransaction.Fee > 0 {
+		for _, breakdown := range debitTransaction.FeeBreakdown.Data {
+			// get fees gl account
+			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": breakdown.Provider})
+			if err != nil {
+				return response.ServerError(err)
+			}
+
+			glFeeBalance, err := c.findAndVerifyBalance(ctx, glFeeAccount.BalanceId, 10)
+			if err != nil {
+				return response.ServerError(err)
+			}
+
+			// since no error, we add to the glAccountSplits
+			feeAmountFloat := models.BigFloat{Float: big.NewFloat(breakdown.Fee)}
+			glAccountSplits = append(glAccountSplits, models.GlAccountSplit{
+				Amount:  feeAmountFloat,
+				Balance: *glFeeBalance,
+			})
+		}
+	}
+
+	// credit GL account from lien
+	if _, err = c.DebitLienToGl(ctx, sourceWallet.BalanceId, debitTransaction, glAccountSplits); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -364,24 +373,34 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 		return response.ServerError(err)
 	}
 
-	// credit destination wallet and deduct the fee from lien
-	// get fees gl account
-	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
-	if err != nil {
-		return response.ServerError(err)
+	// get fees breakdown from debit transaction
+	var glAccountSplits []models.GlAccountSplit
+	if debitTxn.Fee > 0 {
+		for _, breakdown := range debitTxn.FeeBreakdown.Data {
+			// get fees gl account
+			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": breakdown.Provider})
+			if err != nil {
+				c.log.Debug("unable to get fees gl account: %+v", err)
+				return response.ServerError(err)
+			}
+
+			glFeeBalance, err := c.findAndVerifyBalance(ctx, glFeeAccount.BalanceId, 10)
+			if err != nil {
+				c.log.Debug("unable to find and verify balance: %+v", err)
+				return response.ServerError(err)
+			}
+
+			// since no error, we add to the glAccountSplits
+			feeAmountFloat := models.BigFloat{Float: big.NewFloat(breakdown.Fee)}
+			glAccountSplits = append(glAccountSplits, models.GlAccountSplit{
+				Amount:  feeAmountFloat,
+				Balance: *glFeeBalance,
+			})
+		}
 	}
 
-	glBalance, err := c.findAndVerifyBalance(ctx, glAccount.BalanceId, 10)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, []models.GlAccountSplit{
-		{
-			Amount:  models.BigFloat{Float: big.NewFloat(debitTxn.Fee)},
-			Balance: *glBalance,
-		},
-	}); err != nil {
+	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, glAccountSplits); err != nil {
+		c.log.Debug("unable to debit lien to balance: %+v", err)
 		return response.ServerError(err)
 	}
 

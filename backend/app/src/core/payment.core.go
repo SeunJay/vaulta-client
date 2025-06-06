@@ -186,8 +186,6 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	trxDestination := constants.TransactionSourceCryptoWallet
 
 	// add total fees
-	// aggregating all fees for now. we might want to separate in the future,
-	// so we can send to respective gl accounts
 	totalFees := fee.Fee + fee.NetworkFee
 
 	// create a transaction record internally - the debit first
@@ -205,7 +203,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &destCryptoWallet.WalletAddress,
-		FromAmount:      numericBodyAmount, // total amount deducted from initiator
+		FromAmount:      amountBigFloat, // original amount sent
 		FromCurrency:    data.Token.ToString(),
 		FromNetwork:     &network,
 		ToAmount:        amountBigFloat, // original amount sent
@@ -214,6 +212,16 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Narration:       &narration,
 		Fee:             totalFees,
 		FeeCurrency:     data.Token.ToString(),
+		FeeBreakdown: models.FeeBreakdownData{Data: []models.FeeBreakdown{
+			{
+				Provider: constants.ProviderFireblocks,
+				Fee:      fee.NetworkFee,
+			},
+			{
+				Provider: constants.ProviderVaulta,
+				Fee:      fee.Fee,
+			},
+		}},
 	}
 
 	transaction, err := c.repo.CreateTransaction(ctx, &newDebitTxn)
@@ -347,8 +355,6 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	amountBigFloat := models.BigFloat{Float: big.NewFloat(data.Amount)}
 
 	// add total fees
-	// aggregating all fees for now. we might want to separate in the future,
-	// so we can send to respective gl accounts
 	totalFees := fee.Fee + fee.NetworkFee
 
 	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
@@ -382,7 +388,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &externalWallet.WalletAddress,
-		FromAmount:      numericBodyAmount, // total amount deducted from initiator
+		FromAmount:      amountBigFloat, // original amount sent
 		FromCurrency:    data.Token.ToString(),
 		FromNetwork:     &network,
 		ToAmount:        amountBigFloat, // original amount sent
@@ -391,6 +397,16 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Narration:       &narration,
 		Fee:             totalFees,
 		FeeCurrency:     data.Token.ToString(),
+		FeeBreakdown: models.FeeBreakdownData{Data: []models.FeeBreakdown{
+			{
+				Provider: constants.ProviderFireblocks,
+				Fee:      fee.NetworkFee,
+			},
+			{
+				Provider: constants.ProviderVaulta,
+				Fee:      fee.Fee,
+			},
+		}},
 	}
 
 	transaction, err := c.repo.CreateTransaction(ctx, &newDebitTxn)
