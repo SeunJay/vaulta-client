@@ -77,18 +77,10 @@ type Confirm2FADto struct {
 	Code string `json:"code" validate:"required,len=6"`
 }
 
-type TwoFADetailsResponseDto struct {
-	QRCode string `json:"qr_code"`
-}
-
 type TwoFARecoveryCodesResponseDto struct {
-	Codes []string `json:"codes"`
+	RecoveryCodes []string `json:"recovery_codes"`
 }
 
 type TwoFADetailsResponseDto struct {
 	QRCode string `json:"qr_code"`
-}
-
-type TwoFARecoveryCodesResponseDto struct {
-	Codes []string `json:"codes"`
 }
