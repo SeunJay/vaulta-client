@@ -32,6 +32,10 @@ export const routeHeaderTextsMap: Record<string, RouteHeaderTexts> = {
         header: "Instant FX",
         description: "Manage your FX transfers here.",
     },
+    "fx-transfers/overview": {
+        header: "Instant FX",
+        description: "Manage your FX transfers here.",
+    },
     settings: {
         header: "Settings",
         description: "Manage your settings here.",

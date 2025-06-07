@@ -29,8 +29,6 @@ const useExchangeRates = ({
             days_interval: 7,
         });
 
-    console.log(latestExchangeRatesResponse?.data.created_at);
-
     const latestRate = useMemo(() => {
         if (!latestExchangeRatesResponse || latestRatesFetching) {
             return 0;

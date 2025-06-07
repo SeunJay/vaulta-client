@@ -22,19 +22,22 @@ const TransferDetails = () => {
     const { activeAccount } = useAppSelector(getDashboardData);
     const { currencyCode, balance, id } = activeAccount;
 
-    const { allAccounts } = useFetchAllAccounts();
+    const { allAccounts, defaultSourceAcct, defaultDestinationAcct } =
+        useFetchAllAccounts();
     const router = useRouter();
 
     const [senderAccount, setSenderAccount] = useState<FXAccount>({
-        id,
-        currencyCode,
-        balance,
+        id: defaultSourceAcct ? defaultSourceAcct.id : "",
+        currencyCode: defaultSourceAcct ? defaultSourceAcct.currency : "",
+        balance: defaultSourceAcct ? defaultSourceAcct.balance : "",
     });
 
     const [receiverAccount, setReceiverAccount] = useState<FXAccount>({
-        id,
-        currencyCode,
-        balance,
+        id: defaultDestinationAcct ? defaultDestinationAcct.id : "",
+        currencyCode: defaultDestinationAcct
+            ? defaultDestinationAcct.currency
+            : "",
+        balance: defaultDestinationAcct ? defaultDestinationAcct.balance : "",
     });
 
     const handleSwap = useCallback(() => {
@@ -85,6 +88,7 @@ const TransferDetails = () => {
                     account={senderAccount}
                     accounts={allAccounts}
                     onChange={handleSenderAccountChange}
+                    otherSelectedCurrency={receiverAccount.currencyCode}
                 />
 
                 <FXCurrencyInput
@@ -92,6 +96,7 @@ const TransferDetails = () => {
                     account={receiverAccount}
                     accounts={allAccounts}
                     onChange={handleReceiverAccountChange}
+                    otherSelectedCurrency={senderAccount.currencyCode}
                 />
 
                 <motion.span

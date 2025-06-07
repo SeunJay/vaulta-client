@@ -24,9 +24,16 @@ interface Props {
     accounts: FormattedAccount[];
     onChange: (id: string) => void;
     labelText: string;
+    otherSelectedCurrency?: string;
 }
 
-const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
+const FXCurrencyInput = ({
+    labelText,
+    account,
+    accounts,
+    otherSelectedCurrency,
+    onChange,
+}: Props) => {
     const currencyCode = account.currencyCode;
     const [open, setOpen] = useState(false);
 
@@ -108,9 +115,14 @@ const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
                                     <PopoverContent className="no-scrollbar z-[9999] flex max-h-[200px] w-[170px] flex-col gap-3 overflow-y-auto p-[8px]">
                                         {accounts.map(acct => (
                                             <div
-                                                className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${account.id === acct.id && !isDarkMode ? "bg-[#fafafa]" : account.id === acct.id && isDarkMode ? "bg-[#22262F]" : ""}`}
+                                                className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${otherSelectedCurrency === acct.currency && "!cursor-not-allowed opacity-10"} ${account.id === acct.id && !isDarkMode ? "bg-[#fafafa]" : account.id === acct.id && isDarkMode ? "bg-[#22262F]" : ""}`}
                                                 key={acct.id}
                                                 onClick={() => {
+                                                    if (
+                                                        otherSelectedCurrency ===
+                                                        acct.currency
+                                                    )
+                                                        return;
                                                     onChange(acct.id);
                                                 }}
                                             >

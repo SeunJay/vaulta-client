@@ -72,6 +72,7 @@ const BeneficiaryDetailsForm = () => {
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);
     };
+
     const handleBeneficiaryConfirmModalVisibility = (status: boolean) =>
         setBeneficiaryConfirmModal(status);
 
@@ -237,7 +238,9 @@ const BeneficiaryDetailsForm = () => {
                             !instantFXForm.dirty ||
                             Object.values(instantFXForm.errors).length > 0
                         }
-                        onClick={() => {}}
+                        onClick={() => {
+                            router.replace("/fx-transfers/review");
+                        }}
                     >
                         Continue
                     </Button>
