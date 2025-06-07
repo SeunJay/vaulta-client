@@ -9,7 +9,7 @@ import (
 // AddDirectorDto the data object used to add a new director
 type AddDirectorDto struct {
 	IsUbo              bool                   `form:"is_ubo"`
-	Title              string                 `form:"title" validate:"required,alpha,min=1,max=10"`
+	Title              constants.Title        `form:"title" validate:"required,is_enum"`
 	FullName           string                 `form:"full_name" validate:"required,min=2,max=50"`
 	PhoneNumber        string                 `form:"phone_number" validate:"required,e164"`
 	Gender             constants.Gender       `form:"gender" validate:"required,is_enum"`
@@ -33,7 +33,7 @@ type AddDirectorDto struct {
 // ReSubmitDirectorDto the data object used to resubmit a director's info
 type ReSubmitDirectorDto struct {
 	IsUbo              *bool                   `form:"is_ubo"`
-	Title              *string                 `form:"title" validate:"omitempty,alpha,min=1,max=10"`
+	Title              *constants.Title        `form:"title" validate:"omitempty,is_enum"`
 	FullName           *string                 `form:"full_name" validate:"omitempty,min=2,max=50"`
 	PhoneNumber        *string                 `form:"phone_number" validate:"omitempty,e164"`
 	Gender             *constants.Gender       `form:"gender" validate:"omitempty,is_enum"`

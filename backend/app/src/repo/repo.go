@@ -78,6 +78,10 @@ type Operations interface {
 	DeleteBeneficiary(ctx context.Context, entity *models.Beneficiary) error
 	GetAllBeneficiaries(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.BeneficiariesResponse, error)
 
+	// beneficiary provider
+	CreateBeneficiaryProvider(ctx context.Context, beneficiaryProvider *models.BeneficiaryProvider) (*models.BeneficiaryProvider, error)
+	GetBeneficiaryProvider(ctx context.Context, filter map[string]any) (*models.BeneficiaryProvider, error)
+
 	//business
 	CreateBusiness(ctx context.Context, business *models.Business) (*models.Business, error)
 	GetBusiness(ctx context.Context, filter map[string]any) (*models.Business, error)
@@ -158,6 +162,7 @@ type Operations interface {
 	GetAllTransactions(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.TransactionsResponse, error)
 	GetTransaction(ctx context.Context, filter map[string]interface{}) (*models.Transaction, error)
 	UpdateTransactionByID(ctx context.Context, id uuid.UUID, txn *models.Transaction) error
+	CreateTransactionWithProcessorData(ctx context.Context, transaction *models.Transaction, processorData *models.ProcessorData) (*models.Transaction, error)
 
 	// user repo
 	CreateUser(ctx context.Context, user *models.User) (*models.User, error)

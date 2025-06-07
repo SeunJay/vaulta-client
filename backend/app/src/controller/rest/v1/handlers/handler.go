@@ -132,6 +132,7 @@ type Operations interface {
 	HandleAnchorVirtualNubanWebhook(c *gin.Context)
 
 	HandleFireBlockTransaction(c *gin.Context)
+	HandleAnchorPaymentsWebhook(c *gin.Context)
 }
 
 func NewHandler(db *database.Database, config *config.ConfigType, log *logger.Logger) Operations {

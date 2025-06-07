@@ -156,22 +156,27 @@ func (c *Core) logDocumentReUploaded(ctx context.Context, actor *models.User, ob
 }
 
 // logCryptoWalletCreated logs all crypto wallet created actions
-func (c *Core) logCryptoWalletCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+func (c *Core) logCryptoWalletCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionCryptoWalletCreated, "crypto-wallet", data, actor, objectId, source)
 }
 
 // logCryptoWalletTransactionCreated logs all crypto wallet transaction created actions
-func (c *Core) logCryptoWalletTransactionCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+func (c *Core) logCryptoWalletTransactionCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionCryptoWalletTransactionCreated, "crypto-wallet", data, actor, objectId, source)
 }
 
+// logAccountPayoutTransactionCreated logs all crypto wallet transaction created actions
+func (c *Core) logAccountPayoutTransactionCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionPayoutCreated, "account-payout", data, actor, objectId, source)
+}
+
 // logExternalWalletCreated logs all external wallet created actions
-func (c *Core) logExternalWalletCreated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+func (c *Core) logExternalWalletCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionExternalWalletCreated, "external-wallet", data, actor, objectId, source)
 }
 
 // logExternalWalletUpdated logs all external wallet updated actions
-func (c *Core) logExternalWalletUpdated(ctx context.Context, actor *models.User, data interface{}, objectId uuid.UUID, source *models.AuditSource) error {
+func (c *Core) logExternalWalletUpdated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionExternalWalletUpdated, "external-wallet", data, actor, objectId, source)
 }
 

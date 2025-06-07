@@ -1,4 +1,4 @@
-<p>Dear {{.firstName}}</p>
+<p>Dear {{.name}}</p>
 
 <p>
   This is to notify you a a transaction just completed on your account, details of the transaction are listed below.
@@ -12,6 +12,18 @@
   <tr>
     <td>Transaction Mode</td>
     <td>{{.mode}}</td>
+  </tr>
+  <tr>
+    <td>Account Name</td>
+    <td>{{.accountName}}</td>
+  </tr>
+  <tr>
+    <td>Account Number</td>
+    <td>{{.accountNumber}}</td>
+  </tr>
+  <tr>
+    <td>Bank Name</td>
+    <td>{{.bankName}}</td>
   </tr>
   <tr>
     <td>Amount</td>

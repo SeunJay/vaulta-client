@@ -23,7 +23,7 @@ const (
 	NotificationTemplatePasswordReset                   NotificationTemplate = "password.reset"
 	NotificationTemplatePasswordResetSuccessful         NotificationTemplate = "password.reset-successful"
 	NotificationTemplateSavingsAccountActivated         NotificationTemplate = "account.activated"
-	NotificationTemplateTransactionCompleted            NotificationTemplate = "transaction.completed"
+	NotificationTemplateTransactionAccountFunding       NotificationTemplate = "transaction.account-funding"
 	NotificationTemplateSlackInfo                       NotificationTemplate = "slack.info"
 	NotificationTemplateSlackError                      NotificationTemplate = "slack.error"
 	NotificationTemplateSlackAlert                      NotificationTemplate = "slack.alert"
@@ -59,7 +59,7 @@ func (n NotificationTemplate) GetMap() map[NotificationTemplate][]NotificationCh
 		NotificationTemplateSlackAlert:                      {NotificationChannelSlack},
 		NotificationTemplateSlackError:                      {NotificationChannelSlack},
 		NotificationTemplateSlackNexusEvents:                {NotificationChannelSlack},
-		NotificationTemplateTransactionCompleted:            {NotificationChannelEmail, NotificationChannelPush},
+		NotificationTemplateTransactionAccountFunding:       {NotificationChannelEmail},
 		NotificationTemplateCryptoTransactionTransfer:       {NotificationChannelEmail},
 	}
 }

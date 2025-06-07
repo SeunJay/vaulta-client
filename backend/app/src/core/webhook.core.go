@@ -61,3 +61,12 @@ func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.VirtualNub
 	c.log.Debug("Event Type : %s", event.Data.Type)
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
+
+func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
+	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
+	if event.Data.Type == banking.AnchorEventTypePaymentSettled.ToString() {
+		return c.processAnchorPaymentReceived(ctx, event)
+	}
+
+	return response.BadRequest(message.ErrEventTypeNotSupported)
+}

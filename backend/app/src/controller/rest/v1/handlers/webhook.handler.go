@@ -226,3 +226,37 @@ func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.VirtualNub
 	}
 	return &reqBody, nil
 }
+
+func (h *Handler) HandleAnchorPaymentsWebhook(c *gin.Context) {
+	input, err := h.verifyAnchorPaymentRequest(c)
+	if err != nil {
+		h.log.Debug(">>>>>> PaymentsWebhook : %v", err)
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	result := h.core.HandleAnchorPayments(c, input)
+	h.log.Debug(">>>>>>>> PAYMENT WEBHOOK RESULT : %v", result)
+	c.JSON(result.Code, result)
+}
+
+func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.PaymentEventDto, error) {
+	signature := c.GetHeader("x-anchor-signature")
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	if err != nil {
+		return nil, err
+	}
+
+	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
+	if hash != signature {
+		return nil, errors.New("invalid signature key")
+	}
+	var reqBody banking.PaymentEventDto
+	err = json.Unmarshal([]byte(buf.String()), &reqBody)
+	if err != nil {
+		return nil, err
+	}
+	return &reqBody, nil
+}
