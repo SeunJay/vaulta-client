@@ -704,12 +704,15 @@ definitions:
         $ref: '#/definitions/constants.Network'
       token:
         $ref: '#/definitions/constants.Currency'
+      two_fa_code:
+        type: string
     required:
     - amount
     - external_wallet_id
     - narration
     - network
     - token
+    - two_fa_code
     type: object
   dtos.CryptoWalletToWalletTransferDto:
     properties:
@@ -719,12 +722,15 @@ definitions:
         type: string
       token:
         $ref: '#/definitions/constants.Currency'
+      two_fa_code:
+        type: string
       wallet_address:
         type: string
     required:
     - amount
     - narration
     - token
+    - two_fa_code
     - wallet_address
     type: object
   dtos.EmailDto:
@@ -1060,7 +1066,7 @@ definitions:
     type: object
   dtos.TwoFARecoveryCodesResponseDto:
     properties:
-      codes:
+      recovery_codes:
         items:
           type: string
         type: array

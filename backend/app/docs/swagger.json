@@ -4058,7 +4058,8 @@
                 "external_wallet_id",
                 "narration",
                 "network",
-                "token"
+                "token",
+                "two_fa_code"
             ],
             "properties": {
                 "amount": {
@@ -4075,6 +4076,9 @@
                 },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "two_fa_code": {
+                    "type": "string"
                 }
             }
         },
@@ -4084,6 +4088,7 @@
                 "amount",
                 "narration",
                 "token",
+                "two_fa_code",
                 "wallet_address"
             ],
             "properties": {
@@ -4095,6 +4100,9 @@
                 },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "two_fa_code": {
+                    "type": "string"
                 },
                 "wallet_address": {
                     "type": "string"
@@ -4564,7 +4572,7 @@
         "dtos.TwoFARecoveryCodesResponseDto": {
             "type": "object",
             "properties": {
-                "codes": {
+                "recovery_codes": {
                     "type": "array",
                     "items": {
                         "type": "string"

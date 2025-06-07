@@ -4070,7 +4070,8 @@ const docTemplate = `{
                 "external_wallet_id",
                 "narration",
                 "network",
-                "token"
+                "token",
+                "two_fa_code"
             ],
             "properties": {
                 "amount": {
@@ -4087,6 +4088,9 @@ const docTemplate = `{
                 },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "two_fa_code": {
+                    "type": "string"
                 }
             }
         },
@@ -4096,6 +4100,7 @@ const docTemplate = `{
                 "amount",
                 "narration",
                 "token",
+                "two_fa_code",
                 "wallet_address"
             ],
             "properties": {
@@ -4107,6 +4112,9 @@ const docTemplate = `{
                 },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "two_fa_code": {
+                    "type": "string"
                 },
                 "wallet_address": {
                     "type": "string"
@@ -4576,7 +4584,7 @@ const docTemplate = `{
         "dtos.TwoFARecoveryCodesResponseDto": {
             "type": "object",
             "properties": {
-                "codes": {
+                "recovery_codes": {
                     "type": "array",
                     "items": {
                         "type": "string"
