@@ -18,8 +18,5 @@ func ExternalWalletRoutes(server *gin.RouterGroup, handler handlers.Operations) 
 		externalWallet.GET("",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
 			handler.GetAllExternalWallets)
-		externalWallet.PATCH("/:id/toggle",
-			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
-			handler.ToggleExternalWalletStatus)
 	}
 }

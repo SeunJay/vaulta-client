@@ -1,5 +1,8 @@
 import { axiosClient } from "@/apiSlices";
 import { LoggedInUserResponse } from "@/apiSlices/auth/authAPI.types";
+import { useAuth } from "@/context/AuthContext";
+import { getAuthData } from "@/redux/auth/authSlice";
+import { useAppSelector } from "@/redux/hook";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -20,8 +23,10 @@ const validationSchema = Yup.object().shape({
 });
 
 const useLoginFormController = () => {
+    const { authRedirectPath } = useAppSelector(getAuthData);
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
+    const { updateAuthStatus } = useAuth();
 
     const loginValues = useFormik({
         initialValues,
@@ -52,6 +57,7 @@ const useLoginFormController = () => {
                 );
 
                 setIsLoading(false);
+                updateAuthStatus(true);
 
                 if (
                     businessStatus !== "active" &&
@@ -64,7 +70,9 @@ const useLoginFormController = () => {
                 ) {
                     router.push("/welcome");
                 } else {
-                    router.push("/dashboard");
+                    router.push(
+                        authRedirectPath ? authRedirectPath : "/dashboard",
+                    );
                 }
             } catch (error: any) {
                 setIsLoading(false);

@@ -830,6 +830,9 @@
                 "produces": [
                     "application/json"
                 ],
+                "tags": [
+                    "Beneficiary"
+                ],
                 "summary": "Get All Beneficiaries",
                 "responses": {
                     "201": {
@@ -1501,52 +1504,6 @@
                     "External Wallet"
                 ],
                 "summary": "Gets Single External Wallet",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "External Wallet Id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/external-wallet/{id}/toggle": {
-            "patch": {
-                "description": "Toggles a External Wallet Status",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "External Wallet"
-                ],
-                "summary": "Toggle External Wallet Status",
                 "parameters": [
                     {
                         "type": "string",
@@ -2813,6 +2770,126 @@
                 }
             }
         },
+        "/v1/payments/fees/wallet-to-external": {
+            "get": {
+                "description": "Get fees for crypto transfers to external wallet",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Get Internal Crypto Wallet To External Wallet Transfer Fee",
+                "parameters": [
+                    {
+                        "description": "data to transfer between internal crypto wallets",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CryptoWalletToExternalWalletTransferDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.CryptoTransactionFeeResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/payments/fees/wallet-to-wallet": {
+            "get": {
+                "description": "Get fees for intra crypto wallets transfers",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Get Internal Crypto Wallet To Wallet Transfer Fee",
+                "parameters": [
+                    {
+                        "description": "data to transfer between internal crypto wallets",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CryptoWalletToWalletTransferDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.CryptoTransactionFeeResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/payments/wallet-to-wallet": {
             "post": {
                 "description": "Transfers between internal crypto wallets",
@@ -3225,6 +3302,7 @@
                 "business-with-name-exists",
                 "invalid-input",
                 "server-error",
+                "service-unavailable",
                 "success",
                 "resource-not-found",
                 "token-expired",
@@ -3243,6 +3321,7 @@
                 "HttpStatusBusinessWithNameExists",
                 "HttpStatusInvalidInput",
                 "HttpStatusServerError",
+                "HttpStatusServiceUnavailable",
                 "HttpStatusSuccess",
                 "HttpStatusResourceNotFound",
                 "HttpStatusTokenExpired",
@@ -3302,6 +3381,19 @@
                 "PaymentMethodFasterPayment"
             ]
         },
+        "constants.Provider": {
+            "type": "string",
+            "enum": [
+                "fireblocks",
+                "vaulta",
+                "anchor"
+            ],
+            "x-enum-varnames": [
+                "ProviderFireblocks",
+                "ProviderVaulta",
+                "ProviderAnchor"
+            ]
+        },
         "constants.SourceOfFunds": {
             "type": "string",
             "enum": [
@@ -3333,6 +3425,7 @@
                 "bank-transfer",
                 "local",
                 "intl",
+                "payout",
                 "crypto-wallet-to-wallet",
                 "crypto-wallet-funding"
             ],
@@ -3341,6 +3434,7 @@
                 "TransactionTypeBankTransfer",
                 "TransactionTypeBankLocal",
                 "TransactionTypeBankIntl",
+                "TransactionTypePayout",
                 "TransactionTypeCryptoWalletToWallet",
                 "TransactionTypeCryptoWalletFunding"
             ]
@@ -3817,6 +3911,17 @@
                 "wallet_tag": {
                     "description": "required for xrp based wallets",
                     "type": "string"
+                }
+            }
+        },
+        "dtos.CryptoTransactionFeeResponseDto": {
+            "type": "object",
+            "properties": {
+                "fee": {
+                    "type": "number"
+                },
+                "network_fee": {
+                    "type": "number"
                 }
             }
         },
@@ -4789,6 +4894,28 @@
                 }
             }
         },
+        "models.FeeBreakdown": {
+            "type": "object",
+            "properties": {
+                "fee": {
+                    "type": "number"
+                },
+                "provider": {
+                    "$ref": "#/definitions/constants.Provider"
+                }
+            }
+        },
+        "models.FeeBreakdownData": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.FeeBreakdown"
+                    }
+                }
+            }
+        },
         "models.PagingInfo": {
             "type": "object",
             "properties": {
@@ -4870,6 +4997,9 @@
                 "agreed_rate": {
                     "type": "number"
                 },
+                "bank_code": {
+                    "type": "string"
+                },
                 "business_id": {
                     "type": "string"
                 },
@@ -4898,11 +5028,35 @@
                 "failure_reason": {
                     "type": "string"
                 },
+                "fee": {
+                    "type": "number"
+                },
+                "fee_breakdown": {
+                    "$ref": "#/definitions/models.FeeBreakdownData"
+                },
+                "fee_currency": {
+                    "type": "string"
+                },
+                "from_account_name": {
+                    "type": "string"
+                },
+                "from_account_number": {
+                    "type": "string"
+                },
+                "from_account_type": {
+                    "type": "string"
+                },
                 "from_address": {
                     "type": "string"
                 },
                 "from_amount": {
                     "$ref": "#/definitions/models.BigFloat"
+                },
+                "from_bank_address": {
+                    "type": "string"
+                },
+                "from_bank_name": {
+                    "type": "string"
                 },
                 "from_currency": {
                     "type": "string"
@@ -4920,7 +5074,16 @@
                 "narration": {
                     "type": "string"
                 },
+                "payment_method": {
+                    "type": "string"
+                },
                 "reference": {
+                    "type": "string"
+                },
+                "routing_number": {
+                    "type": "string"
+                },
+                "sort_code": {
                     "type": "string"
                 },
                 "source": {
@@ -4932,6 +5095,9 @@
                 },
                 "status": {
                     "description": "pending, success, failure",
+                    "type": "string"
+                },
+                "swift_code": {
                     "type": "string"
                 },
                 "system_rate_id": {

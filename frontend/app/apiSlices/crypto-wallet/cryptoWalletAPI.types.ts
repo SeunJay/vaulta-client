@@ -35,3 +35,7 @@ export interface FetchCryptoWalletsResponse extends BaseAPIResponse {
         crypto_wallets: CryptoWallet[];
     };
 }
+
+export interface FetchCryptoWalletResponse extends BaseAPIResponse {
+    data: CryptoWallet;
+}

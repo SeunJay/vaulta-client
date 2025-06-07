@@ -16,6 +16,12 @@ func PaymentRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		payment.POST("/crypto/wallet-to-external",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.CryptoWalletToExternalWalletTransfer)
+		payment.GET("/fees/crypto/wallet-to-external",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
+			handler.GetCryptoWalletToExternalWalletTransferFee)
+		payment.GET("/fees/crypto/wallet-to-wallet",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
+			handler.GetCryptoWalletToWalletTransferFee)
 	}
 
 }
