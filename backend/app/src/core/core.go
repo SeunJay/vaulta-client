@@ -213,7 +213,7 @@ func (c *Core) UploadFileToAwsS3(file upload.FileInput, maxFileSize int64, allow
 		return nil, err
 	}
 
-	//upload file into destination  folder
+	//upload file into destination folder
 	savedFile, err := c.uploadService.UploadFile(file)
 	if err != nil {
 		c.log.Debug("UploadFileToAwsS3:UploadFile file error: (%v)", err)

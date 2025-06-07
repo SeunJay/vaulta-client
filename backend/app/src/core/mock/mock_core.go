@@ -73,6 +73,20 @@ func (mr *MockOperationsMockRecorder) ChangePassword(ctx, data, user any) *gomoc
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ChangePassword", reflect.TypeOf((*MockOperations)(nil).ChangePassword), ctx, data, user)
 }
 
+// Complete2FA mocks base method.
+func (m *MockOperations) Complete2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Complete2FA", ctx, input, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// Complete2FA indicates an expected call of Complete2FA.
+func (mr *MockOperationsMockRecorder) Complete2FA(ctx, input, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Complete2FA", reflect.TypeOf((*MockOperations)(nil).Complete2FA), ctx, input, source)
+}
+
 // CreateAccount mocks base method.
 func (m *MockOperations) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
@@ -591,6 +605,20 @@ func (mr *MockOperationsMockRecorder) HandleMetaMapVerification(ctx, event any) 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleMetaMapVerification", reflect.TypeOf((*MockOperations)(nil).HandleMetaMapVerification), ctx, event)
 }
 
+// Initiate2FA mocks base method.
+func (m *MockOperations) Initiate2FA(ctx context.Context, input dtos.Initiate2FADto, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Initiate2FA", ctx, input, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// Initiate2FA indicates an expected call of Initiate2FA.
+func (mr *MockOperationsMockRecorder) Initiate2FA(ctx, input, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Initiate2FA", reflect.TypeOf((*MockOperations)(nil).Initiate2FA), ctx, input, source)
+}
+
 // InviteCollaborator mocks base method.
 func (m *MockOperations) InviteCollaborator(ctx context.Context, user *models.User, data *dtos.EmailDto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
@@ -953,6 +981,20 @@ func (m *MockOperations) UploadDocument(ctx context.Context, data *dtos.UploadDo
 func (mr *MockOperationsMockRecorder) UploadDocument(ctx, data, user, source any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UploadDocument", reflect.TypeOf((*MockOperations)(nil).UploadDocument), ctx, data, user, source)
+}
+
+// Verify2FA mocks base method.
+func (m *MockOperations) Verify2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Verify2FA", ctx, input, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// Verify2FA indicates an expected call of Verify2FA.
+func (mr *MockOperationsMockRecorder) Verify2FA(ctx, input, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Verify2FA", reflect.TypeOf((*MockOperations)(nil).Verify2FA), ctx, input, source)
 }
 
 // VerifyAccountNumber mocks base method.

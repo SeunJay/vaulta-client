@@ -29,10 +29,6 @@ type AuthenticatedUser struct {
 	RefreshToken string       `json:"refresh_token"`
 }
 
-type TwoFADetailsResponseDto struct {
-	QRCode string `json:"qr_code"`
-}
-
 type SetPasscodeInput struct {
 	Passcode string `json:"passcode" validate:"required,min=6,max=6"`
 }
@@ -80,4 +76,12 @@ type Initiate2FADto struct {
 type Confirm2FADto struct {
 	Email string `json:"email" validate:"required,email"`
 	Code  string `json:"code" validate:"required,len=6"`
+}
+
+type TwoFADetailsResponseDto struct {
+	QRCode string `json:"qr_code"`
+}
+
+type TwoFARecoveryCodesResponseDto struct {
+	Codes []string `json:"codes"`
 }
