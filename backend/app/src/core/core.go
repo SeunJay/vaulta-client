@@ -63,9 +63,9 @@ type Operations interface {
 	InviteCollaborator(ctx context.Context, user *models.User, data *dtos.EmailDto, source *models.AuditSource) *response.Response
 	InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response
 	AcceptInvite(ctx context.Context, user *models.User, data *dtos.AcceptInviteDto, source *models.AuditSource) *response.Response
-	Initiate2FA(ctx context.Context, input dtos.Initiate2FADto, source *models.AuditSource) *response.Response
-	Complete2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response
-	Verify2FA(ctx context.Context, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response
+	Initiate2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response
+	Complete2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response
+	Verify2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response
 
 	SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto) *response.Response
 	ResendBusinessEmailConfirmation(ctx context.Context, data *dtos.EmailDto) *response.Response
@@ -213,7 +213,7 @@ func (c *Core) UploadFileToAwsS3(file upload.FileInput, maxFileSize int64, allow
 		return nil, err
 	}
 
-	//upload file into destination  folder
+	//upload file into destination folder
 	savedFile, err := c.uploadService.UploadFile(file)
 	if err != nil {
 		c.log.Debug("UploadFileToAwsS3:UploadFile file error: (%v)", err)

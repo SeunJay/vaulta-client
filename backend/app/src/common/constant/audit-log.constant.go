@@ -12,6 +12,10 @@ const (
 	AuditActionAdminInvitationAccepted AuditAction = "admin.invitation-accepted"
 	AuditActionAdminLoginRequested     AuditAction = "admin.login-requested"
 	AuditActionAdminLoggedIn           AuditAction = "admin.logged-in"
+	AuditAction2FAInitiated            AuditAction = "admin.2fa-initiated"
+	AuditAction2FACompleted            AuditAction = "admin.2fa-completed"
+	AuditAction2FAVerified             AuditAction = "admin.2fa-verified"
+
 	// business
 	AuditActionBusinessCreated            AuditAction = "business.created"
 	AuditActionBusinessInvitationResent   AuditAction = "business.invitation-resent"
