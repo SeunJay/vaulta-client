@@ -84,3 +84,11 @@ type TwoFADetailsResponseDto struct {
 type TwoFARecoveryCodesResponseDto struct {
 	Codes []string `json:"codes"`
 }
+
+type TwoFADetailsResponseDto struct {
+	QRCode string `json:"qr_code"`
+}
+
+type TwoFARecoveryCodesResponseDto struct {
+	Codes []string `json:"codes"`
+}
