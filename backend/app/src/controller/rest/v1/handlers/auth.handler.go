@@ -337,7 +337,7 @@ func (h *Handler) Me(c *gin.Context) {
 // @Description Initiates 2FA
 // @Accept json
 // @Produce json
-// @Success 200 {object} response.Responsed{dtos.TwoFADetailsResponseDto} "desc"
+// @Success 200 {object} response.Response{data=dtos.TwoFADetailsResponseDto} "desc"
 // @Router /auth/initiate-2fa [post]
 func (h *Handler) Initiate2FA(c *gin.Context) {
 	user := c.MustGet("authUser").(*models.User)
@@ -354,7 +354,7 @@ func (h *Handler) Initiate2FA(c *gin.Context) {
 // @Param   request   body     dtos.Confirm2FADto   true  "2FA code"
 // @Accept json
 // @Produce json
-// @Success 200 {object} response.Response{dtos.TwoFARecoveryCodesResponseDto} "desc"
+// @Success 200 {object} response.Response{data=dtos.TwoFARecoveryCodesResponseDto} "desc"
 // @Router /auth/complete-2fa [post]
 func (h *Handler) Complete2FA(c *gin.Context) {
 	var input dtos.Confirm2FADto

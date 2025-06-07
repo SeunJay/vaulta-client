@@ -84,6 +84,52 @@ const docTemplate = `{
                 }
             }
         },
+        "/auth/complete-2fa": {
+            "post": {
+                "description": "Completes 2FA setup",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Complete 2FA",
+                "parameters": [
+                    {
+                        "description": "2FA code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.Confirm2FADto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.TwoFARecoveryCodesResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/auth/confirm-email": {
             "patch": {
                 "description": "Verifies a business' email with token   \"data to verify a business' email\"",
@@ -113,6 +159,41 @@ const docTemplate = `{
                         "description": "desc",
                         "schema": {
                             "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/initiate-2fa": {
+            "post": {
+                "description": "Initiates 2FA",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Initiate 2FA",
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.TwoFADetailsResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     }
                 }
@@ -356,6 +437,40 @@ const docTemplate = `{
                     "Auth"
                 ],
                 "summary": "Gets Logged In user",
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/verify-2fa": {
+            "post": {
+                "description": "Verifies 2FA",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Verify 2FA",
+                "parameters": [
+                    {
+                        "description": "2FA code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.Confirm2FADto"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "desc",
@@ -3743,6 +3858,17 @@ const docTemplate = `{
                 }
             }
         },
+        "dtos.Confirm2FADto": {
+            "type": "object",
+            "required": [
+                "code"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                }
+            }
+        },
         "dtos.ContactPersonInformationDto": {
             "type": "object",
             "required": [
@@ -4436,6 +4562,25 @@ const docTemplate = `{
                 },
                 "source_of_fund": {
                     "$ref": "#/definitions/constants.SourceOfFunds"
+                }
+            }
+        },
+        "dtos.TwoFADetailsResponseDto": {
+            "type": "object",
+            "properties": {
+                "qr_code": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.TwoFARecoveryCodesResponseDto": {
+            "type": "object",
+            "properties": {
+                "codes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

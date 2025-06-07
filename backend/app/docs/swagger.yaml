@@ -544,6 +544,13 @@ definitions:
     - registration_type
     - tax_number
     type: object
+  dtos.Confirm2FADto:
+    properties:
+      code:
+        type: string
+    required:
+    - code
+    type: object
   dtos.ContactPersonInformationDto:
     properties:
       date_of_birth:
@@ -1045,6 +1052,18 @@ definitions:
     - number_of_monthly_transaction
     - purpose_of_account
     - source_of_fund
+    type: object
+  dtos.TwoFADetailsResponseDto:
+    properties:
+      qr_code:
+        type: string
+    type: object
+  dtos.TwoFARecoveryCodesResponseDto:
+    properties:
+      codes:
+        items:
+          type: string
+        type: array
     type: object
   dtos.UpdateBeneficiaryDto:
     properties:
@@ -1659,6 +1678,33 @@ paths:
       summary: Change Password
       tags:
       - Auth
+  /auth/complete-2fa:
+    post:
+      consumes:
+      - application/json
+      description: Completes 2FA setup
+      parameters:
+      - description: 2FA code
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.Confirm2FADto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.TwoFARecoveryCodesResponseDto'
+              type: object
+      summary: Complete 2FA
+      tags:
+      - Auth
   /auth/confirm-email:
     patch:
       consumes:
@@ -1680,6 +1726,26 @@ paths:
           schema:
             $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
       summary: Verify Business Email
+      tags:
+      - Auth
+  /auth/initiate-2fa:
+    post:
+      consumes:
+      - application/json
+      description: Initiates 2FA
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.TwoFADetailsResponseDto'
+              type: object
+      summary: Initiate 2FA
       tags:
       - Auth
   /auth/invite-collaborator:
@@ -1841,6 +1907,28 @@ paths:
           schema:
             $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
       summary: Gets Logged In user
+      tags:
+      - Auth
+  /auth/verify-2fa:
+    post:
+      consumes:
+      - application/json
+      description: Verifies 2FA
+      parameters:
+      - description: 2FA code
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.Confirm2FADto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Verify 2FA
       tags:
       - Auth
   /users/add-pin:
