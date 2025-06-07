@@ -1,8 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { FormikProps } from "formik";
 import { IAddBeneficiaryForm } from "./validationSchema";
+import { useFetchBanksQuery } from "@/apiSlices/banks/banksAPISlice";
+import CustomCountryDropdown from "@/components/form/CustomCountryDropdown";
+import CustomBankDropdown from "@/components/form/CustomBankDropdown";
 
 interface Props {
     addBeneficiaryFormik: FormikProps<IAddBeneficiaryForm>;
@@ -10,6 +13,13 @@ interface Props {
 }
 
 const NGNTab = ({ handlePaymentMethodChange, addBeneficiaryFormik }: Props) => {
+    const { data } = useFetchBanksQuery(null);
+
+    const banks = useMemo(() => {
+        if (!data) return [];
+        return data.banks;
+    }, [data]);
+
     useEffect(() => {
         handlePaymentMethodChange("nuban");
     }, []);
@@ -42,19 +52,20 @@ const NGNTab = ({ handlePaymentMethodChange, addBeneficiaryFormik }: Props) => {
                     Bank Name
                 </Label>
 
-                <Input
+                {/* CustomBankDropdown */}
+                <CustomBankDropdown
                     name="bank_name"
-                    value={addBeneficiaryFormik.values.bank_name}
+                    options={banks}
+                    selected={addBeneficiaryFormik.values.bank_name}
+                    handleSelected={addBeneficiaryFormik.setFieldValue}
                     onChange={addBeneficiaryFormik.handleChange}
-                    placeholder="Enter bank name"
-                    type="text"
+                    hint={addBeneficiaryFormik?.errors?.bank_name}
                     error={
                         addBeneficiaryFormik?.errors?.bank_name?.length
                             ? addBeneficiaryFormik?.errors?.bank_name?.length >
                               0
                             : false
                     }
-                    hint={addBeneficiaryFormik?.errors?.bank_name}
                 />
             </div>
         </div>

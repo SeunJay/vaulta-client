@@ -19,12 +19,14 @@ import SidebarItem from "./SidebarItem";
 import React from "react";
 import { LogOutIcon } from "lucide-react";
 import ChevronRightIcon from "@/components/svg_components/ChevronRightIcon";
+import { useAuth } from "@/context/AuthContext";
 
 const MobileAppSidebar = () => {
     const { theme } = useTheme();
     const router = useRouter();
     const pathname = usePathname();
     const [logout] = useLogoutMutation();
+    const { updateAuthStatus } = useAuth();
 
     const isActive = (path: string) => pathname === path;
     const activeColor = theme === "dark" ? "#fff" : "#CA8504";
@@ -36,6 +38,7 @@ const MobileAppSidebar = () => {
 
     const handleSignOut = async () => {
         await logout(null);
+        updateAuthStatus(false);
         localStorage.clear();
         router.push("/");
     };

@@ -26,6 +26,7 @@ const AccountCard = ({
     isActive,
     onClick,
 }: Props) => {
+    const [clickedId, setClickedId] = useState("");
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
     const [modalVisible, setModalVisible] = useState(false);
@@ -41,6 +42,7 @@ const AccountCard = ({
     const renderViewAccountModal = () => {
         const modal = (
             <ViewAccountModal
+                id={clickedId}
                 isOpen={modalVisible}
                 currencyCode={currencyCode}
                 handleModalVisibility={handleModalVisibility}
@@ -101,7 +103,10 @@ const AccountCard = ({
 
                 <button
                     className="flex w-fit cursor-pointer items-center justify-center self-center rounded-[16px] border border-[#E9EAEB] px-[6px] py-[2px] md:w-[90px] md:px-[8px] md:py-[4px] dark:border-[#373A41]"
-                    onClick={() => setModalVisible(true)}
+                    onClick={() => {
+                        setClickedId(id);
+                        setModalVisible(true);
+                    }}
                 >
                     <span className="text-[12px] font-normal text-[#717680]">
                         View Details

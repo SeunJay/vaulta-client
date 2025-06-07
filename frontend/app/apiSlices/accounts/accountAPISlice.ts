@@ -1,7 +1,9 @@
 import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
 import {
+    FetchAccountResponse,
     FetchAccountsResponse,
+    FormattedAccountResponse,
     FormattedAccountsResponse,
 } from "./accountsAPI.types";
 
@@ -24,15 +26,45 @@ export const accountsAPISlice = apiService
                         accounts: response.data.accounts.map(account => ({
                             id: account.id,
                             business_id: account.business_id,
-                            balance: account.balance.total,
+                            balance: account.balance.available,
                             balance_id: account.balance_id,
                             wallet_address: "",
                             network: "",
                             currency: account.currency,
                             status: account.status,
+                            details: account.default_account_details,
                             created_at: account.created_at,
                             updated_at: account.updated_at,
                         })),
+                    };
+                },
+            }),
+            fetchOneAccount: build.query<
+                FormattedAccountResponse,
+                { id: string }
+            >({
+                query: ({ id }) => ({
+                    method: "GET",
+                    url: `/account/${id}`,
+                }),
+                providesTags: ["Wallets"],
+                transformResponse: (response: FetchAccountResponse) => {
+                    const account = response.data;
+
+                    return {
+                        data: {
+                            id: account.id,
+                            business_id: account.business_id,
+                            balance: account.balance.available,
+                            balance_id: account.balance_id,
+                            currency: account.currency,
+                            status: account.status,
+                            wallet_address: "",
+                            network: "",
+                            details: account.default_account_details,
+                            created_at: account.created_at,
+                            updated_at: account.updated_at,
+                        },
                     };
                 },
             }),
@@ -50,5 +82,8 @@ export const accountsAPISlice = apiService
         }),
     });
 
-export const { useCreateAccountMutation, useFetchAccountsQuery } =
-    accountsAPISlice;
+export const {
+    useCreateAccountMutation,
+    useFetchAccountsQuery,
+    useFetchOneAccountQuery,
+} = accountsAPISlice;

@@ -14,13 +14,6 @@ interface Props {
 }
 
 const FilterPopover = ({ isOpen, toggleFilterPopover, children }: Props) => {
-    const handleChange = (e: { target: { name: string; value: string } }) => {
-        console.log(`${e.target.name}: ${e.target.value}`);
-    };
-
-    // console.log(range?.from?.toLocaleDateString());
-    // console.log(range?.to?.toLocaleDateString());
-
     return (
         <Popover
             open={isOpen}

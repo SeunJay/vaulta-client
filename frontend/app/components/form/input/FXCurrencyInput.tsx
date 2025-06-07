@@ -1,0 +1,174 @@
+import Image from "next/image";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { useTheme } from "@/context/ThemeContext";
+import React, { useEffect, useRef, useState } from "react";
+import CurrencyInput from "react-currency-input-field";
+import { countryNameToFlagMap } from "@/constants/maps";
+import ChevronDownIcon from "@/components/svg_components/ChevronDownIcon";
+import { Check } from "lucide-react";
+
+interface FXAccount {
+    id: string;
+    currencyCode: string;
+    balance: string;
+}
+
+interface Props {
+    account: FXAccount;
+    accounts: FormattedAccount[];
+    onChange: (id: string) => void;
+    labelText: string;
+}
+
+const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
+    const currencyCode = account.currencyCode;
+    const [open, setOpen] = useState(false);
+
+    const [amt, setAmt] = useState("0");
+
+    const { theme } = useTheme();
+    const isDarkMode = theme === "dark";
+
+    const symbol = currencyNameToSymbol[currencyCode] || "";
+
+    const spanRef = useRef<HTMLSpanElement>(null);
+    const wrapperRef = useRef<HTMLDivElement>(null);
+
+    // 👇 Focus input on mount only
+    useEffect(() => {
+        const inputEl = wrapperRef.current?.querySelector("input");
+        if (inputEl) {
+            inputEl.focus();
+        }
+
+        return () => inputEl?.focus();
+    }, []);
+
+    // 👇 Resize input when value changes
+    useEffect(() => {
+        const inputEl = wrapperRef.current?.querySelector("input");
+        inputEl?.focus();
+        if (inputEl && spanRef.current) {
+            const spanWidth = spanRef.current.offsetWidth;
+            inputEl.style.width = `${spanWidth + 10}px`;
+        }
+    }, [amt]);
+
+    return (
+        <div className="h-[90px] w-full rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] p-[16px] dark:border-[#373A41] dark:bg-[#0C0E12]">
+            <section className="flex h-full w-full flex-col gap-[4px]">
+                <div className="flex items-center justify-between">
+                    <label className="m-0 text-[14px] leading-[20px] font-medium text-[#181D27] dark:text-[#fff]">
+                        {labelText}
+                    </label>
+                    <p className="m-0 text-[14px] text-[#717680]">
+                        Bal:{" "}
+                        <span className="font-semibold">
+                            {symbol}
+                            {account.balance}
+                        </span>
+                    </p>
+                </div>
+
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <Image
+                            src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
+                            alt="country flag"
+                            width={16}
+                            height={16}
+                            className="h-[16px] w-[16px] rounded-full"
+                        />
+
+                        <div className="flex flex-col gap-[6px]">
+                            <Popover open={open} onOpenChange={setOpen}>
+                                <div className="flex items-center gap-2 text-[14px] font-semibold text-[#717680]">
+                                    <span className="font-normal text-[#181D27] dark:text-white">
+                                        {currencyCode}
+                                    </span>
+
+                                    <PopoverTrigger asChild>
+                                        <span
+                                            className="flex h-[17.5px] w-[17.5px] cursor-pointer items-center justify-center rounded-full border border-[#E9EAEB]"
+                                            onClick={() => setOpen(!open)}
+                                        >
+                                            <ChevronDownIcon
+                                                strokeColor={`${isDarkMode ? "#fff" : "#181D27"}`}
+                                                width="16"
+                                                height="16"
+                                            />
+                                        </span>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="no-scrollbar z-[9999] flex max-h-[200px] w-[170px] flex-col gap-3 overflow-y-auto p-[8px]">
+                                        {accounts.map(acct => (
+                                            <div
+                                                className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${account.id === acct.id && !isDarkMode ? "bg-[#fafafa]" : account.id === acct.id && isDarkMode ? "bg-[#22262F]" : ""}`}
+                                                key={acct.id}
+                                                onClick={() => {
+                                                    onChange(acct.id);
+                                                }}
+                                            >
+                                                <div className="flex items-center gap-[8px]">
+                                                    <Image
+                                                        src={`data:image/png;base64,${countryNameToFlagMap[acct.currency]}`}
+                                                        alt="country flag"
+                                                        width={24}
+                                                        height={24}
+                                                        className="h-[24px] w-[24px] rounded-full"
+                                                    />
+
+                                                    <span className="text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
+                                                        {acct.currency}
+                                                    </span>
+                                                </div>
+
+                                                {account.id === acct.id && (
+                                                    <Check className="h-4 w-4 text-[#CA8504]" />
+                                                )}
+                                            </div>
+                                        ))}
+                                    </PopoverContent>
+                                </div>
+                            </Popover>
+                        </div>
+                    </div>
+
+                    <div
+                        ref={wrapperRef}
+                        className="relative flex items-center gap-1"
+                    >
+                        <span className="m-0 text-[20px] font-semibold text-[#717680]">
+                            {currencyNameToSymbol[currencyCode]}
+                        </span>
+                        <CurrencyInput
+                            name="currency"
+                            placeholder=""
+                            value={amt}
+                            onValueChange={value => {
+                                setAmt(value || "");
+                            }}
+                            className="h-full px-[1px] text-[20px] font-semibold text-[#414651] focus:outline-none dark:text-[#fff]"
+                            autoComplete="off"
+                            allowNegativeValue={false}
+                            style={{ width: "auto" }}
+                        />
+                        <span
+                            ref={spanRef}
+                            className="pointer-events-none absolute top-0 left-0 z-[-1] text-[20px] font-semibold whitespace-pre opacity-0"
+                        >
+                            {amt || "0"}
+                        </span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+};
+
+export default FXCurrencyInput;

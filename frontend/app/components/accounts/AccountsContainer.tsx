@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import AccountCard from "./_partial/AccountCard";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
@@ -11,7 +10,6 @@ import {
     updateActiveAccount,
 } from "@/redux/dashboard/dashboardSlice";
 import BankIcon from "../svg_components/BankIcon";
-import PlusIcon from "../svg_components/PlusIcon";
 
 const AccountsContainer = () => {
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
@@ -30,7 +28,10 @@ const AccountsContainer = () => {
                 <div className="grid h-auto w-full grid-cols-1 gap-[16px] gap-x-[16px] md:grid-cols-3 2xl:grid-cols-3">
                     {allAccounts.length > 0 &&
                         allAccounts.map(
-                            ({ id, currency, balance, ...rest }, i) => (
+                            (
+                                { id, currency, balance, network, ...rest },
+                                i,
+                            ) => (
                                 <AccountCard
                                     key={i}
                                     id={id}
@@ -45,6 +46,7 @@ const AccountsContainer = () => {
                                                 id,
                                                 currencyCode: currency,
                                                 balance,
+                                                network: network ?? "",
                                             }),
                                         );
                                     }}
@@ -69,16 +71,6 @@ const AccountsContainer = () => {
                                 </p>
                             </div>
                         </div>
-
-                        {/* <Button
-                            onClick={() => {}}
-                            variant={"primary"}
-                            type="button"
-                            className="flex h-[40px] w-[161px] cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px]"
-                        >
-                            <PlusIcon strokeColor="#fff" />
-                            Request Account
-                        </Button> */}
                     </div>
                 </section>
             )}

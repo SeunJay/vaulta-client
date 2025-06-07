@@ -1,31 +1,59 @@
 "use client";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 import MoonIcon from "@/components/svg_components/MoonIcon";
 import { useTheme } from "@/context/ThemeContext";
-import { SunIcon } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { ChevronDownIcon, LogOutIcon, SunIcon } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { routeHeaderTextsMap } from "./_partial";
 import MobileSidebarModal from "./_partial/MobileSidebarModal";
 import MenuIcon from "@/components/svg_components/MenuIcon";
 import { useAppSelector } from "@/redux/hook";
 import { getAuthData } from "@/redux/auth/authSlice";
-import { useFetchAuthUserQuery } from "@/apiSlices/auth/authAPISlice";
+import {
+    useFetchAuthUserQuery,
+    useLogoutMutation,
+} from "@/apiSlices/auth/authAPISlice";
 import MobileUserProfile from "@/components/profile/MobileUserProfile";
 import BellIcon from "@/components/svg_components/BellIcon";
+import { getNameInitials } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
+import { Switch } from "@/components/ui/switch";
 
 const AppHeader = () => {
+    const [isChecked, setIsChecked] = useState(false);
     const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
     const pathName = usePathname().replace("/", "");
     const { theme, toggleTheme } = useTheme();
+    const { updateAuthStatus } = useAuth();
+    const router = useRouter();
 
     useFetchAuthUserQuery(null);
+    const [logout] = useLogoutMutation();
 
     const {
-        authUser: { firstName },
+        authUser: { firstName, lastName, email },
     } = useAppSelector(getAuthData);
 
     const handleModalVisibility = (status: boolean) => {
         setIsMobileModalOpen(status);
+    };
+
+    const handleChange = (checked: boolean) => {
+        setIsChecked(checked);
+        toggleTheme();
+    };
+
+    const handleSignOut = async () => {
+        await logout(null);
+        // persistor.purge();
+        updateAuthStatus(false);
+        localStorage.clear();
+        router.push("/");
     };
 
     const renderModal = () => {
@@ -91,9 +119,81 @@ const AppHeader = () => {
                             <SunIcon color="#A4A7AE" />
                         )}
                     </button>
-                    <span>
-                        <BellIcon />
-                    </span>
+                    <BellIcon />
+
+                    <div className="flex h-auto w-auto items-center gap-[6px] pl-[7px]">
+                        <div className="flex items-center gap-[8px]">
+                            <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] text-[16px] font-semibold text-[#717680]">
+                                {getNameInitials(`${firstName} ${lastName}`)}
+                            </span>
+
+                            <p className="m-0 text-[14px] font-semibold text-[#717680]">
+                                {`${firstName} ${lastName}`}
+                            </p>
+                        </div>
+                        <Popover>
+                            <PopoverTrigger>
+                                <ChevronDownIcon />
+                            </PopoverTrigger>
+                            <PopoverContent className="">
+                                <section className="flex flex-col">
+                                    <div className="flex items-center gap-2.5 border-b border-[#E9EAEB] p-2 dark:border-[#22262F]">
+                                        <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-[#717680] dark:text-[#fff]">
+                                            {getNameInitials(
+                                                `${firstName} ${lastName}`,
+                                            )}
+                                        </span>
+
+                                        <div className="flex h-[40px] w-auto flex-col gap-0.5">
+                                            <h2 className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
+                                                {`${firstName} ${lastName}`}
+                                            </h2>
+                                            <p className="m-0 text-[13px] text-[#535862]">
+                                                {email}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-col gap-2.5 px-2 py-3">
+                                        <div className="flex items-center justify-between gap-0 px-2 py-3">
+                                            <button className="flex cursor-pointer items-center gap-2.5">
+                                                {theme === "light" ? (
+                                                    <MoonIcon />
+                                                ) : (
+                                                    <SunIcon color="#A4A7AE" />
+                                                )}
+
+                                                <h2 className="m-0 text-[14px] font-normal text-[#414651] dark:text-white">
+                                                    {isChecked
+                                                        ? "Light Mode"
+                                                        : "Dark Mode"}
+                                                </h2>
+                                            </button>
+
+                                            <Switch
+                                                className="cursor-pointer"
+                                                checked={isChecked}
+                                                onCheckedChange={handleChange}
+                                            />
+                                        </div>
+                                        <button
+                                            className="flex cursor-pointer items-center gap-2.5 pl-2"
+                                            onClick={handleSignOut}
+                                        >
+                                            <LogOutIcon
+                                                color="#D92D20"
+                                                size={17}
+                                            />
+
+                                            <h2 className="m-0 text-[14px] font-semibold text-[#D92D20]">
+                                                Sign out
+                                            </h2>
+                                        </button>
+                                    </div>
+                                </section>
+                            </PopoverContent>
+                        </Popover>
+                    </div>
                 </div>
             </section>
         </div>
