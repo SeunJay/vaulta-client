@@ -76,6 +76,13 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 
 // CryptoWalletToWalletTransfer initiates a new crypto wallet-to-wallet transfer
 func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response {
+	// verify 2fa first
+	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	if verify2FAResult.Error != nil {
+		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
+		return verify2FAResult
+	}
+
 	// check if business id exists on record
 	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -274,6 +281,13 @@ func (c *Core) getTotalCryptoTransactionFees(ctx context.Context, token constant
 
 // CryptoWalletToExternalWalletTransfer initiates a new crypto wallet to external wallet transfer
 func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response {
+	// verify 2fa first
+	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	if verify2FAResult.Error != nil {
+		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
+		return verify2FAResult
+	}
+
 	// check if business id exists on record
 	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {

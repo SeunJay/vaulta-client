@@ -46,6 +46,9 @@ type Operations interface {
 	ResetPassword(c *gin.Context)
 	ChangePassword(c *gin.Context)
 	Me(c *gin.Context)
+	Initiate2FA(c *gin.Context)
+	Complete2FA(c *gin.Context)
+	Verify2FA(c *gin.Context)
 
 	// banks
 	GetAllBanks(c *gin.Context)
