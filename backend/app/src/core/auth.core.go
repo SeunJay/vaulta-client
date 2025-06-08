@@ -472,10 +472,6 @@ func (c *Core) generateTokens(ctx context.Context, user *models.User) (*dtos.Aut
 
 // Initiate2FA handles the 2FA process initialization
 func (c *Core) Initiate2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response {
-	if user.Status != constant.UserStatusActive.ToString() {
-		return response.BadRequest(message.ErrInactiveUser, constants.HttpStatusInactiveUser)
-	}
-
 	// get business
 	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -514,10 +510,6 @@ func (c *Core) Initiate2FA(ctx context.Context, user *models.User, source *model
 
 // Complete2FA handles the 2FA process completion
 func (c *Core) Complete2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
-	if user.Status != constant.UserStatusActive.ToString() {
-		return response.BadRequest(message.ErrInactiveUser, constants.HttpStatusInactiveUser)
-	}
-
 	// get business
 	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -537,7 +529,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input dtos.Co
 		return response.ServerError(message.ErrUnableToGenerate2faRecoveryCodes)
 	}
 
-	if valid := c.twoFAService.ValidateCode(c.Config.AppEnv, input.Code, *user.TwoFaKey); !valid {
+	if valid := c.twoFAService.ValidateCode(input.Code, *user.TwoFaKey); !valid {
 		return response.BadRequest(message.ErrInvalid2faCode)
 	}
 
@@ -556,16 +548,12 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input dtos.Co
 	}
 
 	return response.Success(constants.TwoFACompletedSuccessfully, dtos.TwoFARecoveryCodesResponseDto{
-		Codes: recoveryCodes,
+		RecoveryCodes: recoveryCodes,
 	})
 }
 
 // Verify2FA handles verifying the 2FA code
 func (c *Core) Verify2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
-	if user.Status != constant.UserStatusActive.ToString() {
-		return response.BadRequest(message.ErrInactiveUser, constants.HttpStatusInactiveUser)
-	}
-
 	// get business
 	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -578,7 +566,7 @@ func (c *Core) Verify2FA(ctx context.Context, user *models.User, input dtos.Conf
 		return response.BadRequest(message.Err2faNotSetup)
 	}
 
-	if valid := c.twoFAService.ValidateCode(c.Config.AppEnv, input.Code, *user.TwoFaKey); !valid {
+	if valid := c.twoFAService.ValidateCode(input.Code, *user.TwoFaKey); !valid {
 		return response.BadRequest(message.ErrInvalid2faCode)
 	}
 

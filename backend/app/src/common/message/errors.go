@@ -27,7 +27,6 @@ var (
 	ErrBusinessEmailAlreadyExists           = errors.New("an account with email already exists")
 	ErrBusinessNameAlreadyExists            = errors.New("business with business name already exists")
 	ErrUserEmailAlreadyExists               = errors.New("user email already exists")
-	ErrEmailDoesNotMatch                    = errors.New("user email does not match")
 	ErrAdminNotFound                        = errors.New("admin not found")
 	ErrScholarshipProgramNotFound           = errors.New("scholarship program not found")
 	ErrScholarshipNotFound                  = errors.New("scholarship not found")

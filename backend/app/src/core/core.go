@@ -158,7 +158,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 	redis := redisservice.Redis{Client: db.RedisClient}
 	tokenService := tokenservice.NewTokenService(&redis, repos, config)
 
-	twoFAService := twofaservice.NewTwoFAService(log)
+	twoFAService := twofaservice.NewTwoFAService(config, log)
 
 	// initialize fireblocks
 	fireblocksService, err := api.NewFireblocks(config.FireblocksBaseURL, config.FireblocksPrivateKeyBase64, config.FireblocksApiKey, config.AppEnv)

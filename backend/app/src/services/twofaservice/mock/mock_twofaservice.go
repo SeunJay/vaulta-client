@@ -56,15 +56,15 @@ func (mr *MockTwoFAServiceMockRecorder) GenerateNewKey(issuer, accountName any) 
 }
 
 // ValidateCode mocks base method.
-func (m *MockTwoFAService) ValidateCode(appEnv, code, key string) bool {
+func (m *MockTwoFAService) ValidateCode(code, key string) bool {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ValidateCode", appEnv, code, key)
+	ret := m.ctrl.Call(m, "ValidateCode", code, key)
 	ret0, _ := ret[0].(bool)
 	return ret0
 }
 
 // ValidateCode indicates an expected call of ValidateCode.
-func (mr *MockTwoFAServiceMockRecorder) ValidateCode(appEnv, code, key any) *gomock.Call {
+func (mr *MockTwoFAServiceMockRecorder) ValidateCode(code, key any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ValidateCode", reflect.TypeOf((*MockTwoFAService)(nil).ValidateCode), appEnv, code, key)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ValidateCode", reflect.TypeOf((*MockTwoFAService)(nil).ValidateCode), code, key)
 }
