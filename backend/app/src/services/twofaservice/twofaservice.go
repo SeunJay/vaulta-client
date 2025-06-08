@@ -25,7 +25,7 @@ type TwoFAService interface {
 // Key represents the OTP key.
 type Key struct {
 	Secret  string
-	QRImage string // QR code image as base64
+	QRImage string // QR code image as base64 uuyuyi8
 }
 
 type service struct {

@@ -494,7 +494,8 @@ func (c *Core) Initiate2FA(ctx context.Context, user *models.User, source *model
 
 	err = c.repo.UpdateUserByID(ctx, user.Id, user)
 	if err != nil {
-		return response.ServerError(message.ErrUnableToGenerate2fa)
+		c.log.Debug("unable to update user 2fa key: %v", err)
+		return response.ServerError(message.ErrSomethingWentWrong)
 	}
 
 	// add to audit log
@@ -513,7 +514,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input dtos.Co
 	// get business
 	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
-		return response.ServerError(message.ErrBusinessNotFound)
+		return response.ServerError(err)
 	}
 
 	// check if the user has initiated 2FA prior now
@@ -538,6 +539,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input dtos.Co
 	user.TwoFaRecoveryCodes = recoveryCodes
 	err = c.repo.UpdateUserByID(ctx, user.Id, user)
 	if err != nil {
+		c.log.Debug("unable to update user 2fa details: %v", err)
 		return response.ServerError(message.ErrSomethingWentWrong)
 	}
 
@@ -557,7 +559,7 @@ func (c *Core) Verify2FA(ctx context.Context, user *models.User, input dtos.Conf
 	// get business
 	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
-		return response.ServerError(message.ErrBusinessNotFound)
+		return response.ServerError(err)
 	}
 
 	// check if the user has initiated 2FA prior now

@@ -79,6 +79,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	// verify 2fa first
 	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
+		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
 		return verify2FAResult
 	}
 
@@ -283,6 +284,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	// verify 2fa first
 	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
+		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
 		return verify2FAResult
 	}
 
