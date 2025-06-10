@@ -353,32 +353,18 @@ func (mr *MockOperationsMockRecorder) GetBusiness(ctx, user any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBusiness", reflect.TypeOf((*MockOperations)(nil).GetBusiness), ctx, user)
 }
 
-// GetCryptoWalletToExternalWalletTransferFee mocks base method.
-func (m *MockOperations) GetCryptoWalletToExternalWalletTransferFee(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User) *response.Response {
+// GetCryptoTransferFee mocks base method.
+func (m *MockOperations) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTransferFeeDto, user *models.User) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetCryptoWalletToExternalWalletTransferFee", ctx, data, user)
+	ret := m.ctrl.Call(m, "GetCryptoTransferFee", ctx, data, user)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
-// GetCryptoWalletToExternalWalletTransferFee indicates an expected call of GetCryptoWalletToExternalWalletTransferFee.
-func (mr *MockOperationsMockRecorder) GetCryptoWalletToExternalWalletTransferFee(ctx, data, user any) *gomock.Call {
+// GetCryptoTransferFee indicates an expected call of GetCryptoTransferFee.
+func (mr *MockOperationsMockRecorder) GetCryptoTransferFee(ctx, data, user any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCryptoWalletToExternalWalletTransferFee", reflect.TypeOf((*MockOperations)(nil).GetCryptoWalletToExternalWalletTransferFee), ctx, data, user)
-}
-
-// GetCryptoWalletToWalletTransferFee mocks base method.
-func (m *MockOperations) GetCryptoWalletToWalletTransferFee(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetCryptoWalletToWalletTransferFee", ctx, data, user)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// GetCryptoWalletToWalletTransferFee indicates an expected call of GetCryptoWalletToWalletTransferFee.
-func (mr *MockOperationsMockRecorder) GetCryptoWalletToWalletTransferFee(ctx, data, user any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCryptoWalletToWalletTransferFee", reflect.TypeOf((*MockOperations)(nil).GetCryptoWalletToWalletTransferFee), ctx, data, user)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCryptoTransferFee", reflect.TypeOf((*MockOperations)(nil).GetCryptoTransferFee), ctx, data, user)
 }
 
 // GetCryptoWallets mocks base method.
