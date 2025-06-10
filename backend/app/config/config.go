@@ -114,7 +114,7 @@ func GetConfig() *ConfigType {
 		NexusEventChannelId:               os.Getenv("NEXUS_EVENT_CHANNEL_ID"),
 		AnchorSecretKey:                   os.Getenv("ANCHOR_SECRET_KEY"),
 		AnchorBaseUrl:                     os.Getenv("ANCHOR_BASE_URL"),
-		AnchorWebhookSecretKey:            os.Getenv("ANCHOR_BASE_URL"),
+		AnchorWebhookSecretKey:            os.Getenv("ANCHOR_WEBHOOK_SECRET_KEY"),
 	}
 
 	validate := validator.New()
