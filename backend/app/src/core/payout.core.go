@@ -18,8 +18,15 @@ import (
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
-// CompleteSinglePayout method used to complete single payout to an account of same currency
-func (c *Core) CompleteSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response {
+// SendSinglePayout method used to complete single payout to an account of same currency
+func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response {
+	// verify 2fa first
+	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	if verify2FAResult.Error != nil {
+		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
+		return verify2FAResult
+	}
+
 	// get business
 	// check if business id exists on record
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})

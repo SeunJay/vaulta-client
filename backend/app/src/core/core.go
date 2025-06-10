@@ -116,6 +116,7 @@ type Operations interface {
 
 	// payout
 	HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response
+	SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response
 
 	// kyb
 	SubmitCompanyInformation(ctx context.Context, data *dtos.CompanyInformationDto, user *models.User, source *models.AuditSource) *response.Response

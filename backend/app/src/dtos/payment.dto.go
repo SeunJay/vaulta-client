@@ -17,4 +17,5 @@ type SinglePayOutDto struct {
 	Amount        float64            `json:"from_amount" validate:"required,numeric"`
 	Currency      constants.Currency `json:"from_currency" validate:"required,is_enum"`
 	Narration     string             `json:"narration" validate:"required,min=3,max=50"`
+	TwoFACode     string             `json:"two_fa_code" validate:"required,len=6"`
 }

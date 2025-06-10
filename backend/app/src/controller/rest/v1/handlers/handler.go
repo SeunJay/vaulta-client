@@ -122,6 +122,7 @@ type Operations interface {
 	CryptoWalletToExternalWalletTransfer(c *gin.Context)
 	GetCryptoWalletToWalletTransferFee(c *gin.Context)
 	GetCryptoWalletToExternalWalletTransferFee(c *gin.Context)
+	SinglePayOut(c *gin.Context)
 
 	// transaction
 	GetAllTransactions(c *gin.Context)
