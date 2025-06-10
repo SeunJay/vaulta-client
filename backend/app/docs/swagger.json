@@ -1716,7 +1716,7 @@
             }
         },
         "/v1/kyb/biometrics-verification": {
-            "patch": {
+            "post": {
                 "description": "Sends Biometrics Info token",
                 "consumes": [
                     "application/json"
@@ -2557,7 +2557,7 @@
             }
         },
         "/v1/kyb/submit-director-info": {
-            "patch": {
+            "post": {
                 "description": "Submits Director Information",
                 "consumes": [
                     "application/json"
@@ -2653,7 +2653,7 @@
             }
         },
         "/v1/kyb/submit-entity-with-shares": {
-            "patch": {
+            "post": {
                 "description": "Submits Entity With Shares",
                 "consumes": [
                     "application/json"
@@ -2756,7 +2756,7 @@
             }
         },
         "/v1/kyb/upload-document": {
-            "patch": {
+            "post": {
                 "description": "Uploads a Document",
                 "consumes": [
                     "application/json"
@@ -2784,6 +2784,54 @@
                         "description": "desc",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/payments/account/single-payout": {
+            "post": {
+                "description": "Transfers funds to an external bank account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Single Payout",
+                "parameters": [
+                    {
+                        "description": "data to transfer external accounts",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.SinglePayOutDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
                         }
                     },
                     "400": {
@@ -3498,6 +3546,47 @@
                 "SourceOfFundsBusiness"
             ]
         },
+        "constants.Title": {
+            "type": "string",
+            "enum": [
+                "mr",
+                "mrs",
+                "dr",
+                "engr",
+                "alhaji",
+                "alhaja",
+                "pastor",
+                "ceo",
+                "coo",
+                "cfo",
+                "president",
+                "member",
+                "cio",
+                "treasurer",
+                "controller",
+                "manager",
+                "partner"
+            ],
+            "x-enum-varnames": [
+                "TitleMr",
+                "TitleMrs",
+                "TitleDr",
+                "TitleEngr",
+                "TitleAlhaji",
+                "TitleAlhaja",
+                "TitlePastor",
+                "TitleCEO",
+                "TitleCOO",
+                "TitleCFO",
+                "TitlePresident",
+                "TitleMember",
+                "TitleCIO",
+                "TitleTreasurer",
+                "TitleController",
+                "TitleManager",
+                "TitlePartner"
+            ]
+        },
         "constants.TransactionSource": {
             "type": "string",
             "enum": [
@@ -3721,9 +3810,7 @@
                     "minLength": 3
                 },
                 "title": {
-                    "type": "string",
-                    "maxLength": 10,
-                    "minLength": 1
+                    "$ref": "#/definitions/constants.Title"
                 },
                 "valid_id_file": {
                     "$ref": "#/definitions/multipart.FileHeader"
@@ -4253,9 +4340,7 @@
                     "minLength": 3
                 },
                 "title": {
-                    "type": "string",
-                    "maxLength": 10,
-                    "minLength": 1
+                    "$ref": "#/definitions/constants.Title"
                 },
                 "valid_id_file": {
                     "$ref": "#/definitions/multipart.FileHeader"
@@ -4499,6 +4584,39 @@
                     "type": "string"
                 },
                 "website": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.SinglePayOutDto": {
+            "type": "object",
+            "required": [
+                "account_id",
+                "beneficiary_id",
+                "from_amount",
+                "from_currency",
+                "narration",
+                "two_fa_code"
+            ],
+            "properties": {
+                "account_id": {
+                    "type": "string"
+                },
+                "beneficiary_id": {
+                    "type": "string"
+                },
+                "from_amount": {
+                    "type": "number"
+                },
+                "from_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "narration": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "two_fa_code": {
                     "type": "string"
                 }
             }

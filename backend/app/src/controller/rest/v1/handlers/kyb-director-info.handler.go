@@ -20,7 +20,7 @@ import (
 // @Success 200 {string} {object} response.Response{} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/kyb/submit-director-info [patch]
+// @Router /v1/kyb/submit-director-info [post]
 func (h *Handler) SubmitDirectorInformation(c *gin.Context) {
 	var input dtos.AddDirectorDto
 	// bind input
@@ -150,7 +150,7 @@ func (h *Handler) DeleteDirectorInfo(c *gin.Context) {
 // @Success 200 {string} {object} response.Response{} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/kyb/submit-entity-with-shares [patch]
+// @Router /v1/kyb/submit-entity-with-shares [post]
 func (h *Handler) SubmitEntityWithShares(c *gin.Context) {
 	var input models.CreateEntityWithSharesDto
 	// bind input
@@ -280,7 +280,7 @@ func (h *Handler) GetSingleEntityWithShares(c *gin.Context) {
 // @Success 200 {string} {object} response.Response{} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/kyb/biometrics-verification [patch]
+// @Router /v1/kyb/biometrics-verification [post]
 func (h *Handler) SendBiometricVerification(c *gin.Context) {
 	var input dtos.SendBiometricVerificationDto
 	// bind input

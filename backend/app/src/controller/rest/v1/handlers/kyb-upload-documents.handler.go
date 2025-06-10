@@ -18,7 +18,7 @@ import (
 // @Success 200 {string} {object} response.Response{} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/kyb/upload-document [patch]
+// @Router /v1/kyb/upload-document [post]
 func (h *Handler) UploadDocument(c *gin.Context) {
 	var input dtos.UploadDocumentDto
 	// bind input
