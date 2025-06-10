@@ -136,7 +136,7 @@ export const kybAPISlice = apiService
                 BiometricsVerificationPayload
             >({
                 query: data => ({
-                    method: "PATCH",
+                    method: "POST",
                     url: `/kyb/biometrics-verification`,
                     data: { ...data },
                 }),
@@ -158,7 +158,7 @@ export const kybAPISlice = apiService
             submitDirectorInfo: build.mutation<BaseAPIResponse, FormData>({
                 query: data => {
                     return {
-                        method: "PATCH",
+                        method: "POST",
                         url: `/kyb/submit-director-info`,
                         data,
                         headers: { "Content-Type": "multipart/form-data" },
@@ -287,7 +287,7 @@ export const kybAPISlice = apiService
             submitEntityWithShares: build.mutation<BaseAPIResponse, FormData>({
                 query: data => {
                     return {
-                        method: "PATCH",
+                        method: "POST",
                         url: `/kyb/submit-entity-with-shares`,
                         data,
                         headers: { "Content-Type": "multipart/form-data" },
@@ -372,7 +372,7 @@ export const kybAPISlice = apiService
             uploadDocument: build.mutation<BaseAPIResponse, FormData>({
                 query: data => {
                     return {
-                        method: "PATCH",
+                        method: "POST",
                         url: `/kyb/upload-document`,
                         data,
                         headers: { "Content-Type": "multipart/form-data" },
