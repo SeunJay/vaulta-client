@@ -1,4 +1,5 @@
 -- +goose Up
+-- +goose StatementBegin
 alter table transactions
     add fee double precision default 0;
 
@@ -22,9 +23,10 @@ alter table transactions
 
 alter table transactions
     add from_bank_address varchar(255) default null;
-
+-- +goose StatementEnd
 
 -- +goose Down
+-- +goose StatementBegin
 alter table transactions
     drop fee;
 
@@ -48,3 +50,4 @@ alter table transactions
 
 alter table transactions
     drop from_bank_address;
+-- +goose StatementEnd

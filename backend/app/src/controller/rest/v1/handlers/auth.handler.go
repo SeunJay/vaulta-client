@@ -4,14 +4,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/gin-gonic/gin"
+
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/response"
-
 	"github.com/Vaulta-Inc/go-internals/models"
-
-	"github.com/gin-gonic/gin"
+	"github.com/Vaulta-Inc/go-internals/response"
 )
 
 // @Tags Auth
@@ -329,5 +328,81 @@ func (h *Handler) Login(c *gin.Context) {
 func (h *Handler) Me(c *gin.Context) {
 	user := c.MustGet("authUser").(*models.User)
 	result := response.Success("successfully fetched user", user)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Initiate 2FA
+// @Schemes
+// @Description Initiates 2FA
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{data=dtos.TwoFADetailsResponseDto} "desc"
+// @Router /auth/initiate-2fa [post]
+func (h *Handler) Initiate2FA(c *gin.Context) {
+	user := c.MustGet("authUser").(*models.User)
+
+	// send to core
+	result := h.core.Initiate2FA(c, user, getSource(c))
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Complete 2FA
+// @Schemes
+// @Description Completes 2FA setup
+// @Param   request   body     dtos.Confirm2FADto   true  "2FA code"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{data=dtos.TwoFARecoveryCodesResponseDto} "desc"
+// @Router /auth/complete-2fa [post]
+func (h *Handler) Complete2FA(c *gin.Context) {
+	var input dtos.Confirm2FADto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if err := helpers.ValidateInput(input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	user := c.MustGet("authUser").(*models.User)
+
+	// send to core
+	result := h.core.Complete2FA(c, user, input, getSource(c))
+	c.JSON(result.Code, result)
+}
+
+// @Tags Auth
+// @Summary Verify 2FA
+// @Schemes
+// @Description Verifies 2FA
+// @Param   request   body     dtos.Confirm2FADto   true  "2FA code"
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /auth/verify-2fa [post]
+func (h *Handler) Verify2FA(c *gin.Context) {
+	var input dtos.Confirm2FADto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if err := helpers.ValidateInput(input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	user := c.MustGet("authUser").(*models.User)
+
+	// send to core
+	result := h.core.Verify2FA(c, user, input, getSource(c))
 	c.JSON(result.Code, result)
 }

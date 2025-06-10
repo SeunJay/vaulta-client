@@ -209,3 +209,18 @@ func (c *Core) logBeneficiaryUpdated(ctx context.Context, actor *models.User, da
 func (c *Core) logBeneficiaryDeleted(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionBeneficiaryDeleted, "beneficiary", data, actor, objectId, source)
 }
+
+// logUser2FAInitiated logs all user 2FA initiated actions
+func (c *Core) logUser2FAInitiated(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditAction2FAInitiated, "user", actor, actor, objectId, source)
+}
+
+// logUser2FACompleted logs all user 2FA completed actions
+func (c *Core) logUser2FACompleted(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditAction2FACompleted, "user", actor, actor, objectId, source)
+}
+
+// logUser2FAVerified logs all user 2FA verified actions
+func (c *Core) logUser2FAVerified(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditAction2FAVerified, "user", actor, actor, objectId, source)
+}
