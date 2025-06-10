@@ -307,6 +307,44 @@ definitions:
     x-enum-varnames:
     - SourceOfFundsPersonal
     - SourceOfFundsBusiness
+  constants.Title:
+    enum:
+    - mr
+    - mrs
+    - dr
+    - engr
+    - alhaji
+    - alhaja
+    - pastor
+    - ceo
+    - coo
+    - cfo
+    - president
+    - member
+    - cio
+    - treasurer
+    - controller
+    - manager
+    - partner
+    type: string
+    x-enum-varnames:
+    - TitleMr
+    - TitleMrs
+    - TitleDr
+    - TitleEngr
+    - TitleAlhaji
+    - TitleAlhaja
+    - TitlePastor
+    - TitleCEO
+    - TitleCOO
+    - TitleCFO
+    - TitlePresident
+    - TitleMember
+    - TitleCIO
+    - TitleTreasurer
+    - TitleController
+    - TitleManager
+    - TitlePartner
   constants.TransactionSource:
     enum:
     - crypto-wallet
@@ -454,9 +492,7 @@ definitions:
         minLength: 3
         type: string
       title:
-        maxLength: 10
-        minLength: 1
-        type: string
+        $ref: '#/definitions/constants.Title'
       valid_id_file:
         $ref: '#/definitions/multipart.FileHeader'
       valid_id_number:
@@ -878,9 +914,7 @@ definitions:
         minLength: 3
         type: string
       title:
-        maxLength: 10
-        minLength: 1
-        type: string
+        $ref: '#/definitions/constants.Title'
       valid_id_file:
         $ref: '#/definitions/multipart.FileHeader'
       valid_id_number:
@@ -1058,6 +1092,30 @@ definitions:
     - first_name
     - last_name
     - website
+    type: object
+  dtos.SinglePayOutDto:
+    properties:
+      account_id:
+        type: string
+      beneficiary_id:
+        type: string
+      from_amount:
+        type: number
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      narration:
+        maxLength: 50
+        minLength: 3
+        type: string
+      two_fa_code:
+        type: string
+    required:
+    - account_id
+    - beneficiary_id
+    - from_amount
+    - from_currency
+    - narration
+    - two_fa_code
     type: object
   dtos.TransactionProfileDto:
     properties:
@@ -3546,6 +3604,38 @@ paths:
       summary: Upload a Document
       tags:
       - KYB Documents Upload
+  /v1/payments/account/single-payout:
+    post:
+      consumes:
+      - application/json
+      description: Transfers funds to an external bank account
+      parameters:
+      - description: data to transfer external accounts
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.SinglePayOutDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Single Payout
+      tags:
+      - Payments
   /v1/payments/crypto/wallet-to-external:
     post:
       consumes:
