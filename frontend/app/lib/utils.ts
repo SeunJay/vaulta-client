@@ -5,7 +5,10 @@ import { twMerge } from "tailwind-merge";
 import { GenericObject } from "@/types";
 import { ExchangeRateDataPoint } from "@/apiSlices/exchange-rates/exchangeRatesAPI.types";
 import { hexColors } from "@/constants";
-import { Beneficiary, FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
+import {
+    Beneficiary,
+    FormattedBeneficiary,
+} from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -127,3 +130,7 @@ export const assignBackgroundColors = (
         ...b,
         backgroundColor: hexColors[i % hexColors.length],
     }));
+
+export const getRelativeTime = (date: Date | string): string => {
+    return formatDistanceToNow(new Date(date), { addSuffix: true });
+};

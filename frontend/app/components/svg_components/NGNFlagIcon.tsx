@@ -13,8 +13,9 @@ const NGNFlagIcon = ({ width = "16", height = "16" }: Props) => {
                 width={width}
                 height={height}
                 viewBox="0 0 16 16"
-                fill="none"
+                fill="#fff"
             >
+                {/* 6DA544 */}
                 <path
                     d="M-0.000244141 8.00042C-0.000244141 11.4402 2.17076 14.3725 5.21716 15.5029V0.498047C2.17076 1.62836 -0.000244141 4.56073 -0.000244141 8.00042Z"
                     fill="#6DA544"

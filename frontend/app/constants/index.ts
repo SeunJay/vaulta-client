@@ -111,6 +111,33 @@ export const kybDocReviewOptions = [
     { label: "Reject", value: "rejected" },
 ];
 
+export const FXPaymentOptions = [
+    {
+        iconName: "wallet",
+        name: "Wallet",
+        fee: "",
+        prompt: "Pay from your wallet balance",
+    },
+    {
+        iconName: "bank",
+        name: "Bank Transfer",
+        fee: "$20 flat fee",
+        prompt: "Send the money to your Vaulta Account manually from your local bank account. Should arrive in 3 hours.",
+    },
+    {
+        iconName: "asset",
+        name: "Asset Transfer",
+        fee: "5%",
+        prompt: "Send crypto (USDT/USDC) directly to your Vaulta wallet using your preferred blockchain network (ERC20/TRC20). Should reflect in your account within 10–30 minutes.",
+    },
+    {
+        iconName: "mobile",
+        name: "Mobile Money",
+        fee: "$1 flat fee",
+        prompt: "Top up your Vaulta wallet using your  MTN Mobile Money. Should arrive in 10 minutes.",
+    },
+];
+
 export const TransactionsAmountOptions = [
     { label: "0-$49k", value: "0-$49k" },
     { label: "$50k-$99k", value: "$50k-$99k" },

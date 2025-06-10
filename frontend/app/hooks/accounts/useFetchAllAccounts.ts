@@ -24,10 +24,16 @@ const useFetchAllAccounts = () => {
 
     const isLoading = isFetching || accountsLoading;
 
+    console.log(allAccounts, " allAccounts");
+
     return {
         allAccounts,
         isLoading,
         isAccounts,
+        defaultSourceAcct: allAccounts.find(acct => acct.currency === "NGN"),
+        defaultDestinationAcct: allAccounts.find(
+            acct => acct.currency === "USDC",
+        ),
     };
 };
 

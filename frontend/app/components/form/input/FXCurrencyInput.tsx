@@ -24,13 +24,22 @@ interface Props {
     accounts: FormattedAccount[];
     onChange: (id: string) => void;
     labelText: string;
+    otherSelectedCurrency?: string;
+    amount: string;
+    onAmountChange: (amount: string) => void;
 }
 
-const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
+const FXCurrencyInput = ({
+    labelText,
+    account,
+    accounts,
+    otherSelectedCurrency,
+    onChange,
+    amount,
+    onAmountChange,
+}: Props) => {
     const currencyCode = account.currencyCode;
     const [open, setOpen] = useState(false);
-
-    const [amt, setAmt] = useState("0");
 
     const { theme } = useTheme();
     const isDarkMode = theme === "dark";
@@ -58,7 +67,7 @@ const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
             const spanWidth = spanRef.current.offsetWidth;
             inputEl.style.width = `${spanWidth + 10}px`;
         }
-    }, [amt]);
+    }, [amount]);
 
     return (
         <div className="h-[90px] w-full rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] p-[16px] dark:border-[#373A41] dark:bg-[#0C0E12]">
@@ -108,9 +117,14 @@ const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
                                     <PopoverContent className="no-scrollbar z-[9999] flex max-h-[200px] w-[170px] flex-col gap-3 overflow-y-auto p-[8px]">
                                         {accounts.map(acct => (
                                             <div
-                                                className={`flex h-[40px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${account.id === acct.id && !isDarkMode ? "bg-[#fafafa]" : account.id === acct.id && isDarkMode ? "bg-[#22262F]" : ""}`}
+                                                className={`flex h-[55px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${otherSelectedCurrency === acct.currency && "!cursor-not-allowed opacity-10"} ${account.id === acct.id && !isDarkMode ? "bg-[#fafafa]" : account.id === acct.id && isDarkMode ? "bg-[#22262F]" : ""}`}
                                                 key={acct.id}
                                                 onClick={() => {
+                                                    if (
+                                                        otherSelectedCurrency ===
+                                                        acct.currency
+                                                    )
+                                                        return;
                                                     onChange(acct.id);
                                                 }}
                                             >
@@ -149,9 +163,9 @@ const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
                         <CurrencyInput
                             name="currency"
                             placeholder=""
-                            value={amt}
+                            value={amount}
                             onValueChange={value => {
-                                setAmt(value || "");
+                                onAmountChange(value || "");
                             }}
                             className="h-full px-[1px] text-[20px] font-semibold text-[#414651] focus:outline-none dark:text-[#fff]"
                             autoComplete="off"
@@ -162,7 +176,7 @@ const FXCurrencyInput = ({ labelText, account, accounts, onChange }: Props) => {
                             ref={spanRef}
                             className="pointer-events-none absolute top-0 left-0 z-[-1] text-[20px] font-semibold whitespace-pre opacity-0"
                         >
-                            {amt || "0"}
+                            {amount || "0"}
                         </span>
                     </div>
                 </div>

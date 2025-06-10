@@ -6,6 +6,7 @@ import { persistReducer, persistStore } from "redux-persist";
 import authReducer from "../redux/auth/authSlice";
 import kybReducer from "../redux/kyb/kybSlice";
 import dashboardReducer from "../redux/dashboard/dashboardSlice";
+import fxReducer from "../redux/fx/fxSlice";
 import { apiService } from "@/apiSlices";
 
 const reducers = combineReducers({
@@ -13,12 +14,13 @@ const reducers = combineReducers({
     auth: authReducer,
     kyb: kybReducer,
     dashboard: dashboardReducer,
+    fx: fxReducer,
 });
 
 const persistConfig = {
     key: "root",
     storage,
-    whitelist: ["kyb", "auth", "dashboard"],
+    whitelist: ["kyb", "auth", "dashboard", "fx"],
 };
 
 const persistedReducer = persistReducer(persistConfig, reducers);
