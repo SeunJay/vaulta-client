@@ -8,11 +8,11 @@ import {
 import { useFetchBeneficiariesQuery } from "@/apiSlices/beneficiary/beneficiaryAPISlice";
 import {
     currencyNameToSymbol,
+    fxPaymentMethodToName,
     paymentMethodToIconMap,
 } from "@/constants/currencyMaps";
 import useInstantFXController from "@/hooks/fx-transfers/useInstantFXController";
-import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
-import { useAppSelector } from "@/redux/hook";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { useRouter } from "next/navigation";
 import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
 import { Button } from "@/components/ui/button";
@@ -24,27 +24,48 @@ import ChevronDownIcon from "../svg_components/ChevronDownIcon";
 import { useTheme } from "@/context/ThemeContext";
 import PaymentMethodCard from "./_partial/PaymentMethodCard";
 import { FXPaymentOptions } from "@/constants";
+import {
+    getDestinationAcct,
+    getFXPaymentMethod,
+    getSelectedBeneficiaryId,
+    getSourceAcct,
+    updateBeneficiaryId,
+    updateFXPaymentMethod,
+} from "@/redux/fx/fxSlice";
 
 const BeneficiaryDetailsForm = () => {
-    const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance, id, network } = activeAccount;
+    const dispatch = useAppDispatch();
+    const fxPaymentMethod = useAppSelector(getFXPaymentMethod);
+    const selectedBeneficiaryId = useAppSelector(getSelectedBeneficiaryId);
+    const { currencyCode, balance, amount } = useAppSelector(getSourceAcct);
+    const { currencyCode: receiverCurrencyCode } =
+        useAppSelector(getDestinationAcct);
 
-    const [paymentMethod, setPaymentMethod] = useState(currencyCode);
+    const [paymentMethod, setPaymentMethod] = useState(
+        fxPaymentMethod !== "" ? fxPaymentMethod : currencyCode,
+    );
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
         useState(false);
     const [open, setOpen] = useState(false);
     const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
         useState(false);
-    const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
+    const [selectedBeneficiary, setSelectedBeneficiary] = useState(
+        selectedBeneficiaryId,
+    );
+
+    const isWalletFunding =
+        paymentMethod !== "bank" &&
+        paymentMethod !== "asset" &&
+        paymentMethod !== "mobile";
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
     const { instantFXForm } = useInstantFXController({
         balance: Number(balance),
-        amount: 30,
+        amount: Number(amount),
     });
 
     useEffect(() => {
-        instantFXForm.setFieldValue("payment_method", "wallet");
+        instantFXForm.setFieldValue("payment_method", paymentMethod);
     }, []);
 
     const { theme } = useTheme();
@@ -65,12 +86,13 @@ const BeneficiaryDetailsForm = () => {
         return beneficiariesResponse.beneficiaries.filter(
             beneficiary =>
                 beneficiary.currency.toLowerCase() ===
-                currencyCode.toLowerCase(),
+                receiverCurrencyCode.toLowerCase(),
         );
     }, [beneficiariesResponse, currencyCode]);
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);
+        instantFXForm.setFieldValue("beneficiary", beneficiary);
     };
 
     const handleBeneficiaryConfirmModalVisibility = (status: boolean) =>
@@ -79,12 +101,17 @@ const BeneficiaryDetailsForm = () => {
     const handleBeneficiaryModalVisibility = (status: boolean) =>
         setAddBeneficiaryModalOpen(status);
 
+    const proceedToNextPage = () => {
+        dispatch(updateFXPaymentMethod(instantFXForm.values.payment_method));
+        dispatch(updateBeneficiaryId(instantFXForm.values.beneficiary));
+        router.replace("/fx-transfers/beneficiary-details/review");
+    };
+
     return (
         <main className="mx-auto flex max-w-[600px] flex-col gap-[24px] px-[24px]">
-            {" "}
             <BeneficiaryModal
                 isOpen={addBeneficiaryModalOpen}
-                currencyCode={currencyCode}
+                currencyCode={receiverCurrencyCode}
                 handleModalVisibility={handleBeneficiaryModalVisibility}
                 handleConfirmModalVisibility={
                     handleBeneficiaryConfirmModalVisibility
@@ -104,13 +131,18 @@ const BeneficiaryDetailsForm = () => {
                         name="beneficiary"
                         selectedBeneficiary={selectedBeneficiary}
                         beneficiaries={beneficiaries}
-                        currencyCode={currencyCode}
+                        currencyCode={receiverCurrencyCode}
                         onChange={instantFXForm.handleChange}
                         handleBeneficiaryChange={handleBeneficiaryChange}
+                        beneficiaryFormik={instantFXForm}
                         handleBeneficiaryModalVisibility={
                             handleBeneficiaryModalVisibility
                         }
-                        hint={instantFXForm?.errors?.beneficiary}
+                        hint={
+                            selectedBeneficiary === ""
+                                ? instantFXForm?.errors?.beneficiary
+                                : ""
+                        }
                         error={
                             instantFXForm?.errors?.beneficiary?.length
                                 ? instantFXForm?.errors?.beneficiary?.length > 0
@@ -172,9 +204,24 @@ const BeneficiaryDetailsForm = () => {
                         <div className="flex flex-col gap-[6px]">
                             <Popover open={open} onOpenChange={setOpen}>
                                 <div className="flex items-center gap-3.5 text-[14px] font-semibold text-[#717680]">
-                                    <span className="text-[12px] font-normal capitalize">
-                                        {paymentMethod} Balance
-                                    </span>
+                                    {isWalletFunding ? (
+                                        <span className="text-[12px] font-normal capitalize">
+                                            {
+                                                fxPaymentMethodToName[
+                                                    paymentMethod
+                                                ]
+                                            }{" "}
+                                            Balance
+                                        </span>
+                                    ) : (
+                                        <span className="text-[12px] font-normal capitalize">
+                                            {
+                                                fxPaymentMethodToName[
+                                                    paymentMethod
+                                                ]
+                                            }
+                                        </span>
+                                    )}
 
                                     <PopoverTrigger asChild>
                                         <span
@@ -211,9 +258,11 @@ const BeneficiaryDetailsForm = () => {
                                     </PopoverContent>
                                 </div>
                             </Popover>
-                            <p className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-white">
-                                {`${symbol}${balance.toLocaleString()}`}
-                            </p>
+                            {isWalletFunding && (
+                                <p className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-white">
+                                    {`${symbol}${balance.toLocaleString()}`}
+                                </p>
+                            )}
                         </div>
                     </div>
 
@@ -228,7 +277,7 @@ const BeneficiaryDetailsForm = () => {
                         type="button"
                         onClick={() => router.push("/fx-transfers")}
                     >
-                        Bank
+                        Back
                     </Button>
                     <Button
                         type="button"
@@ -238,9 +287,7 @@ const BeneficiaryDetailsForm = () => {
                             !instantFXForm.dirty ||
                             Object.values(instantFXForm.errors).length > 0
                         }
-                        onClick={() => {
-                            router.replace("/fx-transfers/review");
-                        }}
+                        onClick={proceedToNextPage}
                     >
                         Continue
                     </Button>

@@ -1,14 +1,14 @@
 "use client";
 import React, { useCallback, useState } from "react";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
-import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
-import { useAppSelector } from "@/redux/hook";
+import { useAppDispatch } from "@/redux/hook";
 import { motion, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import FXCurrencyInput from "../form/input/FXCurrencyInput";
 import SwitchVerticalIcon from "../svg_components/SwitchVerticalIcon";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { useRouter } from "next/navigation";
+import { updateDestinationAcct, updateSourceAcct } from "@/redux/fx/fxSlice";
 
 interface FXAccount {
     id: string;
@@ -18,13 +18,14 @@ interface FXAccount {
 
 const TransferDetails = () => {
     const controls = useAnimation();
-
-    const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance, id } = activeAccount;
+    const dispatch = useAppDispatch();
 
     const { allAccounts, defaultSourceAcct, defaultDestinationAcct } =
         useFetchAllAccounts();
     const router = useRouter();
+
+    const [senderAmount, setSenderAmount] = useState("0");
+    const [receiverAmount, setReceiverAmount] = useState("0");
 
     const [senderAccount, setSenderAccount] = useState<FXAccount>({
         id: defaultSourceAcct ? defaultSourceAcct.id : "",
@@ -39,6 +40,12 @@ const TransferDetails = () => {
             : "",
         balance: defaultDestinationAcct ? defaultDestinationAcct.balance : "",
     });
+
+    const handleSenderAmountChange = (amount: string) =>
+        setSenderAmount(amount);
+
+    const handleReceiverAmountChange = (amount: string) =>
+        setReceiverAmount(amount);
 
     const handleSwap = useCallback(() => {
         setSenderAccount(prev => ({ ...receiverAccount }));
@@ -76,6 +83,24 @@ const TransferDetails = () => {
         setReceiverAccount(senderAcct);
     };
 
+    const goToNextPage = () => {
+        dispatch(
+            updateSourceAcct({
+                currencyCode: senderAccount.currencyCode,
+                amount: senderAmount,
+                balance: senderAccount.balance,
+            }),
+        );
+
+        dispatch(
+            updateDestinationAcct({
+                currencyCode: receiverAccount.currencyCode,
+                amount: receiverAmount,
+            }),
+        );
+        router.push("fx-transfers/beneficiary-details");
+    };
+
     return (
         <main className="mx-auto flex max-w-[600px] flex-col gap-[24px] px-[24px]">
             <h2 className="m-0 text-[16px] leading-[24px] font-medium text-[#181D27] dark:text-white">
@@ -87,6 +112,8 @@ const TransferDetails = () => {
                     labelText="You send"
                     account={senderAccount}
                     accounts={allAccounts}
+                    amount={senderAmount}
+                    onAmountChange={handleSenderAmountChange}
                     onChange={handleSenderAccountChange}
                     otherSelectedCurrency={receiverAccount.currencyCode}
                 />
@@ -95,6 +122,8 @@ const TransferDetails = () => {
                     labelText="Recipient gets"
                     account={receiverAccount}
                     accounts={allAccounts}
+                    amount={receiverAmount}
+                    onAmountChange={handleReceiverAmountChange}
                     onChange={handleReceiverAccountChange}
                     otherSelectedCurrency={senderAccount.currencyCode}
                 />
@@ -158,9 +187,7 @@ const TransferDetails = () => {
                     type="button"
                     variant={"primary"}
                     className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
-                    onClick={() =>
-                        router.push("fx-transfers/beneficiary-details")
-                    }
+                    onClick={goToNextPage}
                 >
                     Next
                 </Button>

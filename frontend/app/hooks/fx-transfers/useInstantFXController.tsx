@@ -1,3 +1,5 @@
+import { getSelectedBeneficiaryId } from "@/redux/fx/fxSlice";
+import { useAppSelector } from "@/redux/hook";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 
@@ -6,7 +8,15 @@ interface Params {
     balance: number;
 }
 
-const initialValues = {
+export interface InstantFXForm {
+    beneficiary: string;
+    payment_method: string;
+    amount?: string;
+    remarks?: string;
+    invoice?: File | null;
+}
+
+const initialValues: InstantFXForm = {
     beneficiary: "",
     payment_method: "",
     amount: "",
@@ -28,7 +38,7 @@ const getValidationSchema = (balance: number, amount: number) =>
         remarks: Yup.string(),
         payment_method: Yup.string(),
         amount: Yup.string().when("payment_method", {
-            is: "wallet",
+            is: (value: string) => ["NGN", "USDT", "USDC"].includes(value),
             then: schema =>
                 schema.test(
                     "sufficient-balance",
@@ -66,9 +76,18 @@ const getValidationSchema = (balance: number, amount: number) =>
     });
 
 const useInstantFXController = ({ balance, amount }: Params) => {
+    const selectedBeneficiaryId = useAppSelector(getSelectedBeneficiaryId);
+
     const instantFXForm = useFormik({
-        initialValues,
+        initialValues:
+            selectedBeneficiaryId !== ""
+                ? {
+                      ...initialValues,
+                      beneficiary: selectedBeneficiaryId,
+                  }
+                : initialValues,
         validationSchema: getValidationSchema(balance, amount),
+        enableReinitialize: true,
         onSubmit: async values => {
             console.log(values);
         },

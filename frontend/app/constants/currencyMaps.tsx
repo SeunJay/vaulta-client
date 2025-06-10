@@ -24,6 +24,15 @@ export const currencyNameToCountry: Record<string, string> = {
     GBP: "United Kingdom",
 };
 
+export const fxPaymentMethodToName: Record<string, string> = {
+    NGN: "NGN",
+    USDT: "USDT",
+    USDC: "USDC",
+    bank: "Bank Transfer",
+    asset: "Asset Transfer",
+    mobile: "Mobile Money Transfer",
+};
+
 export const currencyCodeToFlag: Record<string, React.ReactNode> = {
     NGN: <NGNFlagIcon />,
     USD: <USDFlagIcon />,

@@ -24,6 +24,8 @@ const useFetchAllAccounts = () => {
 
     const isLoading = isFetching || accountsLoading;
 
+    console.log(allAccounts, " allAccounts");
+
     return {
         allAccounts,
         isLoading,

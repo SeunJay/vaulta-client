@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import {
@@ -21,6 +21,8 @@ import AddUsersIcon from "@/components/svg_components/AddUsersIcon";
 import { getNameInitials } from "@/lib/utils";
 import AlertCircle from "@/components/svg_components/AlertCircle";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
+import { FormikProps } from "formik";
+import { InstantFXForm } from "@/hooks/fx-transfers/useInstantFXController";
 
 export interface Beneficiary {
     id: string;
@@ -38,6 +40,7 @@ interface Props {
     currencyCode: string;
     onChange?: any;
     beneficiaries: FormattedBeneficiary[];
+    beneficiaryFormik?: FormikProps<InstantFXForm>;
     handleBeneficiaryChange: (beneficiary: string) => void;
     handleBeneficiaryModalVisibility: (status: boolean) => void;
     containerRef?: React.RefObject<HTMLElement | null>;
@@ -55,8 +58,16 @@ export default function BeneficiaryDropdown({
     onChange,
     hint,
     handleBeneficiaryModalVisibility,
+    beneficiaryFormik,
 }: Props) {
     const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (selectedBeneficiary && beneficiaryFormik) {
+            beneficiaryFormik.setFieldValue("beneficiary", selectedBeneficiary);
+            beneficiaryFormik.setFieldError("beneficiary", undefined);
+        }
+    }, [selectedBeneficiary]);
 
     const selected = beneficiaries.find(cur => cur.id === selectedBeneficiary);
 
@@ -133,9 +144,9 @@ export default function BeneficiaryDropdown({
                                         key={beneficiary.id}
                                         value={beneficiary.id}
                                         onSelect={value => {
-                                            onChange({
-                                                target: { value, name },
-                                            });
+                                            // onChange({
+                                            //     target: { value, name },
+                                            // });
                                             handleBeneficiaryChange(value);
                                             setOpen(false);
                                         }}

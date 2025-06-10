@@ -1,0 +1,21 @@
+import { resetFX } from "@/redux/fx/fxSlice";
+import storage from "redux-persist/lib/storage";
+import { store } from "./store";
+
+// Helper to fully reset fx reducer
+export const resetFxFully = async () => {
+    // 1. Reset in memory
+    store.dispatch(resetFX());
+
+    // 2. Remove `fx` from redux-persist storage
+    const persistedState = await storage.getItem("persist:root");
+    if (persistedState) {
+        const parsed = JSON.parse(persistedState);
+
+        // Remove just the fx key
+        delete parsed.fx;
+
+        // Write back updated persisted state
+        await storage.setItem("persist:root", JSON.stringify(parsed));
+    }
+};
