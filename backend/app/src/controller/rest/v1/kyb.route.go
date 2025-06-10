@@ -41,7 +41,7 @@ func KYBRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 			handler.ReSubmitContactPerson)
 
 		/** DIRECTOR INFORMATION  ***/
-		kyb.PATCH("/submit-director-info",
+		kyb.POST("/submit-director-info",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
 			handler.SubmitDirectorInformation)
 		kyb.PATCH("/resubmit-director-info/:director_id",
@@ -59,7 +59,7 @@ func KYBRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 			handler.DeleteDirectorInfo)
 
 		/******* ENTITY WITH SHARES ********/
-		kyb.PATCH("/submit-entity-with-shares",
+		kyb.POST("/submit-entity-with-shares",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
 			handler.SubmitEntityWithShares)
 		kyb.PATCH("/resubmit-entity-with-shares/:entity_id",
@@ -76,7 +76,7 @@ func KYBRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 			handler.GetSingleEntityWithShares)
 
 		/******** BIOMETRICS INFORMATION*********/
-		kyb.PATCH("/biometrics-verification",
+		kyb.POST("/biometrics-verification",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
 			handler.SendBiometricVerification)
 		kyb.PATCH("/resend-biometrics-verification",
@@ -87,7 +87,7 @@ func KYBRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 			handler.GetBiometricInfo)
 
 		/********* DOCUMENTS UPLOAD **********/
-		kyb.PATCH("/upload-document",
+		kyb.POST("/upload-document",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
 			handler.UploadDocument)
 		kyb.GET("/documents",
