@@ -12,9 +12,9 @@ import FileInput from "../form/input/FileInput";
 import BeneficiaryDropdown from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
 import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
-import { useFetchBeneficiariesQuery } from "@/apiSlices/beneficiary/beneficiaryAPISlice";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
+import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
 
 const SinglePayout = () => {
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
@@ -27,7 +27,7 @@ const SinglePayout = () => {
     const { currencyCode, balance, id, network } = activeAccount;
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
-    const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
+    let { beneficiaries } = useFetchAllBeneficiaries();
 
     const handleBeneficiaryConfirmModalVisibility = (status: boolean) =>
         setBeneficiaryConfirmModal(status);
@@ -36,18 +36,17 @@ const SinglePayout = () => {
         balance: Number(balance),
     });
 
-    const beneficiaries = useMemo(() => {
-        if (!beneficiariesResponse) return [];
-
-        return beneficiariesResponse.beneficiaries.filter(
+    beneficiaries = useMemo(() => {
+        return beneficiaries.filter(
             beneficiary =>
                 beneficiary.currency.toLowerCase() ===
                 currencyCode.toLowerCase(),
         );
-    }, [beneficiariesResponse, currencyCode]);
+    }, [currencyCode, beneficiaries]);
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);
+        singlePayoutForm.setFieldValue("beneficiary", beneficiary);
     };
 
     const handlePayoutConfirmation = (status: boolean) => {

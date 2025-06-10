@@ -27,6 +27,8 @@ export const accountsAPISlice = apiService
                             id: account.id,
                             business_id: account.business_id,
                             balance: account.balance.available,
+                            account_name:
+                                account.default_account_details?.account_name,
                             balance_id: account.balance_id,
                             wallet_address: "",
                             network: "",
@@ -56,6 +58,8 @@ export const accountsAPISlice = apiService
                             id: account.id,
                             business_id: account.business_id,
                             balance: account.balance.available,
+                            account_name:
+                                account.default_account_details?.account_name,
                             balance_id: account.balance_id,
                             currency: account.currency,
                             status: account.status,

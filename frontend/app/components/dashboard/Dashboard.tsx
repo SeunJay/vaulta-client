@@ -19,6 +19,7 @@ import {
 } from "@/redux/dashboard/dashboardSlice";
 import SwapCurrencyModal from "../modals/accounts/SwapCurrencyModal";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { useRouter } from "next/navigation";
 
 const Dashboard = () => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
@@ -27,6 +28,7 @@ const Dashboard = () => {
     const [swapCurrencyModal, setSwapCurrencyModal] = useState(false);
     const [isCreateAcctModalOpen, setIsCreateAcctModalOpen] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
+    const router = useRouter();
 
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
 
@@ -125,6 +127,7 @@ const Dashboard = () => {
                     <Button
                         type="button"
                         className="h-[50px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] border border-[#D5D7DA] bg-[#fff] p-0 px-[18px] py-[5px] text-right font-normal text-[#414651] hover:bg-[#fff] md:flex md:h-[55px] xl:h-[50px] dark:border-[#373A41] dark:bg-[#000] dark:text-[#fff]"
+                        onClick={() => router.push("/fx-transfers")}
                     >
                         <TiltedSendIcon />
                         Instant FX

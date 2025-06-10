@@ -83,7 +83,7 @@ const BankTransferForm = ({ currencyCode, handleModalVisibility }: Props) => {
             ) : null}
 
             {currencyCode === "USDC" || currencyCode === "USDT" ? (
-                <InfoSummaryCard heading=" Account Information">
+                <InfoSummaryCard heading="Wallet Information">
                     <InfoSummary
                         heading="Account Name"
                         value="Tunde Dada"

@@ -1,5 +1,8 @@
 import GBPFlagIcon from "@/components/svg_components/GBPFlagIcon";
+import HouseIcon from "@/components/svg_components/HouseIcon";
+import MobileIcon from "@/components/svg_components/MobileIcon";
 import NGNFlagIcon from "@/components/svg_components/NGNFlagIcon";
+import StackedCoinsIcon from "@/components/svg_components/StackedCoinsIcon";
 import USDCIcon from "@/components/svg_components/USDCIcon";
 import USDFlagIcon from "@/components/svg_components/USDFlagIcon";
 import USDTIcon from "@/components/svg_components/USDTIcon";
@@ -21,6 +24,15 @@ export const currencyNameToCountry: Record<string, string> = {
     GBP: "United Kingdom",
 };
 
+export const fxPaymentMethodToName: Record<string, string> = {
+    NGN: "NGN",
+    USDT: "USDT",
+    USDC: "USDC",
+    bank: "Bank Transfer",
+    asset: "Asset Transfer",
+    mobile: "Mobile Money Transfer",
+};
+
 export const currencyCodeToFlag: Record<string, React.ReactNode> = {
     NGN: <NGNFlagIcon />,
     USD: <USDFlagIcon />,
@@ -35,4 +47,33 @@ export const accountSwitcherMap: Record<string, React.ReactNode> = {
     USDT: <USDTIcon width="40" height="40" />,
     USDC: <USDCIcon width="40" height="40" />,
     GBP: <GBPFlagIcon width="40" height="40" />,
+};
+
+type IconProps = {
+    width?: string;
+    height?: string;
+};
+
+export const paymentMethodToIconMap: Record<
+    string,
+    (props?: IconProps) => React.ReactNode
+> = {
+    bank: ({ width = "16", height = "16" } = {}) => (
+        <HouseIcon width={width} height={height} />
+    ),
+    asset: ({ width = "16", height = "16" } = {}) => (
+        <StackedCoinsIcon width={width} height={height} />
+    ),
+    mobile: ({ width = "16", height = "16" } = {}) => (
+        <MobileIcon width={width} height={height} />
+    ),
+    NGN: ({ width = "16", height = "16" } = {}) => (
+        <NGNFlagIcon width={width} height={height} />
+    ),
+    USDT: ({ width = "16", height = "16" } = {}) => (
+        <USDTIcon width={width} height={height} />
+    ),
+    USDC: ({ width = "16", height = "16" } = {}) => (
+        <USDCIcon width={width} height={height} />
+    ),
 };

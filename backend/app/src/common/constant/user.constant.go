@@ -35,6 +35,8 @@ const (
 	IdentityTypeBVN            IdentityType = "bvn"
 	IdentityTypeIntlPassport   IdentityType = "intl-passport"
 	IdentityTypeDriversLicense IdentityType = "drivers-license"
+
+	TwoFAIssuer = "Vaulta Inc."
 )
 
 func (i IdentityType) ToString() string {

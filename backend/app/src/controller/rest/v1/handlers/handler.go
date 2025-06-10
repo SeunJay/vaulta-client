@@ -44,11 +44,7 @@ type Operations interface {
 	Login(c *gin.Context)
 	SendResetPasswordToken(c *gin.Context)
 	ResetPassword(c *gin.Context)
-	ChangePassword(c *gin.Context)
 	Me(c *gin.Context)
-	Initiate2FA(c *gin.Context)
-	Complete2FA(c *gin.Context)
-	Verify2FA(c *gin.Context)
 
 	// banks
 	GetAllBanks(c *gin.Context)
@@ -123,6 +119,12 @@ type Operations interface {
 	GetCryptoWalletToWalletTransferFee(c *gin.Context)
 	GetCryptoWalletToExternalWalletTransferFee(c *gin.Context)
 	SinglePayOut(c *gin.Context)
+
+	// settings
+	ChangePassword(c *gin.Context)
+	Initiate2FA(c *gin.Context)
+	Complete2FA(c *gin.Context)
+	Verify2FA(c *gin.Context)
 
 	// transaction
 	GetAllTransactions(c *gin.Context)
