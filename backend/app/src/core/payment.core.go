@@ -76,10 +76,10 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 }
 
 func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
-	return c.processPaymentReceived(ctx, event, constants.ProviderAnchor.String())
+	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String())
 }
 
-func (c *Core) processPaymentReceived(ctx context.Context, event *banking.PaymentEventDto, provider string) *response.Response {
+func (c *Core) processAccountFunding(ctx context.Context, event *banking.PaymentEventDto, provider string) *response.Response {
 	data := event.Data
 	// get account
 	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.SettlementAccount.AccountId})
@@ -372,12 +372,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}(ctx, transaction.Id, transactionResponse.Id)
 
 	// debit source wallet to lien
-<<<<<<< HEAD
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, amount); err != nil {
-=======
-	totalAmountFloat, _ := totalAmount.Float64()
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmountFloat); err != nil {
->>>>>>> main
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmount); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -464,10 +459,10 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 	// add amount + internal fee + network fee
-	totalBodyAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
+	totalAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
 
 	// let's ensure there is sufficient balance
-	if sourceBalance.AvailableBalance.Float.Cmp(totalBodyAmount.Float) == -1 {
+	if sourceBalance.AvailableBalance.Float.Cmp(totalAmount.Float) == -1 {
 		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
@@ -561,12 +556,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}(ctx, transaction.Id, transactionResponse.Id)
 
 	// debit source wallet to lien
-<<<<<<< HEAD
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, amount); err != nil {
-=======
-	totalAmountFloat, _ := totalBodyAmount.Float64()
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmountFloat); err != nil {
->>>>>>> main
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmount); err != nil {
 		return response.ServerError(err)
 	}
 

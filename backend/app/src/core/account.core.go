@@ -120,7 +120,6 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 	// 		}
 	// 	}
 	// }
-	// create a dto response for this
 
 	return response.Success(constants.AccountSuccessfullyFetched, parseToAccountResponseDto(account))
 }
@@ -134,13 +133,10 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			Provider:                account.DefaultAccountDetails.Provider,
 			AccountType:             account.DefaultAccountDetails.AccountType,
 			Country:                 account.DefaultAccountDetails.Country,
-<<<<<<< HEAD
 			AccountName:             *account.DefaultAccountDetails.AccountName,
 			AccountNumber:           *account.DefaultAccountDetails.AccountNumber,
 			BankName:                *account.DefaultAccountDetails.BankName,
 			BankAddress:             *account.DefaultAccountDetails.BankAddress,
-=======
->>>>>>> main
 			CountryAccountType:      account.DefaultAccountDetails.CountryAccountType,
 			CountryTransferCodeType: account.DefaultAccountDetails.CountryTransferCode,
 			CountryTransferCode:     account.DefaultAccountDetails.IntlTransferCode,
@@ -148,18 +144,6 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			IntlTransferCode:        account.DefaultAccountDetails.IntlTransferCode,
 			CreatedAt:               account.DefaultAccountDetails.CreatedAt,
 			UpdatedAt:               account.DefaultAccountDetails.UpdatedAt,
-		}
-		if account.DefaultAccountDetails.AccountName != nil {
-			defaultAccountDetails.AccountName = *account.DefaultAccountDetails.AccountName
-		}
-		if account.DefaultAccountDetails.AccountNumber != nil {
-			defaultAccountDetails.AccountNumber = *account.DefaultAccountDetails.AccountNumber
-		}
-		if account.DefaultAccountDetails.BankName != nil {
-			defaultAccountDetails.BankName = *account.DefaultAccountDetails.BankName
-		}
-		if account.DefaultAccountDetails.BankAddress != nil {
-			defaultAccountDetails.BankAddress = *account.DefaultAccountDetails.BankAddress
 		}
 	}
 

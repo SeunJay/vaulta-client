@@ -29,6 +29,6 @@ func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	{
 		anchor.POST("/virtual-nuban", handler.HandleAnchorVirtualNubanWebhook)
 		anchor.POST("/payments", handler.HandleAnchorPaymentsWebhook)
-		//anchor.POST("/nip-transfers", handler.HandleAnchorVirtualNubanWebhook)
+		anchor.POST("/payout", handler.HandleAnchorPayoutWebhook)
 	}
 }

@@ -2,12 +2,16 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"math/big"
+	"strings"
+	"time"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
@@ -115,7 +119,7 @@ func (c *Core) CompleteSinglePayout(ctx context.Context, data *dtos.SinglePayOut
 		return response.ServerError(err)
 	}
 	// process transaction based on beneficiary payment method
-	if err = c.processPayout(ctx, txn, accountDetails, beneficiary); err != nil {
+	if err = c.processSendPayout(ctx, txn, accountDetails, beneficiary); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -127,8 +131,7 @@ func (c *Core) CompleteSinglePayout(ctx context.Context, data *dtos.SinglePayOut
 	return response.Success(constant.PayoutSuccessfullyCreated, txn)
 }
 
-func (c *Core) processPayout(ctx context.Context, txn *models.Transaction, account *models.AccountDetail, beneficiary *models.Beneficiary) error {
-
+func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, account *models.AccountDetail, beneficiary *models.Beneficiary) error {
 	var provider, providerTxnId string
 	switch *txn.PaymentMethod {
 	case constants.PaymentMethodNUBAN.IsString():
@@ -174,4 +177,140 @@ func (c *Core) validateSourceAccount(account *models.Account, currency string) e
 		return message.ErrCurrencyMismatch
 	}
 	return nil
+}
+
+func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {
+	if data.Type == banking.AnchorEventTypeBookTransferSuccessful.ToString() {
+		return c.processPayoutSuccessful(ctx, data, constants.ProviderAnchor.String())
+	}
+	if data.Type == banking.AnchorEventTypeBookTransferFailed.ToString() {
+		return c.processPayoutFailed(ctx, data, constants.ProviderAnchor.String())
+	}
+	return response.BadRequest(message.ErrEventTypeNotSupported)
+}
+
+func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEventData, provider string) *response.Response {
+
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Relationships.Transfer.Data.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// check transaction
+	if txn.Status != constants.TransactionStatusPending.ToString() {
+		return response.BadRequest(message.ErrInvalidTransaction)
+	}
+	amount := txn.FromAmount
+	// update transaction
+	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+		Status:      constants.TransactionStatusSuccess.ToString(),
+		CompletedAt: helpers.PointerTime(time.Now().UTC()),
+	}); err != nil {
+
+	}
+
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	currency := account.Currency
+	// get GL account
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
+		"provider": provider,
+		"currency": currency,
+		"slug":     fmt.Sprintf("%s-main", strings.ToLower(currency)),
+	})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	glSplit := []models.GlAccountSplit{
+		{
+			Amount:  amount,
+			Balance: *glAccount.Balance,
+		},
+	}
+	// debit lien to GL
+	if _, err := c.DebitLienToGl(ctx, account.BalanceId, txn, glSplit); err != nil {
+		return response.ServerError(err)
+	}
+	// send debit transaction notification
+	if err = c.sendTransactionPayOutNotification(ctx, txn, account); err != nil {
+
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) processPayoutFailed(ctx context.Context, data *banking.NipEventData, provider string) *response.Response {
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Relationships.Transfer.Data.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// check transaction
+	if txn.Status != constants.TransactionStatusPending.ToString() {
+		return response.BadRequest(message.ErrInvalidTransaction)
+	}
+
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	c.ReverseLienToBalance(ctx, account.BalanceId, txn)
+
+	// update transaction
+	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+		Status:        constants.TransactionStatusFailed.ToString(),
+		FailureReason: &data.Attributes.FailureReason,
+		CompletedAt:   helpers.PointerTime(time.Now().UTC()),
+	}); err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *models.Transaction, account *models.Account) error {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": account.BusinessId})
+	if err != nil {
+		return err
+	}
+
+	// !!! TODO Cater for fee
+	balance, err := c.repo.GetBalanceById(ctx, account.Id)
+	if err != nil {
+		return err
+	}
+	content := helpers.Map{
+		"amount":         helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"fee":            helpers.FormatMoney(txn.FromCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FromCurrency).HasMinor()),
+		"type":           helpers.FormatTransactionType(txn.TransactionType),
+		"mode":           txn.Mode,
+		"name":           business.CompanyName,
+		"narration":      txn.Narration,
+		"reference":      txn.Reference,
+		"accountName":    txn.ToAccountName,
+		"accountNumber":  txn.ToAccountNumber,
+		"bankName":       txn.ToBankName,
+		"currentBalance": helpers.FormatMoney(txn.FromCurrency, balance.AvailableBalance.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"subject":        fmt.Sprintf("%s Transaction Completed", txn.FromCurrency),
+		"date":           helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
+	}
+	user := &models.NotificationUser{
+		Email: business.Email,
+	}
+
+	return c.SendNotification(ctx, user, constant.NotificationTemplateTransactionAccountFunding, content)
 }

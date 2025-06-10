@@ -111,6 +111,9 @@ type Operations interface {
 	GetCryptoWalletToWalletTransferFee(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User) *response.Response
 	GetCryptoWalletToExternalWalletTransferFee(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User) *response.Response
 
+	// payout
+	HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response
+
 	// kyb
 	SubmitCompanyInformation(ctx context.Context, data *dtos.CompanyInformationDto, user *models.User, source *models.AuditSource) *response.Response
 	ReSubmitCompanyInformation(ctx context.Context, data *dtos.ReSubmitCompanyInformationDto, user *models.User, source *models.AuditSource) *response.Response
