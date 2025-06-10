@@ -7,12 +7,28 @@ import (
 
 func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	webhook := server.Group("/webhook")
+
+	// meta map webhooks
+	metaMap := webhook.Group("/meta-map")
 	{
-		webhook.POST("/meta-map/biometrics-verification", handler.HandleMetaMapBiometricsVerification)
-		webhook.POST("/meta-map/incorporation-number-verification", handler.HandleMetaMapIncNumberVerification)
-		webhook.POST("/meta-map/tax-identification-verification", handler.HandleMetaMapTaxNumberVerification)
-		webhook.POST("/meta-map/directors-verification", handler.HandleMetaMapDirectorVerification)
-		webhook.POST("/meta-map/bvn-verification", handler.HandleMetaMapBvnVerification)
-		webhook.POST("/fire-blocks/transactions", handler.HandleFireBlockTransaction)
+		metaMap.POST("/biometrics-verification", handler.HandleMetaMapBiometricsVerification)
+		metaMap.POST("/incorporation-number-verification", handler.HandleMetaMapIncNumberVerification)
+		metaMap.POST("/tax-identification-verification", handler.HandleMetaMapTaxNumberVerification)
+		metaMap.POST("/directors-verification", handler.HandleMetaMapDirectorVerification)
+		metaMap.POST("/bvn-verification", handler.HandleMetaMapBvnVerification)
+	}
+
+	// fire blocks webhooks
+	fireBlocks := webhook.Group("/fire-blocks")
+	{
+		fireBlocks.POST("/transactions", handler.HandleFireBlockTransaction)
+	}
+
+	// anchor webhooks
+	anchor := webhook.Group("/anchor")
+	{
+		anchor.POST("/virtual-nuban", handler.HandleAnchorVirtualNubanWebhook)
+		anchor.POST("/payments", handler.HandleAnchorPaymentsWebhook)
+		anchor.POST("/payout", handler.HandleAnchorPayoutWebhook)
 	}
 }

@@ -34,6 +34,9 @@ func (c *Core) requestNGNAccount(ctx context.Context, business *models.Business)
 	if existingBusinessProvider != nil {
 		return message.ErrAccountRequestFailed
 	}
+	if c.Config.AppEnv != "prod" {
+		bvnDirector.Bvn = helpers.PointerString(helpers.GenerateRandomNumber(11))
+	}
 	// create business with provider(s)
 	anchorData, err := c.banking.Anchor.CreateBusinessCustomer(business, *bvnDirector.Bvn, []*models.Director{bvnDirector})
 	if err != nil {

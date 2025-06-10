@@ -118,6 +118,7 @@ type Operations interface {
 	CryptoWalletToExternalWalletTransfer(c *gin.Context)
 	GetCryptoWalletToWalletTransferFee(c *gin.Context)
 	GetCryptoWalletToExternalWalletTransferFee(c *gin.Context)
+	SinglePayOut(c *gin.Context)
 
 	// settings
 	ChangePassword(c *gin.Context)
@@ -135,8 +136,11 @@ type Operations interface {
 	HandleMetaMapDirectorVerification(c *gin.Context)
 	HandleMetaMapTaxNumberVerification(c *gin.Context)
 	HandleMetaMapBvnVerification(c *gin.Context)
+	HandleAnchorVirtualNubanWebhook(c *gin.Context)
 
 	HandleFireBlockTransaction(c *gin.Context)
+	HandleAnchorPaymentsWebhook(c *gin.Context)
+	HandleAnchorPayoutWebhook(c *gin.Context)
 }
 
 func NewHandler(db *database.Database, config *config.ConfigType, log *logger.Logger) Operations {

@@ -15,6 +15,7 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -72,6 +73,132 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 	}
 
 	return response.Success(constant.Success, result)
+}
+
+func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
+	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String())
+}
+
+func (c *Core) processAccountFunding(ctx context.Context, event *banking.PaymentEventDto, provider string) *response.Response {
+	data := event.Data
+	// get account
+	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.SettlementAccount.AccountId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetails.AccountId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// check transaction
+	existingProcessorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Attributes.Payment.PaymentId})
+	if err != nil && err != message.ErrProcessorDataNotFound {
+		return response.ServerError(err)
+	}
+	if existingProcessorData != nil {
+		return response.BadRequest(message.ErrInvalidTransaction)
+	}
+	amountFloat := big.NewFloat(data.Attributes.Payment.Amount)
+	amount := models.BigFloat{Float: amountFloat}
+	currency := data.Attributes.Payment.Currency
+
+	// create new txn object
+	reference := helpers.GenerateUniqueReferenceId(16)
+	// create transaction
+	newTransaction := &models.Transaction{
+		Id:                uuid.New(),
+		BusinessId:        account.BusinessId,
+		Source:            constants.TransactionSourceAccount,
+		SourceId:          account.Id,
+		Reference:         reference,
+		Channel:           constants.TransactionChannelApp.ToString(),
+		Mode:              constants.TransactionModeCredit.ToString(),
+		TransactionType:   constants.TransactionTypeAccountFunding.ToString(),
+		Status:            constants.TransactionStatusSuccess.ToString(),
+		FromAmount:        amount,
+		FromCurrency:      currency,
+		ToAmount:          amount,
+		ToCurrency:        currency,
+		Narration:         &data.Attributes.Payment.Narration,
+		FromAccountName:   &data.Attributes.Payment.CounterParty.AccountName,
+		FromAccountNumber: &data.Attributes.Payment.CounterParty.AccountNumber,
+		FromBankName:      &data.Attributes.Payment.CounterParty.Bank.Name,
+	}
+	// build processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    newTransaction.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: data.Attributes.Payment.PaymentId,
+	}
+
+	// get gl account
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
+		"provider": provider,
+		"currency": currency,
+		"slug":     fmt.Sprintf("%s-main", strings.ToLower(currency)),
+	})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	glSplit := []models.GlAccountSplit{
+		{
+			Amount:  amount,
+			Balance: *glAccount.Balance,
+		},
+	}
+	// debit gl account to credit balance
+	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, amount)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// crete transaction and processor data in a db transaction
+	newTxn, err := c.repo.CreateTransactionWithProcessorData(ctx, newTransaction, processorData)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if err = c.sendTransactionAccountFundingNotification(ctx, newTxn, account); err != nil {
+		c.log.Debug(">>>>> Account Funding sendAccountTransactionNotification error: %v", err)
+	}
+
+	return nil
+}
+
+func (c *Core) sendTransactionAccountFundingNotification(ctx context.Context, txn *models.Transaction, account *models.Account) error {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": account.BusinessId})
+	if err != nil {
+		return err
+	}
+
+	// !!! TODO Cater for fee
+	balance, err := c.repo.GetBalanceById(ctx, account.Id)
+	if err != nil {
+		return err
+	}
+	content := helpers.Map{
+		"settledAmount":  helpers.FormatMoney(txn.FromCurrency, helpers.SubtractBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee)), constants.Currency(txn.FromCurrency).HasMinor()),
+		"amount":         helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"fee":            helpers.FormatMoney(txn.FromCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FromCurrency).HasMinor()),
+		"type":           helpers.FormatTransactionType(txn.TransactionType),
+		"mode":           txn.Mode,
+		"name":           business.CompanyName,
+		"narration":      txn.Narration,
+		"reference":      txn.Reference,
+		"accountName":    txn.FromAccountName,
+		"accountNumber":  txn.FromAccountNumber,
+		"bankName":       txn.FromBankName,
+		"currentBalance": helpers.FormatMoney(txn.FromCurrency, balance.AvailableBalance.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"subject":        fmt.Sprintf("%s Transaction Completed", txn.FromCurrency),
+		"date":           helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
+	}
+	user := &models.NotificationUser{
+		Email: business.Email,
+	}
+
+	return c.SendNotification(ctx, user, constant.NotificationTemplateTransactionAccountFunding, content)
 }
 
 // CryptoWalletToWalletTransfer initiates a new crypto wallet-to-wallet transfer
@@ -252,8 +379,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}(ctx, transaction.Id, transactionResponse.Id)
 
 	// debit source wallet to lien
-	totalAmountFloat, _ := totalAmount.Float64()
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmountFloat); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmount); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -347,10 +473,10 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 	// add amount + internal fee + network fee
-	totalBodyAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
+	totalAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
 
 	// let's ensure there is sufficient balance
-	if sourceBalance.AvailableBalance.Float.Cmp(totalBodyAmount.Float) == -1 {
+	if sourceBalance.AvailableBalance.Float.Cmp(totalAmount.Float) == -1 {
 		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
@@ -444,8 +570,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}(ctx, transaction.Id, transactionResponse.Id)
 
 	// debit source wallet to lien
-	totalAmountFloat, _ := totalBodyAmount.Float64()
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmountFloat); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmount); err != nil {
 		return response.ServerError(err)
 	}
 

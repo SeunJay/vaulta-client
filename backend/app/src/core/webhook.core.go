@@ -7,6 +7,7 @@ import (
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
@@ -51,4 +52,21 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 	}
 
 	return response.BadRequest(message.ErrInvalidFlowId)
+}
+
+func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.VirtualNubanDto) *response.Response {
+	if event.Data.Type == banking.AnchorEventTypeVirtualNubanOpened.ToString() {
+		return c.processVirtualNubanCreated(ctx, event)
+	}
+	c.log.Debug("Event Type : %s", event.Data.Type)
+	return response.BadRequest(message.ErrEventTypeNotSupported)
+}
+
+func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
+	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
+	if event.Data.Type == banking.AnchorEventTypePaymentSettled.ToString() {
+		return c.processAnchorPaymentReceived(ctx, event)
+	}
+
+	return response.BadRequest(message.ErrEventTypeNotSupported)
 }

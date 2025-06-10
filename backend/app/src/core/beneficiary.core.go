@@ -15,6 +15,16 @@ import (
 
 // CreateBeneficiary creates a new beneficiary for a business
 func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficiaryDto, user *models.User, source *models.AuditSource) *response.Response {
+	// check if business id exists on record
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that business has been activated
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
 	// check if beneficiary already created
 	existingBeneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"account_number": data.AccountNumber, "currency": data.Currency, "country": data.Country})
 	if err != nil && err != message.ErrBeneficiaryNotFound {
@@ -53,9 +63,29 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 	if data.AccountType != nil {
 		beneficiaryObject.AccountType = helpers.PointerString(data.AccountType.String())
 	}
+
+	// create beneficiary with partner
+	provider, providerId, err := c.createBeneficiaryWithProvider(beneficiaryObject)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
 	// create new beneficiary
 	newBeneficiary, err := c.repo.CreateBeneficiary(ctx, beneficiaryObject)
 	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create beneficiary provider
+	beneficiaryProvider := &models.BeneficiaryProvider{
+		Provider:      *provider,
+		ProviderId:    *providerId,
+		ProviderType:  constants.Provider(*provider).String(),
+		BusinessId:    newBeneficiary.BusinessId,
+		BeneficiaryId: newBeneficiary.Id,
+	}
+
+	if _, err = c.repo.CreateBeneficiaryProvider(ctx, beneficiaryProvider); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -64,6 +94,22 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 		c.log.Debug(">>>>> ERROR ADDING BENEFICIARY CREATED ACTION TO AUDIT LOG: %v", err)
 	}
 	return response.Success(constant.BeneficiaryCreatedSuccessfully, newBeneficiary)
+}
+
+func (c *Core) createBeneficiaryWithProvider(beneficiary *models.Beneficiary) (*string, *string, error) {
+	var provider, providerId string
+	if beneficiary.PaymentMethod == constants.PaymentMethodNUBAN.IsString() {
+		counterParty, err := c.banking.Anchor.CreateCounterParty(beneficiary.AccountNumber, beneficiary.AccountName, *beneficiary.BankCode)
+		if err != nil {
+
+		}
+		provider = constants.ProviderAnchor.String()
+		providerId = counterParty.Id
+
+		return &provider, &providerId, nil
+	}
+
+	return nil, nil, message.ErrPaymentMethodNotYetImplemented
 }
 
 func (c *Core) UpdateBeneficiary(ctx context.Context, beneficiaryId uuid.UUID, data *dtos.UpdateBeneficiaryDto, user *models.User, source *models.AuditSource) *response.Response {

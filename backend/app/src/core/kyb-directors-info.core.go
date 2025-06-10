@@ -78,7 +78,7 @@ func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto
 	dob := helpers.StringToDate(data.DateOfBirth, constants.TimeLayout1)
 	newDirector := models.Director{
 		BusinessId:         business.Id,
-		Title:              data.Title,
+		Title:              data.Title.ToString(),
 		FullName:           data.FullName,
 		PhoneNumber:        data.PhoneNumber,
 		Gender:             string(data.Gender),
@@ -205,7 +205,7 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 	var directorUpdate models.Director
 
 	if data.Title != nil {
-		directorUpdate.Title = *data.Title
+		directorUpdate.Title = data.Title.ToString()
 	}
 	fullName := director.FullName
 	if data.FullName != nil {

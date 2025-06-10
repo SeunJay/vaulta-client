@@ -141,3 +141,31 @@ func (h *Handler) CryptoWalletToExternalWalletTransfer(c *gin.Context) {
 	result := h.core.CryptoWalletToExternalWalletTransfer(c, &input, user, getSource(c))
 	c.JSON(result.Code, result)
 }
+
+// @Tags Payments
+// @Summary Single Payout
+// @Description Transfers funds to an external bank account
+// @Accept  json
+// @Produce  json
+// @Param   request   body     dtos.SinglePayOutDto   true  "data to transfer external accounts"
+// @Success 201 {object} response.Response{} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/payments/account/single-payout [post]
+func (h *Handler) SinglePayOut(c *gin.Context) {
+	var input dtos.SinglePayOutDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.SendSinglePayout(c, &input, user, getSource(c))
+	c.JSON(result.Code, result)
+}

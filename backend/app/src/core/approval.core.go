@@ -8,8 +8,9 @@ import (
 	"github.com/google/uuid"
 )
 
-func (c *Core) createApproval(ctx context.Context, approvalType constants.ApprovalType, objectRef, requestedBy string, objectId uuid.UUID) error {
+func (c *Core) createApproval(ctx context.Context, approvalType constants.ApprovalType, objectRef, requestedBy string, businessId, objectId uuid.UUID) error {
 	newApproval := &models.Approval{
+		BusinessId:  businessId,
 		Type:        approvalType.ToString(),
 		Status:      constants.ApprovalStatusPending.ToString(),
 		ObjectRef:   objectRef,
