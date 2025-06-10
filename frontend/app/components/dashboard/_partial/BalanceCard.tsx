@@ -12,6 +12,7 @@ import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
 import { countryNameToFlagMap } from "@/constants/maps";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { useRouter } from "next/navigation";
 
 const BalanceCard = ({
     isLoading,
@@ -36,6 +37,7 @@ const BalanceCard = ({
         activeAccount: { currencyCode, balance },
     } = useAppSelector(getDashboardData);
     const currencySymbol = currencyNameToSymbol[currencyCode];
+    const router = useRouter();
 
     if (isLoading) {
         return <Skeleton className="h-[146px] w-full" />;
@@ -95,6 +97,7 @@ const BalanceCard = ({
                     <Button
                         type="button"
                         className="hidden h-[50px] w-auto cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#fff] p-0 px-[18px] py-[5px] text-right font-normal text-[#414651] hover:bg-[#fff] md:flex md:h-[42px] dark:bg-[#0C0E12] dark:text-[#CECFD2]"
+                        onClick={() => router.push("/fx-transfers")}
                     >
                         <TiltedSendIcon />
                         Instant FX

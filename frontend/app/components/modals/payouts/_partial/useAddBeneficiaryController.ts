@@ -5,6 +5,7 @@ import { removeEmptyObjectKeys } from "@/lib/utils";
 import { useFormik } from "formik";
 import { toast } from "react-toastify";
 import { getValidationSchema, IAddBeneficiaryForm } from "./validationSchema";
+import { useCreateCryptoBeneficiaryMutation } from "@/apiSlices/external-wallet/externalWalletAPISlice";
 
 interface Params {
     currencyCode: string;
@@ -13,6 +14,7 @@ interface Params {
 const initialValues: IAddBeneficiaryForm = {
     account_name: "",
     country: "",
+    currency: "",
     address: "",
     bank_address: "",
     state: "",
@@ -70,13 +72,33 @@ const useAddBeneficiaryController = ({ currencyCode }: Params) => {
     const [createBeneficiary, { isLoading, isSuccess }] =
         useCreateBeneficiaryMutation();
 
+    const [
+        createCryptoBeneficiary,
+        {
+            isLoading: isAddCryptoBeneficiaryLoading,
+            isSuccess: isAddCryptoBeneficiarySuccess,
+        },
+    ] = useCreateCryptoBeneficiaryMutation();
+
     const addBeneficiaryForm = useFormik({
         initialValues,
         validationSchema: getValidationSchema({}),
         onSubmit: async values => {
+            const isCryptoBeneficiary = values.payment_method === "crypto";
             try {
-                const payload = buildPayload(values, currencyCode);
-                await createBeneficiary(payload).unwrap();
+                if (isCryptoBeneficiary) {
+                    const payload = {
+                        wallet_name: values.account_name,
+                        wallet_address: values.wallet_address,
+                        token: values.asset,
+                        network: values.network,
+                    };
+
+                    await createCryptoBeneficiary(payload).unwrap();
+                } else {
+                    const payload = buildPayload(values, currencyCode);
+                    await createBeneficiary(payload).unwrap();
+                }
             } catch (error: any) {
                 toast.error(error.data.message, {
                     position: "top-left",
@@ -87,8 +109,8 @@ const useAddBeneficiaryController = ({ currencyCode }: Params) => {
 
     return {
         addBeneficiaryForm,
-        isLoading,
-        isSuccess,
+        isLoading: isLoading || isAddCryptoBeneficiaryLoading,
+        isSuccess: isSuccess || isAddCryptoBeneficiarySuccess,
         resetForm: addBeneficiaryForm.resetForm,
     };
 };

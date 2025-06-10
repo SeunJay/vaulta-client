@@ -32,6 +32,38 @@ func (r *Repo) CreateTransaction(ctx context.Context, transaction *models.Transa
 	return transaction, nil
 }
 
+// CreateTransactionWithProcessorData creates a new transaction with its processor data in a db transaction
+func (r *Repo) CreateTransactionWithProcessorData(ctx context.Context, transaction *models.Transaction, processorData *models.ProcessorData) (*models.Transaction, error) {
+	now := time.Now().UTC()
+	transaction.CreatedAt = now
+	transaction.UpdatedAt = &now
+
+	processorData.CreatedAt = now
+
+	// start session
+	tx := r.Repo.BusinessDb.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	if err := tx.Error; err != nil {
+		return nil, err
+	}
+
+	if err := tx.Model(&models.Transaction{}).Create(&transaction).Error; err != nil {
+		tx.Rollback()
+		return nil, err
+	}
+
+	if err := tx.Model(&models.ProcessorData{}).Create(&processorData).Error; err != nil {
+		tx.Rollback()
+		return nil, err
+	}
+	return transaction, tx.Commit().Error
+}
+
 func (r *Repo) GetTransactionById(ctx context.Context, id uuid.UUID) (*models.Transaction, error) {
 	var transaction models.Transaction
 	db := r.Repo.BusinessDb.WithContext(ctx).Where("id = ?", id).Find(&transaction)

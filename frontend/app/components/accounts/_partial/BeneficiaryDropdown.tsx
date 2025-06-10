@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import {
@@ -21,6 +21,8 @@ import AddUsersIcon from "@/components/svg_components/AddUsersIcon";
 import { getNameInitials } from "@/lib/utils";
 import AlertCircle from "@/components/svg_components/AlertCircle";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
+import { FormikProps } from "formik";
+import { InstantFXForm } from "@/hooks/fx-transfers/useInstantFXController";
 
 export interface Beneficiary {
     id: string;
@@ -38,6 +40,7 @@ interface Props {
     currencyCode: string;
     onChange?: any;
     beneficiaries: FormattedBeneficiary[];
+    beneficiaryFormik?: FormikProps<InstantFXForm>;
     handleBeneficiaryChange: (beneficiary: string) => void;
     handleBeneficiaryModalVisibility: (status: boolean) => void;
     containerRef?: React.RefObject<HTMLElement | null>;
@@ -55,8 +58,16 @@ export default function BeneficiaryDropdown({
     onChange,
     hint,
     handleBeneficiaryModalVisibility,
+    beneficiaryFormik,
 }: Props) {
     const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (selectedBeneficiary && beneficiaryFormik) {
+            beneficiaryFormik.setFieldValue("beneficiary", selectedBeneficiary);
+            beneficiaryFormik.setFieldError("beneficiary", undefined);
+        }
+    }, [selectedBeneficiary]);
 
     const selected = beneficiaries.find(cur => cur.id === selectedBeneficiary);
 
@@ -66,7 +77,7 @@ export default function BeneficiaryDropdown({
                 <PopoverTrigger asChild className="cursor-pointer">
                     <Button
                         variant="ghost"
-                        className={`flex h-[40px] w-full items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${className} dark:border-[#373A41]`}
+                        className={`flex h-[40px] w-full items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${hint && "border-red-500"} ${className} dark:border-[#373A41]`}
                     >
                         <div className="flex items-center gap-1.5">
                             {selected && (
@@ -133,13 +144,12 @@ export default function BeneficiaryDropdown({
                                         key={beneficiary.id}
                                         value={beneficiary.id}
                                         onSelect={value => {
-                                            onChange({
-                                                target: { value, name },
-                                            });
+                                            if (beneficiary.status !== "active")
+                                                return;
                                             handleBeneficiaryChange(value);
                                             setOpen(false);
                                         }}
-                                        className="flex h-[58px] cursor-pointer items-center justify-between p-[8px] pb-[20px]"
+                                        className={`flex h-[58px] cursor-pointer items-center justify-between p-[8px] pb-[20px] ${beneficiary.status !== "active" && "opacity-35"}`}
                                     >
                                         <div className="flex items-center gap-[8px]">
                                             <span

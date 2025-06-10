@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"math/big"
 	"time"
 
 	"github.com/google/uuid"
@@ -198,44 +199,45 @@ func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitTxnId, debitBa
 	return response, nil
 
 }
-func (c *Core) DebitBalanceToLien(ctx context.Context, balanceId uuid.UUID, transaction *models.Transaction, amount float64) (*models.BalanceTxnResponse, error) {
+func (c *Core) DebitBalanceToLien(ctx context.Context, balanceId uuid.UUID, transaction *models.Transaction, amount models.BigFloat) (*models.BalanceTxnResponse, error) {
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
-		return nil, err
+		c.log.Debug(">>>> DebitBalanceToLien:findAndVerifyBalance error :%v", err)
+		return nil, message.ErrSystemError
 	}
 
-	bigAmount := models.BigFloat{}
-	bigAmount.SetFloat(amount)
 	// check for insufficient balance
-	if balance.AvailableBalance.Cmp(bigAmount.Float) > 1 {
+	if balance.AvailableBalance.Cmp(amount.Float) > 1 {
 		return nil, message.ErrInsufficientBalance
 	}
 
 	// decrement balance and place on lien
-	balanceFields := balance.DebitBalanceToLien(bigAmount, transaction.Id)
+	balanceFields := balance.DebitBalanceToLien(amount, transaction.Id)
 	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
 	if err != nil {
-		return nil, err
+		c.log.Debug(">>>> DebitBalanceToLien:UpdateBalanceLedger error :%v", err)
+		return nil, message.ErrSystemError
 	}
 
 	// create lien
 	lien := models.Lien{
 		BalanceId:     balance.Id,
 		TransactionId: transaction.Id,
-		LienAmount:    bigAmount,
+		LienAmount:    amount,
 		Currency:      transaction.FromCurrency,
 		Status:        constants.TransactionStatusNew.ToString(),
 	}
 
 	if _, err = c.repo.CreateLien(ctx, &lien); err != nil {
-		return nil, err
+		c.log.Debug(">>>> DebitBalanceToLien:CreateLien error :%v", err)
+		return nil, message.ErrSystemError
 	}
 
 	return resp, nil
 }
 
 func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction) (*models.BalanceTxnResponse, error) {
-	totalAmount := txn.FromAmount // !!! TODO add fee
+	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee))
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
 		return nil, err
@@ -250,12 +252,12 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 		return nil, message.ErrLienAlreadyProcessed
 	}
 
-	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {
+	if lien.LienAmount.Cmp(totalAmount) != 0 || balance.LockedAmount.Cmp(totalAmount) == -1 {
 		return nil, message.ErrInvalidLienAmount
 	}
-
+	totalAmountWrapped := models.BigFloat{Float: totalAmount}
 	// increment balance and from lien
-	balanceFields := balance.CreditBalanceFromLien(totalAmount, txn.Id)
+	balanceFields := balance.CreditBalanceFromLien(totalAmountWrapped, txn.Id)
 	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
 	if err != nil {
 		return nil, err

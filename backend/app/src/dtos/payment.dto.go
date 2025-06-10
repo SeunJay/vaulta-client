@@ -10,3 +10,12 @@ type TransferDto struct {
 	FromCurrency constants.Currency `json:"from_currency" validate:"required,is_enum"`
 	BalanceId    uuid.UUID          `json:"balance_id" validate:"required"`
 }
+
+type SinglePayOutDto struct {
+	AccountId     uuid.UUID          `json:"account_id" validate:"required,is_uuid"`
+	BeneficiaryId uuid.UUID          `json:"beneficiary_id" validate:"required,is_uuid"`
+	Amount        float64            `json:"from_amount" validate:"required,numeric"`
+	Currency      constants.Currency `json:"from_currency" validate:"required,is_enum"`
+	Narration     string             `json:"narration" validate:"required,min=3,max=50"`
+	TwoFACode     string             `json:"two_fa_code" validate:"required,len=6"`
+}

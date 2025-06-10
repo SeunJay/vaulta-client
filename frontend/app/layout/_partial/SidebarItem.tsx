@@ -23,9 +23,8 @@ const SidebarItem = ({ name, activePath, path, icon, handleClick }: Props) => {
         >
             <div className="flex w-full items-center gap-[8px]">
                 {icon}
-                {/* text-[#414651] dark:text-[#fff] */}
                 <h2
-                    className={`m-0 text-[14px] font-normal ${isActive && isDarkMode ? "text-[#EAAA08]" : isActive && !isDarkMode ? "text-[#CA8504]" : ""} `}
+                    className={`m-0 text-[14px] font-normal ${isActive && isDarkMode ? "font-semibold text-[#EAAA08]" : isActive && !isDarkMode ? "font-semibold text-[#CA8504]" : ""} `}
                 >
                     {name}
                 </h2>

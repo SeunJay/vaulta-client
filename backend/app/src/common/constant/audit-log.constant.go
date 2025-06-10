@@ -6,6 +6,7 @@ const (
 	// account
 	AuditActionAccountCreated       AuditAction = "account.created"
 	AuditActionAccountDetailCreated AuditAction = "account-detail.created"
+	AuditActionPayoutCreated        AuditAction = "account.payout-created"
 
 	// admin
 	AuditActionAdminCreated            AuditAction = "admin.created"

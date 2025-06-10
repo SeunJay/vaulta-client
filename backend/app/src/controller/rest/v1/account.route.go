@@ -11,13 +11,13 @@ func AccountRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	account := server.Group("/account", handler.AuthenticatedUserMiddleware())
 	{
 		account.POST("",
-			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.CreateAccount)
 		account.GET("/:id",
-			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.GetSingleAccount)
 		account.GET("",
-			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.GetAllAccounts)
 	}
 }

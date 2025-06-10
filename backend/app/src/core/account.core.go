@@ -4,14 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/google/uuid"
 
+	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -72,7 +73,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 
 	// create account creation approval request
 	requestedBy := fmt.Sprintf("%s %s (%s)", user.FirstName, user.LastName, user.Email)
-	if err = c.createApproval(ctx, constants.ApprovalTypeCreateAccount, "account", requestedBy, account.Id); err != nil {
+	if err = c.createApproval(ctx, constants.ApprovalTypeCreateAccount, "account", requestedBy, business.Id, account.Id); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -92,37 +93,35 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// !!!! TODO this is to accommodate multiple account providers
-	provider := constants.ProviderVaulta
-	var accountDetail *models.AccountDetail
-	// check if we have a default account details set, if not, we create one,
-	// else, fetch the details of the default account details
-	if account.DefaultAccountDetailsId == nil {
-		resp := c.createAccountDetails(ctx, account, provider, user, source)
-		if resp.Error == nil {
-			// extract account detail from the response
-			var ok bool
-			accountDetail, ok = resp.Data.(*models.AccountDetail)
-			if !ok {
-				return response.ServerError(message.ErrSomethingWentWrong)
-			}
+	// // !!!! TODO this is to accommodate multiple account providers
+	// provider := constants.ProviderVaulta
+	// var accountDetail *models.AccountDetail
+	// // check if we have a default account details set, if not, we create one,
+	// // else, fetch the details of the default account details
+	// if account.DefaultAccountDetailsId == nil {
+	// 	resp := c.createAccountDetails(ctx, account, provider, user, source)
+	// 	if resp.Error == nil {
+	// 		// extract account detail from the response
+	// 		var ok bool
+	// 		accountDetail, ok = resp.Data.(*models.AccountDetail)
+	// 		if !ok {
+	// 			return response.ServerError(message.ErrSomethingWentWrong)
+	// 		}
 
-			// set the update values to account object - to avoid another db call
-			account.DefaultAccountDetailsId = &accountDetail.Id
-			account.Status = constants.AccountStatusActive.ToString()
-			account.UpdatedAt = helpers.PointerTime(time.Now().UTC())
+	// 		// set the update values to account object - to avoid another db call
+	// 		account.DefaultAccountDetailsId = &accountDetail.Id
+	// 		account.Status = constants.AccountStatusActive.ToString()
+	// 		account.UpdatedAt = helpers.PointerTime(time.Now().UTC())
 
-			// update account on db, since we now have a default account detail
-			err = c.repo.UpdateAccountByID(ctx, account.Id, helpers.Map{"default_account_details_id": accountDetail.Id, "status": constants.AccountStatusActive.ToString()})
-			if err != nil {
-				return response.ServerError(err)
-			}
-		}
-	}
-	// create a dto response for this
-	responseData := parseToAccountResponseDto(account)
+	// 		// update account on db, since we now have a default account detail
+	// 		err = c.repo.UpdateAccountByID(ctx, account.Id, helpers.Map{"default_account_details_id": accountDetail.Id, "status": constants.AccountStatusActive.ToString()})
+	// 		if err != nil {
+	// 			return response.ServerError(err)
+	// 		}
+	// 	}
+	// }
 
-	return response.Success(constants.AccountSuccessfullyFetched, responseData)
+	return response.Success(constants.AccountSuccessfullyFetched, parseToAccountResponseDto(account))
 }
 
 func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto {
@@ -134,6 +133,10 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			Provider:                account.DefaultAccountDetails.Provider,
 			AccountType:             account.DefaultAccountDetails.AccountType,
 			Country:                 account.DefaultAccountDetails.Country,
+			AccountName:             *account.DefaultAccountDetails.AccountName,
+			AccountNumber:           *account.DefaultAccountDetails.AccountNumber,
+			BankName:                *account.DefaultAccountDetails.BankName,
+			BankAddress:             *account.DefaultAccountDetails.BankAddress,
 			CountryAccountType:      account.DefaultAccountDetails.CountryAccountType,
 			CountryTransferCodeType: account.DefaultAccountDetails.CountryTransferCode,
 			CountryTransferCode:     account.DefaultAccountDetails.IntlTransferCode,
@@ -141,18 +144,6 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			IntlTransferCode:        account.DefaultAccountDetails.IntlTransferCode,
 			CreatedAt:               account.DefaultAccountDetails.CreatedAt,
 			UpdatedAt:               account.DefaultAccountDetails.UpdatedAt,
-		}
-		if account.DefaultAccountDetails.AccountName != nil {
-			defaultAccountDetails.AccountName = *account.DefaultAccountDetails.AccountName
-		}
-		if account.DefaultAccountDetails.AccountNumber != nil {
-			defaultAccountDetails.AccountNumber = *account.DefaultAccountDetails.AccountNumber
-		}
-		if account.DefaultAccountDetails.BankName != nil {
-			defaultAccountDetails.BankName = *account.DefaultAccountDetails.BankName
-		}
-		if account.DefaultAccountDetails.BankAddress != nil {
-			defaultAccountDetails.BankAddress = *account.DefaultAccountDetails.BankAddress
 		}
 	}
 
@@ -201,4 +192,77 @@ func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models
 	}
 
 	return response.Success(constants.AccountsSuccessfullyFetched, results)
+}
+
+func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.VirtualNubanDto) *response.Response {
+	//get account details
+	accountDetail, err := c.repo.GetAccountDetail(ctx, helpers.Map{
+		"provider_reference": event.Data.Relationships.SettlementAccount.Data.Id,
+	})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetail.AccountId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	if account.Status == constants.AccountStatusActive.ToString() {
+		return response.BadRequest(message.ErrAccountAlreadyActivated)
+	}
+	var accountName, accountNumber, bankName, bankCode string
+
+	for _, include := range event.Included {
+		if include.Type == "VirtualNuban" {
+			accountName = include.Attributes.AccountName
+			accountNumber = include.Attributes.AccountNumber
+			bankName = include.Attributes.Bank.Name
+			bankCode = include.Attributes.Bank.NipCode
+		}
+
+	}
+	// update account details
+	if err = c.repo.UpdateAccountDetailByID(ctx, accountDetail.Id, helpers.Map{
+		"account_name":               accountName,
+		"account_number":             accountNumber,
+		"bank_name":                  bankName,
+		"country_transfer_code_type": "bank-code",
+		"country_transfer_code":      bankCode,
+	}); err != nil {
+		return response.ServerError(err)
+	}
+	// update with virtual account info and activate
+	err = c.repo.UpdateAccountByID(ctx, account.Id, helpers.Map{"status": constants.AccountStatusActive, "default_account_details_id": accountDetail.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// send account activation notification to user
+	if err = c.sendAccountActivatedNotification(ctx, accountDetail, account.BusinessId, account.Currency); err != nil {
+		c.log.Debug(">>>>>> sendAccountActivatedNotification Error : %v", err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) sendAccountActivatedNotification(ctx context.Context, account *models.AccountDetail, businessId uuid.UUID, currency string) error {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": businessId})
+	if err != nil {
+		return err
+	}
+	content := map[string]interface{}{
+		"accountName":   account.AccountName,
+		"accountNumber": account.AccountNumber,
+		"bankName":      account.BankName,
+		"firstName":     business.CompanyName,
+		"email":         business.Email,
+		"currency":      currency,
+		"subject":       fmt.Sprintf("%s Account Activated", currency),
+	}
+
+	user := &models.NotificationUser{
+		Email: business.Email,
+	}
+
+	return c.SendNotification(ctx, user, constant.NotificationTemplateAccountActivated, content)
 }
