@@ -25,6 +25,9 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
     const { activeAccount } = useAppSelector(getDashboardData);
     const { currencyCode, balance, id } = activeAccount;
 
+    const [senderAmount, setSenderAmount] = useState("0");
+    const [receiverAmount, setReceiverAmount] = useState("0");
+
     const { allAccounts } = useFetchAllAccounts();
 
     const [senderAccount, setSenderAccount] = useState<FXAccount>({
@@ -38,6 +41,12 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
         currencyCode,
         balance,
     });
+
+    const handleSenderAmountChange = (amount: string) =>
+        setSenderAmount(amount);
+
+    const handleReceiverAmountChange = (amount: string) =>
+        setReceiverAmount(amount);
 
     const handleSwap = useCallback(() => {
         setSenderAccount(prev => ({ ...receiverAccount }));
@@ -83,6 +92,8 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
                     account={senderAccount}
                     accounts={allAccounts}
                     onChange={handleSenderAccountChange}
+                    amount={senderAmount}
+                    onAmountChange={handleSenderAmountChange}
                 />
 
                 <FXCurrencyInput
@@ -90,6 +101,8 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
                     account={receiverAccount}
                     accounts={allAccounts}
                     onChange={handleReceiverAccountChange}
+                    amount={receiverAmount}
+                    onAmountChange={handleReceiverAmountChange}
                 />
 
                 <motion.span
