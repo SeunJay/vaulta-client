@@ -49,7 +49,7 @@ func (c *Core) SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto)
 		CountryOfIncorporation: data.Country,
 		Status:                 string(constant.BusinessStatusPendingConfirmation),
 		BusinessType:           data.BusinessType.ToString(),
-		PhoneNumber:            data.PhoneNumber,
+		PhoneNumber:            &data.PhoneNumber,
 	}
 	if data.Description != nil {
 		newBusiness.Description = *data.Description

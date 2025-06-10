@@ -13,7 +13,7 @@ type SignUpBusinessDto struct {
 	BusinessName      string                 `json:"business_name" validate:"required,min=2,max=100"`
 	Website           string                 `json:"website" validate:"required,url"`
 	Description       *string                `json:"description" validate:"omitempty,min=2,max=500"`
-	PhoneNumber       *string                `json:"phone_number" validate:"omitempty,is_phone"`
+	PhoneNumber       string                 `json:"phone_number" validate:"required,is_phone"`
 	Country           string                 `json:"country" validate:"required,len=2"`
 	BusinessType      constants.BusinessType `json:"business_type" validate:"required,is_enum"`
 	OtherBusinessType *string                `json:"other_business_type" validate:"required_if=BusinessType others"`
@@ -77,7 +77,7 @@ type ResubmitTransactionProfileDto struct {
 
 // EntityAddressDto the entity address dto
 type EntityAddressDto struct {
-	CountryOfOperation  string  `json:"country_of_operation" validate:"required"`
+	CountryOfOperation  string  `json:"country_of_operation" validate:"required,min=2"`
 	FullBusinessAddress string  `json:"full_business_address" validate:"required,min=3,max=200"`
 	State               string  `json:"state" validate:"required,min=3,max=200"`
 	City                string  `json:"city" validate:"required,min=3,max=200"`
