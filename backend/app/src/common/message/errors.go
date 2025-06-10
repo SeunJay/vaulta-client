@@ -177,7 +177,7 @@ var (
 	ErrExchangeRateNotFound                 = errors.New("exchange rate not found")
 	ErrOperationNotSupported                = errors.New("operation not supported")
 	ErrEventTypeNotSupported                = errors.New("event status not supported")
-	ErrCurrencyNotYetImplemented            = errors.New("currency not yet implement")
+	ErrCurrencyNotYetImplemented            = errors.New("currency not yet implemented")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation
