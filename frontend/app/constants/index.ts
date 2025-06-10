@@ -220,7 +220,7 @@ export const businessRegistrationTypes = [
 export const cryptoNetworksOptions = [
     {
         label: "ETH20",
-        value: "ETH20",
+        value: "ERC20",
     },
     {
         label: "TRC20",

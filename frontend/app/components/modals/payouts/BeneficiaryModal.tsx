@@ -228,7 +228,7 @@ const BeneficiaryModal = ({
                         {currencyCodeToPaymentMethodMap[currencyCode] ===
                             "crypto" && (
                             <>
-                                <div className="flex w-full flex-col gap-[7px]">
+                                {/* <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Email Address
                                         <span className="text-red-500">*</span>
@@ -251,7 +251,7 @@ const BeneficiaryModal = ({
                                         }
                                         hint={addBeneficiaryForm?.errors?.email}
                                     />
-                                </div>
+                                </div> */}
 
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
