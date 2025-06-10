@@ -47,10 +47,17 @@ export const getValidationSchema = ({}: IValidationSchema) =>
         // currency: Yup.string().required("Currency is required"),
         email: Yup.string()
             .email("Email is invalid")
-            .when("payment_method", {
-                is: "nuban",
-                then: schema => schema.notRequired(),
-                otherwise: schema => schema.required("Email is required"),
+            .when("payment_method", (value, schema) => {
+                const paymentMethod = value as unknown as string[];
+
+                switch (paymentMethod[0]) {
+                    case "nuban":
+                        return schema.notRequired();
+                    case "crypto":
+                        return schema.notRequired();
+                    default:
+                        return schema.required("Email is required");
+                }
             }),
         asset: Yup.string().when("payment_method", {
             is: "crypto",

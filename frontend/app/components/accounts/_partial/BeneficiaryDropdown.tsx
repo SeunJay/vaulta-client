@@ -144,13 +144,12 @@ export default function BeneficiaryDropdown({
                                         key={beneficiary.id}
                                         value={beneficiary.id}
                                         onSelect={value => {
-                                            // onChange({
-                                            //     target: { value, name },
-                                            // });
+                                            if (beneficiary.status !== "active")
+                                                return;
                                             handleBeneficiaryChange(value);
                                             setOpen(false);
                                         }}
-                                        className="flex h-[58px] cursor-pointer items-center justify-between p-[8px] pb-[20px]"
+                                        className={`flex h-[58px] cursor-pointer items-center justify-between p-[8px] pb-[20px] ${beneficiary.status !== "active" && "opacity-35"}`}
                                     >
                                         <div className="flex items-center gap-[8px]">
                                             <span

@@ -32,6 +32,7 @@ import {
     updateBeneficiaryId,
     updateFXPaymentMethod,
 } from "@/redux/fx/fxSlice";
+import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
 
 const BeneficiaryDetailsForm = () => {
     const dispatch = useAppDispatch();
@@ -40,6 +41,8 @@ const BeneficiaryDetailsForm = () => {
     const { currencyCode, balance, amount } = useAppSelector(getSourceAcct);
     const { currencyCode: receiverCurrencyCode } =
         useAppSelector(getDestinationAcct);
+
+    let { beneficiaries } = useFetchAllBeneficiaries();
 
     const [paymentMethod, setPaymentMethod] = useState(
         fxPaymentMethod !== "" ? fxPaymentMethod : currencyCode,
@@ -80,15 +83,13 @@ const BeneficiaryDetailsForm = () => {
         instantFXForm.setFieldValue("payment_method", method);
     };
 
-    const beneficiaries = useMemo(() => {
-        if (!beneficiariesResponse) return [];
-
-        return beneficiariesResponse.beneficiaries.filter(
+    beneficiaries = useMemo(() => {
+        return beneficiaries.filter(
             beneficiary =>
                 beneficiary.currency.toLowerCase() ===
                 receiverCurrencyCode.toLowerCase(),
         );
-    }, [beneficiariesResponse, currencyCode]);
+    }, [beneficiaries, currencyCode]);
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);
