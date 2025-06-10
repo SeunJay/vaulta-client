@@ -50,86 +50,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/auth/change-password": {
-            "patch": {
-                "description": "Changes a user's Password",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Change Password",
-                "parameters": [
-                    {
-                        "description": "data to change a user's password",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.ChangePasswordDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/complete-2fa": {
-            "post": {
-                "description": "Completes 2FA setup",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Complete 2FA",
-                "parameters": [
-                    {
-                        "description": "2FA code",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.Confirm2FADto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/dtos.TwoFARecoveryCodesResponseDto"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                }
-            }
-        },
         "/auth/confirm-email": {
             "patch": {
                 "description": "Verifies a business' email with token   \"data to verify a business' email\"",
@@ -159,41 +79,6 @@ const docTemplate = `{
                         "description": "desc",
                         "schema": {
                             "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/initiate-2fa": {
-            "post": {
-                "description": "Initiates 2FA",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Initiate 2FA",
-                "responses": {
-                    "200": {
-                        "description": "desc",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/dtos.TwoFADetailsResponseDto"
-                                        }
-                                    }
-                                }
-                            ]
                         }
                     }
                 }
@@ -447,9 +332,9 @@ const docTemplate = `{
                 }
             }
         },
-        "/auth/verify-2fa": {
-            "post": {
-                "description": "Verifies 2FA",
+        "/settings/change-password": {
+            "patch": {
+                "description": "Changes a user's Password",
                 "consumes": [
                     "application/json"
                 ],
@@ -457,9 +342,43 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "Auth"
+                    "Settings"
                 ],
-                "summary": "Verify 2FA",
+                "summary": "Change Password",
+                "parameters": [
+                    {
+                        "description": "data to change a user's password",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.ChangePasswordDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/settings/complete-2fa": {
+            "post": {
+                "description": "Completes 2FA setup",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Complete 2FA",
                 "parameters": [
                     {
                         "description": "2FA code",
@@ -471,6 +390,65 @@ const docTemplate = `{
                         }
                     }
                 ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.TwoFARecoveryCodesResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/settings/initiate-2fa": {
+            "post": {
+                "description": "Initiates 2FA",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Initiate 2FA",
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.TwoFADetailsResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/settings/verify-2fa": {
+            "post": {
                 "responses": {
                     "200": {
                         "description": "desc",
