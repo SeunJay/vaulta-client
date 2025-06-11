@@ -106,13 +106,12 @@ type Operations interface {
 
 	// fee
 	GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response
+	GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTransferFeeDto, user *models.User) *response.Response
 
 	// payments
 	CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response
 	CryptoWalletToExternalWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response
 	TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response
-	GetCryptoWalletToWalletTransferFee(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User) *response.Response
-	GetCryptoWalletToExternalWalletTransferFee(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User) *response.Response
 
 	// payout
 	HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response

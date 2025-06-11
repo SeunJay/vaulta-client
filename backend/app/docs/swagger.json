@@ -1640,9 +1640,9 @@
                     "application/json"
                 ],
                 "tags": [
-                    "Transaction Fee"
+                    "Fee"
                 ],
-                "summary": "Gets Transaction Fee",
+                "summary": "Get Transaction Fee",
                 "parameters": [
                     {
                         "description": "data to get transaction fee",
@@ -1659,6 +1659,66 @@
                         "description": "desc",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/fees/crypto": {
+            "get": {
+                "description": "Gets fees for crypto wallet transfers",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Fee"
+                ],
+                "summary": "Get Crypto Wallet Transfer Fee",
+                "parameters": [
+                    {
+                        "description": "data to transfer between crypto wallets",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.GetCryptoTransferFeeDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.CryptoTransactionFeeResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "400": {
@@ -2911,126 +2971,6 @@
                 }
             }
         },
-        "/v1/payments/fees/wallet-to-external": {
-            "get": {
-                "description": "Get fees for crypto transfers to external wallet",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Payments"
-                ],
-                "summary": "Get Internal Crypto Wallet To External Wallet Transfer Fee",
-                "parameters": [
-                    {
-                        "description": "data to transfer between internal crypto wallets",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.CryptoWalletToExternalWalletTransferDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "desc",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/dtos.CryptoTransactionFeeResponseDto"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/payments/fees/wallet-to-wallet": {
-            "get": {
-                "description": "Get fees for intra crypto wallets transfers",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Payments"
-                ],
-                "summary": "Get Internal Crypto Wallet To Wallet Transfer Fee",
-                "parameters": [
-                    {
-                        "description": "data to transfer between internal crypto wallets",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.CryptoWalletToWalletTransferDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "desc",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/dtos.CryptoTransactionFeeResponseDto"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
         "/v1/payments/wallet-to-wallet": {
             "post": {
                 "description": "Transfers between internal crypto wallets",
@@ -4238,6 +4178,43 @@
                     "type": "string",
                     "maxLength": 200,
                     "minLength": 3
+                }
+            }
+        },
+        "dtos.GetCryptoTransferFeeDto": {
+            "type": "object",
+            "required": [
+                "amount",
+                "narration",
+                "network",
+                "token",
+                "transfer_type"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "external_wallet_id": {
+                    "type": "string"
+                },
+                "narration": {
+                    "type": "string"
+                },
+                "network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "token": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "transfer_type": {
+                    "type": "string",
+                    "enum": [
+                        "wallet",
+                        "external"
+                    ]
+                },
+                "wallet_address": {
+                    "type": "string"
                 }
             }
         },

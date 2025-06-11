@@ -76,6 +76,7 @@ type Operations interface {
 
 	// fee
 	GetTransactionFee(c *gin.Context)
+	GetCryptoTransferFee(c *gin.Context)
 
 	TestDebitBalance(c *gin.Context)
 	// kyb
@@ -116,8 +117,6 @@ type Operations interface {
 	// payments
 	CryptoWalletToWalletTransfer(c *gin.Context)
 	CryptoWalletToExternalWalletTransfer(c *gin.Context)
-	GetCryptoWalletToWalletTransferFee(c *gin.Context)
-	GetCryptoWalletToExternalWalletTransferFee(c *gin.Context)
 	SinglePayOut(c *gin.Context)
 
 	// settings

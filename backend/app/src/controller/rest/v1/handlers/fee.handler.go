@@ -1,16 +1,17 @@
 package handlers
 
 import (
-	"backend.app/src/dtos"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/gin-gonic/gin"
 
+	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
-// @Tags Transaction Fee
-// @Summary Gets Transaction Fee
+// @Tags Fee
+// @Summary Get Transaction Fee
 // @Description Gets a Transaction Fee
 // @Accept  json
 // @Produce  json
@@ -34,5 +35,33 @@ func (h *Handler) GetTransactionFee(c *gin.Context) {
 	}
 
 	result := h.core.GetTransactionFee(c, &input)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Fee
+// @Summary Get Crypto Wallet Transfer Fee
+// @Description Gets fees for crypto wallet transfers
+// @Accept  json
+// @Produce  json
+// @Param   request   body     dtos.GetCryptoTransferFeeDto   true  "data to transfer between crypto wallets"
+// @Success 201 {object} response.Response{data=dtos.CryptoTransactionFeeResponseDto} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/fees/crypto [get]
+func (h *Handler) GetCryptoTransferFee(c *gin.Context) {
+	var input dtos.GetCryptoTransferFeeDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.GetCryptoTransferFee(c, &input, user)
 	c.JSON(result.Code, result)
 }

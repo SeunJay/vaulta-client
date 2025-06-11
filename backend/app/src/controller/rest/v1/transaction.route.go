@@ -10,10 +10,10 @@ func TransactionRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	transaction := server.Group("/transaction", handler.AuthenticatedUserMiddleware())
 	{
 		transaction.GET("/:id",
-			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.GetSingleTransaction)
 		transaction.GET("",
-			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.GetAllTransactions)
 	}
 }

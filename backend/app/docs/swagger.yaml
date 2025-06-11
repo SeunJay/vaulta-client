@@ -817,6 +817,32 @@ definitions:
     - postal_code
     - state
     type: object
+  dtos.GetCryptoTransferFeeDto:
+    properties:
+      amount:
+        type: number
+      external_wallet_id:
+        type: string
+      narration:
+        type: string
+      network:
+        $ref: '#/definitions/constants.Network'
+      token:
+        $ref: '#/definitions/constants.Currency'
+      transfer_type:
+        enum:
+        - wallet
+        - external
+        type: string
+      wallet_address:
+        type: string
+    required:
+    - amount
+    - narration
+    - network
+    - token
+    - transfer_type
+    type: object
   dtos.GetTransactionFeeDto:
     properties:
       amount:
@@ -2784,9 +2810,46 @@ paths:
           schema:
             additionalProperties: true
             type: object
-      summary: Gets Transaction Fee
+      summary: Get Transaction Fee
       tags:
-      - Transaction Fee
+      - Fee
+  /v1/fees/crypto:
+    get:
+      consumes:
+      - application/json
+      description: Gets fees for crypto wallet transfers
+      parameters:
+      - description: data to transfer between crypto wallets
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.GetCryptoTransferFeeDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Crypto Wallet Transfer Fee
+      tags:
+      - Fee
   /v1/kyb/biometrics-info:
     get:
       consumes:
@@ -3608,80 +3671,6 @@ paths:
             additionalProperties: true
             type: object
       summary: Crypto Internal Wallet To External Wallet Transfer
-      tags:
-      - Payments
-  /v1/payments/fees/wallet-to-external:
-    get:
-      consumes:
-      - application/json
-      description: Get fees for crypto transfers to external wallet
-      parameters:
-      - description: data to transfer between internal crypto wallets
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/dtos.CryptoWalletToExternalWalletTransferDto'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: desc
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
-              type: object
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Internal Crypto Wallet To External Wallet Transfer Fee
-      tags:
-      - Payments
-  /v1/payments/fees/wallet-to-wallet:
-    get:
-      consumes:
-      - application/json
-      description: Get fees for intra crypto wallets transfers
-      parameters:
-      - description: data to transfer between internal crypto wallets
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/dtos.CryptoWalletToWalletTransferDto'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: desc
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
-              type: object
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Internal Crypto Wallet To Wallet Transfer Fee
       tags:
       - Payments
   /v1/payments/wallet-to-wallet:
