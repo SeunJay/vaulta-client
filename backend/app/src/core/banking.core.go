@@ -37,19 +37,31 @@ func (c *Core) requestNGNAccount(ctx context.Context, business *models.Business)
 	if c.Config.AppEnv != "prod" {
 		bvnDirector.Bvn = helpers.PointerString(helpers.GenerateRandomNumber(11))
 	}
-	// create business with provider(s)
-	anchorData, err := c.banking.Anchor.CreateBusinessCustomer(business, *bvnDirector.Bvn, []*models.Director{bvnDirector})
+
+	// check if business already created
+	anchorCustomer, err := c.banking.Anchor.SearchBusinessCustomers(business.Email)
 	if err != nil {
 		return err
+	}
+	var providerId, providerComment string
+	if len(anchorCustomer) > 0 {
+		providerId = anchorCustomer[0].Id
+	} else {
+		// create business with provider(s)
+		anchorData, err := c.banking.Anchor.CreateBusinessCustomer(business, *bvnDirector.Bvn, []*models.Director{bvnDirector})
+		if err != nil {
+			return err
+		}
+		providerId = anchorData.Id
 	}
 
 	// create business provider on business
 	businessProvider := models.BusinessProvider{
 		BusinessId: business.Id,
 		Provider:   constants.ProviderAnchor.String(),
-		ProviderId: anchorData.Id,
-		KYBStatus:  anchorData.Attributes.Verification.Status,
-		Comment:    &anchorData.Attributes.Verification.Comment,
+		ProviderId: providerId,
+		KYBStatus:  constants.AccountStatusPending.ToString(),
+		Comment:    &providerComment,
 	}
 
 	if _, err = c.repo.CreateBusinessProvider(ctx, &businessProvider); err != nil {
