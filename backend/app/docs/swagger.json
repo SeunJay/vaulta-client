@@ -1679,7 +1679,7 @@
             }
         },
         "/v1/fees/crypto": {
-            "get": {
+            "patch": {
                 "description": "Gets fees for crypto wallet transfers",
                 "consumes": [
                     "application/json"
@@ -4156,7 +4156,8 @@
                     "minLength": 3
                 },
                 "country_of_operation": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 2
                 },
                 "full_business_address": {
                     "type": "string",
@@ -4522,6 +4523,7 @@
                 "email",
                 "first_name",
                 "last_name",
+                "phone_number",
                 "website"
             ],
             "properties": {

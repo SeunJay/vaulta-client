@@ -13,7 +13,7 @@ func FeeRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		fee.GET("",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
 			handler.GetTransactionFee)
-		fee.GET("/fees/crypto",
+		fee.PATCH("/fees/crypto",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.GetCryptoTransferFee)
 	}
