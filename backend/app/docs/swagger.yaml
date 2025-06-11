@@ -793,6 +793,7 @@ definitions:
         minLength: 3
         type: string
       country_of_operation:
+        minLength: 2
         type: string
       full_business_address:
         maxLength: 200
@@ -1091,6 +1092,7 @@ definitions:
     - email
     - first_name
     - last_name
+    - phone_number
     - website
     type: object
   dtos.SinglePayOutDto:
@@ -2814,7 +2816,7 @@ paths:
       tags:
       - Fee
   /v1/fees/crypto:
-    get:
+    patch:
       consumes:
       - application/json
       description: Gets fees for crypto wallet transfers
