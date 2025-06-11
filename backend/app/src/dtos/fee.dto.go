@@ -7,8 +7,6 @@ import (
 )
 
 type (
-	TransferTypeDto string
-
 	GetTransactionFeeDto struct {
 		Currency        constants.Currency        `json:"currency" validate:"required,is_enum"`
 		TransactionType constants.TransactionType `json:"transaction_type" validate:"required,is_enum"`
@@ -25,17 +23,3 @@ type (
 		Narration        string             `json:"narration" validate:"required"`
 	}
 )
-
-const (
-	TransferTypeDtoWalletToWallet         TransferTypeDto = "wallet-to-wallet"
-	TransferTypeDtoWalletToExternalWallet TransferTypeDto = "wallet-to-external-wallet"
-)
-
-func (t TransferTypeDto) IsValid() bool {
-	switch t {
-	case TransferTypeDtoWalletToWallet,
-		TransferTypeDtoWalletToExternalWallet:
-		return true
-	}
-	return false
-}
