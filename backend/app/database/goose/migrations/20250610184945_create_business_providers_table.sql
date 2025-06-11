@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS "business_providers"
 
 ALTER TABLE "business_providers" ADD FOREIGN KEY ("business_id") REFERENCES "businesses" ("id");
 
-ALTER TABLE "approvals" ADD column "business_id" uuid not null;
+ALTER TABLE "approvals" ADD column if not exists "business_id" uuid not null;
 ALTER TABLE "approvals" ADD FOREIGN KEY ("business_id") REFERENCES "businesses" ("id");
 -- +goose StatementEnd
 
