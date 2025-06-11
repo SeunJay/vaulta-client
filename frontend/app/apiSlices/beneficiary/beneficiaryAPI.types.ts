@@ -33,6 +33,7 @@ export interface Beneficiary {
     country_account_type: string;
     created_at: string;
     currency: string;
+    network: string;
     email: string;
     id: string;
     payment_method: string;

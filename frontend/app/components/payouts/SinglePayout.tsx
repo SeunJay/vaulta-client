@@ -15,17 +15,23 @@ import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
+import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 
 const SinglePayout = () => {
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
         useState(false);
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
+    const [beneficiary, setBeneficiary] = useState<FormattedBeneficiary | null>(
+        null,
+    );
     const [isConfirmation, setIsPayoutConfirmation] = useState(false);
     const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
         useState(false);
     const { activeAccount } = useAppSelector(getDashboardData);
     const { currencyCode, balance, id, network } = activeAccount;
     const symbol = currencyNameToSymbol[currencyCode] || "";
+
+    const isCrypto = currencyCode === "USDT" || currencyCode === "USDC";
 
     let { beneficiaries } = useFetchAllBeneficiaries();
 
@@ -55,6 +61,16 @@ const SinglePayout = () => {
 
     const handleBeneficiaryModalVisibility = (status: boolean) =>
         setAddBeneficiaryModalOpen(status);
+
+    const proceedToNextPage = () => {
+        const beneficiary = beneficiaries.find(
+            beneficiary => beneficiary.id === selectedBeneficiary,
+        );
+        if (!beneficiary) return {};
+
+        setBeneficiary(beneficiary);
+        setIsPayoutConfirmation(true);
+    };
 
     const renderConfirmModal = () => {
         const modal = (
@@ -211,9 +227,7 @@ const SinglePayout = () => {
                                     Object.values(singlePayoutForm.errors)
                                         .length > 0
                                 }
-                                onClick={() => {
-                                    setIsPayoutConfirmation(true);
-                                }}
+                                onClick={proceedToNextPage}
                             >
                                 Continue
                             </Button>
@@ -223,7 +237,9 @@ const SinglePayout = () => {
             ) : (
                 <PayoutConfirmation
                     amount={singlePayoutForm.values.amount}
+                    balance={balance}
                     currencyCode={currencyCode}
+                    beneficiaryDetails={beneficiary}
                     handlePayoutConfirmation={handlePayoutConfirmation}
                 />
             )}

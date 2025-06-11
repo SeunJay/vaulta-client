@@ -5,7 +5,7 @@ interface Params {
     balance: number;
 }
 
-const FILE_SIZE = 1024 * 1024 * 4; // 4MB max file size
+const FILE_SIZE = 1024 * 1024 * 5; // 4MB max file size
 const SUPPORTED_FORMATS = [
     "image/jpeg",
     "image/png",
@@ -26,7 +26,7 @@ const getValidationSchema = (balance: number) =>
             .nullable()
             .test(
                 "fileSize",
-                "File size should be less than 4MB",
+                "File size should be less than 5MB",
                 (value: any) => {
                     return (
                         !value ||

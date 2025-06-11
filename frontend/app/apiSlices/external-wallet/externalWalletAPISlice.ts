@@ -58,6 +58,7 @@ export const externalWalletAPISlice = apiService
                             swift_code: "",
                             updated_at: account.updated_at,
                             zip_code: "",
+                            network: account.network,
                         }));
 
                     const beneficiaries =
