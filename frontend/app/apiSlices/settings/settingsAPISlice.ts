@@ -13,7 +13,7 @@ export const settingsAPISlice = apiService
                 ChangePasswordPayload
             >({
                 query: data => ({
-                    method: "POST",
+                    method: "PATCH",
                     url: "/settings/change-password",
                     data: { ...data },
                 }),

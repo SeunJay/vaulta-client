@@ -13,12 +13,16 @@ import { useFetchBusinessQuery } from "@/apiSlices/business/businessAPISlice";
 import { Skeleton } from "../ui/skeleton";
 import { countryCodeToNameMap } from "@/constants/maps";
 import ChangePasswordModal from "../modals/settings/ChangePasswordModal";
+import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
+import SuccessIcon from "../svg_components/SuccessIcon";
+import TwoFAModal from "../modals/settings/TwoFAModal";
 
 const UserProfile = () => {
     const [changePasswordModalOpen, setChangePasswordModalOpen] =
         useState(false);
     const [changePasswordConfirmModal, setChangePasswordConfirmModal] =
         useState(false);
+    const [twoFAModalOpen, setTwoFAModalOpen] = useState(false);
     const {
         authUser: { firstName, lastName, email },
     } = useAppSelector(getAuthData);
@@ -33,6 +37,10 @@ const UserProfile = () => {
         setChangePasswordConfirmModal(status);
     };
 
+    const handleTwoFAModalVisibility = (status: boolean) => {
+        setTwoFAModalOpen(status);
+    };
+
     return (
         <div className="flex h-auto w-full flex-col gap-[32px]">
             <ChangePasswordModal
@@ -41,6 +49,20 @@ const UserProfile = () => {
                 callbackOnSuccess={() =>
                     handleChangePasswordConfirmModalVisibility(true)
                 }
+            />
+            <ConfirmationModal
+                isOpen={changePasswordConfirmModal}
+                title={`Password Changed`}
+                description={`Your password has been successfully changed.`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={
+                    handleChangePasswordConfirmModalVisibility
+                }
+            />
+            <TwoFAModal
+                isOpen={twoFAModalOpen}
+                handleModalVisibility={handleTwoFAModalVisibility}
             />
             <ProfileCard>
                 <div className="flex w-full items-center gap-[20px]">
@@ -163,6 +185,7 @@ const UserProfile = () => {
                     variant="ghost"
                     className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
                     type="button"
+                    onClick={() => handleTwoFAModalVisibility(true)}
                 >
                     Setup 2FA
                 </Button>
