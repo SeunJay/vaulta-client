@@ -1,64 +1,164 @@
 import { countryNameToFlagMap } from "@/constants/maps";
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
+import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
+import InfoSummary from "@/components/ui/info-summary/InfoSummary";
+import useAuthorizePayout from "@/hooks/payouts/useAuthorizePayout";
+import PayoutOTPModal from "@/components/modals/payouts/PayoutOTPModal";
+import SuccessIcon from "@/components/svg_components/SuccessIcon";
+import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModal";
+import { useRouter } from "next/navigation";
 
 interface Props {
     amount: string;
     currencyCode: string;
+    balance: string;
+    beneficiaryDetails: FormattedBeneficiary | null;
     handlePayoutConfirmation: (status: boolean) => void;
 }
-
-const DetailRow = ({ label, value }: { label: string; value: string }) => (
-    <div className="flex w-full items-center justify-between">
-        <h2 className="m-0 text-[14px] font-normal text-[#535862]">{label}</h2>
-        <h2 className="m-0 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
-            {value}
-        </h2>
-    </div>
-);
 
 const PayoutConfirmation = ({
     amount,
     currencyCode,
+    balance,
+    beneficiaryDetails,
     handlePayoutConfirmation,
 }: Props) => {
+    const [otpModal, setOtpModal] = useState(false);
+    const [confirmModal, setConfirmModal] = useState(false);
+
+    const router = useRouter();
+
     const symbol = currencyNameToSymbol[currencyCode];
+
+    const {
+        authorizePayout,
+        isApprovalSuccessful,
+        approvalLoading,
+        handleSuccessUpdate,
+    } = useAuthorizePayout({
+        amount,
+        wallet_id: beneficiaryDetails?.id || "",
+        token: beneficiaryDetails?.currency || "",
+        wallet_address: beneficiaryDetails?.account_number || "",
+        network: beneficiaryDetails?.network || "",
+        currencyCode,
+    });
+
+    const handleModalVisibility = (status: boolean) => {
+        setOtpModal(status);
+    };
+
+    const handleConfirmModalVisibility = (status: boolean) =>
+        setConfirmModal(status);
+
     return (
         <section className="h-auto w-full">
-            <div className="h-[40px] w-full bg-[#FAFAFA] p-[10px]">
-                <h2 className="text-[14px] leading-[20px] font-medium text-[#181D27]">
-                    Payout Confirmation
-                </h2>
-            </div>
-            <div className="flex flex-col gap-[13px] rounded-[8px] rounded-tl-none rounded-tr-none border border-t-0 border-[#E9EAEB] px-[12px] pt-[16px] pb-[24px]">
-                <div className="flex w-auto flex-col items-center justify-center gap-2 text-[#181D27]">
+            <PayoutOTPModal
+                isOpen={otpModal}
+                loading={approvalLoading}
+                isSuccessful={isApprovalSuccessful}
+                handleSuccessUpdate={handleSuccessUpdate}
+                formik={authorizePayout}
+                onSubmit={authorizePayout.handleSubmit}
+                handleModalVisibility={handleModalVisibility}
+                onSuccessCallback={() => {
+                    handleConfirmModalVisibility(true);
+                }}
+            />
+            <ConfirmationModal
+                isOpen={confirmModal}
+                title={`Payment Initiated`}
+                description={`Your transfer is being processed`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleConfirmModalVisibility}
+                callback={() => {
+                    router.push("/transactions");
+                }}
+            />
+            <InfoSummaryCard heading="Payout Confirmation">
+                <div className="flex w-auto flex-col items-center justify-center gap-2 text-[#181D27] dark:text-white">
                     <h2 className="m-0 text-[14px] font-normal">
                         You are about to send a payout of
                     </h2>
                     <h1 className="text-[18px] font-semibold">{`${symbol}${amount}`}</h1>
                 </div>
 
-                <DetailRow label="Account Name" value="Tunde Dada" />
-                <DetailRow label="Bank" value="Bank of Columbia" />
-                <DetailRow label="Account Number" value="1234567899" />
-                <DetailRow label="Routing Number" value="1234567899" />
-                <DetailRow label="Account Type" value="Savings" />
-                <DetailRow
-                    label="Bank Address"
-                    value="5a Columbia Street, 5th Floor, US"
-                />
-                <DetailRow label="Transaction Fee" value={`${symbol}5`} />
+                {currencyCode === "NGN" ? (
+                    <>
+                        <InfoSummary
+                            heading="Account Name"
+                            value={beneficiaryDetails?.account_name || ""}
+                        />
+                        <InfoSummary
+                            heading="Bank"
+                            value={beneficiaryDetails?.bank_name || ""}
+                        />
+                        <InfoSummary
+                            heading="Account Number"
+                            value={beneficiaryDetails?.account_number || ""}
+                        />
+                        <InfoSummary
+                            heading="Transaction Fee"
+                            value={`${symbol}5`}
+                        />
+                    </>
+                ) : null}
 
-                <div className="h-[1px] w-full bg-[#E9EAEB]"></div>
+                {currencyCode === "USDT" || currencyCode === "USDC" ? (
+                    <>
+                        <InfoSummary
+                            heading="Account Name"
+                            value={beneficiaryDetails?.account_name || ""}
+                        />
+                        <InfoSummary
+                            heading="Network"
+                            value={beneficiaryDetails?.network || ""}
+                        />
+                        <InfoSummary
+                            heading="Token Type"
+                            value={beneficiaryDetails?.currency || ""}
+                        />
+                        <InfoSummary
+                            heading="Wallet Address"
+                            value={beneficiaryDetails?.account_number || ""}
+                        />
+                    </>
+                ) : null}
+
+                {currencyCode === "USD" ? (
+                    <>
+                        <InfoSummary
+                            heading="Account Name"
+                            value={beneficiaryDetails?.account_name || ""}
+                        />
+                        <InfoSummary
+                            heading="Bank"
+                            value={beneficiaryDetails?.bank_name || ""}
+                        />
+                        <InfoSummary
+                            heading="Account Number"
+                            value={beneficiaryDetails?.account_number || ""}
+                        />
+                        <InfoSummary
+                            heading="Transaction Fee"
+                            value={`${symbol}5`}
+                        />
+                    </>
+                ) : null}
+
+                <div className="h-[1px] w-full bg-[#E9EAEB] dark:border-[#373A41]"></div>
 
                 <div className="flex flex-col gap-2.5">
                     <h2 className="text-[14px] leading-[20px] font-medium text-[#414651]">
                         Payment Account
                     </h2>
 
-                    <div className="flex h-[36px] w-full items-center gap-[8px] rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] px-[12px] py-[8px]">
+                    <div className="flex h-[36px] w-full items-center gap-[8px] rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] px-[12px] py-[8px] dark:border-[#373A41] dark:bg-[#0C0E12]">
                         <Image
                             src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
                             alt="country flag"
@@ -67,15 +167,15 @@ const PayoutConfirmation = ({
                             className="h-[20px] w-[20px] rounded-full"
                         />
 
-                        <h2 className="m-0 text-[14px] text-[#414651]">
+                        <h2 className="m-0 text-[14px] text-[#414651] dark:text-white">
                             Balance
-                            <span className="ml-1.5 text-[#717680]">
-                                ({`${symbol}123,000.00`})
+                            <span className="ml-1.5 text-[#717680] dark:text-white">
+                                ({`${symbol}${balance}`})
                             </span>
                         </h2>
                     </div>
                 </div>
-            </div>
+            </InfoSummaryCard>
 
             <div className="mx-auto mt-[40px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
                 <Button
@@ -88,8 +188,9 @@ const PayoutConfirmation = ({
                 </Button>
                 <Button
                     type="button"
-                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] hover:bg-[#EAAA08] md:h-[42px]"
-                    onClick={() => {}}
+                    variant={"primary"}
+                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
+                    onClick={() => setOtpModal(true)}
                 >
                     Authorize
                 </Button>

@@ -1,8 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
-import { Check } from "lucide-react";
-import AlertCircle from "@/components/svg_components/AlertCircle";
-import SmallCopyIcon from "@/components/svg_components/SmallCopyIcon";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import InfoSummary from "@/components/ui/info-summary/InfoSummary";
 

@@ -36,7 +36,10 @@ export const beneficiaryAPISlice = apiService
                 transformResponse: (response: FetchBeneficiariesResponse) => {
                     const beneficiaries = assignBackgroundColors(
                         response.data.beneficiaries,
-                    );
+                    ).map(beneficiary => ({
+                        ...beneficiary,
+                        network: "",
+                    }));
 
                     return {
                         beneficiaries,
