@@ -36,9 +36,7 @@ const Settings = () => {
                 <TabsContent
                     value="user-management"
                     className="mt-[30px] w-full"
-                >
-                    User
-                </TabsContent>
+                ></TabsContent>
             </Tabs>
         </div>
     );

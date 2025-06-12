@@ -29,6 +29,7 @@ export interface IOTPModalProps<T extends BaseFormikValues> {
     onSubmit: React.FormEventHandler<HTMLFormElement> | undefined;
     handleModalVisibility: (status: boolean) => void;
     handleSuccessUpdate: (status: boolean) => void;
+    onSuccessCallback: () => void;
 }
 
 const PayoutOTPModal = <T extends BaseFormikValues>({
@@ -40,10 +41,12 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
     onSubmit,
     handleModalVisibility,
     handleSuccessUpdate,
+    onSuccessCallback,
 }: IOTPModalProps<T>) => {
     useEffect(() => {
         if (isSuccessful) {
             formik.resetForm();
+            onSuccessCallback();
             handleModalVisibility(false);
         }
 

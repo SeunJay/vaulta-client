@@ -65,6 +65,9 @@ const PayoutConfirmation = ({
                 formik={authorizePayout}
                 onSubmit={authorizePayout.handleSubmit}
                 handleModalVisibility={handleModalVisibility}
+                onSuccessCallback={() => {
+                    handleConfirmModalVisibility(true);
+                }}
             />
             <ConfirmationModal
                 isOpen={confirmModal}
@@ -185,7 +188,7 @@ const PayoutConfirmation = ({
                 </Button>
                 <Button
                     type="button"
-                    variant={'primary'}
+                    variant={"primary"}
                     className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                     onClick={() => setOtpModal(true)}
                 >

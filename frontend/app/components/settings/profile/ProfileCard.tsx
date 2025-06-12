@@ -6,7 +6,7 @@ interface ProfileCardProps {
 
 const ProfileCard = ({ children }: ProfileCardProps) => {
     return (
-        <div className="rounded-[16px] border border-[#E9EAEB] p-[20px]">
+        <div className="rounded-[16px] border border-[#E9EAEB] px-[20px] pt-[20px] pb-[27px] dark:border-[#373A41]">
             {children}
         </div>
     );
