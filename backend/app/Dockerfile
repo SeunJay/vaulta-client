@@ -11,6 +11,7 @@ RUN echo "machine github.com login morscino password $PERSONAL_GITHUB_TOKEN" > ~
 WORKDIR /app
 RUN apk update && apk add --no-cache git ca-certificates && update-ca-certificates
 COPY backend/app/go.mod backend/app/go.sum ./
+RUN echo "GITHUB_TOKEN : $PERSONAL_GITHUB_TOKEN"
 RUN go mod download
 
 COPY backend/app/ .
