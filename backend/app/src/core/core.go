@@ -147,6 +147,7 @@ type Operations interface {
 	// transactions
 	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 	GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response
+	GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID) *response.Response
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
