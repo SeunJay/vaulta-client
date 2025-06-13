@@ -568,7 +568,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 }
 
 // InstantFiatToCryptoTransfer initiates a new instant fiat to crypto transfer
-func (c *Core) InstantFiatToCryptoTransfer(ctx context.Context, data *dtos.InstantFXDto, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) InstantFiatToCryptoTransfer(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response {
 	// first verify 2fa
 	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
@@ -633,6 +633,8 @@ func (c *Core) InstantFiatToCryptoTransfer(ctx context.Context, data *dtos.Insta
 	if account.DefaultAccountDetails == nil {
 		return response.BadRequest(message.ErrAccountDetailNotFound)
 	}
+
+	c.banking.Anchor.BookTransfer()
 
 	// get the current exchange rate
 	rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"from_currency": data.FromCurrency, "to_currency": data.ToCurrency})
