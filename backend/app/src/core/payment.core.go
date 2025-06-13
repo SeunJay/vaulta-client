@@ -509,7 +509,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
+		TransactionType: constants.TransactionTypeCryptoWalletPayout.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &externalWallet.WalletAddress,

@@ -3302,7 +3302,7 @@ const docTemplate = `{
                 "sole-proprietorship",
                 "partnership",
                 "limited-partnership",
-                "limited-liability-partnership",
+                "limited-liability-company",
                 "non-profit-organisation",
                 "cooperative",
                 "trust",
@@ -3312,7 +3312,7 @@ const docTemplate = `{
                 "BusinessRegistrationTypeSoleProprietorship",
                 "BusinessRegistrationTypePartnership",
                 "BusinessRegistrationTypeLimitedPartnership",
-                "BusinessRegistrationTypeLimitedLiabilityPartnership",
+                "BusinessRegistrationTypeLimitedLiabilityCompany",
                 "BusinessRegistrationTypeNonProfitOrganisation",
                 "BusinessRegistrationTypeCooperative",
                 "BusinessRegistrationTypeTrust",
@@ -3598,7 +3598,8 @@ const docTemplate = `{
                 "intl",
                 "payout",
                 "crypto-wallet-to-wallet",
-                "crypto-wallet-funding"
+                "crypto-wallet-funding",
+                "crypto-wallet-payout"
             ],
             "x-enum-varnames": [
                 "TransactionTypeAccountFunding",
@@ -3607,7 +3608,8 @@ const docTemplate = `{
                 "TransactionTypeBankIntl",
                 "TransactionTypePayout",
                 "TransactionTypeCryptoWalletToWallet",
-                "TransactionTypeCryptoWalletFunding"
+                "TransactionTypeCryptoWalletFunding",
+                "TransactionTypeCryptoWalletPayout"
             ]
         },
         "dtos.AcceptInviteDto": {

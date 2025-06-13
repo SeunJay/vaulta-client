@@ -106,7 +106,7 @@ definitions:
     - sole-proprietorship
     - partnership
     - limited-partnership
-    - limited-liability-partnership
+    - limited-liability-company
     - non-profit-organisation
     - cooperative
     - trust
@@ -116,7 +116,7 @@ definitions:
     - BusinessRegistrationTypeSoleProprietorship
     - BusinessRegistrationTypePartnership
     - BusinessRegistrationTypeLimitedPartnership
-    - BusinessRegistrationTypeLimitedLiabilityPartnership
+    - BusinessRegistrationTypeLimitedLiabilityCompany
     - BusinessRegistrationTypeNonProfitOrganisation
     - BusinessRegistrationTypeCooperative
     - BusinessRegistrationTypeTrust
@@ -364,6 +364,7 @@ definitions:
     - payout
     - crypto-wallet-to-wallet
     - crypto-wallet-funding
+    - crypto-wallet-payout
     type: string
     x-enum-varnames:
     - TransactionTypeAccountFunding
@@ -373,6 +374,7 @@ definitions:
     - TransactionTypePayout
     - TransactionTypeCryptoWalletToWallet
     - TransactionTypeCryptoWalletFunding
+    - TransactionTypeCryptoWalletPayout
   dtos.AcceptInviteDto:
     properties:
       first_name:
