@@ -686,10 +686,10 @@ func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, networ
 
 func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, fromCurrency, toCurrency constants.Currency) float64 {
 	if rate.RateCurrency == fromCurrency.ToString() {
-		return fromAmount / rate.Rate
+		return (fromAmount / rate.Rate) * 100
 	}
 	if rate.RateCurrency == toCurrency.ToString() {
-		return fromAmount * rate.Rate
+		return (fromAmount * rate.Rate) * 100
 	}
 	return 0
 }

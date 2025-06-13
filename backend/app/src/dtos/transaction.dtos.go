@@ -1,11 +1,10 @@
 package dtos
 
-import "github.com/Vaulta-Inc/go-internals/common/constants"
-
 type (
-	GetTransactionsAnalyticsDto struct {
-		FromCurrency constants.Currency `json:"from_currency" validate:"required,is_enum"`
-		ToCurrency   constants.Currency `json:"to_currency" validate:"required,is_enum"`
+	TransactionAnalytics struct {
+		TotalInflow          int64 `json:"totalInflow"`
+		TotalOutflow         int64 `json:"totalOutflow"`
+		NumberOfTransactions int64 `json:"number_of_transactions"`
 	}
 
 	TransactionsSum struct {
