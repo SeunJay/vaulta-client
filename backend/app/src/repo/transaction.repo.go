@@ -270,20 +270,13 @@ func (r *Repo) GetTransactionsIntervalNumber(ctx context.Context, filter, interv
 	return sum, nil
 }
 
-func (r *Repo) GetTransactionsAnalytics(ctx context.Context, filter map[string]interface{}) (*models.TransactionsAnalytics, error) {
-	var analytics models.TransactionsAnalytics
+func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}) ([]*models.Transaction, error) {
+	var transactions []*models.Transaction
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).
-		Where(filter).
-		Select(`
-			SUM(CASE WHEN mode = 'credit' THEN from_amount ELSE 0 END) as total_inflows,
-			SUM(CASE WHEN mode = 'debit' THEN from_amount ELSE 0 END) as total_outflows,
-			SUM(fee) as total_fees,
-			COUNT(*) as number_of_transactions
-		`).
-		Scan(&analytics)
+		Where(filter).Find(&transactions)
 	if db.Error != nil {
-		log.Err(db.Error).Msgf("Basic::GetTransactionsAnalytics error: %v, (%v)", "records not found", db.Error)
+		log.Err(db.Error).Msgf("Basic::GetTransactionsByFilter error: %v, (%v)", "records not found", db.Error)
 		return nil, errors.New("records not found")
 	}
-	return &analytics, nil
+	return transactions, nil
 }

@@ -118,6 +118,19 @@ func (mr *MockOperationsMockRecorder) CreateAccountDetail(ctx, accountDetail any
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAccountDetail", reflect.TypeOf((*MockOperations)(nil).CreateAccountDetail), ctx, accountDetail)
 }
 
+// CreateApproval mocks base method.
+func (m *MockOperations) CreateApproval(ctx context.Context, approval *models.Approval) (*models.Approval, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateApproval", ctx, approval)
+	ret0, _ := ret[0].(*models.Approval)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateApproval indicates an expected call of CreateApproval.
+func (mr *MockOperationsMockRecorder) CreateApproval(ctx, approval any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateApproval", reflect.TypeOf((*MockOperations)(nil).CreateApproval), ctx, approval)
 // CreateAuditLog mocks base method.
 func (m *MockOperations) CreateAuditLog(ctx context.Context, auditLog *model.AuditLog) (*model.AuditLog, error) {
 	m.ctrl.T.Helper()
@@ -150,6 +163,35 @@ func (mr *MockOperationsMockRecorder) CreateBalanceWithHistory(ctx, balance any)
 
 // CreateBiometricUser mocks base method.
 func (m *MockOperations) CreateBiometricUser(ctx context.Context, biometricUser *models.BiometricsUser) (*models.BiometricsUser, error) {
+.Helper()
+	ret := m.ctrl.Call(m, "CreateBeneficiary", ctx, beneficiary)
+	ret0, _ := ret[0].(*models.Beneficiary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateBeneficiary indicates an expected call of CreateBeneficiary.
+func (mr *MockOperationsMockRecorder) CreateBeneficiary(ctx, beneficiary any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateBeneficiary", reflect.TypeOf((*MockOperations)(nil).CreateBeneficiary), ctx, beneficiary)
+}
+
+// CreateBeneficiaryProvider mocks base method.
+func (m *MockOperations) CreateBeneficiaryProvider(ctx context.Context, beneficiaryProvider *models.BeneficiaryProvider) (*models.BeneficiaryProvider, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateBeneficiaryProvider", ctx, beneficiaryProvider)
+	ret0, _ := ret[0].(*models.BeneficiaryProvider)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateBeneficiaryProvider indicates an expected call of CreateBeneficiaryProvider.
+func (mr *MockOperationsMockRecorder) CreateBeneficiaryProvider(ctx, beneficiaryProvider any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateBeneficiaryProvider", reflect.TypeOf((*MockOperations)(nil).CreateBeneficiaryProvider), ctx, beneficiaryProvider)
+}
+
+// CreateBiometricUser mocks base me
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateBiometricUser", ctx, biometricUser)
 	ret0, _ := ret[0].(*models.BiometricsUser)
@@ -181,6 +223,18 @@ func (mr *MockOperationsMockRecorder) CreateBusiness(ctx, business any) *gomock.
 // CreateCryptoWallet mocks base method.
 func (m *MockOperations) CreateCryptoWallet(ctx context.Context, cryptoAsset *models.CryptoWallet) (*models.CryptoWallet, error) {
 	m.ctrl.T.Helper()
+c (m *MockOperations) CreateBusinessProvider(ctx context.Context, businessProvider *models.BusinessProvider) (*models.BusinessProvider, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateBusinessProvider", ctx, businessProvider)
+	ret0, _ := ret[0].(*models.BusinessProvider)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateBusinessProvider indicates an expected call of CreateBusinessProvider.
+func (mr *MockOperationsMockRecorder) CreateBusinessProvider(ctx, businessProvider any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateBusinessProvider", reflect.TypeOf((*MockOperations)(nil).CreateBusinessP
 	ret := m.ctrl.Call(m, "CreateCryptoWallet", ctx, cryptoAsset)
 	ret0, _ := ret[0].(*models.CryptoWallet)
 	ret1, _ := ret[1].(error)
@@ -319,6 +373,17 @@ func (m *MockOperations) CreateUser(ctx context.Context, user *models.User) (*mo
 	ret := m.ctrl.Call(m, "CreateUser", ctx, user)
 	ret0, _ := ret[0].(*models.User)
 	ret1, _ := ret[1].(error)
+ta mocks base method.
+func (m *MockOperations) CreateTransactionWithProcessorData(ctx context.Context, transaction *models.Transaction, processorData *models.ProcessorData) (*models.Transaction, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateTransactionWithProcessorData", ctx, transaction, processorData)
+	ret0, _ := ret[0].(*models.Transaction)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateTransactionWithProcessorData indicates an expected call of CreateTransactionWithProcessorData.
+func (mr *MockOperationsMockRecorder) CreateTransact
 	return ret0, ret1
 }
 
@@ -338,6 +403,23 @@ func (m *MockOperations) DeleteDirector(ctx context.Context, director *models.Di
 
 // DeleteDirector indicates an expected call of DeleteDirector.
 func (mr *MockOperationsMockRecorder) DeleteDirector(ctx, director any) *gomock.Call {
+
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateUser", reflect.TypeOf((*MockOperations)(nil).CreateUser), ctx, user)
+}
+
+// DeleteBeneficiary mocks base method.
+func (m *MockOperations) DeleteBeneficiary(ctx context.Context, entity *models.Beneficiary) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteBeneficiary", ctx, entity)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteBeneficiary indicates an expected call of DeleteBeneficiary.
+func (mr *MockOperationsMockRecorder) DeleteBeneficiary(ctx, entity any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteDirector", reflect.TypeOf((*MockOperations)(nil).DeleteDirector), ctx, director)
 }
@@ -438,6 +520,21 @@ func (m *MockOperations) GetAllCryptoWallets(ctx context.Context, businessId uui
 	ret0, _ := ret[0].(*models.CryptoWalletsResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
+rn mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllAuditLogs", reflect.TypeOf((*MockOperations)(nil).GetAllAuditLogs), ctx, user, query)
+}
+
+// GetAllBeneficiaries mocks base method.
+func (m *MockOperations) GetAllBeneficiaries(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.BeneficiariesResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAllBeneficiaries", ctx, businessId, query)
+	ret0, _ := ret[0].(*models.BeneficiariesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAllBeneficiaries indicates an expected call of GetAllBeneficiaries.
+func (mr *MockOperationsMockRecorder) GetAllBeneficiaries(ctx, businessId, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper(
 }
 
 // GetAllCryptoWallets indicates an expected call of GetAllCryptoWallets.
@@ -608,6 +705,36 @@ func (m *MockOperations) GetBiometricUser(ctx context.Context, filter map[string
 	ret0, _ := ret[0].(*models.BiometricsUser)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
+r.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, filter, sort}, limit...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBalanceHistory", reflect.TypeOf((*MockOperations)(nil).GetBalanceHistory), varargs...)
+}
+
+// GetBeneficiary mocks base method.
+func (m *MockOperations) GetBeneficiary(ctx context.Context, filter map[string]any) (*models.Beneficiary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetBeneficiary", ctx, filter)
+	ret0, _ := ret[0].(*models.Beneficiary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetBeneficiary indicates an expected call of GetBeneficiary.
+func (mr *MockOperationsMockRecorder) GetBeneficiary(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBeneficiary", reflect.TypeOf((*MockOperations)(nil).GetBeneficiary), ctx, filter)
+}
+
+// GetBeneficiaryProvider mocks base method.
+func (m *MockOperations) GetBeneficiaryProvider(ctx context.Context, filter map[string]any) (*models.BeneficiaryProvider, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetBeneficiaryProvider", ctx, filter)
+	ret0, _ := ret[0].(*models.BeneficiaryProvider)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetBeneficiaryProvider indicates
 }
 
 // GetBiometricUser indicates an expected call of GetBiometricUser.
@@ -638,6 +765,22 @@ func (m *MockOperations) GetCryptoWallet(ctx context.Context, filter map[string]
 	ret0, _ := ret[0].(*models.CryptoWallet)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
+or)
+	return ret0, ret1
+}
+
+// GetBusiness indicates an expected call of GetBusiness.
+func (mr *MockOperationsMockRecorder) GetBusiness(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBusiness", reflect.TypeOf((*MockOperations)(nil).GetBusiness), ctx, filter)
+}
+
+// GetBusinessProvider mocks base method.
+func (m *MockOperations) GetBusinessProvider(ctx context.Context, filter map[string]any) (*models.BusinessProvider, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetBusinessProvider", ctx, filter)
+	ret0, _ := ret[0].(*models.BusinessProvider)
+	r
 }
 
 // GetCryptoWallet indicates an expected call of GetCryptoWallet.
@@ -697,6 +840,21 @@ func (m *MockOperations) GetExternalWallet(ctx context.Context, filter map[strin
 	ret := m.ctrl.Call(m, "GetExternalWallet", ctx, filter)
 	ret0, _ := ret[0].(*models.ExternalWallet)
 	ret1, _ := ret[1].(error)
+ares)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetEntityWithShares indicates an expected call of GetEntityWithShares.
+func (mr *MockOperationsMockRecorder) GetEntityWithShares(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetEntityWithShares", reflect.TypeOf((*MockOperations)(nil).GetEntityWithShares), ctx, filter)
+}
+
+// GetExchangeRatesByInterval mocks base method.
+func (m *MockOperations) GetExchangeRatesByInterval(ctx context.Context, filter map[string]any, interval int) ([]*models.SystemRate, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetExchangeRatesByInterval", ct
 	return ret0, ret1
 }
 
@@ -712,6 +870,39 @@ func (m *MockOperations) GetMultipleDirectors(ctx context.Context, filter map[st
 	ret := m.ctrl.Call(m, "GetMultipleDirectors", ctx, filter)
 	ret0, _ := ret[0].([]*models.Director)
 	ret1, _ := ret[1].(error)
+or) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetExternalWallet", ctx, filter)
+	ret0, _ := ret[0].(*models.ExternalWallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetExternalWallet indicates an expected call of GetExternalWallet.
+func (mr *MockOperationsMockRecorder) GetExternalWallet(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetExternalWallet", reflect.TypeOf((*MockOperations)(nil).GetExternalWallet), ctx, filter)
+}
+
+// GetLatestExchangeRate mocks base method.
+func (m *MockOperations) GetLatestExchangeRate(ctx context.Context, filter map[string]any) (*models.SystemRate, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetLatestExchangeRate", ctx, filter)
+	ret0, _ := ret[0].(*models.SystemRate)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetLatestExchangeRate indicates an expected call of GetLatestExchangeRate.
+func (mr *MockOperationsMockRecorder) GetLatestExchangeRate(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetLatestExchangeRate", reflect.TypeOf((*MockOperations)(nil).GetLatestExchangeRate), ctx, filter)
+}
+
+// GetLien mocks base method.
+func (m *MockOperations) GetLien(ctx context.Context, filter map[string]any) (*models.Lien, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "G
 	return ret0, ret1
 }
 
@@ -859,6 +1050,22 @@ func (mr *MockOperationsMockRecorder) GetTransaction(ctx, filter any) *gomock.Ca
 // GetUserByEmail mocks base method.
 func (m *MockOperations) GetUserByEmail(ctx context.Context, email string) (*models.User, error) {
 	m.ctrl.T.Helper()
+text, filter map[string]any) (*models.Transaction, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetTransaction", ctx, filter)
+	ret0, _ := ret[0].(*models.Transaction)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetTransaction indicates an expected call of GetTransaction.
+func (mr *MockOperationsMockRecorder) GetTransaction(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransaction", reflect.TypeOf((*MockOperations)(nil).GetTransaction), ctx, filter)
+}
+
+// GetTransactionsByFilter mocks base method.
+func (m *Mock
 	ret := m.ctrl.Call(m, "GetUserByEmail", ctx, email)
 	ret0, _ := ret[0].(*models.User)
 	ret1, _ := ret[1].(error)
@@ -961,6 +1168,20 @@ func (mr *MockOperationsMockRecorder) UpdateAccountDetailByID(ctx, id, data any)
 
 // UpdateBalanceLedger mocks base method.
 func (m *MockOperations) UpdateBalanceLedger(ctx context.Context, balanceId uuid.UUID, balanceFields map[string]any) (*models.BalanceTxnResponse, error) {
+func (m *MockOperations) UpdateAccountDetailByID(ctx context.Context, id uuid.UUID, data map[string]any) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateAccountDetailByID", ctx, id, data)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateAccountDetailByID indicates an expected call of UpdateAccountDetailByID.
+func (mr *MockOperationsMockRecorder) UpdateAccountDetailByID(ctx, id, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAccountDetailByID", reflect.TypeOf((*MockOperations)(nil).UpdateAccountDetailByID), ctx, id, data)
+}
+
+// UpdateA
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "UpdateBalanceLedger", ctx, balanceId, balanceFields)
 	ret0, _ := ret[0].(*models.BalanceTxnResponse)
@@ -976,6 +1197,22 @@ func (mr *MockOperationsMockRecorder) UpdateBalanceLedger(ctx, balanceId, balanc
 
 // UpdateBiometricUserById mocks base method.
 func (m *MockOperations) UpdateBiometricUserById(ctx context.Context, id uuid.UUID, biometricUser *models.BiometricsUser) error {
+[string]any) (*models.BalanceTxnResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateBalanceLedger", ctx, balanceId, balanceFields)
+	ret0, _ := ret[0].(*models.BalanceTxnResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateBalanceLedger indicates an expected call of UpdateBalanceLedger.
+func (mr *MockOperationsMockRecorder) UpdateBalanceLedger(ctx, balanceId, balanceFields any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateBalanceLedger", reflect.TypeOf((*MockOperations)(nil).UpdateBalanceLedger), ctx, balanceId, balanceFields)
+}
+
+// UpdateBeneficiaryByID mocks base method.
+func (m 
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "UpdateBiometricUserById", ctx, id, biometricUser)
 	ret0, _ := ret[0].(error)
@@ -1072,6 +1309,21 @@ func (mr *MockOperationsMockRecorder) UpdateExternalWalletByID(ctx, id, business
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateExternalWalletByID", reflect.TypeOf((*MockOperations)(nil).UpdateExternalWalletByID), ctx, id, businessId, data)
 }
 
+lect.TypeOf((*MockOperations)(nil).UpdateEntityWithSharesByID), ctx, id, entity)
+}
+
+// UpdateExternalWalletByID mocks base method.
+func (m *MockOperations) UpdateExternalWalletByID(ctx context.Context, id, businessId uuid.UUID, data map[string]any) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateExternalWalletByID", ctx, id, businessId, data)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateExternalWalletByID indicates an expected call of UpdateExternalWalletByID.
+func (mr *MockOperationsMockRecorder) UpdateExternalWalletByID(ctx, id, businessId, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateExternalWalletByID", reflect.TypeOf((*Mock
 // UpdateManyNotificationsByID mocks base method.
 func (m *MockOperations) UpdateManyNotificationsByID(ctx context.Context, ids []string, notification map[string]any) error {
 	m.ctrl.T.Helper()

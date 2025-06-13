@@ -201,12 +201,6 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 	}
 	op := Operations(&c)
 
-	result := c.GetTransactionsAnalytics(context.Background(), uuid.MustParse("df55393b-abd6-41f2-81ad-463a256adca9"))
-	if result.Error != nil {
-		log.Fatal("got error: %v", result.Error)
-	}
-	log.Fatal("got result: %+v", result.Data)
-
 	// start cron
 	Cron(&c)
 

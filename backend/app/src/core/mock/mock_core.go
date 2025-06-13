@@ -15,6 +15,7 @@ import (
 
 	middleware "backend.app/pkg/middleware"
 	dtos "backend.app/src/dtos"
+	banking "github.com/Vaulta-Inc/go-internals/integrations/banking"
 	models "github.com/Vaulta-Inc/go-internals/models"
 	response "github.com/Vaulta-Inc/go-internals/response"
 	uuid "github.com/google/uuid"
@@ -535,6 +536,48 @@ func (mr *MockOperationsMockRecorder) GetTransactionFee(ctx, data any) *gomock.C
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionFee", reflect.TypeOf((*MockOperations)(nil).GetTransactionFee), ctx, data)
 }
 
+// GetTransactionsAnalytics mocks base method.
+func (m *MockOperations) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetTransactionsAnalytics", ctx, businessId)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetTransactionsAnalytics indicates an expected call of GetTransactionsAnalytics.
+func (mr *MockOperationsMockRecorder) GetTransactionsAnalytics(ctx, businessId any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionsAnalytics", reflect.TypeOf((*MockOperations)(nil).GetTransactionsAnalytics), ctx, businessId)
+}
+
+// HandleAnchorPayments mocks base method.
+func (m *MockOperations) HandleAnchorPayments(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleAnchorPayments", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleAnchorPayments indicates an expected call of HandleAnchorPayments.
+func (mr *MockOperationsMockRecorder) HandleAnchorPayments(ctx, event any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleAnchorPayments", reflect.TypeOf((*MockOperations)(nil).HandleAnchorPayments), ctx, event)
+}
+
+// HandleAnchorPayoutCompleted mocks base method.
+func (m *MockOperations) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleAnchorPayoutCompleted", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleAnchorPayoutCompleted indicates an expected call of HandleAnchorPayoutCompleted.
+func (mr *MockOperationsMockRecorder) HandleAnchorPayoutCompleted(ctx, data any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleAnchorPayoutCompleted", reflect.TypeOf((*MockOperations)(nil).HandleAnchorPayoutCompleted), ctx, data)
+}
+
 // HandleFireBlockTransaction mocks base method.
 func (m *MockOperations) HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionEventDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -589,6 +632,20 @@ func (m *MockOperations) HandleMetaMapVerification(ctx context.Context, event *d
 func (mr *MockOperationsMockRecorder) HandleMetaMapVerification(ctx, event any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleMetaMapVerification", reflect.TypeOf((*MockOperations)(nil).HandleMetaMapVerification), ctx, event)
+}
+
+// HandleVirtualNuban mocks base method.
+func (m *MockOperations) HandleVirtualNuban(ctx context.Context, event *banking.VirtualNubanDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleVirtualNuban", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleVirtualNuban indicates an expected call of HandleVirtualNuban.
+func (mr *MockOperationsMockRecorder) HandleVirtualNuban(ctx, event any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleVirtualNuban", reflect.TypeOf((*MockOperations)(nil).HandleVirtualNuban), ctx, event)
 }
 
 // Initiate2FA mocks base method.
@@ -827,6 +884,20 @@ func (m *MockOperations) SendResetPasswordToken(ctx context.Context, email strin
 func (mr *MockOperationsMockRecorder) SendResetPasswordToken(ctx, email any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendResetPasswordToken", reflect.TypeOf((*MockOperations)(nil).SendResetPasswordToken), ctx, email)
+}
+
+// SendSinglePayout mocks base method.
+func (m *MockOperations) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SendSinglePayout", ctx, data, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// SendSinglePayout indicates an expected call of SendSinglePayout.
+func (mr *MockOperationsMockRecorder) SendSinglePayout(ctx, data, user, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendSinglePayout", reflect.TypeOf((*MockOperations)(nil).SendSinglePayout), ctx, data, user, source)
 }
 
 // SignUpBusiness mocks base method.
