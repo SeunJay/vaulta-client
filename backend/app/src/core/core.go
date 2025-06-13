@@ -147,6 +147,7 @@ type Operations interface {
 	// transactions
 	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 	GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response
+	GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID) *response.Response
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
@@ -199,6 +200,12 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		}, log, redis),
 	}
 	op := Operations(&c)
+
+	result := c.GetTransactionsAnalytics(context.Background(), uuid.MustParse("df55393b-abd6-41f2-81ad-463a256adca9"))
+	if result.Error != nil {
+		log.Fatal("got error: %v", result.Error)
+	}
+	log.Fatal("got result: %+v", result.Data)
 
 	// start cron
 	Cron(&c)

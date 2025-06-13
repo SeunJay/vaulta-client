@@ -531,6 +531,21 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateCryptoTransactionTransfer, content)
 }
 
+// GetTransactionsAnalytics gets transactions analytics
+func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID) *response.Response {
+	filter := map[string]interface{}{
+		"business_id": businessId,
+		"status":      constants.TransactionStatusSuccess.ToString(),
+	}
+
+	analytics, err := c.repo.GetAllTransactions(ctx, businessId, nil)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constants.TransactionAnalyticsSuccessfullyFetched, analytics)
+}
+
 type explorerBaseURLs struct {
 	Testnet1 string `json:"testnet1"`
 	Testnet2 string `json:"testnet2"`
