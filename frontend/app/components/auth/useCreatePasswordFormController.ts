@@ -1,4 +1,4 @@
-import { useChangePasswordMutation } from "@/apiSlices/auth/authAPISlice";
+import { useUpdatePasswordMutation } from "@/apiSlices/settings/settingsAPISlice";
 import { APIStatus } from "@/types";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
@@ -20,7 +20,7 @@ const validationSchema = Yup.object({
 });
 
 const useCreatePasswordFormController = () => {
-    const [changePassword, { isLoading }] = useChangePasswordMutation();
+    const [changePassword, { isLoading }] = useUpdatePasswordMutation();
     const router = useRouter();
 
     const createPasswordValues = useFormik({
