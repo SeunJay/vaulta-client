@@ -45,7 +45,6 @@ const OTPModal = <T extends BaseFormikValues>({
         if (isSuccessful) {
             formik.resetForm();
             handleModalVisibility(false);
-            // router.push("/login");
         }
 
         return () => {

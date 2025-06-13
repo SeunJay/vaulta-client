@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS "approvals"
     "requested_by" varchar(256) not null,
     "approved_by" varchar(256) default null,
     "declined_by" varchar(256) default null,
-    "approve_at" timestamp default null,
+    "approved_at" timestamp default null,
     "declined_at" timestamp default null,
 	"created_at" timestamp default current_timestamp not null,
     "updated_at" timestamp default null
