@@ -7,12 +7,16 @@ import {
     SheetHeader,
     SheetTitle,
 } from "@/components/ui/sheet";
-import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 import { Button } from "@/components/ui/button";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import { X } from "lucide-react";
-import TransactionReceiptPDF from "@/components/receipt/TransactionReceiptPDF";
 import { useFetchOneTransactionQuery } from "@/apiSlices/transactions/transactionsAPISlice";
+import { Skeleton } from "@/components/ui/skeleton";
+import InfoSummary from "@/components/ui/info-summary/InfoSummary";
+import {
+    transactionDotClassMap,
+    transactionStatusClassMap,
+} from "@/components/dashboard/_partial";
 
 export interface Props {
     isOpen: boolean;
@@ -25,27 +29,21 @@ interface InfoSummaryProps {
     value: string;
 }
 
-const InfoSummary = ({ heading, value }: InfoSummaryProps) => {
-    return (
-        <div className="flex w-full items-center justify-between">
-            <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                {heading}
-            </h2>
-            <h2 className="m-0 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
-                {value}
-            </h2>
-        </div>
-    );
-};
-
 const ViewTransactionDetailsModal = ({
     isOpen,
     handleModalVisibility,
     transactionId,
 }: Props) => {
-    const { data } = useFetchOneTransactionQuery({
-        id: transactionId,
-    });
+    const { data, isFetching } = useFetchOneTransactionQuery(
+        {
+            id: transactionId,
+        },
+        {
+            skip: !isOpen,
+        },
+    );
+    if (!isOpen) return null;
+
     return (
         <Sheet open={isOpen} onOpenChange={handleModalVisibility}>
             <SheetContent
@@ -73,71 +71,109 @@ const ViewTransactionDetailsModal = ({
                 </SheetHeader>
 
                 <section className="no-scrollbar mt-[20px] flex flex-col gap-[20px] overflow-y-auto px-[15px] pb-[20px] md:mt-[50px] md:px-[24px]">
-                    <div className="h-[114px] rounded-[8px] border border-[#E9EAEB] px-[16px] py-[10px]">
-                        <div className="flex h-full flex-col gap-[4px]">
-                            <div className="flex items-center justify-between">
-                                <h2 className="m-0 text-[14px] font-normal text-[#181D27]">
-                                    FX Transfer to Tunde Dada
-                                </h2>
-                            </div>
+                    {isFetching || data === undefined ? (
+                        <Skeleton className="!h-[114px] w-full" />
+                    ) : (
+                        <div className="h-[114px] rounded-[8px] border border-[#E9EAEB] px-[16px] py-[10px] dark:border-[#45464b]">
+                            <div className="flex h-full flex-col gap-[4px]">
+                                <div className="flex items-center justify-between">
+                                    <h2 className="m-0 text-[14px] font-normal text-[#181D27] dark:text-white">
+                                        Transfer Amount
+                                    </h2>
 
-                            <div className="flex flex-col gap-[4px]">
-                                <p className="m-0 text-[24px] font-bold text-[#181D27]">
-                                    $3,500.00
-                                </p>
-                                <p className="m-0 text-[16px] text-[#414651]">
-                                    ₦2,712,000
-                                </p>
+                                    <div
+                                        className={`flex h-[28px] w-fit items-center capitalize justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[data.data.status]}`}
+                                    >
+                                        <span
+                                            className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[data.data.status]}`}
+                                        ></span>
+                                        {data.data.status}
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col gap-[4px]">
+                                    <p className="m-0 text-[24px] font-bold text-[#181D27] dark:text-white">
+                                        ${data.data.to_amount}
+                                    </p>
+                                    <p className="m-0 text-[16px] text-[#414651] dark:text-white">
+                                        ${data.data.from_amount}
+                                    </p>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
 
-                    <InfoSummaryCard heading="Transaction Information">
-                        <InfoSummary
-                            heading="Transaction ID"
-                            value="TXN123456789"
-                        />
-                        <InfoSummary
-                            heading="Created at"
-                            value="10 May 2025, 14:22"
-                        />
-                        <InfoSummary heading="Remarks" value="May Salary" />
-                    </InfoSummaryCard>
+                    {isFetching || data === undefined ? (
+                        <Skeleton className="h-[150px] w-full" />
+                    ) : (
+                        <InfoSummaryCard heading="Transaction Information">
+                            <InfoSummary
+                                heading="Transaction ID"
+                                value={data.data.reference}
+                                isCopy
+                            />
+                            <InfoSummary
+                                heading="Created at"
+                                value={data.data.created_at}
+                            />
+                            <InfoSummary heading="Remarks" value="" />
+                        </InfoSummaryCard>
+                    )}
 
-                    <InfoSummaryCard heading="Currency Information">
-                        <InfoSummary heading="Fees" value="$15" />
-                        <InfoSummary heading="Total Debited" value="$2,015" />
-                        <InfoSummary
-                            heading="Currency Pair"
-                            value="USD → NGN"
-                        />
-                        <InfoSummary
-                            heading="Exchange Rate"
-                            value="1 USD = ₦1,356"
-                        />
-                    </InfoSummaryCard>
+                    {isFetching || data === undefined ? (
+                        <Skeleton className="h-[150px] w-full" />
+                    ) : (
+                        <InfoSummaryCard heading="Currency Information">
+                            <InfoSummary heading="Fees" value={data.data.fee} />
+                            <InfoSummary
+                                heading="Total Debited"
+                                value={data.data.total_debited}
+                            />
+                            <InfoSummary
+                                heading="Currency Pair"
+                                value={`${data.data.from_currency} → ${data.data.to_currency}`}
+                            />
+                        </InfoSummaryCard>
+                    )}
 
-                    <InfoSummaryCard heading="Sender Information">
-                        <InfoSummary heading="Account Used" value="USD" />
-                        <InfoSummary
-                            heading="Initiated by"
-                            value="Oluwaseun Jayeoba"
-                        />
-                    </InfoSummaryCard>
+                    {isFetching || data === undefined ? (
+                        <Skeleton className="h-[100px] w-full" />
+                    ) : (
+                        <InfoSummaryCard heading="Sender Information">
+                            <InfoSummary
+                                heading="Account Used"
+                                value={data.data.from_currency}
+                            />
+                            {/* <InfoSummary
+                                heading="Initiated by"
+                                value=""
+                            /> */}
+                        </InfoSummaryCard>
+                    )}
 
-                    <InfoSummaryCard heading="Beneficiary Information">
-                        <InfoSummary heading="Name" value="Tunde Dada" />
-                        <InfoSummary
-                            heading="Bank Name"
-                            value="GTBank Nigeria"
-                        />
-                        <InfoSummary
-                            heading="Account Number"
-                            value="******423"
-                        />
-                        <InfoSummary heading="Account Type" value="Savings" />
-                        <InfoSummary heading="Country" value="Nigeria" />
-                    </InfoSummaryCard>
+                    {isFetching || data === undefined ? (
+                        <Skeleton className="h-[200px] w-full" />
+                    ) : (
+                        <InfoSummaryCard heading="Beneficiary Information">
+                            {/* <InfoSummary
+                                heading="Wallet Name"
+                                value="Tunde Dada"
+                            /> */}
+                            <InfoSummary
+                                heading="Asset"
+                                value={data.data.to_currency}
+                            />
+                            <InfoSummary
+                                heading="Network"
+                                value={data.data.to_network}
+                            />
+                            <InfoSummary
+                                heading="Wallet Address"
+                                value={data.data.to_address}
+                                isCopy
+                            />
+                        </InfoSummaryCard>
+                    )}
                 </section>
             </SheetContent>
         </Sheet>

@@ -1,4 +1,5 @@
 import SmallCopyIcon from "@/components/svg_components/SmallCopyIcon";
+import { truncateText } from "@/lib/utils";
 import { Check } from "lucide-react";
 import { useState } from "react";
 
@@ -26,8 +27,8 @@ const InfoSummary = ({ heading, value, isCopy }: InfoSummaryProps) => {
             <h2 className="m-0 text-[14px] font-normal text-[#535862]">
                 {heading}
             </h2>
-            <h2 className="m-0 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] md:gap-[7px] dark:text-[#fff]">
-                {value}
+            <h2 className="m-0 line-clamp-2 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] md:gap-[7px] dark:text-[#fff]">
+                {truncateText(value, 25)}
                 {isCopy && (
                     <button
                         className="cursor-pointer"
