@@ -1,10 +1,301 @@
 "use client";
 import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactionsAPISlice";
-import React from "react";
+import React, { useState } from "react";
+import { Button } from "../ui/button";
+import TransactionsAnalytics from "./TransactionsAnalytics";
+import FilterPopover from "../ui/filters/FilterPopover";
+import SearchBar from "../form/input/SearchBar";
+import useTransactionsFilters from "@/hooks/transactions/useTransactionsFilters";
+import DateFilterSubsection from "../ui/filters/DateFilterSubsection";
+import AccountFilterSubsection from "../accounts/_partial/AccountFilterSubsection";
+import { ColumnDef } from "@tanstack/react-table";
+import { FormattedAllTransaction } from "@/apiSlices/transactions/transactionsAPI.types";
+import InflowIcon from "../svg_components/InflowIcon";
+import OutFlowIcon from "../svg_components/OutFlowIcon";
+import {
+    transactionDotClassMap,
+    transactions,
+    transactionStatusClassMap,
+} from "../dashboard/_partial";
+import CustomTable from "../tables/CustomTable";
+import MobileTableRow from "../accounts/_partial/MobileTableRow";
+import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
 
 const TransactionsOverview = () => {
+    const [viewTransactionModal, setViewTransactionModal] = useState(false);
+    const [clickedTransactionId, setClickedTransactionId] = useState("");
+
+    const handleCursorChange = (cursor: string) => {};
     const { data, isFetching } = useFetchTransactionsQuery(null);
-    return <div></div>;
+
+    const handleTransactionDetailsModalVisibility = (status: boolean) => {
+        setViewTransactionModal(status);
+    };
+
+    const {
+        isTypeOpen,
+        toggleTypePopover,
+        checkedTypes,
+        toggleFilterPopover,
+        isFilterOpen,
+        toggleType,
+        dateRange,
+        isDateOpen,
+        toggleDatePopover,
+        handleDateRangeChange,
+    } = useTransactionsFilters();
+    const columns: ColumnDef<FormattedAllTransaction>[] = [
+        {
+            accessorKey: "category",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() =>
+                            column.toggleSorting(column.getIsSorted() === "asc")
+                        }
+                        className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
+                    >
+                        Category
+                    </Button>
+                );
+            },
+            cell: ({ row }) => {
+                const category = row.getValue("category") as string;
+                const isInflow = category.toLowerCase() === "inflow";
+                return (
+                    <div className="flex items-center gap-[12px] text-[13px] text-[#535862] dark:text-[#fff]">
+                        <span
+                            className={`flex h-[24px] w-[24px] items-center justify-center rounded-[4.8px] border ${isInflow ? "border-[#ABEFC6] bg-[#ECFDF3] dark:border-[#085D3A] dark:bg-[#053321]" : "border-[#FECDCA] bg-[#FEF3F2] dark:border-[#912018] dark:bg-[#55160C]"}`}
+                        >
+                            {isInflow ? <InflowIcon /> : <OutFlowIcon />}
+                        </span>
+                        <span className="text-[13px] font-medium text-[#181D27] dark:text-white">
+                            {row.getValue("category")}
+                        </span>
+                    </div>
+                );
+            },
+        },
+        {
+            accessorKey: "reference",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
+                    >
+                        Reference
+                    </Button>
+                );
+            },
+            cell: ({ row }) => (
+                <div className="text-[13px] text-[#535862] dark:text-[#fff]">
+                    {row.getValue("reference")}
+                </div>
+            ),
+        },
+        {
+            accessorKey: "amount",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() =>
+                            column.toggleSorting(column.getIsSorted() === "asc")
+                        }
+                        className="text-[12px] text-[#717680] dark:text-[#fff]"
+                    >
+                        Amount
+                    </Button>
+                );
+            },
+            cell: ({ row }) => (
+                <div className="pl-4 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
+                    {row.getValue("amount")}
+                </div>
+            ),
+        },
+        {
+            accessorKey: "fee",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() =>
+                            column.toggleSorting(column.getIsSorted() === "asc")
+                        }
+                        className="text-[12px] text-[#717680] dark:text-[#fff]"
+                    >
+                        Fee
+                    </Button>
+                );
+            },
+            cell: ({ row }) => (
+                <div className="pl-4 text-[14px] text-[#535862] dark:text-[#fff]">
+                    {row.getValue("fee")}
+                </div>
+            ),
+        },
+        {
+            accessorKey: "transactionType",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() =>
+                            column.toggleSorting(column.getIsSorted() === "asc")
+                        }
+                        className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
+                    >
+                        Transaction Type
+                    </Button>
+                );
+            },
+            cell: ({ row }) => (
+                <div className="text-[13px] text-[#535862] dark:text-[#fff]">
+                    {row.getValue("transactionType")}
+                </div>
+            ),
+        },
+
+        {
+            accessorKey: "status",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() =>
+                            column.toggleSorting(column.getIsSorted() === "asc")
+                        }
+                        className="p-0 text-[12px] text-[#717680] capitalize dark:text-[#fff]"
+                    >
+                        Status
+                    </Button>
+                );
+            },
+            cell: ({ row }) => {
+                const status = row.getValue("status") as string;
+                const transactionStatus = status.toLowerCase();
+                return (
+                    <div className="flex w-[100px]">
+                        <div
+                            className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] capitalize ${transactionStatusClassMap[transactionStatus]}`}
+                        >
+                            <span
+                                className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transactionStatus]}`}
+                            ></span>
+                            {row.getValue("status")}
+                        </div>
+                    </div>
+                );
+            },
+        },
+        {
+            accessorKey: "dateCreated",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() =>
+                            column.toggleSorting(column.getIsSorted() === "asc")
+                        }
+                        className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
+                    >
+                        Date Created
+                    </Button>
+                );
+            },
+            cell: ({ row }) => (
+                <div className="w-fit pl-3 text-[13px] font-normal text-[#535862] dark:text-[#fff]">
+                    {row.getValue("dateCreated")}
+                </div>
+            ),
+        },
+    ];
+    const handleSearch = (query: string) => {};
+    return (
+        <div className="flex w-full flex-col">
+            <ViewTransactionDetailsModal
+                isOpen={viewTransactionModal}
+                transactionId={clickedTransactionId}
+                handleModalVisibility={handleTransactionDetailsModalVisibility}
+            />
+            <TransactionsAnalytics />
+
+            <div className="mt-[24px] flex items-center justify-between gap-[16px]">
+                <FilterPopover
+                    isOpen={isFilterOpen}
+                    toggleFilterPopover={toggleFilterPopover}
+                >
+                    <AccountFilterSubsection
+                        label="Category"
+                        open={isTypeOpen}
+                        onOpen={toggleTypePopover}
+                        options={["inflow", "outflow"]}
+                        checkedStatuses={checkedTypes}
+                        onToggle={toggleType}
+                    />
+                    <DateFilterSubsection
+                        isDateOpen={isDateOpen}
+                        toggleDatePopover={toggleDatePopover}
+                        dateRange={dateRange}
+                        handleDateRangeChange={handleDateRangeChange}
+                    />
+                </FilterPopover>
+
+                <div className="flex w-[488px] items-center">
+                    {/* md:!w-[320px] */}
+                    <SearchBar
+                        onSearch={handleSearch}
+                        placeholder="Search account name or reference number"
+                        className="!flex-1 md:!w-[488px]"
+                    />
+                </div>
+            </div>
+            <div className="lg:hidden">
+                {data?.transactions !== undefined &&
+                data?.transactions.length > 0
+                    ? data?.transactions.map((transaction, i) => (
+                          <MobileTableRow
+                              key={i}
+                              id={transaction.id}
+                              category={transaction.category}
+                              transactionType={transaction.transactionType}
+                              amount={transaction.amount}
+                              status={transaction.status}
+                              dateCreated={transaction.dateCreated}
+                          />
+                      ))
+                    : null}
+            </div>
+            {data?.transactions !== undefined &&
+            data?.transactions.length > 0 ? (
+                <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
+                    <div className="flex w-full justify-between gap-2">
+                        <h2 className="font-semibold">Transaction</h2>
+                    </div>
+                </div>
+            ) : null}
+
+            <CustomTable
+                isLoading={isFetching}
+                data={data?.transactions || []}
+                columns={columns}
+                page={1}
+                previousCursor={data?.pageInfo.previous_cursor || ""}
+                nextCursor={data?.pageInfo.next_cursor || ""}
+                handleCursorChange={handleCursorChange}
+                hasNextPage={false}
+                onSelectItem={item => {
+                    setClickedTransactionId(item.id);
+                    setViewTransactionModal(true);
+                }}
+                resource="Transactions"
+                isShowControls={false}
+            />
+        </div>
+    );
 };
 
 export default TransactionsOverview;

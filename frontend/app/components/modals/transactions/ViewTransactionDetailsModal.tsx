@@ -12,10 +12,12 @@ import { Button } from "@/components/ui/button";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import { X } from "lucide-react";
 import TransactionReceiptPDF from "@/components/receipt/TransactionReceiptPDF";
+import { useFetchOneTransactionQuery } from "@/apiSlices/transactions/transactionsAPISlice";
 
 export interface Props {
     isOpen: boolean;
     handleModalVisibility: (status: boolean) => void;
+    transactionId: string;
 }
 
 interface InfoSummaryProps {
@@ -39,7 +41,11 @@ const InfoSummary = ({ heading, value }: InfoSummaryProps) => {
 const ViewTransactionDetailsModal = ({
     isOpen,
     handleModalVisibility,
+    transactionId,
 }: Props) => {
+    const { data } = useFetchOneTransactionQuery({
+        id: transactionId,
+    });
     return (
         <Sheet open={isOpen} onOpenChange={handleModalVisibility}>
             <SheetContent
@@ -133,22 +139,6 @@ const ViewTransactionDetailsModal = ({
                         <InfoSummary heading="Country" value="Nigeria" />
                     </InfoSummaryCard>
                 </section>
-
-                <div className="mx-auto mt-10 h-auto w-[90%]">
-                    <Button
-                        type="button"
-                        variant={"primary"}
-                        className="flex h-[60px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] outline-none md:h-[42px]"
-                    >
-                        <PDFDownloadLink
-                            className="text-white"
-                            document={<TransactionReceiptPDF />}
-                            fileName="receipt.pdf"
-                        >
-                            Download Receipt
-                        </PDFDownloadLink>
-                    </Button>
-                </div>
             </SheetContent>
         </Sheet>
     );

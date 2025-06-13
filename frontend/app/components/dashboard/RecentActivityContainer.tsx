@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import CustomTable from "../tables/CustomTable";
-import { FormattedAllTransactions } from "@/apiSlices/transactions/transactionsAPI.types";
+import { FormattedAllTransaction } from "@/apiSlices/transactions/transactionsAPI.types";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "../ui/button";
 import {
@@ -15,6 +15,7 @@ import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionD
 
 const RecentActivityContainer = () => {
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
+    const [clickedTransactionId, setClickedTransactionId] = useState("");
 
     const handleCursorChange = (cursor: string) => {};
 
@@ -22,7 +23,7 @@ const RecentActivityContainer = () => {
         setViewTransactionModal(status);
     };
 
-    const columns: ColumnDef<FormattedAllTransactions>[] = [
+    const columns: ColumnDef<FormattedAllTransaction>[] = [
         {
             accessorKey: "category",
             header: ({ column }) => {
@@ -175,12 +176,14 @@ const RecentActivityContainer = () => {
         <div className="w-full">
             <ViewTransactionDetailsModal
                 isOpen={viewTransactionModal}
+                transactionId={clickedTransactionId}
                 handleModalVisibility={handleTransactionDetailsModalVisibility}
             />
             <div className="lg:hidden">
                 {transactions.map((transaction, i) => (
                     <MobileTableRow
                         key={i}
+                        id={transaction.id}
                         category={transaction.category}
                         transactionType={transaction.transactionType}
                         amount={transaction.amount}
@@ -205,6 +208,7 @@ const RecentActivityContainer = () => {
                 handleCursorChange={handleCursorChange}
                 hasNextPage={false}
                 onSelectItem={item => {
+                    setClickedTransactionId(item.id);
                     setViewTransactionModal(true);
                 }}
                 resource="Transactions"
