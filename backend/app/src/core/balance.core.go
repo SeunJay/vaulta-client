@@ -272,8 +272,8 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 }
 
 func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
-	//var totalSplitAmount *big.Float
-	totalAmount := txn.FromAmount // !!! TODO add fee
+	totalBigFloat := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee))
+	totalAmount := models.BigFloat{Float: totalBigFloat}
 
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
