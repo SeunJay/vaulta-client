@@ -576,11 +576,16 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 		totalCount++
 	}
 
-	return response.Success(constants.TransactionAnalyticsSuccessfullyFetched, models.TransactionsAnalytics{
-		TotalInflows:         inflows,
-		TotalOutflows:        outflows,
+	floatAmount := func(amount *big.Float) float64 {
+		amt, _ := amount.Float64()
+		return amt
+	}
+	return response.Success(constants.TransactionAnalyticsSuccessfullyFetched, dtos.TransactionsAnalytics{
+		TotalInflows:         floatAmount(inflows),
+		TotalOutflows:        floatAmount(outflows),
 		TotalFees:            fees,
 		NumberOfTransactions: totalCount,
+		Currency:             constants.CurrencyNGN,
 	})
 }
 
