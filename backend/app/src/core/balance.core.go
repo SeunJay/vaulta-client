@@ -252,7 +252,7 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 		return nil, message.ErrLienAlreadyProcessed
 	}
 
-	if lien.LienAmount.Cmp(totalAmount) != 0 || balance.LockedAmount.Cmp(totalAmount) == -1 {
+	if lien.LienAmount.Cmp(totalAmount) != 0 && balance.LockedAmount.Cmp(totalAmount) == -1 {
 		return nil, message.ErrInvalidLienAmount
 	}
 	totalAmountWrapped := models.BigFloat{Float: totalAmount}
