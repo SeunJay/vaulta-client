@@ -83,6 +83,7 @@ const (
 	// crypto wallet
 	AuditActionCryptoWalletCreated            AuditAction = "crypto-wallet.created"
 	AuditActionCryptoWalletTransactionCreated AuditAction = "crypto-wallet-transaction.created"
+	AuditActionFiatToCryptoTransactionCreated AuditAction = "fiat-to-crypto-transaction.created"
 
 	// directors
 	AuditActionDirectorSubmitted   AuditAction = "director.director-info-submitted"

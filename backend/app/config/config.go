@@ -54,10 +54,13 @@ type ConfigType struct {
 	FireblocksPrivateKeyBase64        string `validate:"required"`
 	FireblocksApiKey                  string `validate:"required"`
 	FireBlocksWebhookPrivateKey       string `validate:"required"`
+	FireBlocksWebhookPublicKey        string `validate:"required"`
 	NexusEventChannelId               string `validate:"required"`
 	AnchorSecretKey                   string `validate:"required"`
 	AnchorBaseUrl                     string `validate:"required"`
 	AnchorWebhookSecretKey            string `validate:"required"`
+	AnchorMainAccountId               string `validate:"required"`
+	FireblocksMainAccountId           string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -111,10 +114,13 @@ func GetConfig() *ConfigType {
 		FireblocksPrivateKeyBase64:        os.Getenv("FIREBLOCKS_PRIVATE_KEY_BASE64"),
 		FireblocksApiKey:                  os.Getenv("FIREBLOCKS_API_KEY"),
 		FireBlocksWebhookPrivateKey:       os.Getenv("FIREBLOCKS_WEBHOOK_PRIVATE_KEY"),
+		FireBlocksWebhookPublicKey:        os.Getenv("FIREBLOCKS_WEBHOOK_PUBLIC_KEY"),
 		NexusEventChannelId:               os.Getenv("NEXUS_EVENT_CHANNEL_ID"),
 		AnchorSecretKey:                   os.Getenv("ANCHOR_SECRET_KEY"),
 		AnchorBaseUrl:                     os.Getenv("ANCHOR_BASE_URL"),
 		AnchorWebhookSecretKey:            os.Getenv("ANCHOR_WEBHOOK_SECRET_KEY"),
+		AnchorMainAccountId:               os.Getenv("ANCHOR_MAIN_ACCOUNT_ID"),
+		FireblocksMainAccountId:           os.Getenv("FIREBLOCKS_MAIN_ACCOUNT_ID"),
 	}
 
 	validate := validator.New()

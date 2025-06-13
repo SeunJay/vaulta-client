@@ -143,6 +143,7 @@ var (
 	ErrTransferToSelfNotAllowed             = errors.New("transfer to self not allowed")
 	ErrNetworkMismatch                      = errors.New("network mismatch")
 	ErrCurrencyMismatch                     = errors.New("currency mismatch")
+	ErrInvalidTransferPath                  = errors.New("invalid transfer path")
 	ErrProcessorDataNotFound                = errors.New("processor data not found")
 	ErrTransactionAlreadyProcessed          = errors.New("transaction already processed")
 	ErrExternalWalletNotFound               = errors.New("external wallet not found")
