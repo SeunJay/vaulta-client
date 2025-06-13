@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import CustomTable from "../tables/CustomTable";
-import { FormattedAllTransactions } from "@/apiSlices/transactions/transactionsAPI.types";
+import { FormattedAllTransaction } from "@/apiSlices/transactions/transactionsAPI.types";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "../ui/button";
 import {
@@ -12,17 +12,21 @@ import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import MobileTableRow from "../accounts/_partial/MobileTableRow";
 import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
+import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactionsAPISlice";
 
 const RecentActivityContainer = () => {
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
+    const [clickedTransactionId, setClickedTransactionId] = useState("");
 
     const handleCursorChange = (cursor: string) => {};
+
+    const { data, isFetching } = useFetchTransactionsQuery(null);
 
     const handleTransactionDetailsModalVisibility = (status: boolean) => {
         setViewTransactionModal(status);
     };
 
-    const columns: ColumnDef<FormattedAllTransactions>[] = [
+    const columns: ColumnDef<FormattedAllTransaction>[] = [
         {
             accessorKey: "category",
             header: ({ column }) => {
@@ -48,29 +52,28 @@ const RecentActivityContainer = () => {
                         >
                             {isInflow ? <InflowIcon /> : <OutFlowIcon />}
                         </span>
-                        <span className="">{row.getValue("category")}</span>
+                        <span className="text-[13px] font-medium text-[#181D27] dark:text-white">
+                            {row.getValue("category")}
+                        </span>
                     </div>
                 );
             },
         },
         {
-            accessorKey: "transactionType",
+            accessorKey: "reference",
             header: ({ column }) => {
                 return (
                     <Button
                         variant="ghost"
-                        onClick={() =>
-                            column.toggleSorting(column.getIsSorted() === "asc")
-                        }
                         className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
                     >
-                        Transaction Type
+                        Reference
                     </Button>
                 );
             },
             cell: ({ row }) => (
                 <div className="text-[13px] text-[#535862] dark:text-[#fff]">
-                    {row.getValue("transactionType")}
+                    {row.getValue("reference")}
                 </div>
             ),
         },
@@ -90,11 +93,54 @@ const RecentActivityContainer = () => {
                 );
             },
             cell: ({ row }) => (
-                <div className="pl-4 text-[13px] text-[#535862] dark:text-[#fff]">
+                <div className="pl-4 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                     {row.getValue("amount")}
                 </div>
             ),
         },
+        {
+            accessorKey: "fee",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() =>
+                            column.toggleSorting(column.getIsSorted() === "asc")
+                        }
+                        className="text-[12px] text-[#717680] dark:text-[#fff]"
+                    >
+                        Fee
+                    </Button>
+                );
+            },
+            cell: ({ row }) => (
+                <div className="pl-4 text-[14px] text-[#535862] dark:text-[#fff]">
+                    {row.getValue("fee")}
+                </div>
+            ),
+        },
+        {
+            accessorKey: "transactionType",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() =>
+                            column.toggleSorting(column.getIsSorted() === "asc")
+                        }
+                        className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
+                    >
+                        Transaction Type
+                    </Button>
+                );
+            },
+            cell: ({ row }) => (
+                <div className="text-[14px] text-[#535862] dark:text-[#fff]">
+                    {row.getValue("transactionType")}
+                </div>
+            ),
+        },
+
         {
             accessorKey: "status",
             header: ({ column }) => {
@@ -104,7 +150,7 @@ const RecentActivityContainer = () => {
                         onClick={() =>
                             column.toggleSorting(column.getIsSorted() === "asc")
                         }
-                        className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
+                        className="p-0 text-[12px] text-[#717680] capitalize dark:text-[#fff]"
                     >
                         Status
                     </Button>
@@ -116,7 +162,7 @@ const RecentActivityContainer = () => {
                 return (
                     <div className="flex w-[100px]">
                         <div
-                            className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
+                            className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[14px] capitalize ${transactionStatusClassMap[transactionStatus]}`}
                         >
                             <span
                                 className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transactionStatus]}`}
@@ -143,29 +189,8 @@ const RecentActivityContainer = () => {
                 );
             },
             cell: ({ row }) => (
-                <div className="w-fit pl-3 text-[13px] font-normal text-[#535862] dark:text-[#fff]">
+                <div className="w-fit pl-3 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
                     {row.getValue("dateCreated")}
-                </div>
-            ),
-        },
-        {
-            accessorKey: "dateCompleted",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        onClick={() =>
-                            column.toggleSorting(column.getIsSorted() === "asc")
-                        }
-                        className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
-                    >
-                        Date Completed
-                    </Button>
-                );
-            },
-            cell: ({ row }) => (
-                <div className="w-fit pl-3 text-[13px] font-normal text-[#535862] dark:text-[#fff]">
-                    {row.getValue("dateCompleted")}
                 </div>
             ),
         },
@@ -175,36 +200,45 @@ const RecentActivityContainer = () => {
         <div className="w-full">
             <ViewTransactionDetailsModal
                 isOpen={viewTransactionModal}
+                transactionId={clickedTransactionId}
                 handleModalVisibility={handleTransactionDetailsModalVisibility}
             />
             <div className="lg:hidden">
-                {transactions.map((transaction, i) => (
-                    <MobileTableRow
-                        key={i}
-                        category={transaction.category}
-                        transactionType={transaction.transactionType}
-                        amount={transaction.amount}
-                        status={transaction.status}
-                        dateCreated={transaction.dateCreated}
-                    />
-                ))}
+                {data?.transactions !== undefined &&
+                data?.transactions.length > 0
+                    ? data?.transactions.map((transaction, i) => (
+                          <MobileTableRow
+                              key={i}
+                              id={transaction.id}
+                              category={transaction.category}
+                              transactionType={transaction.transactionType}
+                              amount={transaction.amount}
+                              status={transaction.status}
+                              dateCreated={transaction.dateCreated}
+                          />
+                      ))
+                    : null}
             </div>
-            <section className="mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
-                <div className="flex w-full justify-between gap-2">
-                    <h2 className="font-semibold">Recent Activity</h2>
-                </div>
-            </section>
+            {data?.transactions !== undefined &&
+            data?.transactions.length > 0 ? (
+                <section className="mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
+                    <div className="flex w-full justify-between gap-2">
+                        <h2 className="font-semibold">Recent Activity</h2>
+                    </div>
+                </section>
+            ) : null}
 
             <CustomTable
-                isLoading={false}
-                data={transactions}
+                isLoading={isFetching}
+                data={data?.transactions || []}
                 columns={columns}
                 page={1}
-                previousCursor={""}
-                nextCursor={""}
+                previousCursor={data?.pageInfo.previous_cursor || ""}
+                nextCursor={data?.pageInfo.next_cursor || ""}
                 handleCursorChange={handleCursorChange}
                 hasNextPage={false}
                 onSelectItem={item => {
+                    setClickedTransactionId(item.id);
                     setViewTransactionModal(true);
                 }}
                 resource="Transactions"

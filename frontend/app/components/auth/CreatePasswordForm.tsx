@@ -130,7 +130,7 @@ const CreatePasswordForm = () => {
                         Object.values(createPasswordValues.errors).length > 0
                     }
                 >
-                    Create Password
+                    {isLoading ? "loading..." : "Create Password"}
                 </Button>
             </div>
         </form>
