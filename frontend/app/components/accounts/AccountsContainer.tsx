@@ -12,7 +12,7 @@ import {
 import BankIcon from "../svg_components/BankIcon";
 
 const AccountsContainer = () => {
-    const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
+    const { allAccounts, isLoading } = useFetchAllAccounts();
     const { activeAccount } = useAppSelector(getDashboardData);
     const dispatch = useAppDispatch();
 
@@ -28,10 +28,7 @@ const AccountsContainer = () => {
                 <div className="grid h-auto w-full grid-cols-1 gap-[16px] gap-x-[16px] md:grid-cols-3 2xl:grid-cols-3">
                     {allAccounts.length > 0 &&
                         allAccounts.map(
-                            (
-                                { id, currency, balance, network, ...rest },
-                                i,
-                            ) => (
+                            ({ id, currency, balance, network }, i) => (
                                 <AccountCard
                                     key={i}
                                     id={id}

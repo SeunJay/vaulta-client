@@ -90,7 +90,7 @@ const TransactionsOverview = () => {
                 );
             },
             cell: ({ row }) => (
-                <div className="text-[13px] text-[#535862] dark:text-[#fff]">
+                <div className="text-[14px] text-[#535862] dark:text-[#fff]">
                     {row.getValue("reference")}
                 </div>
             ),
@@ -153,7 +153,7 @@ const TransactionsOverview = () => {
                 );
             },
             cell: ({ row }) => (
-                <div className="text-[13px] text-[#535862] dark:text-[#fff]">
+                <div className="text-[14px] text-[#535862] dark:text-[#fff]">
                     {row.getValue("transactionType")}
                 </div>
             ),
@@ -207,7 +207,7 @@ const TransactionsOverview = () => {
                 );
             },
             cell: ({ row }) => (
-                <div className="w-fit pl-3 text-[13px] font-normal text-[#535862] dark:text-[#fff]">
+                <div className="w-fit pl-3 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
                     {row.getValue("dateCreated")}
                 </div>
             ),
