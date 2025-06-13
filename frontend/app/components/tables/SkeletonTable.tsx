@@ -7,14 +7,14 @@ interface SkeletonTableProps {
 
 const SkeletonTable = ({ columnCount, rowCount = 10 }: SkeletonTableProps) => {
     return (
-        <table className="mt-2 hidden w-full rounded-md border lg:block">
-            <thead>
-                <tr>
-                    {Array.from({ length: columnCount }).map((_, idx) => (
+        <table className="mt-2 w-full rounded-md border">
+            <thead className="">
+                <tr className="w-full">
+                    {/* {Array.from({ length: columnCount }).map((_, idx) => (
                         <th key={idx}>
                             <Skeleton className="h-[30px] w-[80%]" />
                         </th>
-                    ))}
+                    ))} */}
                 </tr>
             </thead>
             <tbody>

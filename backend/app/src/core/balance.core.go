@@ -272,8 +272,7 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 }
 
 func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
-	//var totalSplitAmount *big.Float
-	totalAmount := txn.FromAmount // !!! TODO add fee
+	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee))
 
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
@@ -290,11 +289,12 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 		return nil, message.ErrLienAlreadyProcessed
 	}
 
-	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {
+	if lien.LienAmount.Cmp(totalAmount) != 0 || balance.LockedAmount.Cmp(totalAmount) == -1 {
 		return nil, message.ErrInvalidLienAmount
 	}
+	totalAmountWrapped := models.BigFloat{Float: totalAmount}
 
-	balanceFields := balance.DecrementLien(totalAmount, txn.Id)
+	balanceFields := balance.DecrementLien(totalAmountWrapped, txn.Id)
 	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
 	if err != nil {
 		return nil, err

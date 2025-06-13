@@ -8,6 +8,7 @@ import OutFlowIcon from "@/components/svg_components/OutFlowIcon";
 import React, { useState } from "react";
 
 interface Props {
+    id: string
     category: string;
     transactionType: string;
     amount: string;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 const MobileTableRow = ({
+    id,
     category,
     transactionType,
     amount,
@@ -35,6 +37,7 @@ const MobileTableRow = ({
             onClick={() => handleTransactionDetailsModalVisibility(true)}
         >
             <ViewTransactionDetailsModal
+                transactionId={id}
                 isOpen={viewTransactionModal}
                 handleModalVisibility={handleTransactionDetailsModalVisibility}
             />

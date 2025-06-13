@@ -3775,4 +3775,29 @@ paths:
       summary: Gets Single Transaction
       tags:
       - Transaction
+  /v1/transaction/analytics:
+    get:
+      consumes:
+      - application/json
+      description: Gets transaction analytics
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Transaction Analytics
+      tags:
+      - Transaction
 swagger: "2.0"
