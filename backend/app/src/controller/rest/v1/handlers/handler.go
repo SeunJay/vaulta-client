@@ -29,6 +29,7 @@ type Operations interface {
 	CreateAccount(c *gin.Context)
 	GetSingleAccount(c *gin.Context)
 	GetAllAccounts(c *gin.Context)
+	CreateAccountRequest(c *gin.Context)
 
 	// audit logs
 	GetAllAuditLogs(c *gin.Context)

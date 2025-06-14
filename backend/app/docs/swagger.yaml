@@ -2197,6 +2197,43 @@ paths:
       summary: Gets Single Account
       tags:
       - Account
+  /v1/account/request:
+    post:
+      consumes:
+      - application/json
+      description: Creates a request for an account
+      parameters:
+      - description: data to create an account
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CreateAccountDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.AccountResponseDto'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create Account Request
+      tags:
+      - Account
   /v1/audit-logs:
     get:
       consumes:
