@@ -1,6 +1,10 @@
 import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
-import { ChangePasswordPayload } from "./settingsAPI.types";
+import {
+    ChangePasswordPayload,
+    Complete2FASetupResponse,
+    Initial2FASetupResponse,
+} from "./settingsAPI.types";
 
 export const settingsAPISlice = apiService
     .enhanceEndpoints({
@@ -19,7 +23,29 @@ export const settingsAPISlice = apiService
                 }),
                 invalidatesTags: ["Settings"],
             }),
+            initiate2FA: build.mutation<Initial2FASetupResponse, null>({
+                query: data => ({
+                    method: "POST",
+                    url: "/settings/initiate-2fa",
+                }),
+                invalidatesTags: ["Settings"],
+            }),
+            complete2FA: build.mutation<
+                Complete2FASetupResponse,
+                { code: string }
+            >({
+                query: data => ({
+                    method: "POST",
+                    url: "/settings/complete-2fa",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Settings"],
+            }),
         }),
     });
 
-export const { useUpdatePasswordMutation } = settingsAPISlice;
+export const {
+    useUpdatePasswordMutation,
+    useInitiate2FAMutation,
+    useComplete2FAMutation,
+} = settingsAPISlice;

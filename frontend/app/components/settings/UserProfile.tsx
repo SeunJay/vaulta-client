@@ -22,6 +22,7 @@ const UserProfile = () => {
         useState(false);
     const [changePasswordConfirmModal, setChangePasswordConfirmModal] =
         useState(false);
+    const [twoFAConfirmModal, setTwoFAConfirmModal] = useState(false);
     const [twoFAModalOpen, setTwoFAModalOpen] = useState(false);
     const {
         authUser: { firstName, lastName, email },
@@ -35,6 +36,10 @@ const UserProfile = () => {
 
     const handleChangePasswordConfirmModalVisibility = (status: boolean) => {
         setChangePasswordConfirmModal(status);
+    };
+
+    const handleTwoFAConfirmModalVisibility = (status: boolean) => {
+        setTwoFAConfirmModal(status);
     };
 
     const handleTwoFAModalVisibility = (status: boolean) => {
@@ -60,9 +65,20 @@ const UserProfile = () => {
                     handleChangePasswordConfirmModalVisibility
                 }
             />
+            <ConfirmationModal
+                isOpen={twoFAConfirmModal}
+                title={`2FA Setup`}
+                description={`Your 2FA has been successfully setup.`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleTwoFAConfirmModalVisibility}
+            />
             <TwoFAModal
                 isOpen={twoFAModalOpen}
                 handleModalVisibility={handleTwoFAModalVisibility}
+                callbackOnSuccess={() =>
+                    handleTwoFAConfirmModalVisibility(true)
+                }
             />
             <ProfileCard>
                 <div className="flex w-full items-center gap-[20px]">

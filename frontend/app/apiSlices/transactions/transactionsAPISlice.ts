@@ -87,7 +87,8 @@ export const transactionsAPISlice = apiService
                         response.data.fee,
                     ) as string;
                     const totalAmount =
-                        Number(response.data.from_amount) + response.data.fee;
+                        Number(response.data.from_amount) +
+                        (response.data.fee || 0);
                     const total_debited = formatCash(
                         currencyNameToSymbol[feeCurrency],
                         totalAmount,

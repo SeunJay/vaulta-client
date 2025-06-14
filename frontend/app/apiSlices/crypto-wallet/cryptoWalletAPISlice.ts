@@ -9,6 +9,7 @@ import {
     FormattedAccountResponse,
     FormattedAccountsResponse,
 } from "../accounts/accountsAPI.types";
+import formatCash from "@/lib/formatCash";
 
 export const cryptoWalletAPISlice = apiService
     .enhanceEndpoints({
@@ -41,7 +42,10 @@ export const cryptoWalletAPISlice = apiService
                             id: account.id,
                             business_id: account.business_id,
                             account_name: account.display_name,
-                            balance: account.balance.available,
+                            balance: formatCash(
+                                "",
+                                Number(account.balance.available),
+                            ) as string,
                             balance_id: account.asset_id,
                             wallet_address: account.wallet_address,
                             network: account.network,

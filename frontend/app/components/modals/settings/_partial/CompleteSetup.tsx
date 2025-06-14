@@ -2,17 +2,33 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
+import { useAppSelector } from "@/redux/hook";
+import { getRecoveryCodes } from "@/redux/settings/settingsSlice";
+import { resetSettingsFully } from "@/redux/util";
 
 interface Props {
     updateActiveStep: (step: string) => void;
     handleModalVisibility: (status: boolean) => void;
+    callbackOnSuccess?: () => void;
 }
 
-const CompleteSetup = ({ updateActiveStep, handleModalVisibility }: Props) => {
+const CompleteSetup = ({
+    updateActiveStep,
+    handleModalVisibility,
+    callbackOnSuccess,
+}: Props) => {
+    const recoveryCodes = useAppSelector(getRecoveryCodes);
     const [code, setCode] = useState("");
 
     const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setCode(e.target.value);
+    };
+
+    const handleCompleteSetup = () => {
+        callbackOnSuccess && callbackOnSuccess();
+        handleModalVisibility(false);
+        updateActiveStep("initialize");
+        resetSettingsFully();
     };
 
     return (
@@ -43,11 +59,8 @@ const CompleteSetup = ({ updateActiveStep, handleModalVisibility }: Props) => {
                     type="submit"
                     variant={"primary"}
                     className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
-                    disabled={code.length < 1}
-                    onClick={() => {
-                        handleModalVisibility(false);
-                        updateActiveStep("initialize");
-                    }}
+                    disabled={code.length < 1 || !recoveryCodes.includes(code)}
+                    onClick={handleCompleteSetup}
                 >
                     Finish
                 </Button>
