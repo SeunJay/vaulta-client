@@ -45,7 +45,7 @@ export const cryptoWalletAPISlice = apiService
                             balance: formatCash(
                                 "",
                                 Number(account.balance.available),
-                            ),
+                            ) as string,
                             balance_id: account.asset_id,
                             wallet_address: account.wallet_address,
                             network: account.network,
