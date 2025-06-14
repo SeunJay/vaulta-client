@@ -71,17 +71,29 @@ func (c *Core) HandleFireBlockTransactionWithData(ctx context.Context, data *dto
 func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	// when it is wallet to wallet transfer
 	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleFireblocksWalletToWalletCompleted(ctx, data)
+		resp := c.handleFireblocksWalletToWalletCompleted(ctx, data)
+		if resp.Error != nil {
+			c.log.Error("handleFireblocksWalletToWalletCompleted error: %v", resp.Error)
+		}
+		return resp
 	}
 
 	// when it is wallet to external wallet transfer
-	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "ONE_TIME_ADDRESS" {
-		return c.handleFireblocksWalletToExternalCompleted(ctx, data)
+	if data.Source.Type == "VAULT_ACCOUNT" && (data.Destination.Type == "INTERNAL_WALLET" || data.Destination.Type == "ONE_TIME_ADDRESS") {
+		resp := c.handleFireblocksWalletToExternalCompleted(ctx, data)
+		if resp.Error != nil {
+			c.log.Error("handleFireblocksWalletToExternalCompleted error: %v", resp.Error)
+		}
+		return resp
 	}
 
 	// when it is external sources to wallet transfer
 	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleFireblocksExternalToWalletCompleted(ctx, data)
+		resp := c.handleFireblocksExternalToWalletCompleted(ctx, data)
+		if resp.Error != nil {
+			c.log.Error("handleFireblocksExternalToWalletCompleted error: %v", resp.Error)
+		}
+		return resp
 	}
 
 	return response.BadRequest(message.ErrEventTypeNotSupported)
@@ -89,7 +101,11 @@ func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos
 
 func (c *Core) handleFireblocksFailedTransfer(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleFireblocksWalletToWalletFailed(ctx, data)
+		resp := c.handleFireblocksWalletToWalletFailed(ctx, data)
+		if resp.Error != nil {
+			c.log.Error("handleFireblocksWalletToWalletFailed error: %v", resp.Error)
+		}
+		return resp
 	}
 
 	return response.BadRequest(message.ErrEventTypeNotSupported)
@@ -170,7 +186,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		return response.ServerError(err)
 	}
 	currency := sourceWallet.DisplaySymbol
-	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
+	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
 
 	// get gl main account
@@ -205,7 +221,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 			}
 
 			// since no error, we add to the glAccountSplits
-			feeAmountFloat := models.BigFloat{Float: big.NewFloat(breakdown.Fee)}
+			feeAmountFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(breakdown.Fee)}
 			glAccountSplits = append(glAccountSplits, models.GlAccountSplit{
 				Amount:  feeAmountFloat,
 				Balance: *glFeeBalance,

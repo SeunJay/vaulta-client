@@ -1,12 +1,16 @@
-import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
 import {
+    FetchTransactionAnalyticsResponse,
+    fetchTransactionResponse,
     fetchTransactionsResponse,
+    FormattedTransactionAnalyticsResponse,
+    FormattedTransactionResponse,
     FormattedTransactionsResponse,
 } from "./transactionsAPI.types";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { formatDateAsText } from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
+import { BaseAPIResponse } from "@/types";
 
 export const transactionsAPISlice = apiService
     .enhanceEndpoints({
@@ -68,14 +72,70 @@ export const transactionsAPISlice = apiService
                     },
                 },
             ),
-            fetchOneTransaction: build.query<BaseAPIResponse, { id: string }>({
+            fetchOneTransaction: build.query<
+                FormattedTransactionResponse,
+                { id: string }
+            >({
                 query: ({ id }) => ({
                     method: "GET",
                     url: `/transaction/${id}`,
                 }),
+                transformResponse: (response: fetchTransactionResponse) => {
+                    const feeCurrency = response.data.fee_currency;
+                    const formattedFee = formatCash(
+                        currencyNameToSymbol[feeCurrency],
+                        response.data.fee,
+                    ) as string;
+                    const totalAmount =
+                        Number(response.data.from_amount) +
+                        (response.data.fee || 0);
+                    const total_debited = formatCash(
+                        currencyNameToSymbol[feeCurrency],
+                        totalAmount,
+                    ) as string;
+                    const formattedTransaction = {
+                        ...response.data,
+                        fee: formattedFee,
+                        total_debited,
+                        created_at: formatDateAsText(response.data.created_at),
+                    };
+
+                    return {
+                        message: response.message,
+                        status: response.status,
+                        data: formattedTransaction,
+                    };
+                },
+            }),
+            fetchTransactionsAnalytics: build.query<
+                FormattedTransactionAnalyticsResponse,
+                null
+            >({
+                query: () => ({
+                    method: "GET",
+                    url: `/transaction/analytics`,
+                }),
+                providesTags: ["Transactions"],
+                transformResponse: (
+                    response: FetchTransactionAnalyticsResponse,
+                ) => {
+                    return {
+                        data: {
+                            total_inflows: `${formatCash(currencyNameToSymbol[response.data.currency], response.data.total_inflows / 100)}`,
+                            total_outflows: `${formatCash(currencyNameToSymbol[response.data.currency], response.data.total_outflows / 100)}`,
+                            total_fees: `${formatCash(currencyNameToSymbol[response.data.currency], response.data.total_fees)}`,
+                            number_of_transactions:
+                                response.data.number_of_transactions.toString(),
+                            currency: response.data.currency,
+                        },
+                    };
+                },
             }),
         }),
     });
 
-export const { useFetchTransactionsQuery, useFetchOneTransactionQuery } =
-    transactionsAPISlice;
+export const {
+    useFetchTransactionsQuery,
+    useFetchOneTransactionQuery,
+    useFetchTransactionsAnalyticsQuery,
+} = transactionsAPISlice;

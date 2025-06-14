@@ -39,19 +39,17 @@ const Input: FC<InputProps> = ({
 }) => {
     const [showPassword, setShowPassword] = useState(false);
     // Determine input styles based on state (disabled, success, error)
-    let inputClasses = `h-[40px] w-full rounded-lg border appearance-none border-[#D5D7DA] px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400  dark:bg-[#0C0E12] dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 ${className}`;
+    let inputClasses = `h-[40px] w-full rounded-lg border appearance-none border-[#D5D7DA] px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 dark:bg-[#0C0E12] dark:text-white/90 dark:placeholder:text-white/30 ${className}`;
 
-    // Add styles for the different states
     if (disabled) {
         inputClasses += ` text-gray-500 bg-gray-100 border-gray-300 cursor-not-allowed dark:bg-[#0C0E12] dark:text-gray-400 dark:border-gray-700`;
     } else if (error) {
         inputClasses += ` text-error-800 border-red-500 focus:border-red-400 border border-red-400 dark:text-error-400 dark:border-red-500`;
     } else if (success) {
-        inputClasses += ` text-success-500 border-success-400 focus:ring-success-500/10 focus:border-success-300  dark:text-success-400 dark:border-success-500`;
+        inputClasses += ` text-success-500 border-success-400 focus:ring-success-500/10 focus:border-success-300 dark:text-success-400 dark:border-success-500`;
     } else {
-        inputClasses += ` bg-transparent text-gray-800 border-gray-300  focus:ring-brand-500/10 dark:border-gray-700 dark:bg-[#0C0E12] dark:text-white/90 dark:focus:border-brand-800`;
+        inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-[#EAAA08] dark:border-gray-700 dark:bg-[#0C0E12] dark:text-white/90 dark:focus:border-brand-800`;
     }
-
 
     return (
         <div className="relative">

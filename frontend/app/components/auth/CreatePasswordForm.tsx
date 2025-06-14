@@ -121,7 +121,7 @@ const CreatePasswordForm = () => {
                 </div>
 
                 <Button
-                    className="mt-2.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08]"
+                    className="mt-2.5 !h-[40px] w-full cursor-pointer bg-[#EAAA08] text-white"
                     type="submit"
                     variant={"primary"}
                     disabled={
@@ -130,7 +130,7 @@ const CreatePasswordForm = () => {
                         Object.values(createPasswordValues.errors).length > 0
                     }
                 >
-                    Create Password
+                    {isLoading ? "loading..." : "Create Password"}
                 </Button>
             </div>
         </form>
