@@ -28,7 +28,7 @@ const InfoSummary = ({ heading, value, isCopy }: InfoSummaryProps) => {
                 {heading}
             </h2>
             <h2 className="m-0 line-clamp-2 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] md:gap-[7px] dark:text-[#fff]">
-                {truncateText(value, 25)}
+                {truncateText(value, 15)}
                 {isCopy && (
                     <button
                         className="cursor-pointer"

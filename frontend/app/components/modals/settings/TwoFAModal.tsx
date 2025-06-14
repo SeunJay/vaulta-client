@@ -51,10 +51,14 @@ const TwoFAModal = ({
                     />
                 )}
                 {activeStep === "qr-code" && (
-                    <ScanQRCode updateActiveStep={updateActiveStep} />
+                    <ScanQRCode
+                        updateActiveStep={updateActiveStep}
+                    />
                 )}
                 {activeStep === "alternate-qr-code" && (
-                    <AlternativeScanQRCode updateActiveStep={updateActiveStep} />
+                    <AlternativeScanQRCode
+                        updateActiveStep={updateActiveStep}
+                    />
                 )}
                 {activeStep === "two-fa-codes" && (
                     <TwoFACodes updateActiveStep={updateActiveStep} />
@@ -63,6 +67,7 @@ const TwoFAModal = ({
                     <CompleteSetup
                         updateActiveStep={updateActiveStep}
                         handleModalVisibility={handleModalVisibility}
+                        callbackOnSuccess={callbackOnSuccess}
                     />
                 )}
             </DialogContent>
