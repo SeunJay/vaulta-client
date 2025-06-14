@@ -200,7 +200,6 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			AccountName:             *account.DefaultAccountDetails.AccountName,
 			AccountNumber:           *account.DefaultAccountDetails.AccountNumber,
 			BankName:                *account.DefaultAccountDetails.BankName,
-			BankAddress:             *account.DefaultAccountDetails.BankAddress,
 			CountryAccountType:      account.DefaultAccountDetails.CountryAccountType,
 			CountryTransferCodeType: account.DefaultAccountDetails.CountryTransferCode,
 			CountryTransferCode:     account.DefaultAccountDetails.IntlTransferCode,
@@ -208,6 +207,10 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			IntlTransferCode:        account.DefaultAccountDetails.IntlTransferCode,
 			CreatedAt:               account.DefaultAccountDetails.CreatedAt,
 			UpdatedAt:               account.DefaultAccountDetails.UpdatedAt,
+		}
+
+		if account.DefaultAccountDetails.BankAddress != nil {
+			defaultAccountDetails.BankAddress = *account.DefaultAccountDetails.BankAddress
 		}
 	}
 
