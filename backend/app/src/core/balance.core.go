@@ -272,7 +272,7 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 }
 
 func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
-	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee))
+	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee).SetPrec(64))
 
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
@@ -289,7 +289,8 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 		return nil, message.ErrLienAlreadyProcessed
 	}
 
-	if lien.LienAmount.Cmp(totalAmount) != 0 || balance.LockedAmount.Cmp(totalAmount) == -1 {
+	// compare the floating point numbers with a tolerance of 1e-10
+	if !helpers.AlmostEqualBigFloat(lien.LienAmount.Float, totalAmount) || !helpers.AlmostEqualBigFloat(balance.LockedAmount.Float, totalAmount) {
 		return nil, message.ErrInvalidLienAmount
 	}
 	totalAmountWrapped := models.BigFloat{Float: totalAmount}

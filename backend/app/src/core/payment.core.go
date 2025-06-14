@@ -280,8 +280,15 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	if err != nil {
 		return response.ServerError(err)
 	}
+
 	// add amount + internal fee + network fee
-	totalAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
+	//totalAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
+	totalAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
+	feeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.Fee)}
+	NetworkFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.NetworkFee)}
+
+	totalAmount.Add(totalAmount.Float, feeAmount.Float)
+	totalAmount.Add(totalAmount.Float, NetworkFeeAmount.Float)
 
 	// let's ensure there is sufficient balance
 	if sourceBalance.AvailableBalance.Float.Cmp(totalAmount.Float) == -1 {
@@ -300,7 +307,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	narration := fmt.Sprintf("Wallet Transfer to %s - %s", destBusiness.Slug, data.Narration)
 
 	// amount sent to provider will be - data.Amount
-	amountBigFloat := models.BigFloat{Float: big.NewFloat(data.Amount)}
+	amountBigFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
 
 	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
 		AssetID: assetDetails.LegacyId,
@@ -457,8 +464,14 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	if err != nil {
 		return response.ServerError(err)
 	}
+
 	// add amount + internal fee + network fee
-	totalAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
+	totalAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
+	feeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.Fee)}
+	NetworkFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.NetworkFee)}
+
+	totalAmount.Add(totalAmount.Float, feeAmount.Float)
+	totalAmount.Add(totalAmount.Float, NetworkFeeAmount.Float)
 
 	// let's ensure there is sufficient balance
 	if sourceBalance.AvailableBalance.Float.Cmp(totalAmount.Float) == -1 {
@@ -477,7 +490,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	narration := fmt.Sprintf("Wallet Transfer to %s - %s", externalWallet.Slug, data.Narration)
 
 	// amount sent to provider will be - data.Amount
-	amountBigFloat := models.BigFloat{Float: big.NewFloat(data.Amount)}
+	amountBigFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
 
 	// add total fees
 	totalFees := fee.Fee + fee.NetworkFee
