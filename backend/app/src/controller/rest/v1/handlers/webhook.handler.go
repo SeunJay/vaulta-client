@@ -212,7 +212,7 @@ func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.AnchorVirt
 	if err != nil {
 		return nil, err
 	}
-
+	h.log.Debug(">>>>>>>> BODY : %s", body)
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
 	h.log.Debug(">>>>>>>> SECRETKEY : %s", h.config.AnchorWebhookSecretKey)
 	h.log.Debug(">>>>>>>> HASH : %s", hash)
