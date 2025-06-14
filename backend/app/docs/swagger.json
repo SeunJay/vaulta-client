@@ -684,6 +684,66 @@
                 }
             }
         },
+        "/v1/account/request": {
+            "post": {
+                "description": "Creates a request for an account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Account"
+                ],
+                "summary": "Create Account Request",
+                "parameters": [
+                    {
+                        "description": "data to create an account",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CreateAccountDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.AccountResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/account/{id}": {
             "get": {
                 "description": "Gets a Single Account",
@@ -3290,7 +3350,7 @@
                 "sole-proprietorship",
                 "partnership",
                 "limited-partnership",
-                "limited-liability-partnership",
+                "limited-liability-company",
                 "non-profit-organisation",
                 "cooperative",
                 "trust",
@@ -3300,7 +3360,7 @@
                 "BusinessRegistrationTypeSoleProprietorship",
                 "BusinessRegistrationTypePartnership",
                 "BusinessRegistrationTypeLimitedPartnership",
-                "BusinessRegistrationTypeLimitedLiabilityPartnership",
+                "BusinessRegistrationTypeLimitedLiabilityCompany",
                 "BusinessRegistrationTypeNonProfitOrganisation",
                 "BusinessRegistrationTypeCooperative",
                 "BusinessRegistrationTypeTrust",
@@ -3586,7 +3646,8 @@
                 "intl",
                 "payout",
                 "crypto-wallet-to-wallet",
-                "crypto-wallet-funding"
+                "crypto-wallet-funding",
+                "crypto-wallet-payout"
             ],
             "x-enum-varnames": [
                 "TransactionTypeAccountFunding",
@@ -3595,7 +3656,8 @@
                 "TransactionTypeBankIntl",
                 "TransactionTypePayout",
                 "TransactionTypeCryptoWalletToWallet",
-                "TransactionTypeCryptoWalletFunding"
+                "TransactionTypeCryptoWalletFunding",
+                "TransactionTypeCryptoWalletPayout"
             ]
         },
         "dtos.AcceptInviteDto": {
