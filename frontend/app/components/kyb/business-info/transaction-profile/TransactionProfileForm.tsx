@@ -3,7 +3,7 @@ import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch } from "@/redux/hook";
-import { updateKybEditMode } from "@/redux/kyb/kybSlice";
+import { updateBusinessInfoActiveTab, updateKybEditMode } from "@/redux/kyb/kybSlice";
 import SearchableSelect from "@/components/form/input/SearchableSelect";
 import MultiSelect from "@/components/form/input/MultiSelect";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
@@ -39,6 +39,8 @@ const TransactionProfileForm = () => {
         if (isSuccessful) {
             setConfirmModal(true);
             transactionProfileValues.resetForm();
+            dispatch(updateKybEditMode(false));
+            dispatch(updateBusinessInfoActiveTab("entity-address"));
         }
     }, [isSuccessful]);
 

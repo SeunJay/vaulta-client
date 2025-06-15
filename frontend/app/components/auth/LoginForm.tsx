@@ -29,7 +29,11 @@ const LoginForm = () => {
                                     ? loginValues?.errors?.email?.length > 0
                                     : false
                             }
-                            hint={loginValues?.errors?.email}
+                            hint={
+                                loginValues?.submitCount > 0
+                                    ? loginValues?.errors?.email
+                                    : ""
+                            }
                             placeholder="Enter your email"
                             type="text"
                         />
@@ -52,7 +56,11 @@ const LoginForm = () => {
                                     ? loginValues?.errors?.password?.length > 0
                                     : false
                             }
-                            hint={loginValues?.errors?.password}
+                            hint={
+                                loginValues?.submitCount > 0
+                                    ? loginValues?.errors?.password
+                                    : ""
+                            }
                             placeholder="Enter your password"
                             type="password"
                         />

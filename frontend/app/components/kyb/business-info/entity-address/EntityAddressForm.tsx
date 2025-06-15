@@ -4,7 +4,7 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAppDispatch } from "@/redux/hook";
-import { updateKybEditMode } from "@/redux/kyb/kybSlice";
+import { updateBusinessInfoActiveTab, updateKybEditMode } from "@/redux/kyb/kybSlice";
 import SearchableSelect from "@/components/form/input/SearchableSelect";
 import { countries } from "@/constants";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
@@ -68,6 +68,8 @@ const EntityAddressForm = () => {
         if (isSuccessful) {
             setConfirmModal(true);
             entityAddressValues.resetForm();
+            dispatch(updateKybEditMode(false));
+            dispatch(updateBusinessInfoActiveTab("contact-info"));
         }
     }, [isSuccessful]);
 
