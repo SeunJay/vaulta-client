@@ -372,6 +372,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 		FromAddress:     &data.SourceAddress,
 		ToAddress:       &data.DestinationAddress,
 		TxnHash:         &data.TxHash,
+		FeeCurrency:     currency,
 		CompletedAt:     helpers.PointerTime(time.Now().UTC()),
 	}
 
@@ -467,6 +468,7 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 		FromAddress:     &data.SourceAddress,
 		ToAddress:       &data.DestinationAddress,
 		TxnHash:         &data.TxHash,
+		FeeCurrency:     currency,
 		CompletedAt:     helpers.PointerTime(time.Now().UTC()),
 	}
 
