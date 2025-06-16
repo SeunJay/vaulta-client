@@ -2,6 +2,7 @@
 import React from "react";
 import Image from "next/image";
 import vaultaLogo from "../public/images/vaulta-logo.png";
+import darkVaultaLogo from "../public/images/dark-vaulta-logo.png";
 import { useLogoutMutation } from "@/apiSlices/auth/authAPISlice";
 import { usePathname, useRouter } from "next/navigation";
 import SidebarItem from "./_partial/SidebarItem";
@@ -23,6 +24,8 @@ const AppSidebar = () => {
     const router = useRouter();
     const pathname = usePathname();
     const [logout] = useLogoutMutation();
+
+    const isDark = theme === "dark";
 
     const {
         authUser: { firstName, lastName },
@@ -66,6 +69,21 @@ const AppSidebar = () => {
         <div className="sticky top-0 z-10 hidden h-screen w-[232px] flex-col justify-between border border-t-0 border-b-0 border-[#F5F5F5] pb-[24px] xl:flex dark:border-[#545252] dark:bg-[#0C0E12]">
             <section className="mt-[24px] flex flex-col gap-[16px]">
                 <div className="ml-3.5 flex h-[32px] w-[85px] items-center justify-center gap-2 pl-[5px]">
+                    {/* {isDark ? (
+                        <Image
+                            src={darkVaultaLogo}
+                            className="!h-[32px] !w-[80px] "
+                            alt="dark mode vaulta logo"
+                            priority
+                        />
+                    ) : (
+                        <Image
+                            src={vaultaLogo}
+                            className="h-full w-full"
+                            alt="vaulta logo"
+                            priority
+                        />
+                    )} */}
                     <Image
                         src={vaultaLogo}
                         className="h-full w-full"

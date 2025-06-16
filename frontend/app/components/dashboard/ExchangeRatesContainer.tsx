@@ -12,7 +12,7 @@ const currencyAmtMap: Record<string, number> = {
 };
 
 const ExchangeRatesContainer = () => {
-    const [referenceCurrencyCode, setReferenceCurrencyCode] = useState("USD");
+    const [referenceCurrencyCode, setReferenceCurrencyCode] = useState("USDT");
     const [referenceAmt, setReferenceAmt] = useState(1);
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
     const [amount, setAmount] = useState(currencyAmtMap["NGN"]);
