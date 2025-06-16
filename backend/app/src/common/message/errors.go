@@ -152,6 +152,7 @@ var (
 	ErrInvalidEventKey                      = errors.New("invalid event key")
 	ErrInvalidFlowId                        = errors.New("invalid flow id")
 	ErrInvalidTransaction                   = errors.New("invalid transaction")
+	ErrInvalidSignatureKey                  = errors.New("invalid signature key")
 	ErrCountryTransferCodeEmpty             = errors.New("country transfer code can not be empty")
 	ErrCountryTransferCodeTypeEmpty         = errors.New("country transfer code type can not be empty")
 	ErrBankCodeEmpty                        = errors.New("bank code can not be empty")

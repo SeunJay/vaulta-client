@@ -5,20 +5,84 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/google/uuid"
-
-	"backend.app/src/common/constant"
-	"backend.app/src/common/message"
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/google/uuid"
+
+	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 )
 
 // CreateAccount creates a new account for a business
 func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
+	// check if business id exists on record
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil && err != message.ErrBusinessNotFound {
+		return response.ServerError(err)
+	}
+	if business == nil {
+		return response.BadRequest(message.ErrBusinessNotFound)
+	}
+	// confirm that business has been activated
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// confirm also that there is no existing account for this business and currency
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.Currency.ToString()})
+	if err != nil && !errors.Is(err, message.ErrAccountNotFound) {
+		return response.ServerError(err)
+	}
+	if account != nil {
+		return response.BadRequest(message.ErrAccountForCurrencyAlreadyExists)
+	}
+
+	// handle currency
+	switch data.Currency {
+	case constants.CurrencyNGN:
+		err = c.createNGNAccount(ctx, business)
+	default:
+		return response.ServerError(message.ErrCurrencyNotYetImplemented)
+	}
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create an internal ledger for this account
+	balanceId, err := c.createBalance(ctx, data.Currency, data.Currency.HasMinor(), user, source)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// build new account object
+	account = &models.Account{
+		BusinessId: user.BusinessId,
+		BalanceId:  *balanceId,
+		Currency:   data.Currency.ToString(),
+		Status:     constants.AccountStatusPending.ToString(),
+	}
+
+	account, err = c.repo.CreateAccount(ctx, account)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// add to audit log
+	if err = c.logAccountCreated(ctx, user, data, account.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING ACCOUNT CREATED ACTION TO AUDIT LOG: %v", err)
+	}
+
+	// !!! TODO - send notification to slack channel
+
+	return response.Success(constants.AccountSuccessfullyCreated, account)
+}
+
+// CreateAccount creates a new account for a business
+func (c *Core) CreateAccountRequest(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
 	// check if business id exists on record
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil && err != message.ErrBusinessNotFound {
@@ -136,7 +200,6 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			AccountName:             *account.DefaultAccountDetails.AccountName,
 			AccountNumber:           *account.DefaultAccountDetails.AccountNumber,
 			BankName:                *account.DefaultAccountDetails.BankName,
-			BankAddress:             *account.DefaultAccountDetails.BankAddress,
 			CountryAccountType:      account.DefaultAccountDetails.CountryAccountType,
 			CountryTransferCodeType: account.DefaultAccountDetails.CountryTransferCode,
 			CountryTransferCode:     account.DefaultAccountDetails.IntlTransferCode,
@@ -144,6 +207,10 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 			IntlTransferCode:        account.DefaultAccountDetails.IntlTransferCode,
 			CreatedAt:               account.DefaultAccountDetails.CreatedAt,
 			UpdatedAt:               account.DefaultAccountDetails.UpdatedAt,
+		}
+
+		if account.DefaultAccountDetails.BankAddress != nil {
+			defaultAccountDetails.BankAddress = *account.DefaultAccountDetails.BankAddress
 		}
 	}
 
@@ -194,16 +261,16 @@ func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models
 	return response.Success(constants.AccountsSuccessfullyFetched, results)
 }
 
-func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.VirtualNubanDto) *response.Response {
-	//get account details
-	accountDetail, err := c.repo.GetAccountDetail(ctx, helpers.Map{
-		"provider_reference": event.Data.Relationships.SettlementAccount.Data.Id,
-	})
+func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
+	data := event.Data.Relationships
+
+	// get business provider
+	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider_id": data.Customer.Data.Id, "provider": constants.ProviderAnchor})
 	if err != nil {
 		return response.ServerError(err)
 	}
-
-	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetail.AccountId})
+	// get account
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": businessProvider.BusinessId, "currency": constants.CurrencyNGN})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -221,24 +288,33 @@ func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.Vi
 		}
 
 	}
-	// update account details
-	if err = c.repo.UpdateAccountDetailByID(ctx, accountDetail.Id, helpers.Map{
-		"account_name":               accountName,
-		"account_number":             accountNumber,
-		"bank_name":                  bankName,
-		"country_transfer_code_type": "bank-code",
-		"country_transfer_code":      bankCode,
-	}); err != nil {
+	// create account details
+	accountDetailObject := models.AccountDetail{
+		AccountId:               account.Id,
+		Provider:                constants.ProviderAnchor.String(),
+		ProviderReference:       data.VirtualAccount.Data.Id,
+		AccountType:             data.VirtualAccount.Data.Type,
+		Country:                 string(constants.CountryNG),
+		AccountName:             &accountName,
+		AccountNumber:           &accountNumber,
+		BankName:                &bankName,
+		CountryTransferCodeType: helpers.PointerString("bank-code"),
+		CountryTransferCode:     &bankCode,
+	}
+
+	newAccountDetail, err := c.repo.CreateAccountDetail(ctx, &accountDetailObject)
+	if err != nil {
 		return response.ServerError(err)
 	}
+
 	// update with virtual account info and activate
-	err = c.repo.UpdateAccountByID(ctx, account.Id, helpers.Map{"status": constants.AccountStatusActive, "default_account_details_id": accountDetail.Id})
+	err = c.repo.UpdateAccountByID(ctx, account.Id, helpers.Map{"status": constants.AccountStatusActive, "default_account_details_id": newAccountDetail.Id})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
 	// send account activation notification to user
-	if err = c.sendAccountActivatedNotification(ctx, accountDetail, account.BusinessId, account.Currency); err != nil {
+	if err = c.sendAccountActivatedNotification(ctx, newAccountDetail, account.BusinessId, account.Currency); err != nil {
 		c.log.Debug(">>>>>> sendAccountActivatedNotification Error : %v", err)
 	}
 

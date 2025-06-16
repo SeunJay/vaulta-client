@@ -11,6 +11,7 @@ import CheckIcon from "@/components/svg_components/CheckIcon";
 import USDTIcon from "@/components/svg_components/USDTIcon";
 import USDCIcon from "@/components/svg_components/USDCIcon";
 import useCreateCryptoWalletController from "./useCreateCrypoWalletController";
+import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 
 const INITIAL_CRYPTO_ASSETS = [
     { name: "USDT", icon: <USDTIcon /> },
@@ -38,6 +39,9 @@ const SupportedAssets = ({
     handleModalVisibility,
     handleConfirmModalVisibility,
 }: Props) => {
+    const { allAccounts } = useFetchAllAccounts();
+    const createdAssetCurrencies = allAccounts.map(account => account.currency);
+
     const [searchTerm, setSearchTerm] = useState("");
     const [openItem, setOpenItem] = useState<string | undefined>("");
     const [cryptoAssets, setCryptoAssets] = useState<CryptoAssetState[]>([]);
@@ -118,7 +122,9 @@ const SupportedAssets = ({
                         onValueChange={setOpenItem}
                     >
                         <AccordionItem value={asset.name}>
-                            <AccordionTrigger className="flex h-[40px] cursor-pointer rounded-[10px] bg-white text-sm font-semibold text-[#717680] hover:no-underline dark:bg-[#0C0E12]">
+                            <AccordionTrigger
+                                className={`flex h-[40px] cursor-pointer rounded-[10px] bg-white text-sm font-semibold text-[#717680] hover:no-underline dark:bg-[#0C0E12]`}
+                            >
                                 <div className="flex items-center gap-2 dark:text-[#fff]">
                                     {asset.icon}
                                     {asset.name}
@@ -128,14 +134,23 @@ const SupportedAssets = ({
                                 {NETWORKS.map(({ label, code, field }) => (
                                     <div
                                         key={label}
-                                        className="flex h-10 cursor-pointer items-center justify-between text-sm font-medium text-[#181D27] hover:bg-[#FAFAFA] dark:text-[#fff] dark:hover:bg-[#181D27]"
-                                        onClick={() =>
+                                        className={`flex h-10 cursor-pointer items-center justify-between text-sm font-medium text-[#181D27] hover:bg-[#FAFAFA] dark:text-[#fff] dark:hover:bg-[#181D27] ${createdAssetCurrencies.includes(
+                                            asset.name &&
+                                                "cursor-not-allowed opacity-10",
+                                        )}`}
+                                        onClick={() => {
+                                            if (
+                                                createdAssetCurrencies.includes(
+                                                    asset.name,
+                                                )
+                                            )
+                                                return;
                                             handleNetworkClick(
                                                 asset.name,
                                                 label,
                                                 code,
-                                            )
-                                        }
+                                            );
+                                        }}
                                     >
                                         {label}
                                         {asset[
