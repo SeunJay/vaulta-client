@@ -15,6 +15,7 @@ import { CompanyInfoPayload } from "@/apiSlices/kyb/kybAPI.types";
 import { SubmitCompanyInfoValidationMessage } from "./types";
 import { useAppDispatch } from "@/redux/hook";
 import { countryCodeToNameMap, countryNameToCodeMap } from "@/constants/maps";
+import { updateBusinessInfoActiveTab } from "@/redux/kyb/kybSlice";
 
 const validationSchema = Yup.object().shape({
     company_name: Yup.string()
@@ -159,6 +160,7 @@ const useCompanyInfoController = () => {
 
                 if (response.status === APIStatus.Success) {
                     setLoading(false);
+                    // dispatch(updateBusinessInfoActiveTab("transaction-info"));
                     setIsSuccessful(true);
                 }
             } catch (error: any) {

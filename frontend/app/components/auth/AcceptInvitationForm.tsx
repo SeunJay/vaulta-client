@@ -7,7 +7,7 @@ import CheckMarkIcon from "../svg_components/CheckMarkIcon";
 import useAcceptInvitationController from "./useAcceptInvitationFormController";
 
 const AcceptInvitationForm = () => {
-    const { isLoading, acceptInvitationForm, passwordValidator } =
+    const { isLoading, acceptInvitationForm, passwordValidator, isSuccess } =
         useAcceptInvitationController();
 
     const passwordRequirements = [
