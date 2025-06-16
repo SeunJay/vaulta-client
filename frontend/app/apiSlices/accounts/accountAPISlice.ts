@@ -6,6 +6,7 @@ import {
     FormattedAccountResponse,
     FormattedAccountsResponse,
 } from "./accountsAPI.types";
+import formatCash from "@/lib/formatCash";
 
 export const accountsAPISlice = apiService
     .enhanceEndpoints({
@@ -26,7 +27,10 @@ export const accountsAPISlice = apiService
                         accounts: response.data.accounts.map(account => ({
                             id: account.id,
                             business_id: account.business_id,
-                            balance: account.balance.available,
+                            balance: formatCash(
+                                "",
+                                Number(account.balance.available),
+                            ) as string,
                             account_name:
                                 account.default_account_details?.account_name,
                             balance_id: account.balance_id,

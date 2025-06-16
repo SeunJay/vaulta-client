@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import DownloadIcon from "@/components/svg_components/DownloadIcon";
 import CopyIcon from "@/components/svg_components/CopyIcon";
 import { Check } from "lucide-react";
+import { useAppSelector } from "@/redux/hook";
+import { getRecoveryCodes } from "@/redux/settings/settingsSlice";
 
 interface Props {
     updateActiveStep: (step: string) => void;
@@ -10,6 +12,7 @@ interface Props {
 
 const TwoFACodes = ({ updateActiveStep }: Props) => {
     const [isCopied, setIsCopied] = useState(false);
+    const recoveryCodes = useAppSelector(getRecoveryCodes);
 
     const handleCopy = async (textToCopy: string) => {
         try {
@@ -28,23 +31,15 @@ const TwoFACodes = ({ updateActiveStep }: Props) => {
                 Save these codes...
             </p>
 
-            <div className="flex w-[80%] flex-col gap-[8px] rounded-[8px] border border-[#E9EAEB] bg-[#FAFAFA] p-[16px]">
-                <div className="mx-auto flex w-[65%] justify-between text-[#181D27]">
-                    <h2 className="m-0 text-[13px] font-medium">JBSWY3DP</h2>
-                    <h2 className="m-0 text-[13px] font-medium">JBSWY3DP</h2>
-                </div>
-                <div className="mx-auto flex w-[65%] justify-between text-[#181D27]">
-                    <h2 className="m-0 text-[13px] font-medium">JBSWY3DP</h2>
-                    <h2 className="m-0 text-[13px] font-medium">JBSWY3DP</h2>
-                </div>
-                <div className="mx-auto flex w-[65%] justify-between text-[#181D27]">
-                    <h2 className="m-0 text-[13px] font-medium">JBSWY3DP</h2>
-                    <h2 className="m-0 text-[13px] font-medium">JBSWY3DP</h2>
-                </div>
-                <div className="mx-auto flex w-[65%] justify-between text-[#181D27]">
-                    <h2 className="m-0 text-[13px] font-medium">JBSWY3DP</h2>
-                    <h2 className="m-0 text-[13px] font-medium">JBSWY3DP</h2>
-                </div>
+            <div className="mx-auto grid w-[80%] grid-cols-2 gap-[8px] rounded-[8px] border border-[#E9EAEB] bg-[#FAFAFA] p-[16px]">
+                {recoveryCodes.map(code => (
+                    <h2
+                        className="m-0 text-center text-[13px] font-medium"
+                        key={code}
+                    >
+                        {code}
+                    </h2>
+                ))}
             </div>
 
             <div className="mx-auto flex w-[45%] justify-between gap-[20px]">
@@ -55,11 +50,7 @@ const TwoFACodes = ({ updateActiveStep }: Props) => {
 
                 <button
                     className="flex cursor-pointer gap-1.5 text-[14px] text-[#535862] dark:text-white"
-                    onClick={() =>
-                        handleCopy(
-                            "JBSWY3DP JBSWY3DP JBSWY3DP JBSWY3DP JBSWY3DP JBSWY3DP JBSWY3DP",
-                        )
-                    }
+                    onClick={() => handleCopy(recoveryCodes.join(" "))}
                 >
                     {isCopied ? (
                         <Check color="#067647" size={20} />

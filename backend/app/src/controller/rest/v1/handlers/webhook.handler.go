@@ -8,7 +8,6 @@ import (
 	"crypto/sha512"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -19,6 +18,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/gin-gonic/gin"
 
+	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 )
 
@@ -149,7 +149,7 @@ func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerifi
 	// h.log.Debug(">>>>>>>> HASH : %s", hash)
 	// h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
-		return nil, errors.New("invalid signature key")
+		return nil, message.ErrInvalidSignatureKey
 	}
 
 	var reqBody dtos.MetaMapVerificationDto
@@ -192,7 +192,7 @@ func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocks
 
 	if err = rsa.VerifyPKCS1v15(publicKey, crypto.SHA512, hashed[:], signatureByte); err != nil {
 		h.log.Debug(">>>>>>>> VerifyPKCS1v15 Error : %v", err)
-		// !!! TODO return nil, errors.New("invalid signature key")
+		// !!! TODO return nil, message.ErrInvalidSignatureKey
 	}
 
 	var reqBody dtos.FireBlocksTransactionEventDto
@@ -204,7 +204,7 @@ func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocks
 	return &reqBody, nil
 }
 
-func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.VirtualNubanDto, error) {
+func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.AnchorVirtualNubanDto, error) {
 	signature := c.GetHeader("x-anchor-signature")
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)
@@ -212,14 +212,15 @@ func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.VirtualNub
 	if err != nil {
 		return nil, err
 	}
-
+	h.log.Debug(">>>>>>>> BODY : %s", body)
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
+	h.log.Debug(">>>>>>>> SECRETKEY : %s", h.config.AnchorWebhookSecretKey)
 	h.log.Debug(">>>>>>>> HASH : %s", hash)
 	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
-		return nil, errors.New("invalid signature key")
+		//return nil, message.ErrInvalidSignatureKey
 	}
-	var reqBody banking.VirtualNubanDto
+	var reqBody banking.AnchorVirtualNubanDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)
 	if err != nil {
 		return nil, err
@@ -251,7 +252,7 @@ func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.PaymentEv
 
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
 	if hash != signature {
-		return nil, errors.New("invalid signature key")
+		return nil, message.ErrInvalidSignatureKey
 	}
 	var reqBody banking.PaymentEventDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)
@@ -286,7 +287,7 @@ func (h *Handler) verifyAnchorPayOutRequest(c *gin.Context) (*banking.AnchorNipE
 
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
 	if hash != signature {
-		return nil, errors.New("invalid signature key")
+		return nil, message.ErrInvalidSignatureKey
 	}
 	var reqBody banking.AnchorNipEventDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)

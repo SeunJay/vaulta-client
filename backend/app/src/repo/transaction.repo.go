@@ -269,3 +269,14 @@ func (r *Repo) GetTransactionsIntervalNumber(ctx context.Context, filter, interv
 	}
 	return sum, nil
 }
+
+func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}) ([]*models.Transaction, error) {
+	var transactions []*models.Transaction
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).
+		Where(filter).Find(&transactions)
+	if db.Error != nil {
+		log.Err(db.Error).Msgf("Basic::GetTransactionsByFilter error: %v, (%v)", "records not found", db.Error)
+		return nil, errors.New("records not found")
+	}
+	return transactions, nil
+}

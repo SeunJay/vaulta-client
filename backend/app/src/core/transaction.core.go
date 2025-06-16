@@ -71,17 +71,29 @@ func (c *Core) HandleFireBlockTransactionWithData(ctx context.Context, data *dto
 func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	// when it is wallet to wallet transfer
 	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleFireblocksWalletToWalletCompleted(ctx, data)
+		resp := c.handleFireblocksWalletToWalletCompleted(ctx, data)
+		if resp.Error != nil {
+			c.log.Error("handleFireblocksWalletToWalletCompleted error: %v", resp.Error)
+		}
+		return resp
 	}
 
 	// when it is wallet to external wallet transfer
-	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "ONE_TIME_ADDRESS" {
-		return c.handleFireblocksWalletToExternalCompleted(ctx, data)
+	if data.Source.Type == "VAULT_ACCOUNT" && (data.Destination.Type == "INTERNAL_WALLET" || data.Destination.Type == "ONE_TIME_ADDRESS") {
+		resp := c.handleFireblocksWalletToExternalCompleted(ctx, data)
+		if resp.Error != nil {
+			c.log.Error("handleFireblocksWalletToExternalCompleted error: %v", resp.Error)
+		}
+		return resp
 	}
 
 	// when it is external sources to wallet transfer
 	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleFireblocksExternalToWalletCompleted(ctx, data)
+		resp := c.handleFireblocksExternalToWalletCompleted(ctx, data)
+		if resp.Error != nil {
+			c.log.Error("handleFireblocksExternalToWalletCompleted error: %v", resp.Error)
+		}
+		return resp
 	}
 
 	return response.BadRequest(message.ErrEventTypeNotSupported)
@@ -89,7 +101,11 @@ func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos
 
 func (c *Core) handleFireblocksFailedTransfer(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "VAULT_ACCOUNT" {
-		return c.handleFireblocksWalletToWalletFailed(ctx, data)
+		resp := c.handleFireblocksWalletToWalletFailed(ctx, data)
+		if resp.Error != nil {
+			c.log.Error("handleFireblocksWalletToWalletFailed error: %v", resp.Error)
+		}
+		return resp
 	}
 
 	return response.BadRequest(message.ErrEventTypeNotSupported)
@@ -170,7 +186,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		return response.ServerError(err)
 	}
 	currency := sourceWallet.DisplaySymbol
-	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
+	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
 
 	// get gl main account
@@ -205,7 +221,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 			}
 
 			// since no error, we add to the glAccountSplits
-			feeAmountFloat := models.BigFloat{Float: big.NewFloat(breakdown.Fee)}
+			feeAmountFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(breakdown.Fee)}
 			glAccountSplits = append(glAccountSplits, models.GlAccountSplit{
 				Amount:  feeAmountFloat,
 				Balance: *glFeeBalance,
@@ -356,6 +372,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 		FromAddress:     &data.SourceAddress,
 		ToAddress:       &data.DestinationAddress,
 		TxnHash:         &data.TxHash,
+		FeeCurrency:     currency,
 		CompletedAt:     helpers.PointerTime(time.Now().UTC()),
 	}
 
@@ -451,6 +468,7 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 		FromAddress:     &data.SourceAddress,
 		ToAddress:       &data.DestinationAddress,
 		TxnHash:         &data.TxHash,
+		FeeCurrency:     currency,
 		CompletedAt:     helpers.PointerTime(time.Now().UTC()),
 	}
 
@@ -531,6 +549,128 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateCryptoTransactionTransfer, content)
 }
 
+// GetTransactionsAnalytics gets transactions analytics
+func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID) *response.Response {
+	filter := map[string]interface{}{
+		"business_id": businessId,
+		"status":      constants.TransactionStatusSuccess.ToString(),
+	}
+
+	transactions, err := c.repo.GetTransactionsByFilter(ctx, filter)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	inflows := big.NewFloat(0)
+	outflows := big.NewFloat(0)
+	fees := 0.0
+	totalCount := 0
+
+	// create a cache for exchange rates to avoid redundant DB calls
+	exchangeRateCache := make(map[string]*models.SystemRate)
+
+	for _, transaction := range transactions {
+		convertedAmount, err := c.convertAmountToNGN(ctx, transaction.FromAmount.Float, transaction.FromCurrency, exchangeRateCache)
+		if err != nil {
+			c.log.Debug("failed to convert transaction amount", "transaction_id", transaction.Id, "error", err)
+			return response.ServerError(err)
+		}
+
+		// Process fee conversion
+		convertedFee, err := c.convertFeeToNGN(ctx, transaction.Fee, transaction.FeeCurrency, transaction.FromCurrency, exchangeRateCache)
+		if err != nil {
+			c.log.Debug("failed to convert transaction fee", "transaction_id", transaction.Id, "error", err)
+			return response.ServerError(err)
+		}
+
+		// add analytics data based on transaction mode
+		switch transaction.Mode {
+		case constants.TransactionModeCredit.ToString():
+			inflows = helpers.SumBigFloat(inflows, convertedAmount)
+		case constants.TransactionModeDebit.ToString():
+			outflows = helpers.SumBigFloat(outflows, convertedAmount)
+		}
+		fees += convertedFee
+		totalCount++
+	}
+
+	floatAmount := func(amount *big.Float) float64 {
+		amt, _ := amount.Float64()
+		return amt
+	}
+	return response.Success(constants.TransactionAnalyticsSuccessfullyFetched, dtos.TransactionsAnalytics{
+		TotalInflows:         floatAmount(inflows),
+		TotalOutflows:        floatAmount(outflows),
+		TotalFees:            fees,
+		NumberOfTransactions: totalCount,
+		Currency:             constants.CurrencyNGN,
+	})
+}
+
+// convertAmountToNGN converts transaction amount to NGN
+func (c *Core) convertAmountToNGN(ctx context.Context, amount *big.Float, fromCurrency string, cache map[string]*models.SystemRate) (*big.Float, error) {
+	ngnCurrency := constants.CurrencyNGN.ToString()
+
+	// if NGN, return as-is
+	if fromCurrency == ngnCurrency {
+		return amount, nil
+	}
+
+	// get cached exchange rate
+	exchangeRate, err := c.getCachedExchangeRate(ctx, fromCurrency, ngnCurrency, cache)
+	if err != nil {
+		return nil, err
+	}
+
+	amountFloat, _ := amount.Float64()
+	convertedAmount := calculateConversionAmount(exchangeRate, amountFloat, constants.Currency(fromCurrency), constants.CurrencyNGN)
+	return big.NewFloat(convertedAmount), nil
+}
+
+// convertFeeToNGN converts transaction fee to NGN
+func (c *Core) convertFeeToNGN(ctx context.Context, fee float64, feeCurrency, transactionCurrency string, cache map[string]*models.SystemRate) (float64, error) {
+	ngnCurrency := constants.CurrencyNGN.ToString()
+
+	// if ngn, return as-is
+	if feeCurrency == ngnCurrency {
+		return fee, nil
+	}
+	// get exchange rate for fee
+	convertFromCurrency := feeCurrency
+	if feeCurrency == transactionCurrency {
+		convertFromCurrency = transactionCurrency
+	}
+
+	exchangeRate, err := c.getCachedExchangeRate(ctx, convertFromCurrency, ngnCurrency, cache)
+	if err != nil {
+		return 0, err
+	}
+
+	return calculateConversionAmount(exchangeRate, fee, constants.Currency(convertFromCurrency), constants.CurrencyNGN), nil
+}
+
+// getCachedExchangeRate gets exchange rate with caching
+func (c *Core) getCachedExchangeRate(ctx context.Context, fromCurrency, toCurrency string, cache map[string]*models.SystemRate) (*models.SystemRate, error) {
+	cacheKey := fmt.Sprintf("%s_%s", fromCurrency, toCurrency)
+
+	// check cache first if it exists
+	if rate, exists := cache[cacheKey]; exists {
+		return rate, nil
+	}
+
+	exchangeRate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{
+		"from_currency": fromCurrency,
+		"to_currency":   toCurrency,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	// let's cache the result
+	cache[cacheKey] = exchangeRate
+	return exchangeRate, nil
+}
+
 type explorerBaseURLs struct {
 	Testnet1 string `json:"testnet1"`
 	Testnet2 string `json:"testnet2"`
@@ -565,4 +705,14 @@ func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, networ
 	}
 	res := fmt.Sprintf("%s%s", url, *txHash)
 	return &res
+}
+
+func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, fromCurrency, toCurrency constants.Currency) float64 {
+	if rate.RateCurrency == fromCurrency.ToString() {
+		return (fromAmount / rate.Rate) * 100
+	}
+	if rate.RateCurrency == toCurrency.ToString() {
+		return (fromAmount * rate.Rate) * 100
+	}
+	return 0
 }

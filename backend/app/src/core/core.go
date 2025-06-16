@@ -56,6 +56,7 @@ type Operations interface {
 
 	// account
 	CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response
+	CreateAccountRequest(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response
 	GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *models.User, source *models.AuditSource) *response.Response
 	GetAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 
@@ -147,13 +148,14 @@ type Operations interface {
 	// transactions
 	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 	GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response
+	GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID) *response.Response
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
 	HandleFireBlockTransaction(ctx context.Context, event *dtos.FireBlocksTransactionEventDto) *response.Response
 	HandleMetaMapIncNumberVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response
 	HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response
-	HandleVirtualNuban(ctx context.Context, event *banking.VirtualNubanDto) *response.Response
+	HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response
 	HandleAnchorPayments(ctx context.Context, event *banking.PaymentEventDto) *response.Response
 }
 

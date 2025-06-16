@@ -3,7 +3,7 @@ import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import SearchBar from "../form/input/SearchBar";
 import { ColumnDef } from "@tanstack/react-table";
-import { FormattedAllTransactions } from "@/apiSlices/transactions/transactionsAPI.types";
+import { FormattedAllTransaction } from "@/apiSlices/transactions/transactionsAPI.types";
 import {
     transactionDotClassMap,
     transactions,
@@ -46,7 +46,7 @@ const TransactionHistory = () => {
         setViewTransactionModal(status);
     };
 
-    const columns = useMemo<ColumnDef<FormattedAllTransactions>[]>(
+    const columns = useMemo<ColumnDef<FormattedAllTransaction>[]>(
         () => [
             {
                 accessorKey: "category",
@@ -213,6 +213,7 @@ const TransactionHistory = () => {
     return (
         <section className="mt-[24px]">
             <ViewTransactionDetailsModal
+                transactionId=""
                 isOpen={viewTransactionModal}
                 handleModalVisibility={handleTransactionDetailsModalVisibility}
             />
@@ -268,6 +269,7 @@ const TransactionHistory = () => {
                 {transactions.map((transaction, i) => (
                     <MobileTableRow
                         key={i}
+                        id={transaction.id}
                         category={transaction.category}
                         transactionType={transaction.transactionType}
                         amount={transaction.amount}

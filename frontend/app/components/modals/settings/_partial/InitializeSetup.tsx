@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { useInitiate2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
+import { APIStatus } from "@/types";
+import { toast } from "react-toastify";
+import { useAppDispatch } from "@/redux/hook";
+import { updateQRCode } from "@/redux/settings/settingsSlice";
 
 interface Props {
     updateActiveStep: (step: string) => void;
@@ -12,9 +17,26 @@ const InitializeSetup = ({
     handleModalVisibility,
 }: Props) => {
     const [isChecked, setIsChecked] = useState(false);
+    const dispatch = useAppDispatch();
 
     const handleChange = (checked: boolean) => {
         setIsChecked(checked);
+    };
+
+    const [initiate2FA, { isLoading }] = useInitiate2FAMutation();
+
+    const handleNextPage = async () => {
+        try {
+            const response = await initiate2FA(null).unwrap();
+            if (response.status === APIStatus.Success) {
+                dispatch(updateQRCode(response.data.qr_code));
+                updateActiveStep("qr-code");
+            }
+        } catch (error: any) {
+            toast.error(error.data.message, {
+                position: "top-left",
+            });
+        }
     };
 
     return (
@@ -43,9 +65,9 @@ const InitializeSetup = ({
                     variant={"primary"}
                     className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                     disabled={!isChecked}
-                    onClick={() => updateActiveStep("qr-code")}
+                    onClick={handleNextPage}
                 >
-                    Next
+                    {isLoading ? "loading" : "Next"}
                 </Button>
             </div>
         </div>

@@ -106,7 +106,7 @@ definitions:
     - sole-proprietorship
     - partnership
     - limited-partnership
-    - limited-liability-partnership
+    - limited-liability-company
     - non-profit-organisation
     - cooperative
     - trust
@@ -116,7 +116,7 @@ definitions:
     - BusinessRegistrationTypeSoleProprietorship
     - BusinessRegistrationTypePartnership
     - BusinessRegistrationTypeLimitedPartnership
-    - BusinessRegistrationTypeLimitedLiabilityPartnership
+    - BusinessRegistrationTypeLimitedLiabilityCompany
     - BusinessRegistrationTypeNonProfitOrganisation
     - BusinessRegistrationTypeCooperative
     - BusinessRegistrationTypeTrust
@@ -364,6 +364,7 @@ definitions:
     - payout
     - crypto-wallet-to-wallet
     - crypto-wallet-funding
+    - crypto-wallet-payout
     type: string
     x-enum-varnames:
     - TransactionTypeAccountFunding
@@ -373,6 +374,7 @@ definitions:
     - TransactionTypePayout
     - TransactionTypeCryptoWalletToWallet
     - TransactionTypeCryptoWalletFunding
+    - TransactionTypeCryptoWalletPayout
   dtos.AcceptInviteDto:
     properties:
       first_name:
@@ -2195,6 +2197,43 @@ paths:
       summary: Gets Single Account
       tags:
       - Account
+  /v1/account/request:
+    post:
+      consumes:
+      - application/json
+      description: Creates a request for an account
+      parameters:
+      - description: data to create an account
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CreateAccountDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.AccountResponseDto'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create Account Request
+      tags:
+      - Account
   /v1/audit-logs:
     get:
       consumes:
@@ -3773,6 +3812,31 @@ paths:
             additionalProperties: true
             type: object
       summary: Gets Single Transaction
+      tags:
+      - Transaction
+  /v1/transaction/analytics:
+    get:
+      consumes:
+      - application/json
+      description: Gets transaction analytics
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Transaction Analytics
       tags:
       - Transaction
 swagger: "2.0"

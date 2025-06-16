@@ -54,7 +54,7 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 	return response.BadRequest(message.ErrInvalidFlowId)
 }
 
-func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.VirtualNubanDto) *response.Response {
+func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
 	if event.Data.Type == banking.AnchorEventTypeVirtualNubanOpened.ToString() {
 		return c.processVirtualNubanCreated(ctx, event)
 	}

@@ -507,8 +507,21 @@ export const transactionCurrencies = [
 ];
 
 export const titleOptions = [
-    { label: "Mr", value: "Mr" },
-    { label: "Miss", value: "Ms" },
+    { label: "Dr", value: "dr" },
+    { label: "Engr", value: "engr" },
+    { label: "Alhaji", value: "alhaji" },
+    { label: "Alhaja", value: "alhaja" },
+    { label: "Pastor", value: "pastor" },
+    { label: "CEO", value: "ceo" },
+    { label: "COO", value: "coo" },
+    { label: "CFO", value: "cfo" },
+    { label: "CIO", value: "cio" },
+    { label: "President", value: "president" },
+    { label: "Member", value: "member" },
+    { label: "Treasurer", value: "treasurer" },
+    { label: "Controller", value: "controller" },
+    { label: "Manager", value: "manager" },
+    { label: "Partner", value: "partner" },
 ];
 
 export const sourceOfFunds = [
