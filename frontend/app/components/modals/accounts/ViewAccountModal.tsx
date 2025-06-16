@@ -172,11 +172,6 @@ const ViewAccountModal = ({
                         ) : (
                             <InfoSummaryCard heading="Wallet Information">
                                 <InfoSummary
-                                    heading="Wallet Name"
-                                    value={data?.data.account_name ?? ""}
-                                    isCopy
-                                />
-                                <InfoSummary
                                     heading="Network"
                                     value={data?.data.network ?? ""}
                                 />

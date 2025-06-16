@@ -240,7 +240,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                                     singleDirectorInfoValues.values.full_name
                                 }
                                 onChange={singleDirectorInfoValues.handleChange}
-                                placeholder=""
+                                placeholder="Enter full name"
                                 type="type"
                                 error={
                                     singleDirectorInfoValues?.errors?.full_name
@@ -265,7 +265,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                                 name="email"
                                 value={singleDirectorInfoValues.values.email}
                                 onChange={singleDirectorInfoValues.handleChange}
-                                placeholder=""
+                                placeholder="Enter email"
                                 type="type"
                                 error={
                                     singleDirectorInfoValues?.errors?.email
@@ -399,66 +399,6 @@ const EditDirector = ({ title, directorId }: Props) => {
                                         : false
                                 }
                                 suffix="%"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col items-center gap-5 lg:flex-row">
-                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
-                            <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Government-Issued ID
-                                <span className="text-red-500">*</span>{" "}
-                            </Label>
-
-                            <SearchableSelect
-                                name="valid_id_type"
-                                options={identityTypeOptions}
-                                selected={
-                                    singleDirectorInfoValues.values
-                                        .valid_id_type
-                                }
-                                handleSelected={() => {}}
-                                onChange={singleDirectorInfoValues.handleChange}
-                                hint={
-                                    singleDirectorInfoValues?.errors
-                                        ?.valid_id_type
-                                }
-                                error={
-                                    singleDirectorInfoValues?.errors
-                                        ?.valid_id_type?.length
-                                        ? singleDirectorInfoValues?.errors
-                                              ?.valid_id_type?.length > 0
-                                        : false
-                                }
-                            />
-                        </div>
-
-                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
-                            <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Government-Issued ID Number
-                                <span className="text-red-500">*</span>{" "}
-                            </Label>
-
-                            <Input
-                                name="valid_id_number"
-                                value={
-                                    singleDirectorInfoValues.values
-                                        .valid_id_number
-                                }
-                                onChange={singleDirectorInfoValues.handleChange}
-                                placeholder=""
-                                type="type"
-                                error={
-                                    singleDirectorInfoValues?.errors
-                                        ?.valid_id_number?.length
-                                        ? singleDirectorInfoValues?.errors
-                                              ?.valid_id_number?.length > 0
-                                        : false
-                                }
-                                hint={
-                                    singleDirectorInfoValues?.errors
-                                        ?.valid_id_number
-                                }
                             />
                         </div>
                     </div>
@@ -680,6 +620,66 @@ const EditDirector = ({ title, directorId }: Props) => {
                     <div className="flex flex-col items-center gap-5 lg:flex-row">
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
+                                Government-Issued ID
+                                <span className="text-red-500">*</span>{" "}
+                            </Label>
+
+                            <SearchableSelect
+                                name="valid_id_type"
+                                options={identityTypeOptions}
+                                selected={
+                                    singleDirectorInfoValues.values
+                                        .valid_id_type
+                                }
+                                handleSelected={() => {}}
+                                onChange={singleDirectorInfoValues.handleChange}
+                                hint={
+                                    singleDirectorInfoValues?.errors
+                                        ?.valid_id_type
+                                }
+                                error={
+                                    singleDirectorInfoValues?.errors
+                                        ?.valid_id_type?.length
+                                        ? singleDirectorInfoValues?.errors
+                                              ?.valid_id_type?.length > 0
+                                        : false
+                                }
+                            />
+                        </div>
+
+                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                Government-Issued ID Number
+                                <span className="text-red-500">*</span>{" "}
+                            </Label>
+
+                            <Input
+                                name="valid_id_number"
+                                value={
+                                    singleDirectorInfoValues.values
+                                        .valid_id_number
+                                }
+                                onChange={singleDirectorInfoValues.handleChange}
+                                placeholder=""
+                                type="type"
+                                error={
+                                    singleDirectorInfoValues?.errors
+                                        ?.valid_id_number?.length
+                                        ? singleDirectorInfoValues?.errors
+                                              ?.valid_id_number?.length > 0
+                                        : false
+                                }
+                                hint={
+                                    singleDirectorInfoValues?.errors
+                                        ?.valid_id_number
+                                }
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col items-center gap-5 lg:flex-row">
+                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                            <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Govt ID Card
                                 <span className="text-red-500">*</span>{" "}
                             </Label>
@@ -763,7 +763,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         variant={"primary"}
                         className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                         disabled={
-                            !singleDirectorInfoValues.dirty ||
+                            // !singleDirectorInfoValues.dirty ||
                             Object.values(singleDirectorInfoValues.errors)
                                 .length > 0 ||
                             loading

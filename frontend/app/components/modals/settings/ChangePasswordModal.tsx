@@ -95,7 +95,10 @@ const ChangePasswordModal = ({
                                             : false
                                     }
                                     hint={
-                                        changePasswordForm?.errors?.old_password
+                                        changePasswordForm?.submitCount > 0
+                                            ? changePasswordForm?.errors
+                                                  ?.old_password
+                                            : ""
                                     }
                                     placeholder="Enter your password"
                                     type="password"
@@ -125,7 +128,10 @@ const ChangePasswordModal = ({
                                             : false
                                     }
                                     hint={
-                                        changePasswordForm?.errors?.new_password
+                                        changePasswordForm?.submitCount > 0
+                                            ? changePasswordForm?.errors
+                                                  ?.new_password
+                                            : ""
                                     }
                                     placeholder="Enter your password"
                                     type="password"
@@ -156,8 +162,10 @@ const ChangePasswordModal = ({
                                             : false
                                     }
                                     hint={
-                                        changePasswordForm?.errors
-                                            ?.confirmPassword
+                                        changePasswordForm?.submitCount > 0
+                                            ? changePasswordForm?.errors
+                                                  ?.confirmPassword
+                                            : ""
                                     }
                                     placeholder="Enter your password"
                                     type="password"

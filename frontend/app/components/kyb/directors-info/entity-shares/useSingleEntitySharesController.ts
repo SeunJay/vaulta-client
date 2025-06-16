@@ -10,6 +10,8 @@ import { defaultEntity, validationSchema } from "./validationSchema";
 import { APIStatus } from "@/types";
 import { toast } from "react-toastify";
 import { countryCodeToNameMap, countryNameToCodeMap } from "@/constants/maps";
+import { useAppDispatch } from "@/redux/hook";
+import { updateDirectorsInfoActiveTab, updateDirectorsInfoKybEditMode } from "@/redux/kyb/kybSlice";
 
 interface Params {
     entityId: string;
@@ -19,6 +21,8 @@ const useSingleEntitySharesController = ({ entityId }: Params) => {
     const [loading, setLoading] = useState(false);
     const [deletionSuccessful, setDeletionSuccessful] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
+
+    const dispatch = useAppDispatch();
 
     const [submitEntityWithShares, { isLoading: submittingLoading }] =
         useSubmitEntityWithSharesMutation();
@@ -128,6 +132,8 @@ const useSingleEntitySharesController = ({ entityId }: Params) => {
                 if (response.status === APIStatus.Success) {
                     setLoading(false);
                     setConfirmModal(true);
+                    dispatch(updateDirectorsInfoKybEditMode(false));
+                    dispatch(updateDirectorsInfoActiveTab("bio-verification"));
                 }
             } catch (error: any) {
                 setLoading(false);
