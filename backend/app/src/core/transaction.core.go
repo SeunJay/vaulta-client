@@ -100,7 +100,7 @@ func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos
 }
 
 func (c *Core) handleFireblocksFailedTransfer(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
-	if data.Source.Type == "VAULT_ACCOUNT" && data.Destination.Type == "VAULT_ACCOUNT" {
+	if data.Source.Type == "VAULT_ACCOUNT" && (data.Destination.Type == "VAULT_ACCOUNT" || data.Destination.Type == "INTERNAL_WALLET" || data.Destination.Type == "ONE_TIME_ADDRESS") {
 		resp := c.handleFireblocksWalletToWalletFailed(ctx, data)
 		if resp.Error != nil {
 			c.log.Error("handleFireblocksWalletToWalletFailed error: %v", resp.Error)
