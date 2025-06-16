@@ -5,16 +5,16 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/google/uuid"
-
-	"backend.app/src/common/constant"
-	"backend.app/src/common/message"
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/google/uuid"
+
+	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 )
 
 // CreateAccount creates a new account for a business
@@ -44,7 +44,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	// handle currency
 	switch data.Currency {
 	case constants.CurrencyNGN:
-		err = c.requestNGNAccount(ctx, business)
+		err = c.createNGNAccount(ctx, business)
 	default:
 		return response.ServerError(message.ErrCurrencyNotYetImplemented)
 	}
@@ -263,9 +263,7 @@ func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models
 
 func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
 	data := event.Data.Relationships
-	if c.Config.AppEnv == "stg" {
-		data.Customer.Data.Id = "17496361520360-anc_bus_cst"
-	}
+
 	// get business provider
 	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider_id": data.Customer.Data.Id, "provider": constants.ProviderAnchor})
 	if err != nil {
@@ -294,8 +292,8 @@ func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.An
 	accountDetailObject := models.AccountDetail{
 		AccountId:               account.Id,
 		Provider:                constants.ProviderAnchor.String(),
-		ProviderReference:       data.SubAccount.Data.Id,
-		AccountType:             data.SubAccount.Data.Type,
+		ProviderReference:       data.VirtualAccount.Data.Id,
+		AccountType:             data.VirtualAccount.Data.Type,
 		Country:                 string(constants.CountryNG),
 		AccountName:             &accountName,
 		AccountNumber:           &accountNumber,

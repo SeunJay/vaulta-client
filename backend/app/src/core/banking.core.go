@@ -9,6 +9,7 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -74,7 +75,12 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 	}
 
 	// create sub account
-	_, err = c.banking.Anchor.CreateSubAccount(c.Config.AnchorVaultaMasterAccount, *providerId)
+	_, err = c.banking.Anchor.CreateVirtualAccount(c.Config.AnchorVaultaMasterAccount, &banking.AnchorCreateVirtualNubanDto{
+		AccountName: business.CompanyName,
+		Reference:   business.Id.String(),
+		Email:       business.Email,
+		Description: business.Description,
+	})
 	return err
 }
 
