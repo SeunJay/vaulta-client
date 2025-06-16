@@ -101,7 +101,7 @@ func (r *Repo) UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.Us
 	return nil
 }
 
-func (r *Repo) UpdateUser2FA(ctx context.Context, id uuid.UUID, data map[string]interface{}) error {
+func (r *Repo) UpdateUserFields(ctx context.Context, id uuid.UUID, data map[string]interface{}) error {
 	if len(data) != 0 {
 		data["updated_at"] = helpers.PointerTime(time.Now().UTC())
 
@@ -109,7 +109,7 @@ func (r *Repo) UpdateUser2FA(ctx context.Context, id uuid.UUID, data map[string]
 			Id: id,
 		}).UpdateColumns(data)
 		if db.Error != nil {
-			r.log.Error("Basic::UpdateUser2FA error: %v, (%v)", "update not successful", db.Error)
+			r.log.Error("Basic::UpdateUserFields error: %v, (%v)", "update not successful", db.Error)
 			return errors.New("update not successful")
 		}
 	}

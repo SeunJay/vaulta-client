@@ -170,7 +170,7 @@ type Operations interface {
 	GetUserByID(ctx context.Context, id uuid.UUID) (*models.User, error)
 	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
 	UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.User) error
-	UpdateUser2FA(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
+	UpdateUserFields(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
 	GetAllUsers(ctx context.Context, query *models.APIPagingDto) (*models.UsersResponse, error)
 	GetUserFromJsonB(ctx context.Context, field, key, value string) (*models.User, error)
 	GetSingleUser(ctx context.Context, filter map[string]interface{}) (*models.User, error)

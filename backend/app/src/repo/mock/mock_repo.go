@@ -1365,20 +1365,6 @@ func (mr *MockOperationsMockRecorder) UpdateTransactionByID(ctx, id, txn any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateTransactionByID", reflect.TypeOf((*MockOperations)(nil).UpdateTransactionByID), ctx, id, txn)
 }
 
-// UpdateUser2FA mocks base method.
-func (m *MockOperations) UpdateUser2FA(ctx context.Context, id uuid.UUID, data map[string]any) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateUser2FA", ctx, id, data)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// UpdateUser2FA indicates an expected call of UpdateUser2FA.
-func (mr *MockOperationsMockRecorder) UpdateUser2FA(ctx, id, data any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateUser2FA", reflect.TypeOf((*MockOperations)(nil).UpdateUser2FA), ctx, id, data)
-}
-
 // UpdateUserByID mocks base method.
 func (m *MockOperations) UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.User) error {
 	m.ctrl.T.Helper()

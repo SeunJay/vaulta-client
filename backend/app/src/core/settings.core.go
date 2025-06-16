@@ -42,7 +42,7 @@ func (c *Core) Initiate2FA(ctx context.Context, user *models.User, source *model
 	}
 
 	// check if the user has completed 2FA prior now
-	if user.TwoFaSetupAt != nil && user.TwoFaKey != nil {
+	if user.IsTwoFaSetup != nil && *user.IsTwoFaSetup == true {
 		c.log.Debug("2fa already set up")
 		return response.BadRequest(message.Err2faAlreadySetup)
 	}
@@ -54,6 +54,7 @@ func (c *Core) Initiate2FA(ctx context.Context, user *models.User, source *model
 
 	// store the details in the DB
 	user.TwoFaKey = &key.Secret
+	user.IsTwoFaSetup = helpers.PointerBool(true)
 
 	err = c.repo.UpdateUserByID(ctx, user.Id, user)
 	if err != nil {
@@ -81,7 +82,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 	}
 
 	// check if the user has initiated 2FA prior now
-	if user.TwoFaKey == nil {
+	if user.IsTwoFaSetup == nil || (user.IsTwoFaSetup != nil && *user.IsTwoFaSetup == false) {
 		c.log.Debug("2fa not set up")
 		return response.BadRequest(message.Err2faNotSetup)
 	}
@@ -102,6 +103,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 
 	// store the details in the DB
 	user.TwoFaSetupAt = helpers.PointerTime(time.Now().UTC())
+	user.IsTwoFaSetup = helpers.PointerBool(true)
 	err = c.repo.UpdateUserByID(ctx, user.Id, user)
 	if err != nil {
 		c.log.Debug("unable to update user 2fa details: %v", err)
@@ -128,7 +130,7 @@ func (c *Core) Verify2FA(ctx context.Context, user *models.User, input *dtos.Con
 	}
 
 	// check if the user has initiated 2FA prior now
-	if user.TwoFaKey == nil || user.TwoFaSetupAt == nil {
+	if user.IsTwoFaSetup != nil && *user.IsTwoFaSetup != false {
 		c.log.Debug("2fa not set up")
 		return response.BadRequest(message.Err2faNotSetup)
 	}
@@ -154,17 +156,12 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 		return response.ServerError(err)
 	}
 
-	// check if the user has not completed 2FA prior now
-	if user.TwoFaSetupAt == nil && user.TwoFaKey == nil {
+	// check if the user has initiated 2FA prior now
+	if user.IsTwoFaSetup != nil && *user.IsTwoFaSetup != true {
 		c.log.Debug("2fa not yet set up")
 		return response.BadRequest(message.Err2faNotSetup)
 	}
 
-	// get the current recovery codes by calling the user object again
-	user, err = c.repo.GetUserByID(ctx, user.Id)
-	if err != nil {
-		return response.ServerError(err)
-	}
 	var (
 		recoveryCodes = user.TwoFaRecoveryCodes
 		foundMatch    bool
@@ -189,11 +186,11 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 	// then we update the user object
 	update := map[string]interface{}{
 		"two_fa_key":            key.Secret,
-		"two_fa_setup_at":       nil,
+		"is_two_fa_setup":       helpers.PointerBool(true),
 		"two_fa_recovery_codes": recoveryCodes,
 	}
 
-	err = c.repo.UpdateUser2FA(ctx, user.Id, update)
+	err = c.repo.UpdateUserFields(ctx, user.Id, update)
 	if err != nil {
 		return response.ServerError(err)
 	}
