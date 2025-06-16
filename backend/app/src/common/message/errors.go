@@ -130,6 +130,7 @@ var (
 	Err2faNotSetup                          = errors.New("2fa not set up")
 	ErrUnableToGenerate2fa                  = errors.New("unable to generate 2fa")
 	ErrUnableToGenerate2faRecoveryCodes     = errors.New("unable to generate 2fa recovery codes")
+	ErrUnableToReset2fa                     = errors.New("unable to reset 2fa")
 	ErrInvalid2faCode                       = errors.New("invalid 2fa code")
 	ErrTooManyPasswordRetries               = errors.New("too many password retries, user deactivated")
 	ErrAuthHeaderNotProvided                = errors.New("authorization header is not provided")

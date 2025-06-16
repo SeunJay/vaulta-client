@@ -83,22 +83,21 @@ func (h *Handler) Complete2FA(c *gin.Context) {
 	user := c.MustGet("authUser").(*models.User)
 
 	// send to core
-	result := h.core.Complete2FA(c, user, input, getSource(c))
+	result := h.core.Complete2FA(c, user, &input, getSource(c))
 	c.JSON(result.Code, result)
 }
 
 // @Tags Settings
-// @Summary Verify 2FA
+// @Summary Reset 2FA
 // @Schemes
-// @Description Verifies 2FA
-// @Param   request   body     dtos.Confirm2FADto   true  "2FA code"
+// @Description Resets 2FA
+// @Param   request   body     dtos.Reset2FADto   true  "recovery code"
 // @Accept json
 // @Produce json
-
 // @Success 200 {object} response.Response{} "desc"
-// @Router /settings/verify-2fa [post]
-func (h *Handler) Verify2FA(c *gin.Context) {
-	var input dtos.Confirm2FADto
+// @Router /settings/reset-2fa [post]
+func (h *Handler) Reset2FA(c *gin.Context) {
+	var input dtos.Reset2FADto
 	// bind input
 	if err := c.BindJSON(&input); err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
@@ -114,6 +113,6 @@ func (h *Handler) Verify2FA(c *gin.Context) {
 	user := c.MustGet("authUser").(*models.User)
 
 	// send to core
-	result := h.core.Verify2FA(c, user, input, getSource(c))
+	result := h.core.Reset2FAWithRecoveryCode(c, &input, user, getSource(c))
 	c.JSON(result.Code, result)
 }

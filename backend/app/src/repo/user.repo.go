@@ -87,6 +87,7 @@ func (r *Repo) GetSingleUser(ctx context.Context, filter map[string]any) (*model
 	}
 	return &user, nil
 }
+
 func (r *Repo) UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.User) error {
 	user.UpdatedAt = time.Now().UTC()
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.User{
@@ -95,6 +96,22 @@ func (r *Repo) UpdateUserByID(ctx context.Context, id uuid.UUID, user *models.Us
 	if db.Error != nil {
 		log.Err(db.Error).Msgf("Basic::UpdateUserByID error: %v, (%v)", "update not successful", db.Error)
 		return errors.New("update not successful")
+	}
+
+	return nil
+}
+
+func (r *Repo) UpdateUser2FA(ctx context.Context, id uuid.UUID, data map[string]interface{}) error {
+	if len(data) != 0 {
+		data["updated_at"] = helpers.PointerTime(time.Now().UTC())
+
+		db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.User{
+			Id: id,
+		}).UpdateColumns(data)
+		if db.Error != nil {
+			r.log.Error("Basic::UpdateUser2FA error: %v, (%v)", "update not successful", db.Error)
+			return errors.New("update not successful")
+		}
 	}
 
 	return nil

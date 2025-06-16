@@ -64,9 +64,6 @@ type Operations interface {
 	InviteCollaborator(ctx context.Context, user *models.User, data *dtos.EmailDto, source *models.AuditSource) *response.Response
 	InviteUser(ctx context.Context, user *models.User, data *dtos.InviteUserDto, source *models.AuditSource) *response.Response
 	AcceptInvite(ctx context.Context, user *models.User, data *dtos.AcceptInviteDto, source *models.AuditSource) *response.Response
-	Initiate2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response
-	Complete2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response
-	Verify2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response
 
 	SignUpBusiness(ctx context.Context, data *dtos.SignUpBusinessDto) *response.Response
 	ResendBusinessEmailConfirmation(ctx context.Context, data *dtos.EmailDto) *response.Response
@@ -144,6 +141,12 @@ type Operations interface {
 
 	UploadDocument(ctx context.Context, data *dtos.UploadDocumentDto, user *models.User, source *models.AuditSource) *response.Response
 	GetAllUploadedDocuments(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+
+	// settings
+	Initiate2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response
+	Complete2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response
+	Verify2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response
+	Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response
 
 	// transactions
 	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
