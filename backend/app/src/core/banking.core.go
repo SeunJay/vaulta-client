@@ -27,38 +27,40 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 
 	/// TODO !!! multiple NGN accounts would be created for all available NGN account providers
 
+	if c.Config.AppEnv != "prod" {
+		bvnDirector.Bvn = helpers.PointerString(helpers.GenerateRandomNumber(11))
+	}
+
+	var providerId, providerComment *string
 	// check if business is already created with provider
 	existingBusinessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"business_id": business.Id, "provider": constants.ProviderAnchor.String()})
 	if err != nil && err != message.ErrBusinessProviderNotFound {
 		return err
 	}
-	if existingBusinessProvider != nil {
-		return message.ErrAccountRequestFailed
-	}
-	if c.Config.AppEnv != "prod" {
-		bvnDirector.Bvn = helpers.PointerString(helpers.GenerateRandomNumber(11))
-	}
-
-	// check if business already created
-	anchorCustomers, err := c.banking.Anchor.GetBusinessCustomers()
-	if err != nil {
-		return err
-	}
-	var providerId, providerComment *string
-	// check if business customer already exists
-	for _, customer := range anchorCustomers {
-		if customer.Attributes.Contact.Email.General == business.Email {
-			providerId = &customer.Id
-			break
-		}
-	}
-	if providerId == nil {
-		// create new business customer
-		anchorData, err := c.banking.Anchor.CreateBusinessCustomer(business, *bvnDirector.Bvn, []*models.Director{bvnDirector})
+	if existingBusinessProvider == nil {
+		// check if business already created
+		anchorCustomers, err := c.banking.Anchor.GetBusinessCustomers()
 		if err != nil {
 			return err
 		}
-		providerId = &anchorData.Id
+		// check if business customer already exists
+		for _, customer := range anchorCustomers {
+			if customer.Attributes.Contact.Email.General == business.Email {
+				providerId = &customer.Id
+				break
+			}
+		}
+		if providerId == nil {
+			// create new business customer
+			anchorData, err := c.banking.Anchor.CreateBusinessCustomer(business, *bvnDirector.Bvn, []*models.Director{bvnDirector})
+			if err != nil {
+				return err
+			}
+			providerId = &anchorData.Id
+		}
+
+	} else {
+		providerId = &existingBusinessProvider.ProviderId
 	}
 
 	// create business provider on business
@@ -80,6 +82,7 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 		Reference:   business.Id.String(),
 		Email:       business.Email,
 		Description: business.Description,
+		Bvn:         *bvnDirector.Bvn,
 	})
 	return err
 }
