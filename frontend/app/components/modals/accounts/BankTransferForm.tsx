@@ -81,11 +81,6 @@ const BankTransferForm = ({ currencyCode, handleModalVisibility }: Props) => {
 
             {currencyCode === "USDC" || currencyCode === "USDT" ? (
                 <InfoSummaryCard heading="Wallet Information">
-                    <InfoSummary
-                        heading="Account Name"
-                        value="Tunde Dada"
-                        isCopy
-                    />
                     <InfoSummary heading="Network" value="Ethereum (ERC-20)" />
                     <InfoSummary heading="Token Type" value="USDT" />
                     <InfoSummary

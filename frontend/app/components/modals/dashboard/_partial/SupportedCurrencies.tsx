@@ -7,6 +7,7 @@ import CheckIcon from "@/components/svg_components/CheckIcon";
 import { useTheme } from "@/context/ThemeContext";
 import { useCreateAccountMutation } from "@/apiSlices/accounts/accountAPISlice";
 import { toast } from "react-toastify";
+import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 
 const supportedCurrencies = ["NGN"];
 
@@ -18,6 +19,7 @@ interface Props {
 interface SupportedCurrencyProps {
     name: string;
     clickedCurrency: string;
+    isCurrencyPresent: boolean;
     handleCurrencyChange: (currency: string) => void;
 }
 
@@ -25,13 +27,17 @@ const SupportedCurrency = ({
     name,
     clickedCurrency,
     handleCurrencyChange,
+    isCurrencyPresent,
 }: SupportedCurrencyProps) => {
     const { theme } = useTheme();
 
     return (
         <div
-            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 hover:bg-[#FAFAFA] dark:bg-[#0c0d0f] dark:hover:bg-[#181D27] ${name === clickedCurrency && theme === "dark" ? "bg-[#181D27]" : ""}`}
-            onClick={() => handleCurrencyChange(name)}
+            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 hover:bg-[#FAFAFA] dark:bg-[#0c0d0f] dark:hover:bg-[#181D27] ${isCurrencyPresent && "cursor-not-allowed opacity-20"} ${name === clickedCurrency && theme === "dark" ? "bg-[#181D27]" : ""}`}
+            onClick={() => {
+                if (isCurrencyPresent) return;
+                handleCurrencyChange(name);
+            }}
         >
             {" "}
             <div className="flex items-center gap-[8px]">
@@ -62,7 +68,10 @@ const SupportedCurrencies = ({
     const [clickedCurrency, setClickedCurrency] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const originalCurrencies = supportedCurrencies; // ✅ no useState needed here
-    const [currencies, setCurrencies] = useState(originalCurrencies);
+    const [currencies, setCurrencies] = useState(supportedCurrencies);
+    const { allAccounts } = useFetchAllAccounts();
+
+    const createdAcctCurrencies = allAccounts.map(account => account.currency);
 
     const [createAccount, { isLoading }] = useCreateAccountMutation();
 
@@ -115,6 +124,9 @@ const SupportedCurrencies = ({
                             name={currency}
                             key={currency}
                             clickedCurrency={clickedCurrency}
+                            isCurrencyPresent={createdAcctCurrencies.includes(
+                                currency,
+                            )}
                             handleCurrencyChange={handleCurrencyChange}
                         />
                     ))}

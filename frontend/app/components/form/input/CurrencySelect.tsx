@@ -28,14 +28,14 @@ const currencies = [
         label: "Nigerian Naira",
     },
     {
-        code: "USD",
+        code: "USDT",
         symbol: "$",
-        label: "US Dollar",
+        label: "USDT",
     },
     {
-        code: "GBP",
-        symbol: "£",
-        label: "Euro",
+        code: "USDC",
+        symbol: "$",
+        label: "USDC",
     },
     // Add more as needed
 ];
@@ -85,7 +85,7 @@ export default function CurrencyDropdown({
                             variant="ghost"
                             className={`flex h-[37px] !w-[90px] items-center justify-between gap-1 px-0 py-2 hover:bg-white ${className} dark:border-[#fff]`}
                         >
-                            <div className="ml-2 flex cursor-pointer items-center gap-2">
+                            <div className="ml-1 flex cursor-pointer items-center gap-2">
                                 <Image
                                     src={`data:image/png;base64,${countryNameToFlagMap[selected?.code || ""]}`}
                                     alt="country flag"

@@ -357,7 +357,7 @@ func (c *Core) sendInviteAdminNotification(ctx context.Context, user, Inviter *m
 	stateToken := c.TokenService.SetStateToken(ctx, user.Id.String(), &duration, false)
 
 	content := helpers.Map{
-		"stateToken":   fmt.Sprintf("%s/auth/invite?stateToken=%s", c.Config.WebAppDomain, stateToken),
+		"stateToken":   fmt.Sprintf("%s/accept-invitation?stateToken=%s", c.Config.WebAppDomain, stateToken),
 		"firstName":    helpers.ToTitleCase(user.Email),
 		"email":        user.Email,
 		"businessName": business.CompanyName,

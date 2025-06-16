@@ -14,7 +14,7 @@ import { removeEmptyObjectKeys } from "@/lib/utils";
 import { CompanyInfoPayload } from "@/apiSlices/kyb/kybAPI.types";
 import { SubmitCompanyInfoValidationMessage } from "./types";
 import { useAppDispatch } from "@/redux/hook";
-import { countryCodeToNameMap } from "@/constants/maps";
+import { countryCodeToNameMap, countryNameToCodeMap } from "@/constants/maps";
 
 const validationSchema = Yup.object().shape({
     company_name: Yup.string()
@@ -132,8 +132,11 @@ const useCompanyInfoController = () => {
             try {
                 let payload = {
                     id,
-                    client_countries: values.client_countries,
-                    country_of_incorporation: values.country_of_incorporation,
+                    client_countries: values.client_countries.map(
+                        country => countryNameToCodeMap[country],
+                    ),
+                    country_of_incorporation:
+                        countryNameToCodeMap[values.country_of_incorporation],
                     incorporation_date: values.incorporation_date.split("T")[0],
                     incorporation_number: values.incorporation_number,
                     is_regulated: values.is_regulated === "yes" ? true : false,

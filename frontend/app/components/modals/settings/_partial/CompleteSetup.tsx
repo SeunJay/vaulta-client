@@ -43,7 +43,7 @@ const CompleteSetup = ({
                     value={code}
                     onChange={handleCodeChange}
                     placeholder="Enter code"
-                    type="password"
+                    type="text"
                 />
             </div>
             <div className="mx-auto mt-[12px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">

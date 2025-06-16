@@ -127,7 +127,7 @@ export const authAPISlice = apiService
             }),
             acceptInvite: build.mutation<
                 BaseAPIResponse,
-                { email: string; role_slug: string }
+                { first_name: string; last_name: string; password: string }
             >({
                 query: data => ({
                     method: "PATCH",
