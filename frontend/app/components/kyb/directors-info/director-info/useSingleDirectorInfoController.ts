@@ -93,7 +93,7 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
             initialValues.phone_number !== values.phone_number &&
                 formData.append("phone_number", values.phone_number);
             initialValues.bvn !== values.bvn &&
-                formData.append("address", values.bvn);
+                formData.append("bvn", values.bvn || "");
             // values.bvn !== "" && formData.append("bvn", values.bvn);
             formData.append(
                 "date_of_birth",

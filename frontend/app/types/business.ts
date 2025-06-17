@@ -371,8 +371,8 @@ export interface FormattedSingleEntityWithShares {
         status: string;
         history: KybHistory[];
     };
-    incorporation_certificate: File;
-    shareholding_details: File;
+    incorporation_certificate: File | null;
+    shareholding_details: File | null;
     created_at: string;
     updated_at: string;
 }
