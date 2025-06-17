@@ -21,11 +21,17 @@ import AlertIcon from "../svg_components/AlertIcon";
 import AlertModal from "../modals/confirmation/AlertModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
+import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
+import UpdateBeneficiaryModal from "../modals/beneficiaries/UpdateBeneficiaryModal";
 
 const AccountBeneficiaries = () => {
     const [beneficiaryId, setBeneficiaryId] = useState("");
+    const [currencyCode, setCurrencyCode] = useState("");
+    const [addModal, setAddModal] = useState(false);
+    const [updateModal, setUpdateModal] = useState(false);
     const [deleteModal, setDeleteModal] = useState(false);
     const [confirmDeleteModal, setConfirmDeleteModal] = useState(false);
+    const [confirmAddModal, setConfirmAddModal] = useState(false);
     const {
         isTypeOpen,
         toggleTypePopover,
@@ -44,11 +50,19 @@ const AccountBeneficiaries = () => {
 
     const handleCursorChange = (cursor: string) => {};
 
+    const handleAddModalVisibility = (status: boolean) => setAddModal(status);
+
+    const handleUpdateModalVisibility = (status: boolean) =>
+        setUpdateModal(status);
+
     const handleDeleteModalVisibility = (status: boolean) =>
         setDeleteModal(status);
 
     const handleConfirmDeleteModalVisibility = (status: boolean) =>
         setConfirmDeleteModal(status);
+
+    const handleConfirmAddModalVisibility = (status: boolean) =>
+        setConfirmAddModal(status);
 
     const { data, isFetching } = useFetchBeneficiariesQuery(null);
 
@@ -78,7 +92,7 @@ const AccountBeneficiaries = () => {
                 return (
                     <div className="flex items-center gap-[12px] text-[14px] text-[#fff] dark:text-[#fff]">
                         <span
-                            className="relative flex h-[26px] w-[26px] items-center justify-center rounded-full border border-[#E9EAEB] text-[12px] font-semibold text-white"
+                            className="relative flex h-[32px] w-[32px] items-center justify-center rounded-full border border-[#E9EAEB] text-[12px] font-semibold text-white"
                             style={{
                                 backgroundColor,
                             }}
@@ -214,14 +228,28 @@ const AccountBeneficiaries = () => {
                 );
             },
             cell: ({ row }) => (
-                <div className="flex items-center gap-[12px] text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                    <div className="cursor-pointer">
+                <div
+                    className={`flex items-center gap-[12px] text-[14px] font-normal text-[#535862] dark:text-[#fff]`}
+                >
+                    <div
+                        className={`${row.original.payment_method === "nuban" ? "cursor-not-allowed opacity-30" : "cursor-pointer"}`}
+                        role="button"
+                        onClick={e => {
+                            e.stopPropagation();
+                            if (row.original.payment_method === "nuban") return;
+                            setCurrencyCode(row.original.currency);
+                            setBeneficiaryId(row.original.id);
+                            setUpdateModal(true);
+                        }}
+                    >
                         <PencilIcon />
                     </div>
 
                     <div
                         className="cursor-pointer"
-                        onClick={() => {
+                        role="button"
+                        onClick={e => {
+                            e.stopPropagation();
                             setBeneficiaryId(row.original.id);
                             setDeleteModal(true);
                         }}
@@ -235,6 +263,21 @@ const AccountBeneficiaries = () => {
 
     return (
         <div className="w-full">
+            <BeneficiaryModal
+                isOpen={addModal}
+                currencyCode={""}
+                handleModalVisibility={handleAddModalVisibility}
+                handleConfirmModalVisibility={handleConfirmAddModalVisibility}
+                isDisabled={false}
+            />
+            <UpdateBeneficiaryModal
+                isOpen={updateModal}
+                currencyCode={currencyCode}
+                handleModalVisibility={handleUpdateModalVisibility}
+                handleConfirmModalVisibility={handleConfirmAddModalVisibility}
+                isDisabled={false}
+                beneficiaryId={beneficiaryId}
+            />
             <AlertModal
                 isOpen={deleteModal}
                 title={`Delete Beneficiary?`}
@@ -252,6 +295,14 @@ const AccountBeneficiaries = () => {
                 }}
             />
             <ConfirmationModal
+                isOpen={confirmAddModal}
+                title={`Beneficiary Added`}
+                description={`New beneficiary successfully added`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleConfirmAddModalVisibility}
+            />
+            <ConfirmationModal
                 isOpen={confirmDeleteModal}
                 title={`Beneficiary Deleted`}
                 description={`Beneficiary successfully deleted`}
@@ -259,7 +310,7 @@ const AccountBeneficiaries = () => {
                 Icon={SuccessIcon}
                 handleModalVisibility={handleConfirmDeleteModalVisibility}
             />
-            <div className="flex items-center justify-between gap-[16px]">
+            <div className="flex flex-col justify-start gap-[16px] md:flex-row md:items-center md:justify-between">
                 <FilterPopover
                     isOpen={isFilterOpen}
                     toggleFilterPopover={toggleFilterPopover}
@@ -282,17 +333,18 @@ const AccountBeneficiaries = () => {
                     />
                 </FilterPopover>
 
-                <div className="flex w-[488px] items-center gap-[10px]">
+                <div className="flex flex-col gap-[10px] md:flex-row md:items-center">
                     <SearchBar
                         onSearch={handleSearch}
                         placeholder="Search account name"
-                        className="h-[42px] !flex-1 md:!w-[320px]"
+                        className="h-[42px] w-full md:w-[320px]"
                     />
 
                     <Button
                         type="button"
                         variant={"primary"}
-                        className="flex h-[34px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px] md:w-[100px]"
+                        className="flex h-[34px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px] md:w-[160px]"
+                        onClick={() => setAddModal(true)}
                     >
                         Add Beneficiary
                     </Button>

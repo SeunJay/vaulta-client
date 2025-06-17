@@ -3,9 +3,14 @@ import { BaseAPIResponse } from "@/types";
 import {
     BeneficiaryPayload,
     FetchBeneficiariesResponse,
+    FetchBeneficiaryResponse,
     FetchFormattedBeneficiariesResponse,
+    FetchFormattedBeneficiaryResponse,
+    UpdateBeneficiaryPayload,
 } from "./beneficiaryAPI.types";
 import { assignBackgroundColors, formatDateAsText } from "@/lib/utils";
+import { IAddBeneficiaryForm } from "@/components/modals/beneficiaries/_partial/validationSchema";
+import { countryCodeToNameMap } from "@/constants/maps";
 
 export const beneficiaryAPISlice = apiService
     .enhanceEndpoints({
@@ -20,6 +25,17 @@ export const beneficiaryAPISlice = apiService
                 query: data => ({
                     method: "POST",
                     url: "/beneficiary",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Beneficiary"],
+            }),
+            updateBeneficiary: build.mutation<
+                BaseAPIResponse,
+                UpdateBeneficiaryPayload
+            >({
+                query: data => ({
+                    method: "PATCH",
+                    url: `/beneficiary/${data.id}`,
                     data: { ...data },
                 }),
                 invalidatesTags: ["Beneficiary"],
@@ -51,6 +67,48 @@ export const beneficiaryAPISlice = apiService
                     };
                 },
             }),
+            fetchSingleBeneficiary: build.query<
+                FetchFormattedBeneficiaryResponse,
+                { id: string }
+            >({
+                query: data => ({
+                    method: "GET",
+                    url: `/beneficiary/${data.id}`,
+                }),
+                providesTags: ["Beneficiary"],
+                transformResponse: (response: FetchBeneficiaryResponse) => {
+                    const beneficiary = response.data;
+                    const formattedBeneficiary: IAddBeneficiaryForm = {
+                        account_name: beneficiary.account_name,
+                        country: countryCodeToNameMap[beneficiary.country],
+                        currency: beneficiary.currency,
+                        address: beneficiary.address,
+                        bank_address: beneficiary.bank_address,
+                        state: beneficiary.state,
+                        city: beneficiary.city,
+                        zip_code: beneficiary.zip_code,
+                        account_number: beneficiary.account_number,
+                        swift_code: beneficiary.swift_code,
+                        sepa_swift_code: beneficiary.swift_code,
+                        sort_code: beneficiary.sort_code,
+                        bank_code: beneficiary.bank_code,
+                        bank_name: beneficiary.bank_name,
+                        network: beneficiary.network,
+                        routing_number: beneficiary.routing_number,
+                        asset: beneficiary.currency,
+                        wallet_address: beneficiary.account_number,
+                        wire_routing_number: beneficiary.routing_number,
+                        swift_routing_number: beneficiary.routing_number,
+                        ach_account_type: beneficiary.swift_code,
+                        payment_method: beneficiary.payment_method,
+                        email: beneficiary.email,
+                    };
+
+                    return {
+                        beneficiary: formattedBeneficiary,
+                    };
+                },
+            }),
             deleteBeneficiary: build.mutation<BaseAPIResponse, { id: string }>({
                 query: data => ({
                     method: "DELETE",
@@ -63,6 +121,8 @@ export const beneficiaryAPISlice = apiService
 
 export const {
     useCreateBeneficiaryMutation,
+    useUpdateBeneficiaryMutation,
     useFetchBeneficiariesQuery,
+    useFetchSingleBeneficiaryQuery,
     useDeleteBeneficiaryMutation,
 } = beneficiaryAPISlice;

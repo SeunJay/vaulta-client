@@ -22,7 +22,7 @@ const FilterPopover = ({ isOpen, toggleFilterPopover, children }: Props) => {
             <PopoverTrigger asChild>
                 <Button
                     variant="outline"
-                    className="h-[40px] cursor-pointer font-normal"
+                    className="h-[40px] w-fit cursor-pointer font-normal"
                 >
                     <FilterLinesIcon /> Filters
                 </Button>

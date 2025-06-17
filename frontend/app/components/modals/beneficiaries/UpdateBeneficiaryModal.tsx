@@ -5,7 +5,6 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import CustomBaseModal from "../CustomBaseModal";
 import CloseIcon from "@/components/svg_components/CloseIcon";
-import useAddBeneficiaryController from "./_partial/useAddBeneficiaryController";
 import {
     countries,
     cryptoAssetsOptions,
@@ -26,9 +25,12 @@ import { useLazyFetchAccountNameQuery } from "@/apiSlices/banks/banksAPISlice";
 import { beneficiaryAddressRequiredMethods } from "./_partial/validationSchema";
 import Dropdown from "@/components/form/Dropdown";
 import CustomCurrencyDropdown from "@/components/form/CustomCurrencyDropdown";
+import useUpdateBeneficiaryController from "./_partial/useUpdateBeneficiaryController";
 
 interface Props {
     isOpen: boolean;
+    isDisabled?: boolean;
+    beneficiaryId: string;
     currencyCode: string;
     handleModalVisibility: (status: boolean) => void;
     handleConfirmModalVisibility: (status: boolean) => void;
@@ -42,17 +44,30 @@ const currencyCodeToPaymentMethodMap: Record<string, string> = {
     USDT: "crypto",
 };
 
-const BeneficiaryModal = ({
+const UpdateBeneficiaryModal = ({
     isOpen,
+    isDisabled = true,
     currencyCode,
     handleModalVisibility,
     handleConfirmModalVisibility,
+    beneficiaryId,
 }: Props) => {
     const [currencies, setCurrencies] = useState(supportedCurrencies);
-    const { addBeneficiaryForm, isLoading, isSuccess, resetForm } =
-        useAddBeneficiaryController({
+    const { updateBeneficiaryForm, isLoading, isSuccess, resetForm } =
+        useUpdateBeneficiaryController({
             currencyCode,
+            beneficiaryId,
         });
+
+    const selectedCurrency = updateBeneficiaryForm.values.currency;
+
+    useEffect(() => {
+        if (currencyCode) {
+            updateBeneficiaryForm.setFieldValue("currency", currencyCode);
+        } else {
+            updateBeneficiaryForm.setFieldValue("currency", "NGN");
+        }
+    }, [currencyCode]);
 
     const [triggerFetchAccountName, { data }] = useLazyFetchAccountNameQuery();
 
@@ -66,100 +81,103 @@ const BeneficiaryModal = ({
 
     useEffect(() => {
         if (
-            addBeneficiaryForm.values.account_number.length === 10 &&
-            addBeneficiaryForm.values.bank_code
+            updateBeneficiaryForm.values.account_number.length === 10 &&
+            updateBeneficiaryForm.values.bank_code
         ) {
             triggerFetchAccountName({
-                account_number: addBeneficiaryForm.values.account_number,
-                bank_code: addBeneficiaryForm.values.bank_code,
+                account_number: updateBeneficiaryForm.values.account_number,
+                bank_code: updateBeneficiaryForm.values.bank_code,
             });
         } else {
-            addBeneficiaryForm.setFieldValue("account_name", "");
+            updateBeneficiaryForm.setFieldValue("account_name", "");
         }
     }, [
-        addBeneficiaryForm.values.account_number,
-        addBeneficiaryForm.values.bank_code,
+        updateBeneficiaryForm.values.account_number,
+        updateBeneficiaryForm.values.bank_code,
     ]);
 
     useEffect(() => {
         if (!data) return;
         const accountName = data.data.account_name;
 
-        addBeneficiaryForm.setFieldValue("account_name", accountName);
+        updateBeneficiaryForm.setFieldValue("account_name", accountName);
     }, [data]);
 
-    const paymentMethod = addBeneficiaryForm.values.payment_method;
+    const paymentMethod = updateBeneficiaryForm.values.payment_method;
 
     const selectedCountry =
-        countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
+        countryNameToCurrencyCodeMap[updateBeneficiaryForm.values.country];
 
     useEffect(() => {
-        addBeneficiaryForm.setFieldValue(
+        updateBeneficiaryForm.setFieldValue(
             "payment_method",
-            currencyCodeToPaymentMethodMap[currencyCode],
+            currencyCodeToPaymentMethodMap[currencyCode || "NGN"],
         );
     }, [currencyCode]);
 
     const handlePaymentMethodChange = (method: string) => {
-        addBeneficiaryForm.setFieldValue("payment_method", method);
+        updateBeneficiaryForm.setFieldValue("payment_method", method);
     };
 
     useEffect(() => {
-        if (addBeneficiaryForm.values.country.length === 0) return;
+        if (updateBeneficiaryForm.values.country.length === 0) return;
 
         const selectedCountry =
-            countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
+            countryNameToCurrencyCodeMap[updateBeneficiaryForm.values.country];
         const updatedCurrencies =
             countryNameToSupportedCurrenciesMap[selectedCountry];
 
         setCurrencies(updatedCurrencies ?? []);
-    }, [addBeneficiaryForm.values.country]);
+    }, [updateBeneficiaryForm.values.country]);
 
     const renderPaymentMethodTab = () => {
-        if (selectedCountry === "USD" && currencyCode === "USD") {
+        if (selectedCountry === "USD" && selectedCurrency === "USD") {
             return (
                 <ACHSwiftTabs
-                    addBeneficiaryFormik={addBeneficiaryForm}
+                    addBeneficiaryFormik={updateBeneficiaryForm}
                     handlePaymentMethodChange={handlePaymentMethodChange}
                 />
             );
         }
 
         if (
-            (selectedCountry === "GBP" && currencyCode === "USD") ||
-            (selectedCountry === "GBP" && currencyCode === "EUR")
+            (selectedCountry === "GBP" && selectedCurrency === "USD") ||
+            (selectedCountry === "GBP" && selectedCurrency === "EUR")
         ) {
             return (
                 <LocalSwiftTabs
-                    addBeneficiaryFormik={addBeneficiaryForm}
+                    addBeneficiaryFormik={updateBeneficiaryForm}
                     handlePaymentMethodChange={handlePaymentMethodChange}
                     tabToHide="faster-payment"
                 />
             );
         }
 
-        if (selectedCountry === "GBP" && currencyCode === "GBP") {
+        if (selectedCountry === "GBP" && selectedCurrency === "GBP") {
             return (
                 <LocalSwiftTabs
-                    addBeneficiaryFormik={addBeneficiaryForm}
+                    addBeneficiaryFormik={updateBeneficiaryForm}
                     handlePaymentMethodChange={handlePaymentMethodChange}
                 />
             );
         }
 
-        if (selectedCountry === "NGN" && currencyCode === "NGN") {
+        if (selectedCountry === "NGN" && selectedCurrency === "NGN") {
             return (
                 <NGNTab
-                    addBeneficiaryFormik={addBeneficiaryForm}
+                    addBeneficiaryFormik={updateBeneficiaryForm}
                     handlePaymentMethodChange={handlePaymentMethodChange}
                 />
             );
         }
 
-        if (selectedCountry?.length > 0 && selectedCountry !== currencyCode) {
+        if (
+            selectedCountry?.length > 0 &&
+            selectedCountry !== selectedCurrency
+        ) {
             return (
                 <SwiftTab
-                    addBeneficiaryFormik={addBeneficiaryForm}
+                    addBeneficiaryFormik={updateBeneficiaryForm}
                     handlePaymentMethodChange={handlePaymentMethodChange}
                 />
             );
@@ -177,7 +195,7 @@ const BeneficiaryModal = ({
         >
             <div className="flex items-center justify-between">
                 <h2 className="text-[16px] font-semibold text-[#181D27] dark:text-white">
-                    Add Beneficiary
+                    Edit Beneficiary
                 </h2>
 
                 <span
@@ -190,7 +208,7 @@ const BeneficiaryModal = ({
 
             <form
                 className="no-scrollbar mt-[20px] h-[500px] overflow-auto md:h-[600px]"
-                onSubmit={addBeneficiaryForm.handleSubmit}
+                onSubmit={updateBeneficiaryForm.handleSubmit}
             >
                 <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
                     Details
@@ -206,53 +224,32 @@ const BeneficiaryModal = ({
 
                             <Input
                                 name="account_name"
-                                value={addBeneficiaryForm.values.account_name}
-                                onChange={addBeneficiaryForm.handleChange}
+                                value={
+                                    updateBeneficiaryForm.values.account_name
+                                }
+                                onChange={updateBeneficiaryForm.handleChange}
                                 placeholder="Enter name"
                                 type="text"
                                 error={
-                                    addBeneficiaryForm?.errors?.account_name
+                                    updateBeneficiaryForm?.errors?.account_name
                                         ?.length
-                                        ? addBeneficiaryForm?.errors
+                                        ? updateBeneficiaryForm?.errors
                                               ?.account_name?.length > 0
                                         : false
                                 }
-                                hint={addBeneficiaryForm?.errors?.account_name}
+                                hint={
+                                    updateBeneficiaryForm?.errors?.account_name
+                                }
                                 disabled={
-                                    addBeneficiaryForm.values.payment_method ===
-                                    "nuban"
+                                    updateBeneficiaryForm.values
+                                        .payment_method === "nuban"
                                 }
                             />
                         </div>
 
-                        {currencyCodeToPaymentMethodMap[currencyCode] ===
+                        {currencyCodeToPaymentMethodMap[selectedCurrency] ===
                             "crypto" && (
                             <>
-                                {/* <div className="flex w-full flex-col gap-[7px]">
-                                    <Label className="mb-[px] text-[13px] text-[#414651]">
-                                        Email Address
-                                        <span className="text-red-500">*</span>
-                                    </Label>
-
-                                    <Input
-                                        name="email"
-                                        value={addBeneficiaryForm.values.email}
-                                        onChange={
-                                            addBeneficiaryForm.handleChange
-                                        }
-                                        placeholder=""
-                                        type="email"
-                                        error={
-                                            addBeneficiaryForm?.errors?.email
-                                                ?.length
-                                                ? addBeneficiaryForm?.errors
-                                                      ?.email?.length > 0
-                                                : false
-                                        }
-                                        hint={addBeneficiaryForm?.errors?.email}
-                                    />
-                                </div> */}
-
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Asset
@@ -263,17 +260,19 @@ const BeneficiaryModal = ({
                                         name="asset"
                                         options={cryptoAssetsOptions}
                                         selected={
-                                            addBeneficiaryForm.values.asset
+                                            updateBeneficiaryForm.values.asset
                                         }
                                         handleSelected={() => {}}
                                         onChange={
-                                            addBeneficiaryForm.handleChange
+                                            updateBeneficiaryForm.handleChange
                                         }
-                                        hint={addBeneficiaryForm?.errors?.asset}
+                                        hint={
+                                            updateBeneficiaryForm?.errors?.asset
+                                        }
                                         error={
-                                            addBeneficiaryForm?.errors?.asset
+                                            updateBeneficiaryForm?.errors?.asset
                                                 ?.length
-                                                ? addBeneficiaryForm?.errors
+                                                ? updateBeneficiaryForm?.errors
                                                       ?.asset?.length > 0
                                                 : false
                                         }
@@ -290,19 +289,20 @@ const BeneficiaryModal = ({
                                         name="network"
                                         options={cryptoNetworksOptions}
                                         selected={
-                                            addBeneficiaryForm.values.network
+                                            updateBeneficiaryForm.values.network
                                         }
                                         handleSelected={() => {}}
                                         onChange={
-                                            addBeneficiaryForm.handleChange
+                                            updateBeneficiaryForm.handleChange
                                         }
                                         hint={
-                                            addBeneficiaryForm?.errors?.network
+                                            updateBeneficiaryForm?.errors
+                                                ?.network
                                         }
                                         error={
-                                            addBeneficiaryForm?.errors?.network
-                                                ?.length
-                                                ? addBeneficiaryForm?.errors
+                                            updateBeneficiaryForm?.errors
+                                                ?.network?.length
+                                                ? updateBeneficiaryForm?.errors
                                                       ?.network?.length > 0
                                                 : false
                                         }
@@ -318,24 +318,24 @@ const BeneficiaryModal = ({
                                     <Input
                                         name="wallet_address"
                                         value={
-                                            addBeneficiaryForm.values
+                                            updateBeneficiaryForm.values
                                                 .wallet_address
                                         }
                                         onChange={
-                                            addBeneficiaryForm.handleChange
+                                            updateBeneficiaryForm.handleChange
                                         }
                                         placeholder=""
                                         type="type"
                                         error={
-                                            addBeneficiaryForm?.errors
+                                            updateBeneficiaryForm?.errors
                                                 ?.wallet_address?.length
-                                                ? addBeneficiaryForm?.errors
+                                                ? updateBeneficiaryForm?.errors
                                                       ?.wallet_address?.length >
                                                   0
                                                 : false
                                         }
                                         hint={
-                                            addBeneficiaryForm?.errors
+                                            updateBeneficiaryForm?.errors
                                                 ?.wallet_address
                                         }
                                     />
@@ -343,7 +343,7 @@ const BeneficiaryModal = ({
                             </>
                         )}
 
-                        {currencyCodeToPaymentMethodMap[currencyCode] !==
+                        {currencyCodeToPaymentMethodMap[selectedCurrency] !==
                             "crypto" && (
                             <>
                                 <div className="flex w-full flex-col gap-[7px]">
@@ -358,22 +358,28 @@ const BeneficiaryModal = ({
                                         name="country"
                                         options={countries}
                                         defaultSelected={
-                                            currencyNameToCountry[currencyCode]
+                                            currencyNameToCountry[
+                                                selectedCurrency
+                                            ]
                                         }
                                         selected={
-                                            addBeneficiaryForm.values.country ||
-                                            currencyNameToCountry[currencyCode]
+                                            updateBeneficiaryForm.values
+                                                .country ||
+                                            currencyNameToCountry[
+                                                selectedCurrency
+                                            ]
                                         }
                                         onChange={
-                                            addBeneficiaryForm.handleChange
+                                            updateBeneficiaryForm.handleChange
                                         }
                                         hint={
-                                            addBeneficiaryForm?.errors?.country
+                                            updateBeneficiaryForm?.errors
+                                                ?.country
                                         }
                                         error={
-                                            addBeneficiaryForm?.errors?.country
-                                                ?.length
-                                                ? addBeneficiaryForm?.errors
+                                            updateBeneficiaryForm?.errors
+                                                ?.country?.length
+                                                ? updateBeneficiaryForm?.errors
                                                       ?.country?.length > 0
                                                 : false
                                         }
@@ -391,23 +397,24 @@ const BeneficiaryModal = ({
                                     <CustomCurrencyDropdown
                                         name="currency"
                                         options={currencies}
-                                        defaultSelected={currencyCode}
+                                        defaultSelected={currencyCode || "NGN"}
                                         selected={
-                                            addBeneficiaryForm.values
+                                            updateBeneficiaryForm.values
                                                 .currency || currencyCode
                                         }
                                         handleSelected={value => {}}
                                         onChange={
-                                            addBeneficiaryForm.handleChange
+                                            updateBeneficiaryForm.handleChange
                                         }
                                         hint={
-                                            addBeneficiaryForm?.errors?.currency
+                                            updateBeneficiaryForm?.errors
+                                                ?.currency
                                         }
-                                        disabled
+                                        disabled={isDisabled}
                                         error={
-                                            addBeneficiaryForm?.errors?.currency
-                                                ?.length
-                                                ? addBeneficiaryForm?.errors
+                                            updateBeneficiaryForm?.errors
+                                                ?.currency?.length
+                                                ? updateBeneficiaryForm?.errors
                                                       ?.currency?.length > 0
                                                 : false
                                         }
@@ -416,7 +423,7 @@ const BeneficiaryModal = ({
                             </>
                         )}
                     </section>
-                    {currencyCodeToPaymentMethodMap[currencyCode] !==
+                    {currencyCodeToPaymentMethodMap[selectedCurrency] !==
                         "crypto" && (
                         <div className="flex flex-col gap-[8px]">
                             <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
@@ -447,22 +454,24 @@ const BeneficiaryModal = ({
                                         <Input
                                             name="email"
                                             value={
-                                                addBeneficiaryForm.values.email
+                                                updateBeneficiaryForm.values
+                                                    .email
                                             }
                                             onChange={
-                                                addBeneficiaryForm.handleChange
+                                                updateBeneficiaryForm.handleChange
                                             }
                                             placeholder=""
                                             type="email"
                                             error={
-                                                addBeneficiaryForm?.errors
+                                                updateBeneficiaryForm?.errors
                                                     ?.email?.length
-                                                    ? addBeneficiaryForm?.errors
-                                                          ?.email?.length > 0
+                                                    ? updateBeneficiaryForm
+                                                          ?.errors?.email
+                                                          ?.length > 0
                                                     : false
                                             }
                                             hint={
-                                                addBeneficiaryForm?.errors
+                                                updateBeneficiaryForm?.errors
                                                     ?.email
                                             }
                                         />
@@ -479,25 +488,26 @@ const BeneficiaryModal = ({
                                             <Input
                                                 name="address"
                                                 value={
-                                                    addBeneficiaryForm.values
+                                                    updateBeneficiaryForm.values
                                                         .address
                                                 }
                                                 onChange={
-                                                    addBeneficiaryForm.handleChange
+                                                    updateBeneficiaryForm.handleChange
                                                 }
                                                 placeholder=""
                                                 type="text"
                                                 error={
-                                                    addBeneficiaryForm?.errors
-                                                        ?.address?.length
-                                                        ? addBeneficiaryForm
+                                                    updateBeneficiaryForm
+                                                        ?.errors?.address
+                                                        ?.length
+                                                        ? updateBeneficiaryForm
                                                               ?.errors?.address
                                                               ?.length > 0
                                                         : false
                                                 }
                                                 hint={
-                                                    addBeneficiaryForm?.errors
-                                                        ?.address
+                                                    updateBeneficiaryForm
+                                                        ?.errors?.address
                                                 }
                                             />
                                         </div>
@@ -513,23 +523,23 @@ const BeneficiaryModal = ({
                                             <Input
                                                 name="state"
                                                 value={
-                                                    addBeneficiaryForm.values
+                                                    updateBeneficiaryForm.values
                                                         .state
                                                 }
                                                 onChange={
-                                                    addBeneficiaryForm.handleChange
+                                                    updateBeneficiaryForm.handleChange
                                                 }
                                                 error={
-                                                    addBeneficiaryForm?.errors
-                                                        ?.state?.length
-                                                        ? addBeneficiaryForm
+                                                    updateBeneficiaryForm
+                                                        ?.errors?.state?.length
+                                                        ? updateBeneficiaryForm
                                                               ?.errors?.state
                                                               ?.length > 0
                                                         : false
                                                 }
                                                 hint={
-                                                    addBeneficiaryForm?.errors
-                                                        ?.state
+                                                    updateBeneficiaryForm
+                                                        ?.errors?.state
                                                 }
                                                 placeholder=""
                                                 type="text"
@@ -549,25 +559,25 @@ const BeneficiaryModal = ({
                                             <Input
                                                 name="city"
                                                 value={
-                                                    addBeneficiaryForm.values
+                                                    updateBeneficiaryForm.values
                                                         .city
                                                 }
                                                 onChange={
-                                                    addBeneficiaryForm.handleChange
+                                                    updateBeneficiaryForm.handleChange
                                                 }
                                                 placeholder=""
                                                 type="text"
                                                 error={
-                                                    addBeneficiaryForm?.errors
-                                                        ?.city?.length
-                                                        ? addBeneficiaryForm
+                                                    updateBeneficiaryForm
+                                                        ?.errors?.city?.length
+                                                        ? updateBeneficiaryForm
                                                               ?.errors?.city
                                                               ?.length > 0
                                                         : false
                                                 }
                                                 hint={
-                                                    addBeneficiaryForm?.errors
-                                                        ?.city
+                                                    updateBeneficiaryForm
+                                                        ?.errors?.city
                                                 }
                                             />
                                         </div>
@@ -583,23 +593,24 @@ const BeneficiaryModal = ({
                                             <Input
                                                 name="zip_code"
                                                 value={
-                                                    addBeneficiaryForm.values
+                                                    updateBeneficiaryForm.values
                                                         .zip_code
                                                 }
                                                 onChange={
-                                                    addBeneficiaryForm.handleChange
+                                                    updateBeneficiaryForm.handleChange
                                                 }
                                                 error={
-                                                    addBeneficiaryForm?.errors
-                                                        ?.zip_code?.length
-                                                        ? addBeneficiaryForm
+                                                    updateBeneficiaryForm
+                                                        ?.errors?.zip_code
+                                                        ?.length
+                                                        ? updateBeneficiaryForm
                                                               ?.errors?.zip_code
                                                               ?.length > 0
                                                         : false
                                                 }
                                                 hint={
-                                                    addBeneficiaryForm?.errors
-                                                        ?.zip_code
+                                                    updateBeneficiaryForm
+                                                        ?.errors?.zip_code
                                                 }
                                                 placeholder=""
                                                 type="text"
@@ -628,13 +639,13 @@ const BeneficiaryModal = ({
                             variant="primary"
                             className="flex h-[50px] w-full flex-1 items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                             disabled={
-                                !addBeneficiaryForm.dirty ||
-                                Object.values(addBeneficiaryForm.errors)
+                                !updateBeneficiaryForm.dirty ||
+                                Object.values(updateBeneficiaryForm.errors)
                                     .length > 0 ||
                                 isLoading
                             }
                         >
-                            {isLoading ? "loading..." : "Add Beneficiary"}
+                            {isLoading ? "loading..." : "Save"}
                         </Button>
                     </div>
                 </div>
@@ -643,4 +654,4 @@ const BeneficiaryModal = ({
     );
 };
 
-export default BeneficiaryModal;
+export default UpdateBeneficiaryModal;

@@ -11,7 +11,7 @@ import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import FileInput from "../form/input/FileInput";
 import BeneficiaryDropdown from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
-import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
+import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
