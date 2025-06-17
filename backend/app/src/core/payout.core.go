@@ -72,7 +72,8 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.BadRequest(message.ErrCurrencyMismatch)
 	}
 	accountDetails := account.DefaultAccountDetails
-	reference := helpers.GenerateTransactionReference(8)
+	txnType := constants.TransactionTypeAccountPayout
+	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	// create debit transaction object
 	newDebitTxn := &models.Transaction{
 		BusinessId: business.Id,
@@ -102,7 +103,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypePayout.ToString(),
+		TransactionType: txnType.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 
 		FromAmount:   numericAmount,
