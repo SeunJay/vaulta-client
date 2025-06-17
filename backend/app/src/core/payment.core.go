@@ -167,7 +167,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 		c.log.Debug(">>>>> Account Funding sendAccountTransactionNotification error: %v", err)
 	}
 
-	return nil
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) sendTransactionAccountFundingNotification(ctx context.Context, txn *models.Transaction, account *models.Account) error {
