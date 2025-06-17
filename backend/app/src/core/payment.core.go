@@ -120,6 +120,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.Payment
 		FromCurrency:      currency,
 		ToAmount:          amount,
 		ToCurrency:        currency,
+		FeeCurrency:       currency,
 		Narration:         &data.Attributes.Payment.Narration,
 		FromAccountName:   &data.Attributes.Payment.CounterParty.AccountName,
 		FromAccountNumber: &data.Attributes.Payment.CounterParty.AccountNumber,
