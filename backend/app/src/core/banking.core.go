@@ -15,14 +15,14 @@ import (
 )
 
 // create ngn account
-func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) error {
+func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) (*models.AccountDetail, error) {
 	// ensure business has a nigerian with a valid bvn as one if its directors
 	bvnDirector, err := c.businessHasDirectorWithBvn(ctx, business)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if bvnDirector == nil {
-		return message.ErrBusinessNeedsNGNDirector
+		return nil, message.ErrBusinessNeedsNGNDirector
 	}
 
 	/// TODO !!! multiple NGN accounts would be created for all available NGN account providers
@@ -35,13 +35,13 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 	// check if business is already created with provider
 	existingBusinessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"business_id": business.Id, "provider": constants.ProviderAnchor.String()})
 	if err != nil && err != message.ErrBusinessProviderNotFound {
-		return err
+		return nil, err
 	}
 	if existingBusinessProvider == nil {
 		// check if business already created
 		anchorCustomers, err := c.banking.Anchor.GetBusinessCustomers()
 		if err != nil {
-			return err
+			return nil, err
 		}
 		// check if business customer already exists
 		for _, customer := range anchorCustomers {
@@ -54,7 +54,7 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 			// create new business customer
 			anchorData, err := c.banking.Anchor.CreateBusinessCustomer(business, *bvnDirector.Bvn, []*models.Director{bvnDirector})
 			if err != nil {
-				return err
+				return nil, err
 			}
 			providerId = &anchorData.Id
 		}
@@ -73,18 +73,32 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 	}
 
 	if _, err = c.repo.CreateBusinessProvider(ctx, &businessProvider); err != nil {
-		return err
+		return nil, err
 	}
 
-	// create sub account
-	_, err = c.banking.Anchor.CreateVirtualAccount(c.Config.AnchorVaultaMasterAccount, &banking.AnchorCreateVirtualNubanDto{
+	// create virtual account
+	anchorVirtualAccount, err := c.banking.Anchor.CreateVirtualAccount(c.Config.AnchorVaultaMasterAccount, &banking.AnchorCreateVirtualNubanDto{
 		AccountName: business.CompanyName,
 		Reference:   business.Id.String(),
 		Email:       business.Email,
 		Description: business.Description,
 		Bvn:         *bvnDirector.Bvn,
 	})
-	return err
+
+	// create account details
+	accountDetailObject := models.AccountDetail{
+		Provider:                constants.ProviderAnchor.String(),
+		ProviderReference:       anchorVirtualAccount.Id,
+		AccountType:             anchorVirtualAccount.Type,
+		Country:                 string(constants.CountryNG),
+		AccountName:             &anchorVirtualAccount.Attributes.AccountName,
+		AccountNumber:           &anchorVirtualAccount.Attributes.AccountNumber,
+		BankName:                &anchorVirtualAccount.Attributes.Bank.Name,
+		CountryTransferCodeType: helpers.PointerString("bank-code"),
+		CountryTransferCode:     &anchorVirtualAccount.Attributes.Bank.NipCode,
+	}
+
+	return &accountDetailObject, err
 }
 
 // create ngn account
