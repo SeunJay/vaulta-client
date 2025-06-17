@@ -69,7 +69,7 @@ func (mr *MockOperationsMockRecorder) ChangePassword(ctx, data, user interface{}
 }
 
 // Complete2FA mocks base method.
-func (m *MockOperations) Complete2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+func (m *MockOperations) Complete2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Complete2FA", ctx, user, input, source)
 	ret0, _ := ret[0].(*response.Response)
@@ -824,6 +824,20 @@ func (mr *MockOperationsMockRecorder) ResendBusinessEmailConfirmation(ctx, data 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResendBusinessEmailConfirmation", reflect.TypeOf((*MockOperations)(nil).ResendBusinessEmailConfirmation), ctx, data)
 }
 
+// Reset2FAWithRecoveryCode mocks base method.
+func (m *MockOperations) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Reset2FAWithRecoveryCode", ctx, input, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// Reset2FAWithRecoveryCode indicates an expected call of Reset2FAWithRecoveryCode.
+func (mr *MockOperationsMockRecorder) Reset2FAWithRecoveryCode(ctx, input, user, source interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Reset2FAWithRecoveryCode", reflect.TypeOf((*MockOperations)(nil).Reset2FAWithRecoveryCode), ctx, input, user, source)
+}
+
 // ResetPassword mocks base method.
 func (m *MockOperations) ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -1049,7 +1063,7 @@ func (mr *MockOperationsMockRecorder) UploadDocument(ctx, data, user, source int
 }
 
 // Verify2FA mocks base method.
-func (m *MockOperations) Verify2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+func (m *MockOperations) Verify2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Verify2FA", ctx, user, input, source)
 	ret0, _ := ret[0].(*response.Response)

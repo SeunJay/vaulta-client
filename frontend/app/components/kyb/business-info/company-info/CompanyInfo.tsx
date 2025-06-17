@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import useCompanyInfoController from "./useCompanyInfoController";
@@ -8,6 +8,7 @@ import KybInfoItem from "../../kyb-info/KybInfoItem";
 import EditIcon from "@/components/svg_components/EditIcon";
 import { capitalizeFirstLetter, formatDateAsText } from "@/lib/utils";
 import CompanyInfoForm from "./CompanyInfoForm";
+import FeedbackModal from "@/components/modals/kyb/FeedbackModal";
 
 const SkeletonItem = () => (
     <div className="flex w-full items-center justify-between">
@@ -18,25 +19,47 @@ const SkeletonItem = () => (
 );
 
 const CompanyInfo = () => {
+    const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
     const { isEditMode } = useAppSelector(getKybEditMode);
     const dispatch = useAppDispatch();
 
-    const { submitCompanyInfoValues, companyInfoLoading, approvalStatus } =
-        useCompanyInfoController();
+    const {
+        submitCompanyInfoValues,
+        companyInfoLoading,
+        approvalStatus,
+        history,
+        kybStatus,
+    } = useCompanyInfoController();
+
+    const handleFeedbackModalVisibility = (status: boolean) =>
+        setFeedbackModalOpen(status);
 
     // xl:max-w-[700px]
 
     return (
         <div className="mt-[0px] h-auto w-full 2xl:max-w-[900px]">
+            <FeedbackModal
+                isOpen={feedbackModalOpen}
+                comments={history.reason || ""}
+                handleModalVisibility={handleFeedbackModalVisibility}
+            />
             <section className="flex w-full flex-col">
                 {!isEditMode ? (
                     <>
                         <div className="w-ful flex h-[44px] items-center justify-between bg-[#FAFAFA] px-3 dark:border dark:border-[#45464b] dark:bg-[#0C0E12]">
                             <h2 className="flex gap-2 text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                                 Basic Information
-                                {/* <span className="flex h-[24px] w-[24px] items-center justify-center rounded-full border border-[#E9EAEB] text-[12px]">
-                                    2
-                                </span> */}
+                                {kybStatus === "disputed" ||
+                                kybStatus === "rejected" ? (
+                                    <span
+                                        className={`flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-full border ${kybStatus === "disputed" ? "border-[#FEEE95] bg-[#FEFBE8] text-[#EAAA08]" : kybStatus === "rejected" ? "border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]" : ""} text-[12px]`}
+                                        onClick={() =>
+                                            setFeedbackModalOpen(true)
+                                        }
+                                    >
+                                        1
+                                    </span>
+                                ) : null}
                             </h2>
                             {approvalStatus !== "approved" && (
                                 <button

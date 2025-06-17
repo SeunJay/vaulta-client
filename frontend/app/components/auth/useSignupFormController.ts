@@ -1,8 +1,5 @@
 import { axiosClient } from "@/apiSlices";
-import {
-    useResendConfirmationEmailMutation,
-    useSignUpMutation,
-} from "@/apiSlices/auth/authAPISlice";
+import { useResendConfirmationEmailMutation } from "@/apiSlices/auth/authAPISlice";
 import { countryNameToCodeMap } from "@/constants/maps";
 import { APIStatus, BaseAPIResponse } from "@/types";
 import { useFormik } from "formik";
@@ -19,6 +16,8 @@ const initialValues = {
     phone_number: "",
     country: "",
     business_type: "",
+    description: "",
+    other_business_type: "",
     website: "https://",
     isChecked: false,
 };
@@ -27,6 +26,9 @@ const validationSchema = Yup.object().shape({
     first_name: Yup.string().trim().required("First name is required"),
     last_name: Yup.string().trim().required("Last name is required"),
     business_name: Yup.string().trim().required("Business name is required"),
+    description: Yup.string()
+        .trim()
+        .required("Business description is required"),
     business_email: Yup.string()
         .trim()
         .required("Business email is required")
@@ -34,6 +36,13 @@ const validationSchema = Yup.object().shape({
     phone_number: Yup.string().trim().required("Phone number is required"),
     country: Yup.string().trim().required("Country is required"),
     business_type: Yup.string().trim().required("Business type is required"),
+    other_business_type: Yup.string()
+        .trim()
+        .when("business_type", {
+            is: "others",
+            then: schema => schema.required("Other business type is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
     website: Yup.string().trim().url("Website is invalid"),
     isChecked: Yup.boolean(),
 });
@@ -50,8 +59,6 @@ const useSignupFormController = () => {
 
     const [resendConfirmationEmail] = useResendConfirmationEmailMutation();
 
-    const [signUp] = useSignUpMutation();
-
     const signUpValues = useFormik({
         initialValues,
         validationSchema,
@@ -65,6 +72,7 @@ const useSignupFormController = () => {
                 country: countryNameToCodeMap[values.country],
                 business_type: values.business_type,
                 website: values.website,
+                description: values.description,
             };
 
             try {

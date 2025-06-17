@@ -12,6 +12,7 @@ import {
 } from "@/apiSlices/kyb/kybAPISlice";
 import { ContactPersonInfoPayload } from "@/apiSlices/kyb/kybAPI.types";
 import { SubmitContactPersonInfoValidationMessage } from "./types";
+import { KybHistory } from "@/types/business";
 
 // -------------------- Validation Schema --------------------
 const validationSchema = Yup.object().shape({
@@ -63,11 +64,15 @@ const useContactPersonInfoController = () => {
 
     const [loading, setLoading] = useState(false);
     const [isSuccessful, setIsSuccessful] = useState(false);
-    const [kybStatus, setKybStatus] = useState("");
     const [countryPhoneNumber, setCountryPhoneNumber] = useState("");
     const [areAllApproved, setAreAllApproved] = useState(false);
     const [isBusinessInfoSignedOff, setIsBusinessInfoSignedOff] =
         useState(false);
+
+    const companyData = businessInfo?.data;
+    const contactInfo =
+        companyData?.kyb?.business_information?.contact_person_information;
+    const kybStatus = contactInfo?.status || "";
 
     // -------------------- Prepopulate + Status Extraction --------------------
     useEffect(() => {
@@ -75,7 +80,6 @@ const useContactPersonInfoController = () => {
             businessInfo?.data.kyb?.business_information
                 ?.contact_person_information;
         if (!businessInfo || !contactInfo) {
-            setKybStatus("");
             return;
         }
 
@@ -87,11 +91,18 @@ const useContactPersonInfoController = () => {
         stageStatuses = [...stageStatuses.slice(0, 2), stageStatuses[3]];
 
         setAreAllApproved(stageStatuses.every(status => status === "approved"));
-        setKybStatus(contactInfo.status);
         setIsBusinessInfoSignedOff(
             businessInfo.data.kyb.business_information.signed_off,
         );
     }, [businessInfo]);
+
+    const history: KybHistory = useMemo(() => {
+        if (kybStatus === "disputed" || kybStatus === "rejected") {
+            const histories = contactInfo?.history || [];
+            return histories[histories.length - 1] || ({} as KybHistory);
+        }
+        return {} as KybHistory;
+    }, [kybStatus, contactInfo]);
 
     const approvalStatus = useMemo(() => {
         if (!businessInfo) return "";
@@ -168,6 +179,7 @@ const useContactPersonInfoController = () => {
         areAllApproved,
         isBusinessInfoSignedOff,
         approvalStatus,
+        history,
     };
 };
 

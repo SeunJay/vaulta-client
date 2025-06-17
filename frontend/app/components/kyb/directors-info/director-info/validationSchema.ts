@@ -1,3 +1,4 @@
+import { KybHistory } from "@/types/business";
 import * as Yup from "yup";
 
 const FILE_SIZE = 1024 * 1024 * 4; // 4MB max file size
@@ -34,9 +35,13 @@ export interface DefaultDirector {
     proof_of_address_file: File | null;
     valid_id_url: string;
     proof_of_address_url: string;
+    history: {
+        status: string;
+        history: KybHistory[];
+    };
 }
 
-export const defaultDirector = {
+export const defaultDirector: DefaultDirector = {
     id: "",
     business_id: "",
     title: "",
@@ -62,6 +67,10 @@ export const defaultDirector = {
     proof_of_address_file: null as File | null,
     valid_id_url: "",
     proof_of_address_url: "",
+    history: {
+        status: "",
+        history: [],
+    },
 };
 
 export const validationSchema = Yup.object().shape({

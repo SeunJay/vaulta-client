@@ -25,7 +25,7 @@ const useFetchUploadedFiles = () => {
         if (!documentsUpload) return false;
         const requiredDocs = streamLineRequiredKYBDocs(documentsUpload);
         return (
-            Object.values(requiredDocs).length === 7 &&
+            Object.values(requiredDocs).length === 3 &&
             Object.values(requiredDocs).every(status => Boolean(status))
         );
     }, [documentsUpload]);

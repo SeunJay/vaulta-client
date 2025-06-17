@@ -1,7 +1,7 @@
 import { useAcceptInviteMutation } from "@/apiSlices/auth/authAPISlice";
 import { APIStatus } from "@/types";
 import { useFormik } from "formik";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
@@ -22,7 +22,11 @@ const validationSchema = Yup.object({
 });
 
 const useAcceptInvitationController = () => {
-    const [acceptInvitation, { isLoading }] = useAcceptInviteMutation();
+    const searchParams = useSearchParams();
+    const stateToken = searchParams.get("stateToken") as string;
+
+    const [acceptInvitation, { isLoading, isSuccess }] =
+        useAcceptInviteMutation();
     const router = useRouter();
 
     const acceptInvitationForm = useFormik({
@@ -33,6 +37,7 @@ const useAcceptInvitationController = () => {
                 first_name: values.first_name,
                 last_name: values.last_name,
                 password: values.password,
+                stateToken,
             };
             try {
                 const response = await acceptInvitation(payload).unwrap();
@@ -62,6 +67,7 @@ const useAcceptInvitationController = () => {
         acceptInvitationForm,
         isLoading,
         passwordValidator,
+        isSuccess,
     };
 };
 

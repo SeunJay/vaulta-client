@@ -21,7 +21,7 @@ import (
 // SendSinglePayout method used to complete single payout to an account of same currency
 func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response {
 	// verify 2fa first
-	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
 		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
 		return verify2FAResult
