@@ -75,7 +75,7 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 }
 
 func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
-	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String())
+	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String()) // anchor account funding
 }
 
 func (c *Core) processAccountFunding(ctx context.Context, event *banking.PaymentEventDto, provider string) *response.Response {
@@ -103,7 +103,8 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.Payment
 	currency := data.Attributes.Payment.Currency
 
 	// create new txn object
-	reference := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeAccountFunding
+	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	// create transaction
 	newTransaction := &models.Transaction{
 		Id:                uuid.New(),
@@ -113,7 +114,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.Payment
 		Reference:         reference,
 		Channel:           constants.TransactionChannelApp.ToString(),
 		Mode:              constants.TransactionModeCredit.ToString(),
-		TransactionType:   constants.TransactionTypeAccountFunding.ToString(),
+		TransactionType:   txnType.ToString(),
 		Status:            constants.TransactionStatusSuccess.ToString(),
 		FromAmount:        amount,
 		FromCurrency:      currency,
@@ -297,7 +298,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// generate unique reference id for external transaction
-	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeCryptoWalletToWallet
+	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
 	// set destination
 	destination := models.TransactionDestination{
@@ -339,7 +341,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
+		TransactionType: txnType.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &destCryptoWallet.WalletAddress,
@@ -480,7 +482,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	// generate unique reference id for external transaction
-	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeCryptoWalletPayout
+	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
 	// set destination
 	destination := models.TransactionDestination{
@@ -522,7 +525,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletPayout.ToString(),
+		TransactionType: txnType.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &externalWallet.WalletAddress,
