@@ -225,6 +225,7 @@ export const kybAPISlice = apiService
                         pep: director.pep ? "yes" : "no",
                         is_ubo: director.is_ubo,
                         status: director.status,
+                        history: director.director_decision_history,
                     }));
                     return {
                         directors,
@@ -278,6 +279,7 @@ export const kybAPISlice = apiService
                         pep: data.pep ? "yes" : "no",
                         is_ubo: data.is_ubo,
                         status: data.status,
+                        history: data.director_decision_history,
                     };
 
                     return director;
@@ -333,7 +335,10 @@ export const kybAPISlice = apiService
                 }),
                 providesTags: ["Business"],
                 transformResponse: (response: EntityWithSharesResponse) => {
-                    const entities = response.data.entities;
+                    const entities = response.data.entities.map(entity => ({
+                        ...entity,
+                        history: entity.entity_decision_history,
+                    }));
                     return {
                         entities,
                         pageInfo: response.data.pageInfo,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
     Accordion,
     AccordionContent,
@@ -15,6 +15,9 @@ import { DefaultDirector } from "../directors-info/director-info/validationSchem
 import KybInfoItem from "../kyb-info/KybInfoItem";
 import { capitalizeFirstLetter, formatDateAsText } from "@/lib/utils";
 import PreviewKybDoc from "../preview-kyb-doc/PreviewKybDoc";
+import VerifiedTick from "@/components/svg_components/VerifiedTick";
+import { KybHistory } from "@/types/business";
+import FeedbackModal from "@/components/modals/kyb/FeedbackModal";
 
 interface Props {
     director: DefaultDirector;
@@ -22,9 +25,24 @@ interface Props {
 
 export default function DirectorInfoItem({ director }: Props) {
     const [openItem, setOpenItem] = useState<string | undefined>("");
+    const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
+
+    const directorKybHistories = director?.history.history;
+    const historyStatus = director?.history.status ?? "";
 
     const firstName = director.full_name.split(" ")[0];
     const lastName = director.full_name.split(" ")[1];
+
+    const handleFeedbackModalVisibility = (status: boolean) =>
+        setFeedbackModalOpen(status);
+
+    const history: KybHistory = useMemo(() => {
+        if (historyStatus === "disputed" || historyStatus === "rejected") {
+            const histories = directorKybHistories || [];
+            return histories[histories.length - 1] || ({} as KybHistory);
+        }
+        return {} as KybHistory;
+    }, [historyStatus]);
 
     const fullName = `${capitalizeFirstLetter(firstName)} ${capitalizeFirstLetter(lastName)}`;
 
@@ -37,6 +55,11 @@ export default function DirectorInfoItem({ director }: Props) {
             value={openItem}
             onValueChange={setOpenItem}
         >
+            <FeedbackModal
+                isOpen={feedbackModalOpen}
+                comments={history.reason || ""}
+                handleModalVisibility={handleFeedbackModalVisibility}
+            />
             <AccordionItem value="item-1">
                 <AccordionTrigger className="h-[56px] cursor-pointer rounded-[10px] bg-[#FAFAFA] px-3.5 no-underline hover:no-underline focus:no-underline dark:border dark:border-[#45464b] dark:bg-[#000]">
                     <div className="flex w-full items-center justify-between">
@@ -45,8 +68,27 @@ export default function DirectorInfoItem({ director }: Props) {
                                 Director’s Information
                             </h2>
                         ) : (
-                            <h2 className="m-0 font-medium text-[#181D27] dark:text-[#fff]">
+                            <h2
+                                className="m-0 flex items-center gap-1.5 font-medium text-[#181D27] dark:text-[#fff]"
+                                onClick={e => {
+                                    e.stopPropagation(); // Prevent accordion toggle
+                                }}
+                            >
                                 {fullName}
+
+                                {director.is_ubo && <VerifiedTick />}
+
+                                {historyStatus === "disputed" ||
+                                historyStatus === "rejected" ? (
+                                    <span
+                                        className={`flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-full border ${historyStatus === "disputed" ? "border-[#FEEE95] bg-[#FEFBE8] text-[#EAAA08]" : historyStatus === "rejected" ? "border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]" : ""} text-[12px]`}
+                                        onClick={() =>
+                                            setFeedbackModalOpen(true)
+                                        }
+                                    >
+                                        1
+                                    </span>
+                                ) : null}
                             </h2>
                         )}
 

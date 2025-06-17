@@ -13,6 +13,7 @@ import { SubmitTransactionProfileValidationMessage } from "./types";
 import { removeEmptyObjectKeys } from "@/lib/utils";
 import { TransactionProfilePayload } from "@/apiSlices/kyb/kybAPI.types";
 import { useFetchBusinessQuery } from "@/apiSlices/business/businessAPISlice";
+import { KybHistory } from "@/types/business";
 
 const validationSchema = Yup.object().shape({
     expected_annual_turnover: Yup.string()
@@ -68,32 +69,28 @@ const useTransactionProfileController = () => {
 
     const [loading, setLoading] = useState(false);
     const [isSuccessful, setIsSuccessful] = useState(false);
-    const [kybStatus, setKybStatus] = useState("");
+
+    const companyData = businessInfo?.data;
+    const kybInfo = companyData?.kyb?.business_information?.transaction_profile;
+    const kybStatus = kybInfo?.status || "";
 
     const [submitTransactionProfile] = useSubmitTransactionProfileMutation();
     const [resubmitTransactionProfile] =
         useResubmitTransactionProfileMutation();
-
-    useEffect(() => {
-        if (
-            businessInfo !== undefined &&
-            businessInfo.data?.kyb?.business_information
-                ?.transaction_profile !== undefined
-        ) {
-            setKybStatus(
-                businessInfo.data.kyb.business_information.transaction_profile
-                    .status,
-            );
-        } else {
-            setKybStatus("");
-        }
-    }, [businessInfo]);
 
     const approvalStatus = useMemo(() => {
         if (!businessInfo) return "";
         return businessInfo?.data.kyb?.business_information?.transaction_profile
             ?.status;
     }, [businessInfo]);
+
+    const history: KybHistory = useMemo(() => {
+        if (kybStatus === "disputed" || kybStatus === "rejected") {
+            const histories = kybInfo?.history || [];
+            return histories[histories.length - 1] || ({} as KybHistory);
+        }
+        return {} as KybHistory;
+    }, [kybStatus, kybInfo]);
 
     const transactionProfileValues = useFormik({
         initialValues:
@@ -162,6 +159,7 @@ const useTransactionProfileController = () => {
         kybStatus,
         approvalStatus,
         isFetching,
+        history,
     };
 };
 

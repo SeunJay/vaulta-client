@@ -11,7 +11,7 @@ import { defaultEntity, validationSchema } from "./validationSchema";
 import { toast } from "react-toastify";
 import { countryCodeToNameMap } from "@/constants/maps";
 import { fetchFileFromUrl } from "@/lib/utils";
-import { Entity } from "@/types/business";
+import { FormattedEntity } from "@/types/business";
 
 const useEntitySharesController = () => {
     const [areAllApproved, setAreAllApproved] = useState(false);
@@ -30,7 +30,7 @@ const useEntitySharesController = () => {
     const entityApprovals = useMemo(() => {
         if (businessEntities?.entities) {
             return businessEntities.entities.map(
-                entity => entity.entity_decision_history.status,
+                entity => entity.history.status,
             );
         }
         return [];
@@ -53,7 +53,7 @@ const useEntitySharesController = () => {
         }
     }, [businessInfo]);
 
-    const fetchFiles = async (entities: Entity[]) => {
+    const fetchFiles = async (entities: FormattedEntity[]) => {
         if (entities.length == 0) return;
         try {
             const docsPromises = await Promise.all(
@@ -81,7 +81,7 @@ const useEntitySharesController = () => {
     useEffect(() => {
         if (businessEntities?.entities) {
             const areAllApproved = businessEntities.entities.every(
-                entity => entity.entity_decision_history.status === "approved",
+                entity => entity.history.status === "approved",
             );
             fetchFiles(businessEntities.entities);
             setAreAllApproved(areAllApproved);
@@ -116,6 +116,7 @@ const useEntitySharesController = () => {
                           pep: entity.pep ? "yes" : "no",
                           incorporation_certificate: null,
                           shareholding_details: null,
+                          history: entity.history,
                       }))
                     : [defaultEntity],
         },

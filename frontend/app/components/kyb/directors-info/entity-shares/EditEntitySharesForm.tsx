@@ -529,8 +529,7 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                         }
                                         error={
                                             singleEntityWithSharesValues?.errors
-                                                ?.incorporation_certificate
-                                                ?.length
+                                                ?.incorporation_certificate?.length
                                                 ? singleEntityWithSharesValues
                                                       ?.errors
                                                       ?.incorporation_certificate

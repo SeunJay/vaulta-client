@@ -56,7 +56,7 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 
 func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
 	if event.Data.Type == banking.AnchorEventTypeVirtualNubanOpened.ToString() {
-		return c.processVirtualNubanCreated(ctx, event)
+		return c.processAnchorVirtualNubanCreated(ctx, event)
 	}
 	c.log.Debug("Event Type : %s", event.Data.Type)
 	return response.BadRequest(message.ErrEventTypeNotSupported)

@@ -188,8 +188,11 @@ const VerifyEmailModal = ({
                         <p className="m-0 mx-auto text-[14px] text-[#535862]">
                             Didn’t receive code?{" "}
                             <span
-                                className="cursor-pointer text-[#A15C07]"
-                                onClick={() => handleResendConfirmationEmail()}
+                                className={`cursor-pointer text-[#A15C07] ${resendInTimer > 0 && "cursor-not-allowed opacity-15"}`}
+                                onClick={() => {
+                                    if (resendInTimer > 0) return;
+                                    handleResendConfirmationEmail();
+                                }}
                             >
                                 {resendInTimer > 0
                                     ? `Resend in ${resendInTimer}s`

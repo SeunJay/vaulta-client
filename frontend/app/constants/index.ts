@@ -8,7 +8,7 @@ export const businessTypes = [
         value: "agriculture",
     },
     {
-        label: "Eductaion",
+        label: "Education",
         value: "eductaion",
     },
     {
@@ -20,7 +20,7 @@ export const businessTypes = [
         value: "manufacturing",
     },
     {
-        label: "Real-estate",
+        label: "Real Estate",
         value: "real-estate",
     },
     {
@@ -48,15 +48,15 @@ export const businessTypes = [
         value: "mining",
     },
     {
-        label: "Legal-services",
+        label: "Legal Services",
         value: "legal-services",
     },
     {
-        label: "Accounting-services",
+        label: "Accounting Services",
         value: "accounting-services",
     },
     {
-        label: "Consulting-services",
+        label: "Consulting Services",
         value: "consulting-services",
     },
     {
@@ -88,7 +88,7 @@ export const businessTypes = [
         value: "ngo",
     },
     {
-        label: "Holding-company",
+        label: "Holding Company",
         value: "holding-company",
     },
     {

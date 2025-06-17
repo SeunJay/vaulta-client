@@ -9,8 +9,12 @@ import DirectorInfo from "./director-info/DirectorInfo";
 import EntityShares from "./entity-shares/EntityShares";
 import BioVerification from "./bio-verification/BioVerification";
 import useDirectorInfoController from "./director-info/useDirectorInfoController";
-import { useAppSelector } from "@/redux/hook";
-import { getKybEditMode } from "@/redux/kyb/kybSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import {
+    getDirectorsInfoActiveTab,
+    getKybEditMode,
+    updateDirectorsInfoActiveTab,
+} from "@/redux/kyb/kybSlice";
 import useEntitySharesController from "./entity-shares/useEntitySharesController";
 
 const options = [
@@ -51,10 +55,11 @@ interface Props {
 }
 
 const DirectorsInfo = ({ updateActiveTab }: Props) => {
-    const [activeTab, setActiveTab] = useState("director-info");
+    const activeTab = useAppSelector(getDirectorsInfoActiveTab);
     const { theme } = useTheme();
 
     const { isDirectorsEditMode } = useAppSelector(getKybEditMode);
+    const dispatch = useAppDispatch();
 
     const { businessInfo, directorsInfoProgress } = useFetchKybProgress();
 
@@ -62,7 +67,6 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
         directorInfoValues,
         directors,
         isFetching: directorsLoading,
-        isSignedOff,
     } = useDirectorInfoController();
 
     const {
@@ -72,7 +76,7 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
     } = useEntitySharesController();
 
     const handleActiveTabChange = (tab: string) => {
-        setActiveTab(tab);
+        dispatch(updateDirectorsInfoActiveTab(tab));
     };
 
     const tabStatus: Record<string, string> = useMemo(
