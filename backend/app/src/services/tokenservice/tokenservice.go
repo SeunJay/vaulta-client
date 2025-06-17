@@ -105,7 +105,7 @@ func (t *TokenService) DecodeStateToken(stateToken string) dtos.DecodedStateToke
 func (t *TokenService) ValidateStateToken(ctx context.Context, decoded dtos.DecodedStateToken) (*models.User, error) {
 	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeyDataAuthStateTokens, decoded.UserID, helpers.HashString(decoded.Code))
 	value := t.redis.KeyExists(ctx, key)
-	exists := value < 1
+	exists := value > 0
 	// remove token
 	t.redis.Delete(ctx, key)
 	if !exists {
