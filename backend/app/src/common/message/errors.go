@@ -14,6 +14,7 @@ var (
 	ErrFundRaiserNotFound                   = errors.New("fund raiser not found")
 	ErrRecordNotFound                       = errors.New("record not found")
 	ErrAccountNotFound                      = errors.New("account not found")
+	ErrBalanceNotFound                      = errors.New("balance not found")
 	ErrAccountNotActive                     = errors.New("account not active")
 	ErrAccountDetailNotFound                = errors.New("account detail not found")
 	ErrCustomerNotFound                     = errors.New("customer not found")
