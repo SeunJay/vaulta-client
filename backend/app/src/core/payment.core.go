@@ -150,13 +150,15 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 			Balance: *glAccount.Balance,
 		},
 	}
-	// debit gl account to credit balance
-	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, amount)
+
+	// crete transaction and processor data in a db transaction
+	newTxn, err := c.repo.CreateTransactionWithProcessorData(ctx, newTransaction, processorData)
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// crete transaction and processor data in a db transaction
-	newTxn, err := c.repo.CreateTransactionWithProcessorData(ctx, newTransaction, processorData)
+
+	// debit gl account to credit balance
+	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, amount)
 	if err != nil {
 		return response.ServerError(err)
 	}
