@@ -37,7 +37,7 @@ export const externalWalletAPISlice = apiService
                     const cryptoBeneficiaries =
                         response.data.external_wallets.map(account => ({
                             id: account.id,
-                            account_name: account.wallet_name,
+                            account_name: `${account.wallet_name} * ${account.currency}`,
                             account_number: account.wallet_address,
                             address: "",
                             bank_address: "",

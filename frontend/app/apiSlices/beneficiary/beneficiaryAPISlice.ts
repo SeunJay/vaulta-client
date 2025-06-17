@@ -5,7 +5,7 @@ import {
     FetchBeneficiariesResponse,
     FetchFormattedBeneficiariesResponse,
 } from "./beneficiaryAPI.types";
-import { assignBackgroundColors } from "@/lib/utils";
+import { assignBackgroundColors, formatDateAsText } from "@/lib/utils";
 
 export const beneficiaryAPISlice = apiService
     .enhanceEndpoints({
@@ -38,16 +38,31 @@ export const beneficiaryAPISlice = apiService
                         response.data.beneficiaries,
                     ).map(beneficiary => ({
                         ...beneficiary,
+                        account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
                         network: "",
+                        created_at: formatDateAsText(beneficiary.created_at),
                     }));
 
                     return {
                         beneficiaries,
+                        pageInfo: {
+                            ...response.data.pageInfo,
+                        },
                     };
                 },
+            }),
+            deleteBeneficiary: build.mutation<BaseAPIResponse, { id: string }>({
+                query: data => ({
+                    method: "DELETE",
+                    url: `/beneficiary/${data.id}`,
+                }),
+                invalidatesTags: ["Beneficiary"],
             }),
         }),
     });
 
-export const { useCreateBeneficiaryMutation, useFetchBeneficiariesQuery } =
-    beneficiaryAPISlice;
+export const {
+    useCreateBeneficiaryMutation,
+    useFetchBeneficiariesQuery,
+    useDeleteBeneficiaryMutation,
+} = beneficiaryAPISlice;

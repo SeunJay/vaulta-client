@@ -21,6 +21,7 @@ interface ModalProps {
     handleModalVisibility: (status: boolean) => void;
     callback?: () => void;
     handler: () => void;
+    onSuccessCallback?: () => void;
 }
 
 const AlertModal = ({
@@ -34,10 +35,12 @@ const AlertModal = ({
     callback,
     handler,
     isSuccessful,
+    onSuccessCallback,
 }: ModalProps) => {
     useEffect(() => {
         if (isSuccessful) {
             handleModalVisibility(false);
+            onSuccessCallback && onSuccessCallback();
         }
     }, [isSuccessful]);
     return (
@@ -82,7 +85,7 @@ const AlertModal = ({
                         </Button>
                         <Button
                             type="submit"
-                            className="w-full flex-1 rounded-[5px] bg-[#EAAA08] hover:bg-[#EAAA08] text-[14px] !text-[#fff]"
+                            className="w-full flex-1 rounded-[5px] bg-[#D92D20] text-[14px] !text-[#fff] hover:bg-[#D92D20]"
                             onClick={() => {
                                 handler();
                                 callback && callback();

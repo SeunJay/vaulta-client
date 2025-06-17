@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/sheet";
 import { useTheme } from "@/context/ThemeContext";
 import { usePathname, useRouter } from "next/navigation";
-import { useLogoutMutation } from "@/apiSlices/auth/authAPISlice";
 import vaultaLogo from "../../public/images/vaulta-logo.png";
 import BankIcon from "@/components/svg_components/BankIcon";
 import BarChartIcon from "@/components/svg_components/BarChartIcon";
@@ -18,6 +17,7 @@ import SendIcon from "@/components/svg_components/SendIcon";
 import GearIcon from "@/components/svg_components/GearIcon";
 import Image from "next/image";
 import SidebarItem from "./SidebarItem";
+import UsersIcon from "@/components/svg_components/UsersIcon";
 
 export interface Props {
     isOpen: boolean;
@@ -28,16 +28,20 @@ const sidebarItems = [
     { name: "Dashboard", path: "/dashboard", icon: <BarChartIcon /> },
     { name: "Accounts", path: "/accounts", icon: <BankIcon /> },
     { name: "Transactions", path: "/transactions", icon: <SwitchIcon /> },
-    { name: "Payouts", path: "/payouts", icon: <TiltedSendIcon /> },
+    {
+        name: "Payouts",
+        path: "/payouts",
+        icon: <TiltedSendIcon />,
+    },
     { name: "Instant FX", path: "/fx-transfers", icon: <SendIcon /> },
+    { name: "Beneficiaries", path: "/beneficiaries", icon: <UsersIcon /> },
     { name: "Settings", path: "/settings", icon: <GearIcon /> },
 ];
 
 const MobileSidebarModal = ({ isOpen, handleModalVisibility }: Props) => {
-    const { theme, toggleTheme } = useTheme();
+    const { theme } = useTheme();
     const router = useRouter();
     const pathname = usePathname();
-    const [logout] = useLogoutMutation();
 
     const isActive = (path: string) =>
         pathname === path || pathname.startsWith(`${path}/`);

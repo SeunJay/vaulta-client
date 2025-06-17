@@ -14,7 +14,6 @@ import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import {
     transactionDotClassMap,
-    transactions,
     transactionStatusClassMap,
 } from "../dashboard/_partial";
 import CustomTable from "../tables/CustomTable";

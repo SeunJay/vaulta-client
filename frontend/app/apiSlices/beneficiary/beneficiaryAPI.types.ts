@@ -65,4 +65,11 @@ export interface FormattedBeneficiary extends Beneficiary {
 
 export interface FetchFormattedBeneficiariesResponse {
     beneficiaries: FormattedBeneficiary[];
+    pageInfo: {
+        hasNextPage: boolean;
+        next_cursor: string;
+        page: number;
+        previous_cursor: string;
+        totalCount: number;
+    };
 }

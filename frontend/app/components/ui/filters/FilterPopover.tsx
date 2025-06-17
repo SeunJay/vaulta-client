@@ -29,7 +29,7 @@ const FilterPopover = ({ isOpen, toggleFilterPopover, children }: Props) => {
             </PopoverTrigger>
             <PopoverContent
                 side="bottom"
-                className="z-50 ml-5 flex h-auto w-[120px] flex-col rounded-[8px] p-0 md:w-[130px]"
+                className="z-50 ml-5 flex h-auto w-[120px] flex-col rounded-[8px] p-0 md:w-auto"
             >
                 {children}
             </PopoverContent>
