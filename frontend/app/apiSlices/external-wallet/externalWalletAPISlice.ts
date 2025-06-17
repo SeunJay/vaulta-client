@@ -5,7 +5,11 @@ import {
     FetchExternalWalletsResponse,
     FetchFormattedBeneficiariesResponse,
 } from "./externalWalletAPI.types";
-import { assignBackgroundColors } from "@/lib/utils";
+import {
+    assignBackgroundColors,
+    formatDateAsText,
+    truncateText,
+} from "@/lib/utils";
 
 export const externalWalletAPISlice = apiService
     .enhanceEndpoints({
@@ -37,8 +41,11 @@ export const externalWalletAPISlice = apiService
                     const cryptoBeneficiaries =
                         response.data.external_wallets.map(account => ({
                             id: account.id,
-                            account_name: `${account.wallet_name} * ${account.currency}`,
-                            account_number: account.wallet_address,
+                            account_name: account.wallet_name,
+                            account_number: truncateText(
+                                account.wallet_address,
+                                20,
+                            ),
                             address: "",
                             bank_address: "",
                             bank_code: "",
@@ -47,7 +54,7 @@ export const externalWalletAPISlice = apiService
                             city: "",
                             country: "",
                             country_account_type: "",
-                            created_at: account.created_at,
+                            created_at: formatDateAsText(account.created_at),
                             currency: account.currency,
                             email: "",
                             payment_method: "",
@@ -61,13 +68,30 @@ export const externalWalletAPISlice = apiService
                             network: account.network,
                         }));
 
-                    const beneficiaries =
-                        assignBackgroundColors(cryptoBeneficiaries);
+                    const beneficiaries = assignBackgroundColors(
+                        cryptoBeneficiaries,
+                    ).map(beneficiary => ({
+                        ...beneficiary,
+                        account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
+                    }));
 
                     return {
                         beneficiaries,
+                        pageInfo: {
+                            ...response.data.pageInfo,
+                        },
                     };
                 },
+            }),
+            fetchSingleCryptoBeneficiary: build.query<
+                BaseAPIResponse,
+                { id: string }
+            >({
+                query: data => ({
+                    method: "GET",
+                    url: `/external-wallet/${data.id}`,
+                }),
+                providesTags: ["External-Wallets"],
             }),
         }),
     });
@@ -75,4 +99,5 @@ export const externalWalletAPISlice = apiService
 export const {
     useCreateCryptoBeneficiaryMutation,
     useFetchCryptoBeneficiariesQuery,
+    useFetchSingleCryptoBeneficiaryQuery,
 } = externalWalletAPISlice;

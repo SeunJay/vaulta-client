@@ -56,6 +56,9 @@ export const beneficiaryAPISlice = apiService
                         ...beneficiary,
                         account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
                         network: "",
+                        country: countryCodeToNameMap[beneficiary.country],
+                        payment_method:
+                            beneficiary.payment_method.toUpperCase(),
                         created_at: formatDateAsText(beneficiary.created_at),
                     }));
 

@@ -27,6 +27,9 @@ import ViewBeneficiaryDetailsModal from "../modals/beneficiaries/ViewBeneficiary
 
 const AccountBeneficiaries = () => {
     const [beneficiaryId, setBeneficiaryId] = useState("");
+    const [beneficiary, setBeneficiary] = useState<FormattedBeneficiary | null>(
+        null,
+    );
     const [currencyCode, setCurrencyCode] = useState("");
     const [detailsModal, setDetailsModal] = useState(false);
     const [addModal, setAddModal] = useState(false);
@@ -270,8 +273,8 @@ const AccountBeneficiaries = () => {
         const modal = (
             <ViewBeneficiaryDetailsModal
                 isOpen={detailsModal}
-                beneficiaryId={beneficiaryId}
                 currencyCode={currencyCode}
+                beneficiary={beneficiary}
                 handleModalVisibility={handleDetailsModalVisibility}
             />
         );
@@ -383,7 +386,7 @@ const AccountBeneficiaries = () => {
                 isLoading={isFetching}
                 data={data?.beneficiaries || []}
                 columns={columns}
-                page={1}
+                page={data?.pageInfo.page || 1}
                 previousCursor={data?.pageInfo.previous_cursor || ""}
                 nextCursor={data?.pageInfo.next_cursor || ""}
                 handleCursorChange={handleCursorChange}
@@ -392,6 +395,7 @@ const AccountBeneficiaries = () => {
                     setBeneficiaryId(item.id);
                     setCurrencyCode(item.currency);
                     setDetailsModal(true);
+                    setBeneficiary(item)
                 }}
                 resource="Beneficiaries"
                 isShowControls={false}

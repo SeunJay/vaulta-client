@@ -9,32 +9,27 @@ import {
 import { X } from "lucide-react";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import InfoSummary from "@/components/ui/info-summary/InfoSummary";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useFetchSingleBeneficiaryQuery } from "@/apiSlices/beneficiary/beneficiaryAPISlice";
+import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 
 export interface Props {
     isOpen: boolean;
     handleModalVisibility: (status: boolean) => void;
-    beneficiaryId: string;
     currencyCode: string;
+    beneficiary: FormattedBeneficiary | null;
 }
 
 const ViewBeneficiaryDetailsModal = ({
     isOpen,
     handleModalVisibility,
-    beneficiaryId,
     currencyCode,
+    beneficiary,
 }: Props) => {
     if (!isOpen) return;
+    const isCrypto = currencyCode === "USDT" || currencyCode === "USDC";
 
-    const { data, isFetching } = useFetchSingleBeneficiaryQuery(
-        {
-            id: beneficiaryId,
-        },
-        {
-            skip: !isOpen,
-        },
-    );
+    const accountName = beneficiary?.account_name
+        ? beneficiary?.account_name.split("*")[0]
+        : "";
 
     return (
         <Sheet open={isOpen} onOpenChange={handleModalVisibility}>
@@ -62,42 +57,64 @@ const ViewBeneficiaryDetailsModal = ({
                     </div>
                 </SheetHeader>
                 <section className="no-scrollbar mt-[20px] flex flex-col gap-[20px] overflow-y-auto px-[15px] pb-[20px] md:px-[24px]">
-                    {isFetching || data === undefined ? (
-                        <Skeleton className="h-[150px] w-full" />
-                    ) : (
-                        <InfoSummaryCard heading="Transfer Details">
+                    <InfoSummaryCard heading="Transfer Details">
+                        {!isCrypto && (
                             <InfoSummary
                                 heading="Account Name"
-                                value={data.beneficiary.account_name}
+                                value={accountName}
                                 isCopy
                             />
+                        )}
+
+                        {!isCrypto && (
                             <InfoSummary
                                 heading="Country"
-                                value={data.beneficiary.country}
+                                value={beneficiary?.country || ""}
                             />
-                            <InfoSummary
-                                heading="Currency"
-                                value={data.beneficiary.currency}
-                            />
-                        </InfoSummaryCard>
-                    )}
+                        )}
 
-                    {isFetching || data === undefined ? (
-                        <Skeleton className="h-[150px] w-full" />
-                    ) : (
+                        {!isCrypto && (
+                            <InfoSummary
+                                heading="Country"
+                                value={beneficiary?.currency || ""}
+                            />
+                        )}
+
+                        {isCrypto && (
+                            <InfoSummary
+                                heading="Asset"
+                                value={beneficiary?.currency || ""}
+                            />
+                        )}
+
+                        {isCrypto && (
+                            <InfoSummary
+                                heading="Network"
+                                value={beneficiary?.network || ""}
+                            />
+                        )}
+
+                        {isCrypto && (
+                            <InfoSummary
+                                heading="Wallet Address"
+                                value={beneficiary?.account_number || ""}
+                            />
+                        )}
+                    </InfoSummaryCard>
+                    {!isCrypto && (
                         <InfoSummaryCard heading="Bank Details">
                             <InfoSummary
                                 heading="Payment Method"
-                                value={data.beneficiary.payment_method}
+                                value={beneficiary?.payment_method || ""}
                                 isCopy
                             />
                             <InfoSummary
                                 heading="Account Number"
-                                value={data.beneficiary.account_number}
+                                value={beneficiary?.account_number || ""}
                             />
                             <InfoSummary
                                 heading="Bank Name"
-                                value={data.beneficiary.bank_name}
+                                value={beneficiary?.bank_name || ""}
                             />
                         </InfoSummaryCard>
                     )}

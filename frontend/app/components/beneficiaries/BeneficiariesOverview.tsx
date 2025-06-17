@@ -1,6 +1,7 @@
 import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AccountBeneficiaries from "./AccountBeneficiaries";
+import CryptoBeneficiaries from "./CryptoBeneficiaries";
 
 const BeneficiariesOverview = () => {
     return (
@@ -33,7 +34,9 @@ const BeneficiariesOverview = () => {
                 <TabsContent
                     value="assets"
                     className="text-dark400_light900 mt-5 flex w-full flex-col gap-6"
-                ></TabsContent>
+                >
+                    <CryptoBeneficiaries />
+                </TabsContent>
             </Tabs>
         </main>
     );
