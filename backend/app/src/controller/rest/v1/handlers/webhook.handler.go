@@ -123,19 +123,6 @@ func (h *Handler) HandleMetaMapDirectorVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
-func (h *Handler) HandleAnchorVirtualNubanWebhook(c *gin.Context) {
-	input, err := h.verifyVirtualNubanRequest(c)
-	if err != nil {
-		h.log.Debug(">>>>>> VirtualNubanWebhook : %v", err)
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
-	result := h.core.HandleVirtualNuban(c, input)
-	h.log.Debug(">>>>>>>> VIRTUAL NUBAN WEBHOOK RESULT : %v", result)
-	c.JSON(result.Code, result)
-}
-
 func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
 	signature := c.GetHeader("x-signature")
 	body := c.Copy().Request.Body
@@ -146,8 +133,6 @@ func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerifi
 	}
 	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
 	hash := helpers.HmacHashHex(h.config.MetaMapWebhookSecret, buf.String(), sha256.New)
-	// h.log.Debug(">>>>>>>> HASH : %s", hash)
-	// h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
 		return nil, message.ErrInvalidSignatureKey
 	}
@@ -204,7 +189,21 @@ func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocks
 	return &reqBody, nil
 }
 
-func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.AnchorVirtualNubanDto, error) {
+// Anchor NUBAN
+func (h *Handler) HandleAnchorVirtualNubanWebhook(c *gin.Context) {
+	input, err := h.verifyAnchorVirtualNubanRequest(c)
+	if err != nil {
+		h.log.Debug(">>>>>> VirtualNubanWebhook : %v", err)
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	result := h.core.HandleVirtualNuban(c, input)
+	h.log.Debug(">>>>>>>> VIRTUAL NUBAN WEBHOOK RESULT : %v", result)
+	c.JSON(result.Code, result)
+}
+
+func (h *Handler) verifyAnchorVirtualNubanRequest(c *gin.Context) (*banking.AnchorVirtualNubanDto, error) {
 	signature := c.GetHeader("x-anchor-signature")
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)
@@ -214,7 +213,6 @@ func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.AnchorVirt
 	}
 	h.log.Debug(">>>>>>>> BODY : %s", body)
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
-	h.log.Debug(">>>>>>>> SECRETKEY : %s", h.config.AnchorWebhookSecretKey)
 	h.log.Debug(">>>>>>>> HASH : %s", hash)
 	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
@@ -228,6 +226,7 @@ func (h *Handler) verifyVirtualNubanRequest(c *gin.Context) (*banking.AnchorVirt
 	return &reqBody, nil
 }
 
+// Anchor Account Funding
 func (h *Handler) HandleAnchorPaymentsWebhook(c *gin.Context) {
 	input, err := h.verifyAnchorPaymentRequest(c)
 	if err != nil {
@@ -251,6 +250,8 @@ func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.AnchorPay
 	}
 
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
+	h.log.Debug(">>>>>>>> HASH : %s", hash)
+	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
 		return nil, message.ErrInvalidSignatureKey
 	}
