@@ -42,7 +42,7 @@ func (c *Core) Initiate2FA(ctx context.Context, user *models.User, source *model
 	}
 
 	// check if the user has completed 2FA prior now, if yes, throw error
-	if user.IsTwoFaSetup != nil && *user.IsTwoFaSetup == true {
+	if user.IsTwoFaSetup != nil && *user.IsTwoFaSetup {
 		c.log.Debug("2fa already set up")
 		return response.BadRequest(message.Err2faAlreadySetup)
 	}
@@ -82,7 +82,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 	}
 
 	// check if the user has completed 2FA prior now, if yes, throw error
-	if user.IsTwoFaSetup != nil && *user.IsTwoFaSetup == true {
+	if user.IsTwoFaSetup != nil && *user.IsTwoFaSetup {
 		c.log.Debug("2fa already set up")
 		return response.BadRequest(message.Err2faAlreadySetup)
 	}
@@ -136,7 +136,7 @@ func (c *Core) Verify2FA(ctx context.Context, user *models.User, input *dtos.Con
 	}
 
 	// check if the user has completed 2FA prior now, if not, throw error
-	if user.IsTwoFaSetup == nil || *user.IsTwoFaSetup == false {
+	if user.IsTwoFaSetup == nil || !(*user.IsTwoFaSetup) {
 		c.log.Debug("2fa not set up")
 		return response.BadRequest(message.Err2faNotSetup)
 	}
@@ -163,7 +163,7 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 	}
 
 	// check if the user has completed 2FA prior now, if not, throw error
-	if user.IsTwoFaSetup == nil || *user.IsTwoFaSetup == false {
+	if user.IsTwoFaSetup == nil || !(*user.IsTwoFaSetup) {
 		c.log.Debug("2fa not set up")
 		return response.BadRequest(message.Err2faNotSetup)
 	}
