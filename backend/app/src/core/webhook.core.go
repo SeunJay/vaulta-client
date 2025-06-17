@@ -62,7 +62,7 @@ func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirt
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
-func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
+func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
 	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
 	if event.Data.Type == banking.AnchorEventTypePaymentSettled.ToString() {
 		return c.processAnchorPaymentReceived(ctx, event)
