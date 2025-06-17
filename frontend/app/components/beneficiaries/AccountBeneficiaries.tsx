@@ -240,11 +240,15 @@ const AccountBeneficiaries = () => {
                     className={`flex items-center gap-[12px] text-[14px] font-normal text-[#535862] dark:text-[#fff]`}
                 >
                     <div
-                        className={`${row.original.payment_method === "nuban" ? "cursor-not-allowed opacity-30" : "cursor-pointer"}`}
+                        className={`${row.original.payment_method.toLowerCase() === "nuban" ? "cursor-not-allowed opacity-30" : "cursor-pointer"}`}
                         role="button"
                         onClick={e => {
                             e.stopPropagation();
-                            if (row.original.payment_method === "nuban") return;
+                            if (
+                                row.original.payment_method.toLowerCase() ===
+                                "nuban"
+                            )
+                                return;
                             setCurrencyCode(row.original.currency);
                             setBeneficiaryId(row.original.id);
                             setUpdateModal(true);
@@ -395,7 +399,7 @@ const AccountBeneficiaries = () => {
                     setBeneficiaryId(item.id);
                     setCurrencyCode(item.currency);
                     setDetailsModal(true);
-                    setBeneficiary(item)
+                    setBeneficiary(item);
                 }}
                 resource="Beneficiaries"
                 isShowControls={false}
