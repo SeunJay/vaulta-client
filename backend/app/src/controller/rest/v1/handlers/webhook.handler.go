@@ -241,7 +241,7 @@ func (h *Handler) HandleAnchorPaymentsWebhook(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
-func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.PaymentEventDto, error) {
+func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.AnchorPaymentEventDto, error) {
 	signature := c.GetHeader("x-anchor-signature")
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)
@@ -254,7 +254,7 @@ func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.PaymentEv
 	if hash != signature {
 		return nil, message.ErrInvalidSignatureKey
 	}
-	var reqBody banking.PaymentEventDto
+	var reqBody banking.AnchorPaymentEventDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)
 	if err != nil {
 		return nil, err

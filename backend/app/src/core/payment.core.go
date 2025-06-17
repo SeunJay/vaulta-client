@@ -74,14 +74,14 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 	return response.Success(constant.Success, result)
 }
 
-func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
+func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
 	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String()) // anchor account funding
 }
 
-func (c *Core) processAccountFunding(ctx context.Context, event *banking.PaymentEventDto, provider string) *response.Response {
+func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorPaymentEventDto, provider string) *response.Response {
 	data := event.Data
 	// get account
-	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.SettlementAccount.AccountId})
+	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.VirtualNuban.AccountId})
 	if err != nil {
 		return response.ServerError(err)
 	}

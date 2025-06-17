@@ -96,6 +96,20 @@ func (mr *MockOperationsMockRecorder) CreateAccount(ctx, data, user, source inte
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAccount", reflect.TypeOf((*MockOperations)(nil).CreateAccount), ctx, data, user, source)
 }
 
+// CreateAccountRequest mocks base method.
+func (m *MockOperations) CreateAccountRequest(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateAccountRequest", ctx, data, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// CreateAccountRequest indicates an expected call of CreateAccountRequest.
+func (mr *MockOperationsMockRecorder) CreateAccountRequest(ctx, data, user, source interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAccountRequest", reflect.TypeOf((*MockOperations)(nil).CreateAccountRequest), ctx, data, user, source)
+}
+
 // CreateBeneficiary mocks base method.
 func (m *MockOperations) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficiaryDto, user *models.User, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
@@ -545,7 +559,7 @@ func (mr *MockOperationsMockRecorder) GetTransactionsAnalytics(ctx, businessId i
 }
 
 // HandleAnchorPayments mocks base method.
-func (m *MockOperations) HandleAnchorPayments(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
+func (m *MockOperations) HandleAnchorPayments(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "HandleAnchorPayments", ctx, event)
 	ret0, _ := ret[0].(*response.Response)
