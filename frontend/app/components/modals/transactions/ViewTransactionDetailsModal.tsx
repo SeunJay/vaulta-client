@@ -1,7 +1,6 @@
 import React from "react";
 import {
     Sheet,
-    SheetClose,
     SheetContent,
     SheetDescription,
     SheetHeader,
@@ -22,11 +21,6 @@ export interface Props {
     isOpen: boolean;
     handleModalVisibility: (status: boolean) => void;
     transactionId: string;
-}
-
-interface InfoSummaryProps {
-    heading: string;
-    value: string;
 }
 
 const ViewTransactionDetailsModal = ({
@@ -82,7 +76,7 @@ const ViewTransactionDetailsModal = ({
                                     </h2>
 
                                     <div
-                                        className={`flex h-[28px] w-fit items-center capitalize justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[data.data.status]}`}
+                                        className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] capitalize ${transactionStatusClassMap[data.data.status]}`}
                                     >
                                         <span
                                             className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[data.data.status]}`}

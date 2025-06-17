@@ -100,7 +100,8 @@ export const beneficiaryAPISlice = apiService
                         wire_routing_number: beneficiary.routing_number,
                         swift_routing_number: beneficiary.routing_number,
                         ach_account_type: beneficiary.swift_code,
-                        payment_method: beneficiary.payment_method,
+                        payment_method:
+                            beneficiary.payment_method.toUpperCase(),
                         email: beneficiary.email,
                     };
 

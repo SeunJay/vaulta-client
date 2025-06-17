@@ -23,10 +23,12 @@ import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
 import UpdateBeneficiaryModal from "../modals/beneficiaries/UpdateBeneficiaryModal";
+import ViewBeneficiaryDetailsModal from "../modals/beneficiaries/ViewBeneficiaryDetailsModal";
 
 const AccountBeneficiaries = () => {
     const [beneficiaryId, setBeneficiaryId] = useState("");
     const [currencyCode, setCurrencyCode] = useState("");
+    const [detailsModal, setDetailsModal] = useState(false);
     const [addModal, setAddModal] = useState(false);
     const [updateModal, setUpdateModal] = useState(false);
     const [deleteModal, setDeleteModal] = useState(false);
@@ -64,9 +66,11 @@ const AccountBeneficiaries = () => {
     const handleConfirmAddModalVisibility = (status: boolean) =>
         setConfirmAddModal(status);
 
-    const { data, isFetching } = useFetchBeneficiariesQuery(null);
+    const handleDetailsModalVisibility = (status: boolean) => {
+        setDetailsModal(status);
+    };
 
-    // FormattedBeneficiary
+    const { data, isFetching } = useFetchBeneficiariesQuery(null);
 
     const handleSearch = (query: string) => {};
 
@@ -261,8 +265,22 @@ const AccountBeneficiaries = () => {
         },
     ];
 
+    const renderDetailsModal = () => {
+        const modal = (
+            <ViewBeneficiaryDetailsModal
+                isOpen={detailsModal}
+                beneficiaryId={beneficiaryId}
+                currencyCode={currencyCode}
+                handleModalVisibility={handleDetailsModalVisibility}
+            />
+        );
+
+        return modal;
+    };
+
     return (
         <div className="w-full">
+            {renderDetailsModal()}
             <BeneficiaryModal
                 isOpen={addModal}
                 currencyCode={""}
@@ -351,11 +369,14 @@ const AccountBeneficiaries = () => {
                 </div>
             </div>
 
-            <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
-                <div className="flex w-full justify-between gap-2">
-                    <h2 className="font-semibold">Beneficiaries</h2>
+            {data?.beneficiaries !== undefined &&
+            data?.beneficiaries.length > 0 ? (
+                <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
+                    <div className="flex w-full justify-between gap-2">
+                        <h2 className="font-semibold">Beneficiaries</h2>
+                    </div>
                 </div>
-            </div>
+            ) : null}
 
             <CustomTable
                 isLoading={isFetching}
@@ -367,8 +388,9 @@ const AccountBeneficiaries = () => {
                 handleCursorChange={handleCursorChange}
                 hasNextPage={false}
                 onSelectItem={item => {
-                    // setClickedTransactionId(item.id);
-                    // setViewTransactionModal(true);
+                    setBeneficiaryId(item.id);
+                    setCurrencyCode(item.currency);
+                    setDetailsModal(true);
                 }}
                 resource="Beneficiaries"
                 isShowControls={false}
