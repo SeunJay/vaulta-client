@@ -90,9 +90,10 @@ const AccountBeneficiaries = () => {
             cell: ({ row }) => {
                 const data = row.getValue("account_name") as string;
                 const accountName = data.split("*")[0];
-                const currency = data.split("*")[1];
+                const currency = data.split("*")[1].trim();
                 const backgroundColor = data.split("*")[2];
                 const initials = getNameInitials(data.split("*")[0]);
+
                 return (
                     <div className="flex items-center gap-[12px] text-[14px] text-[#fff] dark:text-[#fff]">
                         <span
