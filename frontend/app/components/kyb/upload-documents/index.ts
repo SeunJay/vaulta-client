@@ -42,6 +42,10 @@ export const streamLineRequiredKYBDocs = (docs: DocumentsUpload) => {
         anti_money_laundering,
         signed_off,
         UploadHistory,
+        shareholding_structure,
+        certificate_copy_of_memorandum,
+        financial_statement,
+        source_of_funds,
         ...rest
     } = docs;
 
