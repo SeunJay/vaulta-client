@@ -216,7 +216,7 @@ func (h *Handler) verifyAnchorVirtualNubanRequest(c *gin.Context) (*banking.Anch
 	h.log.Debug(">>>>>>>> HASH : %s", hash)
 	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
-		//return nil, message.ErrInvalidSignatureKey
+		return nil, message.ErrInvalidSignatureKey
 	}
 	var reqBody banking.AnchorVirtualNubanDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)
@@ -253,7 +253,7 @@ func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.AnchorPay
 	h.log.Debug(">>>>>>>> HASH : %s", hash)
 	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
-		//return nil, message.ErrInvalidSignatureKey
+		return nil, message.ErrInvalidSignatureKey
 	}
 	var reqBody banking.AnchorPaymentEventDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)
