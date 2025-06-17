@@ -23,6 +23,7 @@ import BellIcon from "@/components/svg_components/BellIcon";
 import { getNameInitials } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "react-toastify";
 
 const AppHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
@@ -52,6 +53,7 @@ const AppHeader = () => {
         await logout(null);
         // persistor.purge();
         updateAuthStatus(false);
+        toast.success("Signed out successfully");
         localStorage.clear();
         router.push("/");
     };

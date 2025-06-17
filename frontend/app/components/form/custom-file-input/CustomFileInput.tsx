@@ -18,6 +18,7 @@ interface FileInputProps {
     label: string;
     fileUrl: string;
     uploadSignoffStatus: boolean;
+    isRequired: boolean;
 }
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // 2MB
@@ -28,6 +29,7 @@ const CustomFileInput = ({
     label,
     fileUrl,
     uploadSignoffStatus,
+    isRequired,
 }: FileInputProps) => {
     const params = useParams();
     const businessId = params.id as string;
@@ -124,6 +126,10 @@ const CustomFileInput = ({
                     {iconComponent}
                     <h2 className="m-0 text-[14px] font-medium text-[#414651] dark:text-[#fff]">
                         {label}
+
+                        {isRequired && (
+                            <span className="ml-1.5 text-red-400">*</span>
+                        )}
                     </h2>
                 </div>
                 {isLoading && (

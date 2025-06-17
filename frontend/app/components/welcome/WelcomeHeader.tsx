@@ -21,6 +21,7 @@ import { getNameInitials } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { Switch } from "../ui/switch";
 import { useAuth } from "@/context/AuthContext";
+import { toast } from "react-toastify";
 
 const WelcomeHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
@@ -39,7 +40,7 @@ const WelcomeHeader = () => {
 
     const handleSignOut = async () => {
         await logout(null);
-        // persistor.purge();
+        toast.success('Signed out successfully')
         updateAuthStatus(false);
         localStorage.clear();
         router.push("/");

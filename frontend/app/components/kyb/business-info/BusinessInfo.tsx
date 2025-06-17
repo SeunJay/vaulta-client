@@ -9,6 +9,11 @@ import TransactionProfile from "./transaction-profile/TransactionProfile";
 import EntityAddress from "./entity-address/EntityAddress";
 import ContactPersonInfo from "./contact-person-info/ContactPersonInfo";
 import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import {
+    getBusinessInfoActiveTab,
+    updateBusinessInfoActiveTab,
+} from "@/redux/kyb/kybSlice";
 
 interface Props {
     updateActiveTab: (tab: string) => void;
@@ -53,13 +58,15 @@ const tabConfig = [
 ];
 
 const BusinessInfo = ({ updateActiveTab }: Props) => {
-    const [activeTab, setActiveTab] = useState("company-info");
+    const activeTab = useAppSelector(getBusinessInfoActiveTab);
     const { theme } = useTheme();
+
+    const dispatch = useAppDispatch();
 
     const { businessInfo, businessInfoProgress } = useFetchKybProgress();
 
     const handleActiveTabChange = (tab: string) => {
-        setActiveTab(tab);
+        dispatch(updateBusinessInfoActiveTab(tab));
     };
 
     const tabStatus: Record<string, string> = useMemo(

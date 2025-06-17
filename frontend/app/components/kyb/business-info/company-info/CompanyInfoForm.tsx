@@ -4,7 +4,10 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import useCompanyInfoController from "./useCompanyInfoController";
 import { useAppDispatch } from "@/redux/hook";
-import { updateBusinessInfoActiveTab, updateKybEditMode } from "@/redux/kyb/kybSlice";
+import {
+    updateBusinessInfoActiveTab,
+    updateKybEditMode,
+} from "@/redux/kyb/kybSlice";
 import SearchableSelect from "@/components/form/input/SearchableSelect";
 import { businessRegistrationTypes, countries } from "@/constants";
 import CustomDatepicker from "@/components/form/custom-datepicker/CustomDatepicker";
@@ -38,7 +41,6 @@ const CompanyInfoForm = () => {
     useEffect(() => {
         if (isSuccessful) {
             setConfirmModal(true);
-            submitCompanyInfoValues.resetForm();
             dispatch(updateKybEditMode(false));
             dispatch(updateBusinessInfoActiveTab("transaction-info"));
         }

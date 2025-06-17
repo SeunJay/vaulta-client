@@ -39,6 +39,13 @@ export interface ResetPasswordPayload {
     token: string;
 }
 
+export interface AcceptInvitationPayload {
+    first_name: string;
+    last_name: string;
+    password: string;
+    stateToken: string;
+}
+
 export interface AuthUser {
     id: string;
     business_id: string;

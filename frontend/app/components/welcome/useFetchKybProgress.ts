@@ -2,6 +2,12 @@ import { DocumentsUpload } from "@/apiSlices/business/businessAPI.types";
 import { useFetchBusinessQuery } from "@/apiSlices/business/businessAPISlice";
 import { useEffect, useState } from "react";
 
+interface RequiredDocs {
+    certificate_of_incorporation: boolean;
+    proof_of_business_address: boolean;
+    wolfsberg_questionnaire: boolean;
+}
+
 // Utility to calculate percentage of approved items
 const calculateProgress = (data: any, totalFields: number): number => {
     if (!data) return 0;
@@ -12,11 +18,20 @@ const calculateProgress = (data: any, totalFields: number): number => {
 };
 
 // Removes irrelevant keys from documents
-const getCleanDocumentsUpload = (
-    doc: DocumentsUpload,
-): Omit<DocumentsUpload, "UploadHistory" | "signed_off"> => {
+const getCleanDocumentsUpload = (doc: DocumentsUpload): RequiredDocs => {
     const { UploadHistory, signed_off, ...rest } = doc;
-    return rest;
+    const {
+        anti_money_laundering,
+        attestation,
+        financial_statement,
+        certificate_copy_of_memorandum,
+        regulatory_license_of_operation,
+        shareholding_structure,
+        tax_identification_number,
+        source_of_funds,
+        ...docsRest
+    } = rest;
+    return docsRest;
 };
 
 // Calculates document upload progress
@@ -27,7 +42,7 @@ const calculateDocumentsProgress = (
 
     const cleanedDocs = getCleanDocumentsUpload(documentsUpload);
     const uploadedCount = Object.values(cleanedDocs).filter(Boolean).length;
-    const TOTAL_DOCS = 9;
+    const TOTAL_DOCS = 3;
 
     return Math.ceil((uploadedCount / TOTAL_DOCS) * 100);
 };
