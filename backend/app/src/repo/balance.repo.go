@@ -23,7 +23,7 @@ func (r *Repo) GetBalanceById(ctx context.Context, balanceId uuid.UUID) (*models
 		return nil, errors.New("record not found")
 	}
 	if balance.Id == uuid.Nil {
-		return nil, message.ErrAccountNotFound
+		return nil, message.ErrBalanceNotFound
 	}
 	return &balance, nil
 }
