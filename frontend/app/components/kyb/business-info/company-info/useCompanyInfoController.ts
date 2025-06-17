@@ -13,9 +13,8 @@ import {
 import { removeEmptyObjectKeys } from "@/lib/utils";
 import { CompanyInfoPayload } from "@/apiSlices/kyb/kybAPI.types";
 import { SubmitCompanyInfoValidationMessage } from "./types";
-import { useAppDispatch } from "@/redux/hook";
 import { countryCodeToNameMap, countryNameToCodeMap } from "@/constants/maps";
-import { updateBusinessInfoActiveTab } from "@/redux/kyb/kybSlice";
+import { KybHistory } from "@/types/business";
 
 const validationSchema = Yup.object().shape({
     company_name: Yup.string()
@@ -75,8 +74,6 @@ const useCompanyInfoController = () => {
     const params = useParams();
     const id = params.id as string;
 
-    const dispatch = useAppDispatch();
-
     const { data: businessInfo, isFetching: companyInfoLoading } =
         useFetchBusinessQuery(null);
 
@@ -85,28 +82,24 @@ const useCompanyInfoController = () => {
 
     const [loading, setLoading] = useState(false);
     const [isSuccessful, setIsSuccessful] = useState(false);
-    const [kybStatus, setKybStatus] = useState("");
 
-    useEffect(() => {
-        if (
-            businessInfo !== undefined &&
-            businessInfo.data.kyb.business_information.company_information !==
-                undefined
-        ) {
-            setKybStatus(
-                businessInfo.data.kyb.business_information.company_information
-                    .status,
-            );
-        } else {
-            setKybStatus("");
-        }
-    }, [businessInfo]);
+    const companyData = businessInfo?.data;
+    const kybInfo = companyData?.kyb?.business_information?.company_information;
+    const kybStatus = kybInfo?.status || "";
 
     const approvalStatus = useMemo(() => {
         if (!businessInfo) return "";
         return businessInfo?.data.kyb?.business_information?.company_information
             ?.status;
     }, [businessInfo]);
+
+    const history: KybHistory = useMemo(() => {
+        if (kybStatus === "disputed" || kybStatus === "rejected") {
+            const histories = kybInfo?.history || [];
+            return histories[histories.length - 1] || ({} as KybHistory);
+        }
+        return {} as KybHistory;
+    }, [kybStatus, kybInfo]);
 
     const submitCompanyInfoValues = useFormik({
         initialValues: {
@@ -160,7 +153,6 @@ const useCompanyInfoController = () => {
 
                 if (response.status === APIStatus.Success) {
                     setLoading(false);
-                    // dispatch(updateBusinessInfoActiveTab("transaction-info"));
                     setIsSuccessful(true);
                 }
             } catch (error: any) {
@@ -175,9 +167,10 @@ const useCompanyInfoController = () => {
         submitCompanyInfoValues,
         loading,
         isSuccessful,
-        kybStatus,
+        history,
         companyInfoLoading,
         approvalStatus,
+        kybStatus,
     };
 };
 

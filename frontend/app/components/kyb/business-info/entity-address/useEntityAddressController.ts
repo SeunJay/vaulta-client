@@ -14,6 +14,7 @@ import {
 import { EntityAddressPayload } from "@/apiSlices/kyb/kybAPI.types";
 import { SubmitEntityAddressValidationMessage } from "./types";
 import { removeEmptyObjectKeys } from "@/lib/utils";
+import { KybHistory } from "@/types/business";
 
 const initialValues = {
     city: "",
@@ -58,28 +59,24 @@ const useEntityAddressController = () => {
 
     const [loading, setLoading] = useState(false);
     const [isSuccessful, setIsSuccessful] = useState(false);
-    const [kybStatus, setKybStatus] = useState("");
 
-    useEffect(() => {
-        if (
-            businessInfo !== undefined &&
-            businessInfo?.data?.kyb?.business_information?.entity_address !==
-                undefined
-        ) {
-            setKybStatus(
-                businessInfo.data?.kyb?.business_information?.entity_address
-                    ?.status,
-            );
-        } else {
-            setKybStatus("");
-        }
-    }, [businessInfo]);
+    const companyData = businessInfo?.data;
+    const kybInfo = companyData?.kyb?.business_information?.entity_address;
+    const kybStatus = kybInfo?.status || "";
 
     const approvalStatus = useMemo(() => {
         if (!businessInfo) return "";
         return businessInfo?.data.kyb?.business_information?.entity_address
             ?.status;
     }, [businessInfo]);
+
+    const history: KybHistory = useMemo(() => {
+        if (kybStatus === "disputed" || kybStatus === "rejected") {
+            const histories = kybInfo?.history || [];
+            return histories[histories.length - 1] || ({} as KybHistory);
+        }
+        return {} as KybHistory;
+    }, [kybStatus, kybInfo]);
 
     const entityAddressValues = useFormik({
         initialValues: {
@@ -146,6 +143,7 @@ const useEntityAddressController = () => {
         kybStatus,
         isFetching,
         approvalStatus,
+        history,
     };
 };
 

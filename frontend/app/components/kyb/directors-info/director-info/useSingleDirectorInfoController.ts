@@ -17,6 +17,7 @@ import {
     updateDirectorsInfoKybEditMode,
 } from "@/redux/kyb/kybSlice";
 import { useAppDispatch } from "@/redux/hook";
+import { KybHistory } from "@/types/business";
 
 interface Params {
     directorId: string;
@@ -38,19 +39,16 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
         },
     );
 
-    const initialFormValues = singleDirector
-        ? {
-              ...singleDirector,
-              country_of_residence:
-                  countryCodeToNameMap[singleDirector.country_of_residence] ??
-                  "",
-              citizenship:
-                  countryCodeToNameMap[singleDirector.citizenship] ?? "",
-              phone_number: singleDirector.phone_number?.startsWith("+")
-                  ? singleDirector.phone_number
-                  : `+${singleDirector.phone_number}`,
-          }
-        : defaultDirector;
+    const directorKybHistories = singleDirector?.history.history;
+    const historyStatus = singleDirector?.history.status ?? "";
+
+    const history: KybHistory = useMemo(() => {
+        if (historyStatus === "disputed" || historyStatus === "rejected") {
+            const histories = directorKybHistories || [];
+            return histories[histories.length - 1] || ({} as KybHistory);
+        }
+        return {} as KybHistory;
+    }, [historyStatus, historyStatus]);
 
     const initialValues = useMemo(() => {
         if (!singleDirector) return defaultDirector;
@@ -94,7 +92,9 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
             formData.append("gender", values.gender);
             initialValues.phone_number !== values.phone_number &&
                 formData.append("phone_number", values.phone_number);
-            values.bvn !== "" && formData.append("bvn", values.bvn);
+            initialValues.bvn !== values.bvn &&
+                formData.append("address", values.bvn);
+            // values.bvn !== "" && formData.append("bvn", values.bvn);
             formData.append(
                 "date_of_birth",
                 values.date_of_birth.split("T")[0],
@@ -168,6 +168,8 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
         handleConfirmModalVisibility,
         isFetching,
         singleDirector,
+        history,
+        historyStatus,
     };
 };
 

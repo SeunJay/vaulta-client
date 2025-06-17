@@ -186,6 +186,10 @@ export interface FormattedDirector {
     proof_of_address_url: string;
     pep: string;
     status: string;
+    history: {
+        status: string;
+        history: KybHistory[];
+    };
 }
 
 export interface Entity {
@@ -205,6 +209,30 @@ export interface Entity {
     pep: boolean;
     pep_verified: boolean;
     entity_decision_history: {
+        status: string;
+        history: KybHistory[];
+    };
+    created_at: string;
+    updated_at: string;
+}
+
+export interface FormattedEntity {
+    id: string;
+    name: string;
+    business_id: string;
+    incorporation_number: string;
+    shares_held: number;
+    country_of_incorporation: string;
+    country_of_operation: string;
+    status: string;
+    address: string;
+    state: string;
+    postal_code: string;
+    incorporation_certificate_url: string;
+    shareholding_details_url: string;
+    pep: boolean;
+    pep_verified: boolean;
+    history: {
         status: string;
         history: KybHistory[];
     };
@@ -266,6 +294,10 @@ export interface FormattedBusinessDirector {
     status: string;
     valid_id_file: File | null;
     proof_of_address_file: File | null;
+    history: {
+        status: string;
+        history: KybHistory[];
+    };
 }
 
 export interface EntityWithSharesResponse extends BaseAPIResponse {
@@ -282,7 +314,7 @@ export interface EntityWithSharesResponse extends BaseAPIResponse {
 }
 
 export interface FormattedEntityWithSharesResponse {
-    entities: Entity[];
+    entities: FormattedEntity[];
     pageInfo: {
         totalCount: number;
         page: number;
