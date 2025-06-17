@@ -224,3 +224,8 @@ func (c *Core) logUser2FACompleted(ctx context.Context, actor *models.User, obje
 func (c *Core) logUser2FAVerified(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditAction2FAVerified, "user", actor, actor, objectId, source)
 }
+
+// logUser2FAReset logs all user 2FA reset actions
+func (c *Core) logUser2FAReset(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditAction2FAReset, "user", actor, actor, objectId, source)
+}

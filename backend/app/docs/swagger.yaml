@@ -940,6 +940,13 @@ definitions:
         minLength: 2
         type: string
     type: object
+  dtos.Reset2FADto:
+    properties:
+      recovery_code:
+        type: string
+    required:
+    - recovery_code
+    type: object
   dtos.ResetPasswordDto:
     properties:
       email:
@@ -2003,13 +2010,28 @@ paths:
       summary: Initiate 2FA
       tags:
       - Settings
-  /settings/verify-2fa:
+  /settings/reset-2fa:
     post:
+      consumes:
+      - application/json
+      description: Resets 2FA
+      parameters:
+      - description: recovery code
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.Reset2FADto'
+      produces:
+      - application/json
       responses:
         "200":
           description: desc
           schema:
             $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Reset 2FA
+      tags:
+      - Settings
   /users/add-pin:
     put:
       consumes:
