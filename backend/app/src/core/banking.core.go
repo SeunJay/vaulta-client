@@ -59,24 +59,22 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 			providerId = &anchorData.Id
 		}
 
-	} else {
-		providerId = &existingBusinessProvider.ProviderId
+		// create business provider on business
+		businessProvider := models.BusinessProvider{
+			BusinessId: business.Id,
+			Provider:   constants.ProviderAnchor.String(),
+			ProviderId: *providerId,
+			KYBStatus:  constants.AccountStatusPending.ToString(),
+			Comment:    providerComment,
+		}
+
+		if _, err = c.repo.CreateBusinessProvider(ctx, &businessProvider); err != nil {
+			return nil, err
+		}
+
 	}
 
-	// create business provider on business
-	businessProvider := models.BusinessProvider{
-		BusinessId: business.Id,
-		Provider:   constants.ProviderAnchor.String(),
-		ProviderId: *providerId,
-		KYBStatus:  constants.AccountStatusPending.ToString(),
-		Comment:    providerComment,
-	}
-
-	if _, err = c.repo.CreateBusinessProvider(ctx, &businessProvider); err != nil {
-		return nil, err
-	}
-
-	// create virtual account
+	// create virtual account on anchor
 	anchorVirtualAccount, err := c.banking.Anchor.CreateVirtualAccount(c.Config.AnchorVaultaMasterAccount, &banking.AnchorCreateVirtualNubanDto{
 		AccountName: business.CompanyName,
 		Reference:   business.Id.String(),
@@ -85,7 +83,7 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 		Bvn:         *bvnDirector.Bvn,
 	})
 
-	// create account details
+	// create account details object
 	accountDetailObject := models.AccountDetail{
 		Provider:                constants.ProviderAnchor.String(),
 		ProviderReference:       anchorVirtualAccount.Id,
