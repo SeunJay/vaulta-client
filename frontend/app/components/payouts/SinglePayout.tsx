@@ -221,7 +221,7 @@ const SinglePayout = () => {
                             <Button
                                 type="button"
                                 variant="primary"
-                                className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
+                                className="flex h-[55px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                                 disabled={
                                     !singlePayoutForm.dirty ||
                                     Object.values(singlePayoutForm.errors)
