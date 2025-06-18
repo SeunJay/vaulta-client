@@ -123,7 +123,6 @@ export const transactionsAPISlice = apiService
                     const from_amount = formatCash(
                         currencyNameToSymbol[feeCurrency],
                         fromAmount,
-                        2,
                     ) as string;
 
                     const toAmount = isNaira
