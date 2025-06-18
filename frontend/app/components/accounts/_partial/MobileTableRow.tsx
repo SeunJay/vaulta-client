@@ -8,7 +8,7 @@ import OutFlowIcon from "@/components/svg_components/OutFlowIcon";
 import React, { useState } from "react";
 
 interface Props {
-    id: string
+    id: string;
     category: string;
     transactionType: string;
     amount: string;
@@ -31,9 +31,11 @@ const MobileTableRow = ({
 
     const isInflow = category.toLowerCase() === "inflow";
     const transactionStatus = status.toLowerCase();
+    const date = dateCreated.split("*")[0];
+    const time = dateCreated.split("*")[1];
     return (
         <div
-            className="flex h-[72px] w-full items-center justify-between border border-t-0 border-r-0 border-l-0 border-b-[#E9EAEB] md:hidden dark:border-b-[#22262F]"
+            className="mt-[15px] flex h-[72px] w-full items-center justify-between border border-t-0 border-r-0 border-l-0 border-b-[#E9EAEB] md:hidden dark:border-b-[#22262F]"
             onClick={() => handleTransactionDetailsModalVisibility(true)}
         >
             <ViewTransactionDetailsModal
@@ -52,8 +54,9 @@ const MobileTableRow = ({
                     <h2 className="m-0 text-[14px] font-normal text-[#181D27] dark:text-[#fff]">
                         {transactionType}
                     </h2>
-                    <h2 className="m-0 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                        {dateCreated}
+                    <h2 className="m-0 flex items-center gap-0.5 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
+                        <span>{date}</span>
+                        <span>, {time}</span>
                     </h2>
                 </div>
             </div>

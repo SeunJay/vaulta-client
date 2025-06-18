@@ -55,6 +55,7 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
 
         return {
             ...singleDirector,
+            state: `${singleDirector.state} State`,
             country_of_residence:
                 countryCodeToNameMap[singleDirector.country_of_residence] ?? "",
             citizenship: countryCodeToNameMap[singleDirector.citizenship] ?? "",
@@ -108,7 +109,7 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
                 countryNameToCodeMap[values.citizenship],
             );
             formData.append("city", values.city);
-            formData.append("state", values.state);
+            formData.append("state", values.state.replace("State", "").trim());
             formData.append("postal_code", values.postal_code);
             formData.append("pep", isPep.toString());
             formData.append("shares", values.shares.toString());

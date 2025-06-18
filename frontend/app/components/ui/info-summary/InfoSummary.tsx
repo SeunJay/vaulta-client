@@ -7,9 +7,17 @@ interface InfoSummaryProps {
     heading: string;
     value: string;
     isCopy?: boolean;
+    isLengthy?: boolean;
+    textLimit?: number;
 }
 
-const InfoSummary = ({ heading, value, isCopy }: InfoSummaryProps) => {
+const InfoSummary = ({
+    heading,
+    value,
+    isCopy,
+    textLimit = 15,
+    isLengthy = true,
+}: InfoSummaryProps) => {
     const [isCopied, setIsCopied] = useState(false);
 
     const handleCopy = async (textToCopy: string) => {
@@ -28,7 +36,7 @@ const InfoSummary = ({ heading, value, isCopy }: InfoSummaryProps) => {
                 {heading}
             </h2>
             <h2 className="m-0 line-clamp-2 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] md:gap-[7px] dark:text-[#fff]">
-                {truncateText(value, 15)}
+                {isLengthy ? truncateText(value, textLimit) : value}
                 {isCopy && (
                     <button
                         className="cursor-pointer"

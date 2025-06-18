@@ -51,11 +51,11 @@ const AppHeader = () => {
 
     const handleSignOut = async () => {
         await logout(null);
-        // persistor.purge();
         updateAuthStatus(false);
         toast.success("Signed out successfully");
         localStorage.clear();
         router.push("/");
+        window.location.reload();
     };
 
     const renderModal = () => {

@@ -16,7 +16,7 @@ const TransactionsAnalytics = () => {
                 <Skeleton className="h-[76px] w-full" />
             ) : (
                 <div className="no-scrollbar overflow-x-auto rounded-[16px] border border-[#E6E9EF] bg-[#FAFAFA] p-[16px] md:w-full dark:border-[#373A41]">
-                    <div className="flex w-[1200px] items-center gap-[32px] md:w-full">
+                    <div className="flex w-[1200px] items-center gap-[32px] 2xl:w-full">
                         <TransactionMetricCard
                             title="Total value of Inflows"
                             value={data?.data.total_inflows || ""}

@@ -1,17 +1,11 @@
 "use client";
 import React, { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import ArrowLeftIcon from "@/components/svg_components/ArrowLeftIcon";
-import { useRouter } from "next/navigation";
 import SinglePayout from "@/components/payouts/SinglePayout";
 import BulkPayout from "@/components/payouts/BulkPayout";
-import { useTheme } from "@/context/ThemeContext";
 
 const PayoutsOverview = () => {
     const [activeTab, setActiveTab] = useState("single payout");
-    const { theme } = useTheme();
-
-    const router = useRouter();
 
     const handleActiveTabChange = (tab: string) => {
         setActiveTab(tab);
@@ -19,20 +13,8 @@ const PayoutsOverview = () => {
 
     return (
         <section className="flex h-auto w-full flex-col">
-            <div className="mt-[10px] h-full md:mt-[60px] xl:mt-[32px]">
+            <div className="mt-[10px] h-full md:mt-[20px] xl:mt-[15px]">
                 <div className="mx-auto flex h-full max-w-[640px] flex-col gap-[30px]">
-                    <button
-                        className="md:ml-[24px] flex cursor-pointer items-center gap-[10px]"
-                        onClick={() => router.back()}
-                    >
-                        <ArrowLeftIcon
-                            strokeColor={`${theme === "dark" ? "#fff" : "#181D27"}`}
-                        />
-                        <span className="text-[16px] leading-[24px] font-semibold text-[#181D27] capitalize dark:text-[#fff]">
-                            {activeTab}
-                        </span>
-                    </button>
-
                     <div className="flex w-full flex-1 flex-col gap-[24px] md:px-[24px]">
                         <Tabs
                             value={activeTab}

@@ -54,11 +54,11 @@ const buildPayload = (
 
     const payload = {
         ...values,
-        currency: currencyCode,
+        currency: currencyCode || values.currency,
         country: countryNameToCodeMap[values.country],
         account_number: values.account_number.toString(),
         routing_number: routing_number?.toString(),
-        bank_code: payment_method === "nuban" ? "000058" : "",
+        bank_code: payment_method === "nuban" ? values.bank_code : "",
         swift_code:
             payment_method === "swift"
                 ? values.swift_code

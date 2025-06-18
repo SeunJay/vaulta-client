@@ -14,7 +14,6 @@ import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import {
     transactionDotClassMap,
-    transactions,
     transactionStatusClassMap,
 } from "../dashboard/_partial";
 import CustomTable from "../tables/CustomTable";
@@ -206,11 +205,21 @@ const TransactionsOverview = () => {
                     </Button>
                 );
             },
-            cell: ({ row }) => (
-                <div className="w-fit pl-3 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                    {row.getValue("dateCreated")}
-                </div>
-            ),
+            cell: ({ row }) => {
+                const dateValue = row.getValue("dateCreated") as string;
+                const date = dateValue.split("*")[0];
+                const time = dateValue.split("*")[1];
+                return (
+                    <div className="flex w-fit flex-col gap-1 pl-3">
+                        <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
+                            {date}
+                        </span>
+                        <span className="text-[14px] font-normal text-[#181D27] dark:text-[#fff]">
+                            {time}
+                        </span>
+                    </div>
+                );
+            },
         },
     ];
     const handleSearch = (query: string) => {};
@@ -223,7 +232,7 @@ const TransactionsOverview = () => {
             />
             <TransactionsAnalytics />
 
-            <div className="mt-[24px] flex items-center justify-between gap-[16px]">
+            <div className="mt-[50px] flex items-center justify-between gap-[16px] md:mt-[24px]">
                 <FilterPopover
                     isOpen={isFilterOpen}
                     toggleFilterPopover={toggleFilterPopover}

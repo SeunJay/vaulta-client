@@ -1,3 +1,4 @@
+import { IAddBeneficiaryForm } from "@/components/modals/beneficiaries/_partial/validationSchema";
 import { BaseAPIResponse } from "@/types";
 
 export interface BeneficiaryPayload {
@@ -18,6 +19,10 @@ export interface BeneficiaryPayload {
     state?: string;
     swift_code?: string;
     zip_code?: string;
+}
+
+export interface UpdateBeneficiaryPayload extends BeneficiaryPayload {
+    id:string
 }
 
 export interface Beneficiary {
@@ -65,4 +70,19 @@ export interface FormattedBeneficiary extends Beneficiary {
 
 export interface FetchFormattedBeneficiariesResponse {
     beneficiaries: FormattedBeneficiary[];
+    pageInfo: {
+        hasNextPage: boolean;
+        next_cursor: string;
+        page: number;
+        previous_cursor: string;
+        totalCount: number;
+    };
+}
+
+export interface FetchBeneficiaryResponse extends BaseAPIResponse {
+    data: Beneficiary;
+}
+
+export interface FetchFormattedBeneficiaryResponse {
+    beneficiary: IAddBeneficiaryForm;
 }

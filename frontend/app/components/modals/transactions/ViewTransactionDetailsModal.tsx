@@ -1,7 +1,6 @@
 import React from "react";
 import {
     Sheet,
-    SheetClose,
     SheetContent,
     SheetDescription,
     SheetHeader,
@@ -24,11 +23,6 @@ export interface Props {
     transactionId: string;
 }
 
-interface InfoSummaryProps {
-    heading: string;
-    value: string;
-}
-
 const ViewTransactionDetailsModal = ({
     isOpen,
     handleModalVisibility,
@@ -42,6 +36,7 @@ const ViewTransactionDetailsModal = ({
             skip: !isOpen,
         },
     );
+
     if (!isOpen) return null;
 
     return (
@@ -82,7 +77,7 @@ const ViewTransactionDetailsModal = ({
                                     </h2>
 
                                     <div
-                                        className={`flex h-[28px] w-fit items-center capitalize justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[data.data.status]}`}
+                                        className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] capitalize ${transactionStatusClassMap[data.data.status]}`}
                                     >
                                         <span
                                             className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[data.data.status]}`}
@@ -93,10 +88,10 @@ const ViewTransactionDetailsModal = ({
 
                                 <div className="flex flex-col gap-[4px]">
                                     <p className="m-0 text-[24px] font-bold text-[#181D27] dark:text-white">
-                                        ${data.data.to_amount}
+                                        {data.data.to_amount}
                                     </p>
                                     <p className="m-0 text-[16px] text-[#414651] dark:text-white">
-                                        ${data.data.from_amount}
+                                        {data.data.from_amount}
                                     </p>
                                 </div>
                             </div>
@@ -116,7 +111,10 @@ const ViewTransactionDetailsModal = ({
                                 heading="Created at"
                                 value={data.data.created_at}
                             />
-                            <InfoSummary heading="Remarks" value="" />
+                            <InfoSummary
+                                heading="Remarks"
+                                value={data.data.narration}
+                            />
                         </InfoSummaryCard>
                     )}
 
@@ -126,8 +124,10 @@ const ViewTransactionDetailsModal = ({
                         <InfoSummaryCard heading="Currency Information">
                             <InfoSummary heading="Fees" value={data.data.fee} />
                             <InfoSummary
-                                heading="Total Debited"
+                                heading={`Total ${data.data.mode === "credit" ? "Credited" : "Debited"}`}
                                 value={data.data.total_debited}
+                                textLimit={35}
+                                isLengthy={false}
                             />
                             <InfoSummary
                                 heading="Currency Pair"
@@ -144,35 +144,58 @@ const ViewTransactionDetailsModal = ({
                                 heading="Account Used"
                                 value={data.data.from_currency}
                             />
-                            {/* <InfoSummary
-                                heading="Initiated by"
-                                value=""
-                            /> */}
+                            <>
+                                {data.data.mode === "credit" && (
+                                    <>
+                                        <InfoSummary
+                                            heading="Sender Name"
+                                            value={data.data.from_account_name}
+                                            isLengthy={false}
+                                        />
+                                        <InfoSummary
+                                            heading="Sender Account"
+                                            value={
+                                                data.data.from_account_number
+                                            }
+                                            isLengthy={false}
+                                            isCopy
+                                        />
+                                        <InfoSummary
+                                            heading="Sender Bank"
+                                            value={data.data.from_bank_name}
+                                            isLengthy={false}
+                                        />
+                                    </>
+                                )}
+                            </>
                         </InfoSummaryCard>
                     )}
 
                     {isFetching || data === undefined ? (
                         <Skeleton className="h-[200px] w-full" />
                     ) : (
-                        <InfoSummaryCard heading="Beneficiary Information">
-                            {/* <InfoSummary
-                                heading="Wallet Name"
-                                value="Tunde Dada"
-                            /> */}
-                            <InfoSummary
-                                heading="Asset"
-                                value={data.data.to_currency}
-                            />
-                            <InfoSummary
-                                heading="Network"
-                                value={data.data.to_network}
-                            />
-                            <InfoSummary
-                                heading="Wallet Address"
-                                value={data.data.to_address}
-                                isCopy
-                            />
-                        </InfoSummaryCard>
+                        <>
+                            {data.data.fee === "USDC" ||
+                            data.data.fee === "USDT" ? (
+                                <>
+                                    <InfoSummaryCard heading="Beneficiary Information">
+                                        <InfoSummary
+                                            heading="Asset"
+                                            value={data.data.to_currency}
+                                        />
+                                        <InfoSummary
+                                            heading="Network"
+                                            value={data.data?.to_network || ""}
+                                        />
+                                        <InfoSummary
+                                            heading="Wallet Address"
+                                            value={data.data?.to_address || ""}
+                                            isCopy
+                                        />
+                                    </InfoSummaryCard>
+                                </>
+                            ) : null}
+                        </>
                     )}
                 </section>
             </SheetContent>

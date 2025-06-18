@@ -134,3 +134,64 @@ export const assignBackgroundColors = (
 export const getRelativeTime = (date: Date | string): string => {
     return formatDistanceToNow(new Date(date), { addSuffix: true });
 };
+
+export const parseCurrencyString = (value: string): number => {
+    if (!value) return 0;
+
+    // Remove commas
+    const normalized = value.replace(/,/g, "");
+
+    // Convert to number
+    const result = parseFloat(normalized);
+
+    if (isNaN(result)) {
+        throw new Error(`Invalid currency value: ${value}`);
+    }
+
+    return result;
+};
+
+export const formatNumberShort = (
+    num: number,
+    decimals: number = 1,
+): string => {
+    if (num === null || num === undefined || isNaN(num)) return "0";
+
+    const absNum = Math.abs(num);
+    const sign = num < 0 ? "-" : "";
+
+    const units = [
+        { value: 1e12, symbol: "t" },
+        { value: 1e9, symbol: "b" },
+        { value: 1e6, symbol: "m" },
+        { value: 1e3, symbol: "k" },
+    ];
+
+    for (const unit of units) {
+        if (absNum >= unit.value) {
+            const formatted = (absNum / unit.value)
+                .toFixed(decimals)
+                .replace(/\.0+$/, "");
+            return `${sign}${formatted}${unit.symbol}`;
+        }
+    }
+
+    return `${sign}${num}`;
+};
+
+export const formatTo24HourTime = (isoString: string): string => {
+    const date = new Date(isoString);
+
+    if (isNaN(date.getTime())) {
+        throw new Error(`Invalid date string: ${isoString}`);
+    }
+
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const period = hours >= 12 ? "pm" : "am";
+
+    const paddedHours = hours.toString().padStart(2, "0");
+    const paddedMinutes = minutes.toString().padStart(2, "0");
+
+    return `${paddedHours}:${paddedMinutes} ${period}`;
+};

@@ -11,7 +11,10 @@ import { APIStatus } from "@/types";
 import { toast } from "react-toastify";
 import { countryCodeToNameMap, countryNameToCodeMap } from "@/constants/maps";
 import { useAppDispatch } from "@/redux/hook";
-import { updateDirectorsInfoActiveTab, updateDirectorsInfoKybEditMode } from "@/redux/kyb/kybSlice";
+import {
+    updateDirectorsInfoActiveTab,
+    updateDirectorsInfoKybEditMode,
+} from "@/redux/kyb/kybSlice";
 
 interface Params {
     entityId: string;
@@ -71,7 +74,9 @@ const useSingleEntitySharesController = ({ entityId }: Params) => {
                           singleEntity.incorporation_certificate_url,
                       shareholding_details_url:
                           singleEntity.shareholding_details_url,
-                      state: singleEntity.state ?? "",
+                      state: singleEntity.state
+                          ? `${singleEntity.state} State`
+                          : "",
                       pep: singleEntity.pep ? "yes" : "no",
                       incorporation_certificate:
                           singleEntity.incorporation_certificate || null,
@@ -99,7 +104,7 @@ const useSingleEntitySharesController = ({ entityId }: Params) => {
                 "country_of_operation",
                 countryNameToCodeMap[values.country_of_operation],
             );
-            formData.append("state", values.state);
+            formData.append("state", values.state.replace("State", "").trim());
             formData.append(
                 "incorporation_number",
                 values.incorporation_number,
