@@ -33,6 +33,7 @@ const MobileUserProfile = () => {
         toast.success("Signed out successfully");
         localStorage.clear();
         router.push("/");
+        window.location.reload();
     };
 
     const Avatar = (

@@ -55,6 +55,7 @@ const AppHeader = () => {
         toast.success("Signed out successfully");
         localStorage.clear();
         router.push("/");
+        window.location.reload();
     };
 
     const renderModal = () => {

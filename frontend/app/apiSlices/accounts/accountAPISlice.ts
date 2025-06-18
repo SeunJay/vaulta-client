@@ -24,24 +24,27 @@ export const accountsAPISlice = apiService
                     return {
                         message: response.message,
                         status: response.status,
-                        accounts: response.data.accounts.map(account => ({
-                            id: account.id,
-                            business_id: account.business_id,
-                            balance: formatCash(
-                                "",
-                                Number(account.balance.available),
-                            ) as string,
-                            account_name:
-                                account.default_account_details?.account_name,
-                            balance_id: account.balance_id,
-                            wallet_address: "",
-                            network: "",
-                            currency: account.currency,
-                            status: account.status,
-                            details: account.default_account_details,
-                            created_at: account.created_at,
-                            updated_at: account.updated_at,
-                        })),
+                        accounts: response.data.accounts.map(account => {
+                            const balance = account.balance.has_minor
+                                ? Number(account.balance.available) / 100
+                                : Number(account.balance.available);
+                            return {
+                                id: account.id,
+                                business_id: account.business_id,
+                                balance: formatCash("", balance) as string,
+                                account_name:
+                                    account.default_account_details
+                                        ?.account_name,
+                                balance_id: account.balance_id,
+                                wallet_address: "",
+                                network: "",
+                                currency: account.currency,
+                                status: account.status,
+                                details: account.default_account_details,
+                                created_at: account.created_at,
+                                updated_at: account.updated_at,
+                            };
+                        }),
                     };
                 },
             }),

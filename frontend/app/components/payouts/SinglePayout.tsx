@@ -16,6 +16,7 @@ import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
+import { parseCurrencyString } from "@/lib/utils";
 
 const SinglePayout = () => {
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
@@ -39,7 +40,7 @@ const SinglePayout = () => {
         setBeneficiaryConfirmModal(status);
 
     const { singlePayoutForm } = useSinglePayoutController({
-        balance: Number(balance),
+        balance: parseCurrencyString(balance),
     });
 
     beneficiaries = useMemo(() => {

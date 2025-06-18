@@ -91,6 +91,9 @@ export interface fetchTransactionResponse extends BaseAPIResponse {
         transaction_type: string;
         txn_hash: string;
         updated_at: string;
+        from_account_name: string;
+        from_account_number: string;
+        from_bank_name: string;
     };
 }
 
@@ -148,6 +151,9 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         to_network: string;
         transaction_type: string;
         txn_hash: string;
+        from_account_name: string;
+        from_account_number: string;
+        from_bank_name: string;
     };
 }
 

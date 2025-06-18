@@ -188,11 +188,21 @@ const RecentActivityContainer = () => {
                     </Button>
                 );
             },
-            cell: ({ row }) => (
-                <div className="w-fit pl-3 text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                    {row.getValue("dateCreated")}
-                </div>
-            ),
+            cell: ({ row }) => {
+                const dateValue = row.getValue("dateCreated") as string;
+                const date = dateValue.split("*")[0];
+                const time = dateValue.split("*")[1];
+                return (
+                    <div className="flex w-fit flex-col gap-1 pl-3">
+                        <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
+                            {date}
+                        </span>
+                        <span className="text-[14px] font-normal text-[#181D27] dark:text-[#fff]">
+                            {time}
+                        </span>
+                    </div>
+                );
+            },
         },
     ];
 

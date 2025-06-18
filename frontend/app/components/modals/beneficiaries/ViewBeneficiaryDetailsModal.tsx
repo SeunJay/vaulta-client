@@ -98,6 +98,7 @@ const ViewBeneficiaryDetailsModal = ({
                             <InfoSummary
                                 heading="Wallet Address"
                                 value={beneficiary?.account_number || ""}
+                                isCopy
                             />
                         )}
                     </InfoSummaryCard>

@@ -8,9 +8,12 @@ import {
     FormattedTransactionsResponse,
 } from "./transactionsAPI.types";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
-import { formatDateAsText } from "@/lib/utils";
+import {
+    formatDateAsText,
+    formatNumberShort,
+    formatTo24HourTime,
+} from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
-import { BaseAPIResponse } from "@/types";
 
 export const transactionsAPISlice = apiService
     .enhanceEndpoints({
@@ -36,22 +39,35 @@ export const transactionsAPISlice = apiService
                                         transaction.from_currency
                                     ];
                                 const feeCurrency = transaction.fee_currency;
+                                const isNaira = feeCurrency === "NGN";
                                 const formattedFee = formatCash(
                                     currencyNameToSymbol[feeCurrency],
                                     transaction.fee,
                                 ) as string;
+                                const amount = isNaira
+                                    ? Number(transaction.from_amount) / 100
+                                    : Number(transaction.from_amount);
+
+                                const formattedAmount = formatNumberShort(
+                                    amount,
+                                    2,
+                                );
+                                const formattedDate = formatDateAsText(
+                                    transaction.created_at,
+                                );
+                                const formattedTime = formatTo24HourTime(
+                                    transaction.created_at,
+                                );
                                 return {
                                     id: transaction.id,
                                     category: isCredit ? "Inflow" : "Outflow",
                                     transactionType:
                                         transaction.transaction_type,
                                     reference: transaction.reference,
-                                    amount: `${isCredit ? "+" : "-"}${currency}${transaction.from_amount}`,
+                                    amount: `${isCredit ? "+" : "-"}${currency}${formattedAmount}`,
                                     status: transaction.status,
                                     fee: formattedFee,
-                                    dateCreated: formatDateAsText(
-                                        transaction.created_at,
-                                    ),
+                                    dateCreated: `${formattedDate}*${formattedTime}`,
                                     dateCompleted: formatDateAsText(
                                         transaction.updated_at,
                                     ),
@@ -82,6 +98,7 @@ export const transactionsAPISlice = apiService
                 }),
                 transformResponse: (response: fetchTransactionResponse) => {
                     const feeCurrency = response.data.fee_currency;
+                    const isNaira = feeCurrency === "NGN";
                     const formattedFee = formatCash(
                         currencyNameToSymbol[feeCurrency],
                         response.data.fee,
@@ -89,14 +106,41 @@ export const transactionsAPISlice = apiService
                     const totalAmount =
                         Number(response.data.from_amount) +
                         (response.data.fee || 0);
+
+                    const totalDebited = isNaira
+                        ? totalAmount / 100
+                        : totalAmount;
+
                     const total_debited = formatCash(
                         currencyNameToSymbol[feeCurrency],
-                        totalAmount,
+                        totalDebited,
                     ) as string;
+
+                    const fromAmount = isNaira
+                        ? Number(response.data.from_amount) / 100
+                        : Number(response.data.from_amount);
+
+                    const from_amount = formatCash(
+                        currencyNameToSymbol[feeCurrency],
+                        fromAmount,
+                        2,
+                    ) as string;
+
+                    const toAmount = isNaira
+                        ? Number(response.data.to_amount) / 100
+                        : Number(response.data.to_amount);
+
+                    const to_amount = formatCash(
+                        currencyNameToSymbol[feeCurrency],
+                        toAmount,
+                    ) as string;
+
                     const formattedTransaction = {
                         ...response.data,
                         fee: formattedFee,
                         total_debited,
+                        from_amount,
+                        to_amount,
                         created_at: formatDateAsText(response.data.created_at),
                     };
 
@@ -119,10 +163,18 @@ export const transactionsAPISlice = apiService
                 transformResponse: (
                     response: FetchTransactionAnalyticsResponse,
                 ) => {
+                    const isNaira = response.data.currency === "NGN";
+                    const inflows = isNaira
+                        ? response.data.total_inflows / 100
+                        : response.data.total_inflows;
+
+                    const outflows = isNaira
+                        ? response.data.total_outflows / 100
+                        : response.data.total_outflows;
                     return {
                         data: {
-                            total_inflows: `${formatCash(currencyNameToSymbol[response.data.currency], response.data.total_inflows / 100)}`,
-                            total_outflows: `${formatCash(currencyNameToSymbol[response.data.currency], response.data.total_outflows / 100)}`,
+                            total_inflows: `${formatCash(currencyNameToSymbol[response.data.currency], inflows)}`,
+                            total_outflows: `${formatCash(currencyNameToSymbol[response.data.currency], outflows)}`,
                             total_fees: `${formatCash(currencyNameToSymbol[response.data.currency], response.data.total_fees)}`,
                             number_of_transactions:
                                 response.data.number_of_transactions.toString(),

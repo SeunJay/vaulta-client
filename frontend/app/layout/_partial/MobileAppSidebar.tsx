@@ -41,6 +41,7 @@ const MobileAppSidebar = () => {
         updateAuthStatus(false);
         localStorage.clear();
         router.push("/");
+        window.location.reload();
     };
 
     const sidebarItems = [

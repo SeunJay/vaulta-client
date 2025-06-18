@@ -12,7 +12,6 @@ import CustomTable from "../tables/CustomTable";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 import { getNameInitials } from "@/lib/utils";
 import { countryNameToFlagMap } from "@/constants/maps";
-import PencilIcon from "../svg_components/PencilIcon";
 import TrashIcon from "../svg_components/TrashIcon";
 import AlertIcon from "../svg_components/AlertIcon";
 import AlertModal from "../modals/confirmation/AlertModal";
@@ -219,20 +218,6 @@ const CryptoBeneficiaries = () => {
                 <div
                     className={`flex items-center gap-[12px] text-[14px] font-normal text-[#535862] dark:text-[#fff]`}
                 >
-                    <div
-                        className={`${row.original.payment_method === "nuban" ? "cursor-not-allowed opacity-30" : "cursor-pointer"}`}
-                        role="button"
-                        onClick={e => {
-                            e.stopPropagation();
-                            if (row.original.payment_method === "nuban") return;
-                            setCurrencyCode(row.original.currency);
-                            setBeneficiaryId(row.original.id);
-                            setUpdateModal(true);
-                        }}
-                    >
-                        <PencilIcon />
-                    </div>
-
                     <div
                         className="cursor-pointer"
                         role="button"
