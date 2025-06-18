@@ -44,12 +44,12 @@ type (
 	}
 
 	BalanceDto struct {
-		Total        models.BigFloat `json:"total"`
-		LockedAmount models.BigFloat `json:"locked_amount"`
-		Available    models.BigFloat `json:"available"`
-		Pending      models.BigFloat `json:"pending"`
-		Currency     string          `json:"currency"`
-		HasMinor     bool            `json:"has_minor"`
+		Total        float64 `json:"total"`
+		LockedAmount float64 `json:"locked_amount"`
+		Available    float64 `json:"available"`
+		Pending      float64 `json:"pending"`
+		Currency     string  `json:"currency"`
+		HasMinor     bool    `json:"has_minor"`
 	}
 
 	AccountsResponseDto struct {
