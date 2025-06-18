@@ -59,8 +59,8 @@ type ConfigType struct {
 	AnchorBaseUrl                     string `validate:"required"`
 	AnchorWebhookSecretKey            string `validate:"required"`
 	AnchorVaultaMasterAccount         string `validate:"required"`
-	AnchorMainAccountId               string `validate:"required"`
-	FireblocksMainAccountId           string `validate:"required"`
+	AnchorBusinessId                  string `validate:"required"`
+	FireblocksBusinessId              string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -119,8 +119,8 @@ func GetConfig() *ConfigType {
 		AnchorBaseUrl:                     os.Getenv("ANCHOR_BASE_URL"),
 		AnchorWebhookSecretKey:            os.Getenv("ANCHOR_WEBHOOK_SECRET_KEY"),
 		AnchorVaultaMasterAccount:         os.Getenv("ANCHOR_VAULTA_MASTER_ACC"),
-		AnchorMainAccountId:               os.Getenv("ANCHOR_MAIN_ACCOUNT_ID"),
-		FireblocksMainAccountId:           os.Getenv("FIREBLOCKS_MAIN_ACCOUNT_ID"),
+		AnchorBusinessId:                  os.Getenv("ANCHOR_BUSINESS_ID"),
+		FireblocksBusinessId:              os.Getenv("FIREBLOCKS_BUSINESS_ID"),
 	}
 
 	validate := validator.New()
