@@ -896,24 +896,3 @@ func (c *Core) LockExchangeRate(ctx context.Context, data *dtos.GetRatesDto, use
 
 	return response.Success(constant.ExchangeRateLockedSuccessfully, &dtos.ExchangeRateLockResponseDto{Id: rate.Id})
 }
-
-/*func (c *Core) exchangeRateIsLocked(ctx context.Context, lockId uuid.UUID, data *dtos.GetRatesDto, user *models.User) bool {
-	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyExchangeRateLock.ToString(), user.BusinessId.String(), lockId.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
-	// ensure lockId is valid on redis too
-	value := c.redisService.KeyExists(ctx, key)
-	if value < 1 {
-		return nil, message.ErrNoActiveSession
-	}
-	return user, nil
-
-	savedLock := c.redisService.GetValue(ctx, fmt.Sprintf("%s:%s", constant.RedisKeyBalanceLock, balanceId.String()))
-	return savedLock == lockKey
-}*/
-/*
-func (c *Core) unlockBalance(ctx context.Context, balanceId uuid.UUID) error {
-	return c.redisService.Delete(ctx, fmt.Sprintf("%s:%s", constant.RedisKeyBalanceLock, balanceId.String()))
-}
-*/
-
-// if the business does not yet have a crypto wallet, we should default to vaulta's default own.
-// we use that to get transaction fee estimate

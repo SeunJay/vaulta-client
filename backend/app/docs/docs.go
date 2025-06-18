@@ -3065,6 +3065,126 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/payments/exchange-rates/lock": {
+            "post": {
+                "description": "Locks an exchange rate",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Lock exchnage rate",
+                "parameters": [
+                    {
+                        "description": "data to exchange rate lock",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.GetRatesDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.ExchangeRateLockResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/payments/fiat/crypto": {
+            "post": {
+                "description": "Initiates a fiat to crypto transfer",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Fiat to Crypto Transfer",
+                "parameters": [
+                    {
+                        "description": "data to initiate fiat to crypto transfer",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.InstantFiatToCryptoTransferDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.Transaction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/payments/wallet-to-wallet": {
             "post": {
                 "description": "Transfers between internal crypto wallets",
@@ -3678,7 +3798,7 @@ const docTemplate = `{
                 "bank-transfer",
                 "local",
                 "intl",
-                "payout",
+                "account-payout",
                 "crypto-wallet-to-wallet",
                 "crypto-wallet-funding",
                 "crypto-wallet-payout"
@@ -3688,7 +3808,7 @@ const docTemplate = `{
                 "TransactionTypeBankTransfer",
                 "TransactionTypeBankLocal",
                 "TransactionTypeBankIntl",
-                "TransactionTypePayout",
+                "TransactionTypeAccountPayout",
                 "TransactionTypeCryptoWalletToWallet",
                 "TransactionTypeCryptoWalletFunding",
                 "TransactionTypeCryptoWalletPayout"
@@ -4315,6 +4435,14 @@ const docTemplate = `{
                 }
             }
         },
+        "dtos.ExchangeRateLockResponseDto": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
         "dtos.GetCryptoTransferFeeDto": {
             "type": "object",
             "required": [
@@ -4352,6 +4480,21 @@ const docTemplate = `{
                 }
             }
         },
+        "dtos.GetRatesDto": {
+            "type": "object",
+            "required": [
+                "from_currency",
+                "to_currency"
+            ],
+            "properties": {
+                "from_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "to_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                }
+            }
+        },
         "dtos.GetTransactionFeeDto": {
             "type": "object",
             "required": [
@@ -4368,6 +4511,49 @@ const docTemplate = `{
                 },
                 "transaction_type": {
                     "$ref": "#/definitions/constants.TransactionType"
+                }
+            }
+        },
+        "dtos.InstantFiatToCryptoTransferDto": {
+            "type": "object",
+            "required": [
+                "amount",
+                "external_wallet_id",
+                "from_currency",
+                "narration",
+                "rate_lock_id",
+                "to_currency",
+                "to_network",
+                "two_fa_code"
+            ],
+            "properties": {
+                "amount": {
+                    "description": "min=5000",
+                    "type": "number"
+                },
+                "external_wallet_id": {
+                    "type": "string"
+                },
+                "from_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "narration": {
+                    "description": "purpose",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "rate_lock_id": {
+                    "type": "string"
+                },
+                "to_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "to_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "two_fa_code": {
+                    "type": "string"
                 }
             }
         },

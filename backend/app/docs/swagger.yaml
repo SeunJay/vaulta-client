@@ -361,7 +361,7 @@ definitions:
     - bank-transfer
     - local
     - intl
-    - payout
+    - account-payout
     - crypto-wallet-to-wallet
     - crypto-wallet-funding
     - crypto-wallet-payout
@@ -371,7 +371,7 @@ definitions:
     - TransactionTypeBankTransfer
     - TransactionTypeBankLocal
     - TransactionTypeBankIntl
-    - TransactionTypePayout
+    - TransactionTypeAccountPayout
     - TransactionTypeCryptoWalletToWallet
     - TransactionTypeCryptoWalletFunding
     - TransactionTypeCryptoWalletPayout
@@ -820,6 +820,11 @@ definitions:
     - postal_code
     - state
     type: object
+  dtos.ExchangeRateLockResponseDto:
+    properties:
+      id:
+        type: string
+    type: object
   dtos.GetCryptoTransferFeeDto:
     properties:
       amount:
@@ -846,6 +851,16 @@ definitions:
     - token
     - transfer_type
     type: object
+  dtos.GetRatesDto:
+    properties:
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      to_currency:
+        $ref: '#/definitions/constants.Currency'
+    required:
+    - from_currency
+    - to_currency
+    type: object
   dtos.GetTransactionFeeDto:
     properties:
       amount:
@@ -858,6 +873,38 @@ definitions:
     - amount
     - currency
     - transaction_type
+    type: object
+  dtos.InstantFiatToCryptoTransferDto:
+    properties:
+      amount:
+        description: min=5000
+        type: number
+      external_wallet_id:
+        type: string
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      narration:
+        description: purpose
+        maxLength: 50
+        minLength: 3
+        type: string
+      rate_lock_id:
+        type: string
+      to_currency:
+        $ref: '#/definitions/constants.Currency'
+      to_network:
+        $ref: '#/definitions/constants.Network'
+      two_fa_code:
+        type: string
+    required:
+    - amount
+    - external_wallet_id
+    - from_currency
+    - narration
+    - rate_lock_id
+    - to_currency
+    - to_network
+    - two_fa_code
     type: object
   dtos.InviteUserDto:
     properties:
@@ -3734,6 +3781,80 @@ paths:
             additionalProperties: true
             type: object
       summary: Crypto Internal Wallet To External Wallet Transfer
+      tags:
+      - Payments
+  /v1/payments/exchange-rates/lock:
+    post:
+      consumes:
+      - application/json
+      description: Locks an exchange rate
+      parameters:
+      - description: data to exchange rate lock
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.GetRatesDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.ExchangeRateLockResponseDto'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Lock exchnage rate
+      tags:
+      - Payments
+  /v1/payments/fiat/crypto:
+    post:
+      consumes:
+      - application/json
+      description: Initiates a fiat to crypto transfer
+      parameters:
+      - description: data to initiate fiat to crypto transfer
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.InstantFiatToCryptoTransferDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Transaction'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Fiat to Crypto Transfer
       tags:
       - Payments
   /v1/payments/wallet-to-wallet:
