@@ -61,6 +61,7 @@ type ConfigType struct {
 	AnchorVaultaMasterAccount         string `validate:"required"`
 	AnchorBusinessId                  string `validate:"required"`
 	FireblocksBusinessId              string `validate:"required"`
+	ExchangeRateLockDuration          string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -121,6 +122,7 @@ func GetConfig() *ConfigType {
 		AnchorVaultaMasterAccount:         os.Getenv("ANCHOR_VAULTA_MASTER_ACC"),
 		AnchorBusinessId:                  os.Getenv("ANCHOR_BUSINESS_ID"),
 		FireblocksBusinessId:              os.Getenv("FIREBLOCKS_BUSINESS_ID"),
+		ExchangeRateLockDuration:          os.Getenv("EXCHANGE_RATE_LOCK_DURATION"),
 	}
 
 	validate := validator.New()

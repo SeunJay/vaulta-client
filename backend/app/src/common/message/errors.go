@@ -182,6 +182,7 @@ var (
 	ErrOperationNotSupported                = errors.New("operation not supported")
 	ErrEventTypeNotSupported                = errors.New("event status not supported")
 	ErrCurrencyNotYetImplemented            = errors.New("currency not yet implemented")
+	ErrExchangeRateExpired                  = errors.New("rate expired. please fetch a new rate")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation

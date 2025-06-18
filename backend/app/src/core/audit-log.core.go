@@ -170,6 +170,11 @@ func (c *Core) logFiatToCryptoTransactionCreated(ctx context.Context, actor *mod
 	return c.createLog(ctx, constant.AuditActionFiatToCryptoTransactionCreated, "fiat-to-crypto", data, actor, objectId, source)
 }
 
+// logLockExchangeRateCreated logs all lock exchange rate actions
+func (c *Core) logLockExchangeRateCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionLockExchangeRateCreated, "lock-exchange-rate", data, actor, objectId, source)
+}
+
 // logAccountPayoutTransactionCreated logs all crypto wallet transaction created actions
 func (c *Core) logAccountPayoutTransactionCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionPayoutCreated, "account-payout", data, actor, objectId, source)

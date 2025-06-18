@@ -117,4 +117,7 @@ const (
 	AuditActionRoleCreated AuditAction = "role.created"
 	AuditActionRoleUpdated AuditAction = "role.updated"
 	AuditActionRoleDeleted AuditAction = "role.deleted"
+
+	// system rate
+	AuditActionLockExchangeRateCreated AuditAction = "lock-exchange-rate.created"
 )

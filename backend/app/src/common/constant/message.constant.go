@@ -55,4 +55,6 @@ const (
 	RequestSuccessful                              = "request successful"
 	PermissionsFetchedSuccessfully                 = "permissions fetched successfully"
 	YourSavingsAccountHasBeenSuccessfullyActivated = "your education savings account has been opened and is now ready for use"
+
+	ExchangeRateLockedSuccessfully = "exchange rate locked successfully"
 )

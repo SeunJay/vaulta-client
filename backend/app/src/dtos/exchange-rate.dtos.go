@@ -1,6 +1,10 @@
 package dtos
 
-import "github.com/Vaulta-Inc/go-internals/common/constants"
+import (
+	"github.com/google/uuid"
+
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+)
 
 // GetRatesAnalyticsDto data object used to fetch rates with analytics
 type GetRatesAnalyticsDto struct {
@@ -19,4 +23,8 @@ type ExchangeRatesAnalytics struct {
 	Amount   float64 `json:"amount"`
 	Time     string  `json:"time"`
 	HasMinor bool    `json:"has_minor"`
+}
+
+type ExchangeRateLockResponseDto struct {
+	Id uuid.UUID `json:"id"`
 }

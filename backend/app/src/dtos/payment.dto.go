@@ -26,8 +26,6 @@ type InstantFiatToCryptoTransferDto struct {
 	ToNetwork        constants.Network  `json:"to_network" validate:"required,is_enum"`
 	Amount           float64            `json:"amount" validate:"required,numeric"`         // min=5000
 	Narration        string             `json:"narration" validate:"required,min=3,max=50"` // purpose
-	SourceType       string             `json:"source_type" validate:"required,is_enum"`
-	DestinationType  string             `json:"destination_type" validate:"required,is_enum"`
 	ExternalWalletId uuid.UUID          `json:"external_wallet_id" validate:"required,uuid"`
 	RateLockId       uuid.UUID          `json:"rate_lock_id" validate:"required,uuid"`
 	TwoFACode        string             `json:"two_fa_code" validate:"required,len=6"`
