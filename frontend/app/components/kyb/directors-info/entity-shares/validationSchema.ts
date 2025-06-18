@@ -1,3 +1,4 @@
+import { KybHistory } from "@/types/business";
 import * as Yup from "yup";
 
 const FILE_SIZE = 1024 * 1024 * 4; // 4MB max file size
@@ -124,9 +125,13 @@ export interface DefaultEntity {
     shareholding_details: File | null;
     incorporation_certificate_url: string;
     shareholding_details_url: string;
-  }
+    history: {
+        status: string;
+        history: KybHistory[];
+    };
+}
 
-export const defaultEntity = {
+export const defaultEntity: DefaultEntity = {
     id: "",
     business_id: "",
     name: "",
@@ -143,4 +148,8 @@ export const defaultEntity = {
     shareholding_details: null as File | null,
     incorporation_certificate_url: "",
     shareholding_details_url: "",
+    history: {
+        status: "",
+        history: [],
+    },
 };

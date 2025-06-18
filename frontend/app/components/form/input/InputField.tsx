@@ -43,7 +43,7 @@ const Input: FC<InputProps> = ({
 
     if (disabled) {
         inputClasses += ` text-gray-500 bg-gray-100 border-gray-300 cursor-not-allowed dark:bg-[#0C0E12] dark:text-gray-400 dark:border-gray-700`;
-    } else if (error) {
+    } else if (hint) {
         inputClasses += ` text-error-800 border-red-500 focus:border-red-400 border border-red-400 dark:text-error-400 dark:border-red-500`;
     } else if (success) {
         inputClasses += ` text-success-500 border-success-400 focus:ring-success-500/10 focus:border-success-300 dark:text-success-400 dark:border-success-500`;

@@ -1,6 +1,7 @@
 import { apiService } from "../index";
 import { BaseAPIResponse } from "@/types";
 import {
+    AcceptInvitationPayload,
     AuthUserResponse,
     ChangePasswordPayload,
     ConfirmEmailPayload,
@@ -127,11 +128,11 @@ export const authAPISlice = apiService
             }),
             acceptInvite: build.mutation<
                 BaseAPIResponse,
-                { email: string; role_slug: string }
+                AcceptInvitationPayload
             >({
                 query: data => ({
                     method: "PATCH",
-                    url: "/auth/accept-invite",
+                    url: `/auth/accept-invite?stateToken=${data.stateToken}`,
                     data: { ...data },
                 }),
                 invalidatesTags: ["Users"],

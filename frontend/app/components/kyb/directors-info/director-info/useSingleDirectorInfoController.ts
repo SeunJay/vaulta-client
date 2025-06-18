@@ -12,6 +12,12 @@ import {
 import { defaultDirector, validationSchema } from "./validationSchema";
 
 import { countryCodeToNameMap, countryNameToCodeMap } from "@/constants/maps";
+import {
+    updateDirectorsInfoActiveTab,
+    updateDirectorsInfoKybEditMode,
+} from "@/redux/kyb/kybSlice";
+import { useAppDispatch } from "@/redux/hook";
+import { KybHistory } from "@/types/business";
 
 interface Params {
     directorId: string;
@@ -22,6 +28,8 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
     const [deletionSuccessful, setDeletionSuccessful] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
 
+    const dispatch = useAppDispatch();
+
     const { data: singleDirector, isFetching } = useFetchSingleDirectorQuery(
         {
             director_id: directorId,
@@ -31,19 +39,16 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
         },
     );
 
-    const initialFormValues = singleDirector
-        ? {
-              ...singleDirector,
-              country_of_residence:
-                  countryCodeToNameMap[singleDirector.country_of_residence] ??
-                  "",
-              citizenship:
-                  countryCodeToNameMap[singleDirector.citizenship] ?? "",
-              phone_number: singleDirector.phone_number?.startsWith("+")
-                  ? singleDirector.phone_number
-                  : `+${singleDirector.phone_number}`,
-          }
-        : defaultDirector;
+    const directorKybHistories = singleDirector?.history.history;
+    const historyStatus = singleDirector?.history.status ?? "";
+
+    const history: KybHistory = useMemo(() => {
+        if (historyStatus === "disputed" || historyStatus === "rejected") {
+            const histories = directorKybHistories || [];
+            return histories[histories.length - 1] || ({} as KybHistory);
+        }
+        return {} as KybHistory;
+    }, [historyStatus, historyStatus]);
 
     const initialValues = useMemo(() => {
         if (!singleDirector) return defaultDirector;
@@ -78,12 +83,18 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
 
             const isPep = values.pep.toLowerCase() === "yes" ? true : false;
             formData.append("title", values.title);
-            formData.append("full_name", values.full_name);
-            formData.append("email", values.email);
-            formData.append("address", values.address);
+            initialValues.full_name !== values.full_name &&
+                formData.append("full_name", values.full_name);
+            initialValues.email !== values.email &&
+                formData.append("email", values.email);
+            initialValues.address !== values.address &&
+                formData.append("address", values.address);
             formData.append("gender", values.gender);
-            formData.append("phone_number", values.phone_number);
-            values.bvn !== "" && formData.append("bvn", values.bvn);
+            initialValues.phone_number !== values.phone_number &&
+                formData.append("phone_number", values.phone_number);
+            initialValues.bvn !== values.bvn &&
+                formData.append("bvn", values.bvn || "");
+            // values.bvn !== "" && formData.append("bvn", values.bvn);
             formData.append(
                 "date_of_birth",
                 values.date_of_birth.split("T")[0],
@@ -102,8 +113,10 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
             formData.append("pep", isPep.toString());
             formData.append("shares", values.shares.toString());
             formData.append("is_ubo", String(values.is_ubo));
-            formData.append("valid_id_number", values.valid_id_number);
-            formData.append("valid_id_type", values.valid_id_type);
+            initialValues.valid_id_number !== values.valid_id_number &&
+                formData.append("valid_id_number", values.valid_id_number);
+            initialValues.valid_id_type !== values.valid_id_type &&
+                formData.append("valid_id_type", values.valid_id_type);
             values.valid_id_file &&
                 formData.append("valid_id_file", values.valid_id_file);
             values.proof_of_address_file &&
@@ -122,6 +135,8 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
                 if (response.status === APIStatus.Success) {
                     setLoading(false);
                     setConfirmModal(true);
+                    dispatch(updateDirectorsInfoKybEditMode(false));
+                    dispatch(updateDirectorsInfoActiveTab("entity-shares"));
                 }
             } catch (error: any) {
                 setLoading(false);
@@ -153,6 +168,8 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
         handleConfirmModalVisibility,
         isFetching,
         singleDirector,
+        history,
+        historyStatus,
     };
 };
 

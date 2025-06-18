@@ -5,16 +5,16 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/google/uuid"
-
-	"backend.app/src/common/constant"
-	"backend.app/src/common/message"
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/google/uuid"
+
+	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 )
 
 // CreateAccount creates a new account for a business
@@ -40,11 +40,11 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	if account != nil {
 		return response.BadRequest(message.ErrAccountForCurrencyAlreadyExists)
 	}
-
+	var accountDetail *models.AccountDetail
 	// handle currency
 	switch data.Currency {
 	case constants.CurrencyNGN:
-		err = c.requestNGNAccount(ctx, business)
+		accountDetail, err = c.createNGNAccount(ctx, business)
 	default:
 		return response.ServerError(message.ErrCurrencyNotYetImplemented)
 	}
@@ -65,18 +65,29 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 		Currency:   data.Currency.ToString(),
 		Status:     constants.AccountStatusPending.ToString(),
 	}
-
+	// create new account
 	account, err = c.repo.CreateAccount(ctx, account)
 	if err != nil {
 		return response.ServerError(err)
+	}
+
+	if accountDetail != nil {
+		// create account detail
+		accountDetail.AccountId = account.Id
+		newAccountDetail, err := c.repo.CreateAccountDetail(ctx, accountDetail)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		// send notification to business
+		if err = c.updateAccountWithNotification(ctx, account, newAccountDetail); err != nil {
+			return response.ServerError(err)
+		}
 	}
 
 	// add to audit log
 	if err = c.logAccountCreated(ctx, user, data, account.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING ACCOUNT CREATED ACTION TO AUDIT LOG: %v", err)
 	}
-
-	// !!! TODO - send notification to slack channel
 
 	return response.Success(constants.AccountSuccessfullyCreated, account)
 }
@@ -261,11 +272,9 @@ func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models
 	return response.Success(constants.AccountsSuccessfullyFetched, results)
 }
 
-func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
+func (c *Core) processAnchorVirtualNubanCreated(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
 	data := event.Data.Relationships
-	if c.Config.AppEnv == "stg" {
-		data.Customer.Data.Id = "17496361520360-anc_bus_cst"
-	}
+
 	// get business provider
 	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider_id": data.Customer.Data.Id, "provider": constants.ProviderAnchor})
 	if err != nil {
@@ -294,8 +303,8 @@ func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.An
 	accountDetailObject := models.AccountDetail{
 		AccountId:               account.Id,
 		Provider:                constants.ProviderAnchor.String(),
-		ProviderReference:       data.SubAccount.Data.Id,
-		AccountType:             data.SubAccount.Data.Type,
+		ProviderReference:       data.VirtualAccount.Data.Id,
+		AccountType:             data.VirtualAccount.Data.Type,
 		Country:                 string(constants.CountryNG),
 		AccountName:             &accountName,
 		AccountNumber:           &accountNumber,
@@ -309,18 +318,26 @@ func (c *Core) processVirtualNubanCreated(ctx context.Context, event *banking.An
 		return response.ServerError(err)
 	}
 
-	// update with virtual account info and activate
-	err = c.repo.UpdateAccountByID(ctx, account.Id, helpers.Map{"status": constants.AccountStatusActive, "default_account_details_id": newAccountDetail.Id})
-	if err != nil {
+	if err = c.updateAccountWithNotification(ctx, account, newAccountDetail); err != nil {
 		return response.ServerError(err)
 	}
 
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) updateAccountWithNotification(ctx context.Context, account *models.Account, accountDetail *models.AccountDetail) error {
+	// update with virtual account info and activate
+	err := c.repo.UpdateAccountByID(ctx, accountDetail.AccountId, helpers.Map{"status": constants.AccountStatusActive, "default_account_details_id": accountDetail.Id})
+	if err != nil {
+		return err
+	}
+
 	// send account activation notification to user
-	if err = c.sendAccountActivatedNotification(ctx, newAccountDetail, account.BusinessId, account.Currency); err != nil {
+	if err = c.sendAccountActivatedNotification(ctx, accountDetail, account.BusinessId, account.Currency); err != nil {
 		c.log.Debug(">>>>>> sendAccountActivatedNotification Error : %v", err)
 	}
 
-	return response.Success(constant.Success, nil)
+	return nil
 }
 
 func (c *Core) sendAccountActivatedNotification(ctx context.Context, account *models.AccountDetail, businessId uuid.UUID, currency string) error {
@@ -328,7 +345,7 @@ func (c *Core) sendAccountActivatedNotification(ctx context.Context, account *mo
 	if err != nil {
 		return err
 	}
-	content := map[string]interface{}{
+	content := map[string]any{
 		"accountName":   account.AccountName,
 		"accountNumber": account.AccountNumber,
 		"bankName":      account.BankName,

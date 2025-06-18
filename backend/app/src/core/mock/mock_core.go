@@ -69,7 +69,7 @@ func (mr *MockOperationsMockRecorder) ChangePassword(ctx, data, user interface{}
 }
 
 // Complete2FA mocks base method.
-func (m *MockOperations) Complete2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+func (m *MockOperations) Complete2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Complete2FA", ctx, user, input, source)
 	ret0, _ := ret[0].(*response.Response)
@@ -94,6 +94,20 @@ func (m *MockOperations) CreateAccount(ctx context.Context, data *dtos.CreateAcc
 func (mr *MockOperationsMockRecorder) CreateAccount(ctx, data, user, source interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAccount", reflect.TypeOf((*MockOperations)(nil).CreateAccount), ctx, data, user, source)
+}
+
+// CreateAccountRequest mocks base method.
+func (m *MockOperations) CreateAccountRequest(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateAccountRequest", ctx, data, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// CreateAccountRequest indicates an expected call of CreateAccountRequest.
+func (mr *MockOperationsMockRecorder) CreateAccountRequest(ctx, data, user, source interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAccountRequest", reflect.TypeOf((*MockOperations)(nil).CreateAccountRequest), ctx, data, user, source)
 }
 
 // CreateBeneficiary mocks base method.
@@ -545,7 +559,7 @@ func (mr *MockOperationsMockRecorder) GetTransactionsAnalytics(ctx, businessId i
 }
 
 // HandleAnchorPayments mocks base method.
-func (m *MockOperations) HandleAnchorPayments(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
+func (m *MockOperations) HandleAnchorPayments(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "HandleAnchorPayments", ctx, event)
 	ret0, _ := ret[0].(*response.Response)
@@ -810,6 +824,20 @@ func (mr *MockOperationsMockRecorder) ResendBusinessEmailConfirmation(ctx, data 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResendBusinessEmailConfirmation", reflect.TypeOf((*MockOperations)(nil).ResendBusinessEmailConfirmation), ctx, data)
 }
 
+// Reset2FAWithRecoveryCode mocks base method.
+func (m *MockOperations) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Reset2FAWithRecoveryCode", ctx, input, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// Reset2FAWithRecoveryCode indicates an expected call of Reset2FAWithRecoveryCode.
+func (mr *MockOperationsMockRecorder) Reset2FAWithRecoveryCode(ctx, input, user, source interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Reset2FAWithRecoveryCode", reflect.TypeOf((*MockOperations)(nil).Reset2FAWithRecoveryCode), ctx, input, user, source)
+}
+
 // ResetPassword mocks base method.
 func (m *MockOperations) ResetPassword(ctx context.Context, data *dtos.ResetPasswordDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -1035,7 +1063,7 @@ func (mr *MockOperationsMockRecorder) UploadDocument(ctx, data, user, source int
 }
 
 // Verify2FA mocks base method.
-func (m *MockOperations) Verify2FA(ctx context.Context, user *models.User, input dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
+func (m *MockOperations) Verify2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Verify2FA", ctx, user, input, source)
 	ret0, _ := ret[0].(*response.Response)

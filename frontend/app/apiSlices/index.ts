@@ -28,7 +28,7 @@ const getLocalStorageItem = (key: string): string | null => {
  */
 const redirectToLogin = () => {
     localStorage.clear();
-    // window.location.href = frontendBaseUrl;
+    window.location.href = frontendBaseUrl;
 };
 
 /**

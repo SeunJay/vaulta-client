@@ -12,6 +12,7 @@ import useVerifyEmailFormik from "@/hooks/auth/useVerifyEmailFormik";
 import VerifyEmailModal from "../modals/auth/VerifyEmailModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
+import { Textarea } from "../ui/textarea";
 
 const SignupForm = () => {
     const [selectedCountry, setSelectedCountry] = useState("");
@@ -255,6 +256,54 @@ const SignupForm = () => {
                             hint={signUpValues?.errors?.website}
                         />
                     </div>
+                </div>
+
+                <div className="flex flex-col items-center gap-5 xl:flex-row">
+                    <div className="flex w-full flex-col gap-[6px]">
+                        <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
+                            Business Description
+                            <span className="ml-1 text-[#CA8504]">*</span>{" "}
+                        </Label>
+                        <Textarea
+                            name="description"
+                            value={signUpValues.values.description}
+                            onChange={signUpValues.handleChange}
+                            onBlur={signUpValues.handleBlur}
+                            error={
+                                signUpValues?.errors?.description?.length
+                                    ? signUpValues?.errors?.description
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={signUpValues?.errors?.description}
+                            placeholder=""
+                        />
+                    </div>
+                </div>
+
+                <div className="flex flex-col items-center gap-5 xl:flex-row">
+                    {signUpValues.values.business_type === "others" && (
+                        <div className="flex flex-col gap-[12px] w-full">
+                            <Label className="tex-[13px] mb-[px] text-[#414651]">
+                                Other Business Type{" "}
+                            </Label>
+                            <Input
+                                name="other_business_type"
+                                placeholder=""
+                                type="type"
+                                onChange={signUpValues.handleChange}
+                                value={signUpValues.values.other_business_type}
+                                error={
+                                    signUpValues?.errors?.other_business_type
+                                        ?.length
+                                        ? signUpValues?.errors
+                                              ?.other_business_type?.length > 0
+                                        : false
+                                }
+                                hint={signUpValues?.errors?.other_business_type}
+                            />
+                        </div>
+                    )}
                 </div>
 
                 <div className="mt-[5px] flex items-center gap-2.5">

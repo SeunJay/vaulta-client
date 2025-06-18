@@ -21,7 +21,7 @@ import (
 // SendSinglePayout method used to complete single payout to an account of same currency
 func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response {
 	// verify 2fa first
-	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
 		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
 		return verify2FAResult
@@ -72,7 +72,8 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.BadRequest(message.ErrCurrencyMismatch)
 	}
 	accountDetails := account.DefaultAccountDetails
-	reference := helpers.GenerateTransactionReference(8)
+	txnType := constants.TransactionTypeAccountPayout
+	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	// create debit transaction object
 	newDebitTxn := &models.Transaction{
 		BusinessId: business.Id,
@@ -102,7 +103,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypePayout.ToString(),
+		TransactionType: txnType.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 
 		FromAmount:   numericAmount,

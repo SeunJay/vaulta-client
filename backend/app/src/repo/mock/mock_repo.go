@@ -1372,3 +1372,17 @@ func (mr *MockOperationsMockRecorder) UpdateUserByID(ctx, id, user interface{}) 
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateUserByID", reflect.TypeOf((*MockOperations)(nil).UpdateUserByID), ctx, id, user)
 }
+
+// UpdateUserFields mocks base method.
+func (m *MockOperations) UpdateUserFields(ctx context.Context, id uuid.UUID, data map[string]interface{}) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateUserFields", ctx, id, data)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateUserFields indicates an expected call of UpdateUserFields.
+func (mr *MockOperationsMockRecorder) UpdateUserFields(ctx, id, data interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateUserFields", reflect.TypeOf((*MockOperations)(nil).UpdateUserFields), ctx, id, data)
+}

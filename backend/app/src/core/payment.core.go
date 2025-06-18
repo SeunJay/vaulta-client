@@ -74,14 +74,14 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 	return response.Success(constant.Success, result)
 }
 
-func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.PaymentEventDto) *response.Response {
-	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String())
+func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
+	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String()) // anchor account funding
 }
 
-func (c *Core) processAccountFunding(ctx context.Context, event *banking.PaymentEventDto, provider string) *response.Response {
+func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorPaymentEventDto, provider string) *response.Response {
 	data := event.Data
 	// get account
-	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.SettlementAccount.AccountId})
+	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.VirtualNuban.AccountId})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -103,7 +103,8 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.Payment
 	currency := data.Attributes.Payment.Currency
 
 	// create new txn object
-	reference := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeAccountFunding
+	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	// create transaction
 	newTransaction := &models.Transaction{
 		Id:                uuid.New(),
@@ -113,12 +114,13 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.Payment
 		Reference:         reference,
 		Channel:           constants.TransactionChannelApp.ToString(),
 		Mode:              constants.TransactionModeCredit.ToString(),
-		TransactionType:   constants.TransactionTypeAccountFunding.ToString(),
+		TransactionType:   txnType.ToString(),
 		Status:            constants.TransactionStatusSuccess.ToString(),
 		FromAmount:        amount,
 		FromCurrency:      currency,
 		ToAmount:          amount,
 		ToCurrency:        currency,
+		FeeCurrency:       currency,
 		Narration:         &data.Attributes.Payment.Narration,
 		FromAccountName:   &data.Attributes.Payment.CounterParty.AccountName,
 		FromAccountNumber: &data.Attributes.Payment.CounterParty.AccountNumber,
@@ -148,13 +150,15 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.Payment
 			Balance: *glAccount.Balance,
 		},
 	}
-	// debit gl account to credit balance
-	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, amount)
+
+	// crete transaction and processor data in a db transaction
+	newTxn, err := c.repo.CreateTransactionWithProcessorData(ctx, newTransaction, processorData)
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// crete transaction and processor data in a db transaction
-	newTxn, err := c.repo.CreateTransactionWithProcessorData(ctx, newTransaction, processorData)
+
+	// debit gl account to credit balance
+	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, amount)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -163,7 +167,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.Payment
 		c.log.Debug(">>>>> Account Funding sendAccountTransactionNotification error: %v", err)
 	}
 
-	return nil
+	return response.Success(constant.Success, nil)
 }
 
 func (c *Core) sendTransactionAccountFundingNotification(ctx context.Context, txn *models.Transaction, account *models.Account) error {
@@ -173,7 +177,7 @@ func (c *Core) sendTransactionAccountFundingNotification(ctx context.Context, tx
 	}
 
 	// !!! TODO Cater for fee
-	balance, err := c.repo.GetBalanceById(ctx, account.Id)
+	balance, err := c.repo.GetBalanceById(ctx, account.BalanceId)
 	if err != nil {
 		return err
 	}
@@ -203,7 +207,7 @@ func (c *Core) sendTransactionAccountFundingNotification(ctx context.Context, tx
 // CryptoWalletToWalletTransfer initiates a new crypto wallet-to-wallet transfer
 func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response {
 	// verify 2fa first
-	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
 		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
 		return verify2FAResult
@@ -297,7 +301,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// generate unique reference id for external transaction
-	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeCryptoWalletToWallet
+	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
 	// set destination
 	destination := models.TransactionDestination{
@@ -339,7 +344,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
+		TransactionType: txnType.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &destCryptoWallet.WalletAddress,
@@ -400,7 +405,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 // CryptoWalletToExternalWalletTransfer initiates a new crypto wallet to external wallet transfer
 func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response {
 	// verify 2fa first
-	verify2FAResult := c.Verify2FA(ctx, user, dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
 		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
 		return verify2FAResult
@@ -480,7 +485,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	// generate unique reference id for external transaction
-	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeCryptoWalletPayout
+	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
 	// set destination
 	destination := models.TransactionDestination{
@@ -522,7 +528,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletPayout.ToString(),
+		TransactionType: txnType.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &externalWallet.WalletAddress,
