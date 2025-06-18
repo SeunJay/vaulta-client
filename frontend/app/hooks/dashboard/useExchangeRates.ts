@@ -33,14 +33,16 @@ const useExchangeRates = ({
         if (!latestExchangeRatesResponse || latestRatesFetching) {
             return 0;
         }
-        return latestExchangeRatesResponse.data.rate / 100;
+        return latestExchangeRatesResponse.data?.rate / 100 || 1;
     }, [latestExchangeRatesResponse]);
 
     const relativeTime = useMemo(() => {
         if (!latestExchangeRatesResponse || latestRatesFetching) {
             return "";
         }
-        return getRelativeTime(latestExchangeRatesResponse.data.created_at);
+        return latestExchangeRatesResponse.data?.created_at
+            ? getRelativeTime(latestExchangeRatesResponse.data.created_at)
+            : "";
     }, [latestExchangeRatesResponse]);
 
     const exchangeRates = useMemo(() => {

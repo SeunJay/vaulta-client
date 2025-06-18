@@ -116,7 +116,7 @@ export const averageAmountsByDay = (
         const avg = daySums[day] / dayCounts[day];
         return {
             ...firstOccurrenceMap[day],
-            amount: avg,
+            amount: formatToTwoDecimalPlaces(avg),
         };
     });
 
@@ -194,4 +194,8 @@ export const formatTo24HourTime = (isoString: string): string => {
     const paddedMinutes = minutes.toString().padStart(2, "0");
 
     return `${paddedHours}:${paddedMinutes} ${period}`;
+};
+
+export const formatToTwoDecimalPlaces = (value: number): number => {
+    return parseFloat(value.toFixed(2));
 };

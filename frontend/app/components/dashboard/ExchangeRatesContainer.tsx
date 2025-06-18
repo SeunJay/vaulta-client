@@ -6,21 +6,14 @@ import ExchangeRatesGraph from "./_partial/ExchangeRatesGraph";
 import formatCash from "@/lib/formatCash";
 import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 
-const currencyAmtMap: Record<string, number> = {
-    NGN: 1560.35,
-    GBP: 0.024,
-};
-
 const ExchangeRatesContainer = () => {
     const [referenceCurrencyCode, setReferenceCurrencyCode] = useState("USDT");
-    const [referenceAmt, setReferenceAmt] = useState(1);
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
-    const [amount, setAmount] = useState(currencyAmtMap["NGN"]);
 
     const { isFetching, latestRate, exchangeRates, relativeTime } =
         useExchangeRates({
-            from_currency: "NGN",
-            to_currency: "USD",
+            from_currency: referenceCurrencyCode,
+            to_currency: selectedCurrency,
         });
 
     const handleReferenceCodeUpdate = (currencyCode: string) => {
@@ -29,11 +22,6 @@ const ExchangeRatesContainer = () => {
 
     const handleCurrencyCodeUpdate = (currencyCode: string) => {
         setSelectedCurrency(currencyCode);
-        setAmount(currencyAmtMap[currencyCode]);
-    };
-
-    const handleReferenceAmtChange = (amount: number) => {
-        setReferenceAmt(amount);
     };
 
     return (
@@ -59,8 +47,8 @@ const ExchangeRatesContainer = () => {
                         <Skeleton className="h-[40px] w-[200px]" />
                     ) : (
                         <h2 className="m-0 text-[20px] font-semibold text-[#181D27] dark:text-[#fff]">
-                            1 {referenceCurrencyCode} ={" "}
-                            {formatCash("", latestRate)} NGN
+                            1 {referenceCurrencyCode} =
+                            {formatCash("", latestRate)} {selectedCurrency}
                         </h2>
                     )}
 
@@ -74,7 +62,7 @@ const ExchangeRatesContainer = () => {
                         <CurrencyDropdown
                             className="w-full lg:w-[200px]"
                             selectedCurrency={selectedCurrency}
-                            amount={amount || 1}
+                            amount={1}
                             handleCurrencyCodeChange={handleCurrencyCodeUpdate}
                         />
                     </div>
