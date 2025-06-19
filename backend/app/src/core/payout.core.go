@@ -301,7 +301,7 @@ func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *model
 	}
 
 	// !!! TODO Cater for fee
-	balance, err := c.repo.GetBalanceById(ctx, account.Id)
+	balance, err := c.repo.GetBalanceById(ctx, account.BalanceId)
 	if err != nil {
 		return err
 	}
