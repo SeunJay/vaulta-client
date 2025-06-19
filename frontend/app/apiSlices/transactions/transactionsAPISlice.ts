@@ -97,7 +97,9 @@ export const transactionsAPISlice = apiService
                     url: `/transaction/${id}`,
                 }),
                 transformResponse: (response: fetchTransactionResponse) => {
-                    const feeCurrency = response.data.fee_currency;
+                    const feeCurrency =
+                        response.data.fee_currency ||
+                        response.data.from_currency;
                     const isNaira = feeCurrency === "NGN";
                     const formattedFee = formatCash(
                         currencyNameToSymbol[feeCurrency],

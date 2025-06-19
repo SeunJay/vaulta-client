@@ -40,7 +40,7 @@ const useExchangeRates = ({
 
         return isSameCurrency
             ? latestExchangeRatesResponse.data?.rate / 100
-            : latestExchangeRatesResponse.data?.rate;
+            : latestExchangeRatesResponse.data?.rate / 100;
     }, [latestExchangeRatesResponse]);
 
     const relativeTime = useMemo(() => {
