@@ -290,7 +290,7 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 	}
 
 	// compare the floating point numbers with a tolerance of 1e-10
-	if !helpers.AlmostEqualBigFloat(lien.LienAmount.Float, totalAmount) || !helpers.AlmostEqualBigFloat(balance.LockedAmount.Float, totalAmount) {
+	if lien.LienAmount.Cmp(totalAmount) != 0 || balance.LockedAmount.Cmp(totalAmount) < 0 {
 		return nil, message.ErrInvalidLienAmount
 	}
 	totalAmountWrapped := models.BigFloat{Float: totalAmount}
