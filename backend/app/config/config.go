@@ -59,7 +59,6 @@ type ConfigType struct {
 	AnchorBaseUrl                     string `validate:"required"`
 	AnchorWebhookSecretKey            string `validate:"required"`
 	AnchorVaultaMasterAccount         string `validate:"required"`
-	AnchorBusinessId                  string `validate:"required"`
 	FireblocksBusinessId              string `validate:"required"`
 	ExchangeRateLockDuration          string `validate:"required"`
 }
@@ -120,7 +119,6 @@ func GetConfig() *ConfigType {
 		AnchorBaseUrl:                     os.Getenv("ANCHOR_BASE_URL"),
 		AnchorWebhookSecretKey:            os.Getenv("ANCHOR_WEBHOOK_SECRET_KEY"),
 		AnchorVaultaMasterAccount:         os.Getenv("ANCHOR_VAULTA_MASTER_ACC"),
-		AnchorBusinessId:                  os.Getenv("ANCHOR_BUSINESS_ID"),
 		FireblocksBusinessId:              os.Getenv("FIREBLOCKS_BUSINESS_ID"),
 		ExchangeRateLockDuration:          os.Getenv("EXCHANGE_RATE_LOCK_DURATION"),
 	}

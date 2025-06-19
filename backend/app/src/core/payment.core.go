@@ -589,7 +589,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 // InitiateFiatToCryptoTransferViaDeposit initiates a new instant fiat to crypto transfer via bank deposit
 func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response {
 	// confirm that exchange rate lock is still active, from redis
-	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyExchangeRateLock.ToString(), user.BusinessId.String(), data.RateLockId.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
+	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyPaymentsExchangeRateLock.ToString(), user.BusinessId.String(), data.RateLockId.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
 	var rate *models.SystemRate
 	exchangeRateJson := c.redisService.GetValue(ctx, key)
 	if exchangeRateJson == "" {
@@ -767,7 +767,7 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 // InitiateFiatToCryptoTransferFromBalance initiates a new instant fiat to crypto transfer from business balance
 func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response {
 	// confirm that exchange rate lock is still active, from redis
-	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyExchangeRateLock.ToString(), user.BusinessId.String(), data.RateLockId.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
+	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyPaymentsExchangeRateLock.ToString(), user.BusinessId.String(), data.RateLockId.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
 	var rate *models.SystemRate
 	exchangeRateJson := c.redisService.GetValue(ctx, key)
 	if exchangeRateJson == "" {
@@ -1019,7 +1019,7 @@ func (c *Core) LockExchangeRate(ctx context.Context, data *dtos.GetRatesDto, use
 		return response.ServerError(message.ErrSomethingWentWrong)
 	}
 
-	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyExchangeRateLock.ToString(), user.BusinessId.String(), rate.Id.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
+	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyPaymentsExchangeRateLock.ToString(), user.BusinessId.String(), rate.Id.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
 	duration, err := time.ParseDuration(c.Config.ExchangeRateLockDuration)
 	if err != nil {
 		duration = 3 * time.Minute // setting a default of 3 minutes
