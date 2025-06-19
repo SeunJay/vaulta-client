@@ -190,10 +190,10 @@ func (c *Core) validateSourceAccount(account *models.Account, currency string) e
 }
 
 func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {
-	if data.Type == banking.AnchorEventTypeBookTransferSuccessful.ToString() {
+	if data.Type == banking.AnchorEventTypeNipTransferSuccessful.ToString() {
 		return c.processPayoutSuccessful(ctx, data, constants.ProviderAnchor.String())
 	}
-	if data.Type == banking.AnchorEventTypeBookTransferFailed.ToString() {
+	if data.Type == banking.AnchorEventTypeNipTransferFailed.ToString() {
 		return c.processPayoutFailed(ctx, data, constants.ProviderAnchor.String())
 	}
 	return response.BadRequest(message.ErrEventTypeNotSupported)
