@@ -222,6 +222,18 @@ body {
     }
 }
 
+.first-auth-bg-gradient {
+    background: linear-gradient(180deg, #202020 0%, #0a0d12 100%);
+}
+
+.second-auth-bg-gradient {
+    background: radial-gradient(
+        61.15% 76.17% at 80.29% 14.06%,
+        #372616 0%,
+        #0a0d12 100%
+    );
+}
+
 .animate-fadeInRight {
     animation: fadeInRight 0.4s ease-out forwards;
 }

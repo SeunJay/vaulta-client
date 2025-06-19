@@ -134,13 +134,21 @@ export const transactionsAPISlice = apiService
                         toAmount,
                     ) as string;
 
+                    const formattedTime = formatTo24HourTime(
+                        response.data.created_at,
+                    );
+
+                    const formattedDate = formatDateAsText(
+                        response.data.created_at,
+                    );
+
                     const formattedTransaction = {
                         ...response.data,
                         fee: formattedFee,
                         total_debited,
                         from_amount,
                         to_amount,
-                        created_at: formatDateAsText(response.data.created_at),
+                        created_at: `${formattedDate}*${formattedTime}`,
                     };
 
                     return {

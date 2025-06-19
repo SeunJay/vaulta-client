@@ -13,6 +13,7 @@ interface Params {
 
 const initialValues: IAddBeneficiaryForm = {
     account_name: "",
+    wallet_name: "",
     country: "",
     currency: "",
     address: "",
@@ -88,7 +89,7 @@ const useAddBeneficiaryController = ({ currencyCode }: Params) => {
             try {
                 if (isCryptoBeneficiary) {
                     const payload = {
-                        wallet_name: values.account_name,
+                        wallet_name: values.wallet_name as string,
                         wallet_address: values.wallet_address,
                         token: values.asset,
                         network: values.network,

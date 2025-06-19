@@ -33,7 +33,14 @@ const useExchangeRates = ({
         if (!latestExchangeRatesResponse || latestRatesFetching) {
             return 0;
         }
-        return latestExchangeRatesResponse.data?.rate / 100 || 1;
+        if (!latestExchangeRatesResponse.data) return 1;
+
+        const isSameCurrency =
+            from_currency === latestExchangeRatesResponse.data.rate_currency;
+
+        return isSameCurrency
+            ? latestExchangeRatesResponse.data?.rate / 100
+            : latestExchangeRatesResponse.data?.rate;
     }, [latestExchangeRatesResponse]);
 
     const relativeTime = useMemo(() => {
