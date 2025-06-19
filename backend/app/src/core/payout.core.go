@@ -146,13 +146,13 @@ func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, a
 		provider = constants.ProviderAnchor.String()
 		beneficiaryProvider, err := c.repo.GetBeneficiaryProvider(ctx, helpers.Map{"beneficiary_id": beneficiary.Id, "provider": provider})
 		if err != nil {
-			return nil
+			return err
 		}
 		account.ProviderReference = c.Config.AnchorVaultaMasterAccount
 		account.AccountType = string(banking.AnchorAccountTypeDepositAccount)
 		anchorData, err := c.banking.Anchor.BankTransfer(txn, account, beneficiaryProvider)
 		if err != nil {
-			return nil
+			return err
 		}
 		providerTxnId = anchorData.Id
 
