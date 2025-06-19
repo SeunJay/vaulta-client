@@ -213,36 +213,73 @@ const BeneficiaryModal = ({
 
                 <div className="mt-[10px] flex flex-col gap-[24px]">
                     <section className="flex h-auto w-full flex-col gap-[20px]">
-                        <div className="flex w-full flex-col gap-[7px]">
-                            <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Account Name
-                                <span className="text-red-500">*</span>{" "}
-                            </Label>
+                        {currencyCodeToPaymentMethodMap[selectedCurrency] !==
+                            "crypto" && (
+                            <div className="flex w-full flex-col gap-[7px]">
+                                <Label className="mb-[px] text-[13px] text-[#414651]">
+                                    Account Name
+                                    <span className="text-red-500">*</span>{" "}
+                                </Label>
 
-                            <Input
-                                name="account_name"
-                                value={addBeneficiaryForm.values.account_name}
-                                onChange={addBeneficiaryForm.handleChange}
-                                placeholder="Enter name"
-                                type="text"
-                                error={
-                                    addBeneficiaryForm?.errors?.account_name
-                                        ?.length
-                                        ? addBeneficiaryForm?.errors
-                                              ?.account_name?.length > 0
-                                        : false
-                                }
-                                hint={addBeneficiaryForm?.errors?.account_name}
-                                disabled={
-                                    addBeneficiaryForm.values.payment_method ===
-                                    "nuban"
-                                }
-                            />
-                        </div>
+                                <Input
+                                    name="account_name"
+                                    value={
+                                        addBeneficiaryForm.values.account_name
+                                    }
+                                    onChange={addBeneficiaryForm.handleChange}
+                                    placeholder="Enter name"
+                                    type="text"
+                                    error={
+                                        addBeneficiaryForm?.errors?.account_name
+                                            ?.length
+                                            ? addBeneficiaryForm?.errors
+                                                  ?.account_name?.length > 0
+                                            : false
+                                    }
+                                    hint={
+                                        addBeneficiaryForm?.errors?.account_name
+                                    }
+                                    disabled={
+                                        addBeneficiaryForm.values
+                                            .payment_method === "nuban"
+                                    }
+                                />
+                            </div>
+                        )}
 
                         {currencyCodeToPaymentMethodMap[selectedCurrency] ===
                             "crypto" && (
                             <>
+                                <div className="flex w-full flex-col gap-[7px]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Wallet Address
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <Input
+                                        name="wallet_name"
+                                        value={
+                                            addBeneficiaryForm.values
+                                                .wallet_name
+                                        }
+                                        onChange={
+                                            addBeneficiaryForm.handleChange
+                                        }
+                                        placeholder="Enter name"
+                                        type="text"
+                                        error={
+                                            addBeneficiaryForm?.errors
+                                                ?.wallet_name?.length
+                                                ? addBeneficiaryForm?.errors
+                                                      ?.wallet_name?.length > 0
+                                                : false
+                                        }
+                                        hint={
+                                            addBeneficiaryForm?.errors
+                                                ?.wallet_name
+                                        }
+                                    />
+                                </div>
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
                                         Asset

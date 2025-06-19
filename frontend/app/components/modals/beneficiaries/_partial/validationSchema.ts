@@ -12,6 +12,7 @@ interface IValidationSchema {}
 
 export interface IAddBeneficiaryForm {
     account_name: string;
+    wallet_name?: string;
     country: string;
     currency: string;
     address: string;
@@ -38,7 +39,23 @@ export interface IAddBeneficiaryForm {
 
 export const getValidationSchema = ({}: IValidationSchema) =>
     Yup.object({
-        account_name: Yup.string().required("Account name is required"),
+        account_name: Yup.string().when("payment_method", (value, schema) => {
+            const paymentMethod = value as unknown as string[];
+
+            switch (paymentMethod[0]) {
+                case "nuban":
+                    return schema.notRequired();
+                case "crypto":
+                    return schema.notRequired();
+                default:
+                    return schema.required("Account name is required");
+            }
+        }),
+        wallet_name: Yup.string().when("payment_method", {
+            is: "crypto",
+            then: schema => schema.required("Wallet name is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
         country: Yup.string().when("payment_method", {
             is: "crypto",
             then: schema => schema.notRequired(),

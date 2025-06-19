@@ -104,12 +104,13 @@ const ViewTransactionDetailsModal = ({
                         <InfoSummaryCard heading="Transaction Information">
                             <InfoSummary
                                 heading="Transaction ID"
-                                value={data.data.reference}
+                                value={data.data.id}
                                 isCopy
                             />
                             <InfoSummary
                                 heading="Created at"
-                                value={data.data.created_at}
+                                value={`${data.data.created_at.split("*")[0]}, ${data.data.created_at.split("*")[1]}`}
+                                isLengthy={false}
                             />
                             <InfoSummary
                                 heading="Remarks"
