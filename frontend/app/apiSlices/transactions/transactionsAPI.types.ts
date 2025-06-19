@@ -1,4 +1,11 @@
-import { BaseAPIResponse } from "@/types";
+import { BaseAPIResponse, GenericObject } from "@/types";
+
+export interface AllTransactionsParams {
+    cursor?: string;
+    limit?: number;
+    searchTerm?: string;
+    filter?: GenericObject;
+}
 
 interface Transaction {
     business_id: string;

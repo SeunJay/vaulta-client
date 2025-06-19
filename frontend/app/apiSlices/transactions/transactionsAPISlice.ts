@@ -1,5 +1,6 @@
 import { apiService } from "../index";
 import {
+    AllTransactionsParams,
     FetchTransactionAnalyticsResponse,
     fetchTransactionResponse,
     fetchTransactionsResponse,
@@ -21,73 +22,82 @@ export const transactionsAPISlice = apiService
     })
     .injectEndpoints({
         endpoints: build => ({
-            fetchTransactions: build.query<FormattedTransactionsResponse, null>(
-                {
-                    query: data => ({
+            fetchTransactions: build.query<
+                FormattedTransactionsResponse,
+                AllTransactionsParams
+            >({
+                query: ({
+                    cursor = "",
+                    limit = 10,
+                    searchTerm = "",
+                    filter,
+                }) => {
+                    let filterQuery = "";
+                    if (searchTerm.length > 0) {
+                        console.log(searchTerm);
+
+                        filterQuery = `filter=reference|like|${searchTerm}&logic=or`;
+                    }
+                    return {
                         method: "GET",
-                        url: "/transaction",
-                    }),
-                    providesTags: ["Transactions"],
-                    transformResponse: (
-                        response: fetchTransactionsResponse,
-                    ) => {
-                        const formattedTransactions =
-                            response.data.transactions.map(transaction => {
-                                const isCredit = transaction.mode === "credit";
-                                const currency =
-                                    currencyNameToSymbol[
-                                        transaction.from_currency
-                                    ];
-                                const feeCurrency = transaction.fee_currency;
-                                const isNaira = feeCurrency === "NGN";
-                                const formattedFee = formatCash(
-                                    currencyNameToSymbol[feeCurrency],
-                                    transaction.fee,
-                                ) as string;
-                                const amount = isNaira
-                                    ? Number(transaction.from_amount) / 100
-                                    : Number(transaction.from_amount);
-
-                                const formattedAmount = formatNumberShort(
-                                    amount,
-                                    2,
-                                );
-                                const formattedDate = formatDateAsText(
-                                    transaction.created_at,
-                                );
-                                const formattedTime = formatTo24HourTime(
-                                    transaction.created_at,
-                                );
-                                return {
-                                    id: transaction.id,
-                                    category: isCredit ? "Inflow" : "Outflow",
-                                    transactionType:
-                                        transaction.transaction_type,
-                                    reference: transaction.reference,
-                                    amount: `${isCredit ? "+" : "-"}${currency}${formattedAmount}`,
-                                    status: transaction.status,
-                                    fee: formattedFee,
-                                    dateCreated: `${formattedDate}*${formattedTime}`,
-                                    dateCompleted: formatDateAsText(
-                                        transaction.updated_at,
-                                    ),
-                                };
-                            });
-
-                        return {
-                            transactions: formattedTransactions,
-                            pageInfo: {
-                                totalCount: response.data.pageInfo.totalCount,
-                                page: response.data.pageInfo.page,
-                                hasNextPage: response.data.pageInfo.hasNextPage,
-                                next_cursor: response.data.pageInfo.next_cursor,
-                                previous_cursor:
-                                    response.data.pageInfo.previous_cursor,
-                            },
-                        };
-                    },
+                        url: `/transaction?cursor=${cursor}&limit=${limit}&${filterQuery}`,
+                    };
                 },
-            ),
+                providesTags: ["Transactions"],
+                transformResponse: (response: fetchTransactionsResponse) => {
+                    const formattedTransactions =
+                        response.data.transactions.map(transaction => {
+                            const isCredit = transaction.mode === "credit";
+                            const currency =
+                                currencyNameToSymbol[transaction.from_currency];
+                            const feeCurrency = transaction.fee_currency;
+                            const isNaira = feeCurrency === "NGN";
+                            const formattedFee = formatCash(
+                                currencyNameToSymbol[feeCurrency],
+                                transaction.fee,
+                            ) as string;
+                            const amount = isNaira
+                                ? Number(transaction.from_amount) / 100
+                                : Number(transaction.from_amount);
+
+                            const formattedAmount = formatNumberShort(
+                                amount,
+                                2,
+                            );
+                            const formattedDate = formatDateAsText(
+                                transaction.created_at,
+                            );
+                            const formattedTime = formatTo24HourTime(
+                                transaction.created_at,
+                            );
+                            return {
+                                id: transaction.id,
+                                category: isCredit ? "Inflow" : "Outflow",
+                                transactionType: transaction.transaction_type,
+                                reference: transaction.reference,
+                                amount: `${isCredit ? "+" : "-"}${currency}${formattedAmount}`,
+                                status: transaction.status,
+                                fee: formattedFee,
+                                dateCreated: `${formattedDate}*${formattedTime}`,
+                                dateCompleted: formatDateAsText(
+                                    transaction.updated_at,
+                                ),
+                            };
+                        });
+
+                    return {
+                        transactions: formattedTransactions,
+                        pageInfo: {
+                            totalCount: response.data.pageInfo.totalCount,
+                            page: response.data.pageInfo.page,
+                            hasNextPage: response.data.pageInfo.hasNextPage,
+                            next_cursor: response.data.pageInfo.next_cursor,
+                            previous_cursor:
+                                response.data.pageInfo.previous_cursor,
+                        },
+                    };
+                },
+            }),
             fetchOneTransaction: build.query<
                 FormattedTransactionResponse,
                 { id: string }
