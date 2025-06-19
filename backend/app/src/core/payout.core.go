@@ -148,6 +148,8 @@ func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, a
 		if err != nil {
 			return nil
 		}
+		account.ProviderReference = c.Config.AnchorVaultaMasterAccount
+		account.AccountType = string(banking.AnchorAccountTypeDepositAccount)
 		anchorData, err := c.banking.Anchor.BankTransfer(txn, account, beneficiaryProvider)
 		if err != nil {
 			return nil
@@ -249,7 +251,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	}
 	// send debit transaction notification
 	if err = c.sendTransactionPayOutNotification(ctx, txn, account); err != nil {
-
+		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
 	}
 
 	return response.Success(constant.Success, nil)
@@ -320,5 +322,5 @@ func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *model
 		Email: business.Email,
 	}
 
-	return c.SendNotification(ctx, user, constant.NotificationTemplateTransactionAccountFunding, content)
+	return c.SendNotification(ctx, user, constant.NotificationTemplateTransactionPayout, content)
 }
