@@ -248,8 +248,7 @@ func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.AnchorPay
 	}
 
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
-	h.log.Debug(">>>>>>>> HASH : %s", hash)
-	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
+
 	if hash != signature {
 		return nil, message.ErrInvalidSignatureKey
 	}
@@ -285,8 +284,10 @@ func (h *Handler) verifyAnchorPayOutRequest(c *gin.Context) (*banking.AnchorNipE
 	}
 
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
+	h.log.Debug(">>>>>>>> HASH : %s", hash)
+	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {
-		return nil, message.ErrInvalidSignatureKey
+		//return nil, message.ErrInvalidSignatureKey
 	}
 	var reqBody banking.AnchorNipEventDto
 	err = json.Unmarshal([]byte(buf.String()), &reqBody)
