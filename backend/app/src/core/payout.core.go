@@ -216,13 +216,6 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		return response.BadRequest(message.ErrInvalidTransaction)
 	}
 	amount := txn.FromAmount
-	// update transaction
-	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
-		Status:      constants.TransactionStatusSuccess.ToString(),
-		CompletedAt: helpers.PointerTime(time.Now().UTC()),
-	}); err != nil {
-
-	}
 
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
 	if err != nil {
@@ -249,6 +242,15 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	if _, err := c.DebitLienToGl(ctx, account.BalanceId, txn, glSplit); err != nil {
 		return response.ServerError(err)
 	}
+
+	// update transaction
+	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+		Status:      constants.TransactionStatusSuccess.ToString(),
+		CompletedAt: helpers.PointerTime(time.Now().UTC()),
+	}); err != nil {
+		return response.ServerError(err)
+	}
+
 	// send debit transaction notification
 	if err = c.sendTransactionPayOutNotification(ctx, txn, account); err != nil {
 		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
