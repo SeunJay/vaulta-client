@@ -63,7 +63,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
 	// get beneficiary
-	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId})
+	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId, "business_id": user.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
