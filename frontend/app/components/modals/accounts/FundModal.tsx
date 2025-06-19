@@ -91,6 +91,7 @@ const FundModal = ({
 
                     <TabsContent value="asset-transfer" className="w-full">
                         <BankTransferForm
+                            id={id}
                             currencyCode={currencyCode}
                             handleModalVisibility={handleModalVisibility}
                         />
