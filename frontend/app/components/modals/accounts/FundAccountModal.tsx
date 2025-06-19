@@ -69,6 +69,7 @@ const FundAccountModal = ({ isOpen, handleModalVisibility }: Props) => {
 
                         <TabsContent value="bank-transfer" className="w-full">
                             <BankTransferForm
+                                id=""
                                 currencyCode=""
                                 handleModalVisibility={handleModalVisibility}
                             />
