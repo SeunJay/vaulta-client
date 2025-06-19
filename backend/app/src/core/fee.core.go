@@ -261,7 +261,6 @@ func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, s
 		return response.ServerError(err)
 	}
 
-	// set key on redis
 	networkFee, _ := strconv.ParseFloat(estimatedFee.Low.NetworkFee, 64)
 	fee := dtos.CryptoTransactionFeeResponseDto{
 		Fee:        internalFees,
