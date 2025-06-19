@@ -899,6 +899,18 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
 
+	// confirm source internal ledger balance
+	fireblocksSourceBalance, err := c.findAndVerifyBalance(ctx, fireblocksCryptoWallet.BalanceId, 10)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// let's ensure there is sufficient balance
+	if fireblocksSourceBalance.AvailableBalance.Float.Cmp(totalEquivalentToAmount.Float) == -1 {
+		c.log.Debug("insufficient internal ledger balance: %s", fireblocksSourceBalance.AvailableBalance.String())
+		return response.BadRequest(message.ErrSomethingWentWrong)
+	}
+
 	// generate unique reference id for external transaction
 	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 	narration := fmt.Sprintf("Instant Cross Border Payment to %s - %s", externalWallet.Slug, data.Narration)
