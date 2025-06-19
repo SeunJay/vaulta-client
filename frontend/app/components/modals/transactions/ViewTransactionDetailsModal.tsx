@@ -103,8 +103,8 @@ const ViewTransactionDetailsModal = ({
                     ) : (
                         <InfoSummaryCard heading="Transaction Information">
                             <InfoSummary
-                                heading="Transaction ID"
-                                value={data.data.id}
+                                heading="Reference"
+                                value={data.data.reference}
                                 isCopy
                             />
                             <InfoSummary

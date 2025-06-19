@@ -13,6 +13,7 @@ import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModa
 import { useRouter } from "next/navigation";
 
 interface Props {
+    account_id: string;
     amount: string;
     currencyCode: string;
     balance: string;
@@ -21,6 +22,7 @@ interface Props {
 }
 
 const PayoutConfirmation = ({
+    account_id,
     amount,
     currencyCode,
     balance,
@@ -29,6 +31,11 @@ const PayoutConfirmation = ({
 }: Props) => {
     const [otpModal, setOtpModal] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
+    console.log(account_id, " account_id");
+
+    const beneficiaryName = beneficiaryDetails
+        ? beneficiaryDetails.account_name.split("*")[0]
+        : "";
 
     const router = useRouter();
 
@@ -40,8 +47,10 @@ const PayoutConfirmation = ({
         approvalLoading,
         handleSuccessUpdate,
     } = useAuthorizePayout({
+        account_id: account_id,
         amount,
         wallet_id: beneficiaryDetails?.id || "",
+        beneficiary_id: beneficiaryDetails?.id || "",
         token: beneficiaryDetails?.currency || "",
         wallet_address: beneficiaryDetails?.account_number || "",
         network: beneficiaryDetails?.network || "",
@@ -92,19 +101,22 @@ const PayoutConfirmation = ({
                     <>
                         <InfoSummary
                             heading="Account Name"
-                            value={beneficiaryDetails?.account_name || ""}
+                            value={beneficiaryName}
+                            isLengthy={false}
                         />
                         <InfoSummary
                             heading="Bank"
                             value={beneficiaryDetails?.bank_name || ""}
+                            isLengthy={false}
                         />
                         <InfoSummary
                             heading="Account Number"
                             value={beneficiaryDetails?.account_number || ""}
+                            isLengthy={false}
                         />
                         <InfoSummary
                             heading="Transaction Fee"
-                            value={`${symbol}5`}
+                            value={`${symbol}`}
                         />
                     </>
                 ) : null}

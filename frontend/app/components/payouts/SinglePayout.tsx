@@ -237,6 +237,7 @@ const SinglePayout = () => {
                 </>
             ) : (
                 <PayoutConfirmation
+                    account_id={id}
                     amount={singlePayoutForm.values.amount}
                     balance={balance}
                     currencyCode={currencyCode}

@@ -57,7 +57,9 @@ const VerifyEmailModal = ({
 
     const handleResendConfirmationEmail = async () => {
         try {
-            const response = await resendConfirmationEmail({ email }).unwrap();
+            const response = await resendConfirmationEmail({
+                email: "seunjay92@gmail.com",
+            }).unwrap();
             if (response.status === APIStatus.Success) {
                 setResendInTimer(60);
                 toast.success("Confirmation mail resent successfully", {
@@ -174,7 +176,7 @@ const VerifyEmailModal = ({
                         <Button
                             type="submit"
                             variant={"primary"}
-                            className="w-full !bg-[#EAAA08]"
+                            className="w-full !bg-[#EAAA08] text-white"
                             disabled={
                                 !verifyEmailFormik.dirty ||
                                 loading ||
@@ -188,7 +190,7 @@ const VerifyEmailModal = ({
                         <p className="m-0 mx-auto text-[14px] text-[#535862]">
                             Didn’t receive code?{" "}
                             <span
-                                className={`cursor-pointer text-[#A15C07] ${resendInTimer > 0 && "cursor-not-allowed opacity-15"}`}
+                                className={`cursor-pointer text-[#A15C07] ${resendInTimer > 0 && "!cursor-not-allowed"}`}
                                 onClick={() => {
                                     if (resendInTimer > 0) return;
                                     handleResendConfirmationEmail();

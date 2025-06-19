@@ -17,10 +17,16 @@ import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactions
 const RecentActivityContainer = () => {
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
     const [clickedTransactionId, setClickedTransactionId] = useState("");
+    const [cursor, setCursor] = useState("");
 
-    const handleCursorChange = (cursor: string) => {};
+    const { data, isFetching } = useFetchTransactionsQuery({
+        cursor,
+        searchTerm: "",
+    });
 
-    const { data, isFetching } = useFetchTransactionsQuery(null);
+    const handleCursorChange = (cursor: string) => {
+        setCursor(cursor);
+    };
 
     const handleTransactionDetailsModalVisibility = (status: boolean) => {
         setViewTransactionModal(status);

@@ -23,12 +23,24 @@ import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionD
 const TransactionsOverview = () => {
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
     const [clickedTransactionId, setClickedTransactionId] = useState("");
+    const [cursor, setCursor] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
 
-    const handleCursorChange = (cursor: string) => {};
-    const { data, isFetching } = useFetchTransactionsQuery(null);
+    const handleCursorChange = (cursor: string) => {
+        setCursor(cursor);
+    };
+    
+    const { data, isFetching } = useFetchTransactionsQuery({
+        cursor,
+        searchTerm,
+    });
 
     const handleTransactionDetailsModalVisibility = (status: boolean) => {
         setViewTransactionModal(status);
+    };
+
+    const handleSearch = (query: string) => {
+        setSearchTerm(query);
     };
 
     const {
@@ -222,7 +234,7 @@ const TransactionsOverview = () => {
             },
         },
     ];
-    const handleSearch = (query: string) => {};
+
     return (
         <div className="flex w-full flex-col">
             <ViewTransactionDetailsModal
