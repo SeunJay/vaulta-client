@@ -299,7 +299,7 @@ func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *d
 	}
 
 	// update transaction to failed
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed), TxnHash: &data.TxHash})
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed), TxnHash: &data.TxHash, FailureReason: &data.SubStatus})
 	if err != nil {
 		return response.ServerError(err)
 	}
