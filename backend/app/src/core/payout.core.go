@@ -110,6 +110,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		FromCurrency: data.Currency.ToString(),
 		ToAmount:     numericAmount,
 		ToCurrency:   data.Currency.ToString(),
+		FeeCurrency:  data.Currency.ToString(),
 		Narration:    &data.Narration,
 	}
 	// create debit transaction
