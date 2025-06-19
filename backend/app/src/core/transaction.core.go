@@ -13,6 +13,7 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
@@ -715,4 +716,92 @@ func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, from
 		return (fromAmount * rate.Rate) * 100
 	}
 	return 0
+}
+
+// HandleAnchorWebhook processes incoming webhooks from the Anchor FIAT provider.
+func (c *Core) handleAnchorBookTransferWebhook(ctx context.Context, data *banking.BookTransferEventData) *response.Response {
+	// check if txn has been initially captured
+	// fetch processor data
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
+	if err != nil && !errors.Is(err, message.ErrProcessorDataNotFound) {
+		return response.ServerError(err)
+	}
+
+	// get initial debit transaction
+	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// we only expect pending status
+	if debitTransaction.Status != string(constant.TransactionStatusPending) {
+		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
+	}
+
+	// 6. Process Based on Anchor Status
+	if data.Type == banking.AnchorEventTypeBookTransferSuccessful.ToString() {
+		// 8. Initiate Crypto Transfer (Fireblocks) in a background job
+
+		// get matching external wallet by id
+		externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": *debitTransaction.Destination, "currency": debitTransaction.ToCurrency})
+		if err != nil {
+			return response.BadRequest(err)
+		}
+
+		// if externalWallet is not active, fail fast
+		if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
+			return response.BadRequest(message.ErrExternalWalletNotActive)
+		}
+
+		fireblocksBusinessId := c.Config.FireblocksBusinessId
+		if fireblocksBusinessId == "" {
+			c.log.Debug("unable to get fireblocks business id")
+			return response.ServerError(message.ErrSomethingWentWrong)
+		}
+		// get crypto wallet details for fireblocks
+		fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": externalWallet.Currency, "network": externalWallet.Network})
+		if err != nil {
+			return response.ServerError(err)
+		}
+
+		// let's call fireblocks since we have a success from anchor
+		go func(ctx context.Context, transaction *models.Transaction, extWallet *models.ExternalWallet, sourceCryptoWallet *models.CryptoWallet) {
+			destination := models.TransactionDestination{
+				Type:           models.PeerTypeOneTimeAddress,
+				OneTimeAddress: &models.TransactionOneTimeAddress{Address: extWallet.WalletAddress},
+			}
+
+			transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+				AssetID: *extWallet.AssetId,
+				Amount:  transaction.ToAmount.String(),
+				Source: models.TransactionSource{
+					Id:   fireblocksCryptoWallet.ProviderReference,
+					Type: models.PeerTypeVaultAccount,
+				},
+				Destination:  destination,
+				Note:         *transaction.Narration,
+				ExternalTxId: &transaction.Reference,
+			}, uuid.NewString())
+			if err != nil {
+				c.log.Error("failed to initiate fireblocks crypto transfer for transaction %s: %v", transaction.Id, err)
+				//TODO:  handle the failure - set transaction to failed or we retry?
+				return
+			}
+
+			go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
+				err = c.createProcessorData(ctx, transactionId, processorReference)
+				if err != nil {
+					return
+				}
+			}(ctx, transaction.Id, transactionResponse.Id)
+
+			c.log.Info("successfully initiated fireblocks crypto transfer for transaction %s. Fireblocks ID: %s", transaction.Id, transactionResponse.Id)
+
+		}(ctx, debitTransaction, externalWallet, fireblocksCryptoWallet)
+	} else {
+		c.log.Debug("received an anchor book transfer webhook for unexpected status:%s for transaction.id %s", data.Type, data.Id)
+		return response.ServerError(message.ErrEventTypeNotSupported)
+	}
+
+	return response.Success(constants.CryptoWalletTransactionSuccessfullyCreated, nil)
 }

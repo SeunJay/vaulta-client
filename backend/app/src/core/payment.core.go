@@ -823,16 +823,238 @@ func (c *Core) InitiateFiatToCryptoTransfer(ctx context.Context, data *dtos.Inst
 	}
 
 	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
-		err = c.createProcessorData(ctx, transaction.Id, transactionResponse.Id)
+		err = c.createProcessorData(ctx, transactionId, processorReference)
 		if err != nil {
 			return
 		}
-	}(ctx, transaction.Id, anchorTransferData.Id)
+	}(ctx, transaction.Id, transactionResponse.Id)
 
 	// debit source wallet to lien
 	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, transaction, totalFromAmount); err != nil {
 		return response.ServerError(err)
 	}
+
+	// add to audit log
+	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, account.DefaultAccountDetails.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING FIAT TO CRYPTO TRANSACTION CREATED ACTION TO AUDIT LOG: %v", err)
+	}
+
+	return response.Success(constants.FiatToCryptoTransactionSuccessfullyCreated, transaction)
+}
+
+// InitiateFiatToCryptoTransferModified initiates a new instant fiat to crypto transfer
+func (c *Core) InitiateFiatToCryptoTransferModified(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response {
+	// confirm that exchange rate lock is still active, from redis
+	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyExchangeRateLock.ToString(), user.BusinessId.String(), data.RateLockId.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
+	var rate *models.SystemRate
+	exchangeRateJson := c.redisService.GetValue(ctx, key)
+	if exchangeRateJson == "" {
+		// TODO: do we want to return an error here, or proceed to use the latest system rate for this corridor?
+		return response.BadRequest(message.ErrExchangeRateExpired)
+	}
+	err := json.Unmarshal([]byte(exchangeRateJson), &rate)
+	if err != nil {
+		return response.ServerError(message.ErrSomethingWentWrong)
+	}
+
+	// first verify 2fa
+	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	if verify2FAResult.Error != nil {
+		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
+		return verify2FAResult
+	}
+
+	// check that we support the fromCurrency for this operation
+	if err = data.FromCurrency.IsFiatAndSupported(); err != nil {
+		return response.BadRequest(err)
+	}
+
+	// you cannot transfer to same currency
+	if data.FromCurrency == data.ToCurrency {
+		c.log.Debug("destination currency is equal to source currency")
+		return response.BadRequest(message.ErrCurrencyMismatch)
+	}
+
+	// validate transfer path
+	if err = validateTransferPath(data.FromCurrency, data.ToCurrency); err != nil {
+		return response.BadRequest(err)
+	}
+
+	// check if business id exists on record
+	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that source business has been activated
+	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// confirm we can post debit transactions to the initiating business
+	if sourceBusiness.Status == constants.AccountStatusPND.ToString() {
+		return response.BadRequest(message.ErrLockedForDebitTransactions)
+	}
+
+	// get matching external wallet by id
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.ToCurrency.ToString()})
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// if externalWallet is not active, fail fast
+	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
+		return response.BadRequest(message.ErrExternalWalletNotActive)
+	}
+
+	// get source account details matching the fromCurrency
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.FromCurrency.ToString()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// check if account is active
+	if account.Status != constants.AccountStatusActive.ToString() {
+		return response.BadRequest(message.ErrAccountNotActive)
+	}
+
+	if account.DefaultAccountDetails == nil {
+		return response.BadRequest(message.ErrAccountDetailNotFound)
+	}
+
+	// get main account provider reference on fireblocks and anchor
+	anchorBusinessId := c.Config.AnchorBusinessId
+	// get the account details for anchor
+	anchorAccount, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": anchorBusinessId, "currency": data.FromCurrency.ToString()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that there is a default account details for anchor
+	if anchorAccount.DefaultAccountDetails == nil {
+		return response.BadRequest(message.ErrAccountDetailNotFound)
+	}
+
+	fireblocksBusinessId := c.Config.FireblocksBusinessId
+	// get crypto wallet details for fireblocks
+	fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": data.ToCurrency.ToString(), "network": data.ToNetwork.String()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// find asset details in supported assets, if not available, fail fast
+	assetDetails, err := c.findSupportedAsset(ctx, data.ToCurrency.ToString(), data.ToNetwork.String())
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// calculate fees on the fly
+	feesResponse := c.getCryptoWalletToExternalWalletTransferFee(ctx, fireblocksCryptoWallet.ProviderReference, data.ToCurrency, assetDetails.LegacyId, data.Amount, externalWallet.WalletAddress)
+	if feesResponse.Error != nil {
+		return response.ServerError(feesResponse.Error)
+	}
+	fee, ok := feesResponse.Data.(dtos.CryptoTransactionFeeResponseDto)
+	if !ok {
+		c.log.Debug("failed to cast feesResponse.Data to *models.Fee")
+		return response.ServerError(message.ErrSomethingWentWrong)
+	}
+
+	// calculate equivalent amount in toCurrency
+	equivalentToAmount := calculateConversionAmount(rate, data.Amount, data.FromCurrency, data.ToCurrency) / 100 // cater for decimals
+	if equivalentToAmount == 0 {
+		c.log.Debug("total equivalent to_amount is zero. please investigate")
+		return response.ServerError(message.ErrSomethingWentWrong)
+	}
+
+	// get equivalent of fee.Fee and fee.NetworkFee in NGN
+	feeInNGN := calculateConversionAmount(rate, fee.Fee, data.FromCurrency, data.ToCurrency)
+	networkFeeInNGN := calculateConversionAmount(rate, fee.NetworkFee, data.FromCurrency, data.ToCurrency)
+	equivalentTotalFeeNGN := feeInNGN + networkFeeInNGN
+
+	// amount in destination currency
+	totalEquivalentToAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(equivalentToAmount)}
+	totalEquivalentFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(equivalentTotalFeeNGN)}
+
+	// confirm source internal ledger balance
+	sourceBalance, err := c.findAndVerifyBalance(ctx, account.BalanceId, 10)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	totalFromAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
+	// add total equivalent amount + equivalent fee amount in NGN
+	totalFromAmount.Add(totalFromAmount.Float, totalEquivalentFeeAmount.Float)
+
+	// let's ensure there is sufficient balance
+	if sourceBalance.AvailableBalance.Float.Cmp(totalFromAmount.Float) == -1 {
+		c.log.Debug("insufficient internal ledger balance: %s", sourceBalance.AvailableBalance.String())
+		return response.BadRequest(message.ErrInsufficientBalance)
+	}
+
+	// generate unique reference id for external transaction
+	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+	narration := fmt.Sprintf("Instant Cross Border Payment to %s - %s", externalWallet.Slug, data.Narration)
+	trxDestination := constants.TransactionSourceCryptoWallet
+
+	// create a transaction record internally - the debit first
+	// let's create a pending transaction record internally - for the debit from user's FIAT account
+	network := externalWallet.Network
+	newDebitTxn := models.Transaction{
+		BusinessId:      sourceBusiness.Id,
+		SourceId:        account.DefaultAccountDetails.Id, // we're using the account details id
+		Source:          constants.TransactionSourceAccount,
+		Destination:     &trxDestination,
+		DestinationId:   &externalWallet.Id,
+		SystemRateId:    &rate.Id,
+		Reference:       externalTrxRef,
+		Channel:         constants.TransactionChannelApp.ToString(),
+		Mode:            constants.TransactionModeDebit.ToString(),
+		TransactionType: constants.TransactionTypeCryptoWalletPayout.ToString(),
+		Status:          constants.TransactionStatusPending.ToString(),
+		FromAmount:      totalFromAmount, // original amount sent
+		FromCurrency:    data.FromCurrency.ToString(),
+		ToAmount:        totalEquivalentToAmount, // original amount converted
+		ToCurrency:      data.ToCurrency.ToString(),
+		ToNetwork:       &network,
+		Fee:             equivalentTotalFeeNGN,
+		FeeBreakdown: models.FeeBreakdownData{Data: []models.FeeBreakdown{
+			{
+				Provider: constants.ProviderFireblocks,
+				Fee:      networkFeeInNGN,
+			},
+			{
+				Provider: constants.ProviderVaulta,
+				Fee:      feeInNGN,
+			},
+		}},
+		FeeCurrency: data.FromCurrency.ToString(),
+		Narration:   &narration,
+		AgreedRate:  &rate.Rate,
+		ToAddress:   &externalWallet.WalletAddress,
+	}
+
+	// debit source wallet to lien
+	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, &newDebitTxn, totalFromAmount); err != nil {
+		return response.ServerError(err)
+	}
+
+	// then we can create the transaction record
+	transaction, err := c.repo.CreateTransaction(ctx, &newDebitTxn)
+	if err != nil {
+		// TODO: reverse to lien to balance if this fails
+		return response.ServerError(err)
+	}
+
+	anchorTransferData, err := c.banking.Anchor.BookTransfer(transaction, totalFromAmount.Float, account.DefaultAccountDetails, anchorAccount.DefaultAccountDetails)
+	if err != nil {
+		// TODO: reverse to lien to balance if this fails
+		return response.ServerError(err)
+	}
+	// add processor data for Anchor transfer
+	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
+		err = c.createProcessorData(ctx, transaction.Id, anchorTransferData.Id)
+		if err != nil {
+			c.log.Error("failed to create processor data for Anchor: %v", err)
+		}
+	}(ctx, transaction.Id, anchorTransferData.Id)
 
 	// add to audit log
 	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, account.DefaultAccountDetails.Id, source); err != nil {
