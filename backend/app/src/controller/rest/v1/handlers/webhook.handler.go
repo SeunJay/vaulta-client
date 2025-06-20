@@ -53,50 +53,75 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 }
 
 func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
-	body := c.Copy().Request.Body
-	buf := new(strings.Builder)
-	_, err := io.Copy(buf, body)
-	h.log.Debug(">>>>>>>> METMAP ERROR : %v", err)
-	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
-
-	var input dtos.MetaMapCompanyInfo
-	err = json.Unmarshal([]byte(buf.String()), &input)
+	input, err := h.verifyMetaMapIncNumberVerification(c)
 	if err != nil {
+		h.log.Debug(">>>>>> HandleMetaMapIncNumberVerification : %v", err)
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
-
-	// MetaMapCompanyInfo
-	//var input dtos.MetaMapCompanyInfo
-	// bind input
-	// if err := c.BindJSON(&input); err != nil {
-	// 	result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-	// 	c.JSON(result.Code, result)
-	// 	return
-	// }
-	// !!! TODO verify using whitelisting
-	// input, err := h.verifyMetaMapVerification(c)
-
-	result := h.core.HandleMetaMapIncNumberVerification(c, &input)
+	result := h.core.HandleMetaMapIncNumberVerification(c, input)
 	c.JSON(result.Code, result)
 }
 
-func (h *Handler) HandleMetaMapBvnVerification(c *gin.Context) {
+func (h *Handler) verifyMetaMapIncNumberVerification(c *gin.Context) (*dtos.MetaMapCompanyInfo, error) {
+	signature := c.GetHeader("x-signature")
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	if err != nil {
+		return nil, err
+	}
+	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
+	hash := helpers.HmacHashHex(h.config.MetaMapWebhookSecret, buf.String(), sha256.New)
+	if hash != signature {
+		return nil, message.ErrInvalidSignatureKey
+	}
 
-	var input dtos.MetaMapBvnVerificationDto
-	// bind input
-	if err := c.BindJSON(&input); err != nil {
+	var reqBody dtos.MetaMapCompanyInfo
+	err = json.Unmarshal([]byte(buf.String()), &reqBody)
+	if err != nil {
+		return nil, err
+	}
+	h.log.Debug(">>>>>> MetaMapWebhook REQUEST BODY : %v", reqBody)
+	return &reqBody, nil
+}
+
+func (h *Handler) HandleMetaMapBvnVerification(c *gin.Context) {
+	input, err := h.verifyMetaMapBVNVerification(c)
+	if err != nil {
+		h.log.Debug(">>>>>> HandleMetaMapBvnVerification : %v", err)
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
-	// !!! TODO verify using whitelisting
-	//input, err := h.verifyMetaMapVerification(c)
 
-	result := h.core.HandleMetaMapBvnVerification(c, &input)
+	result := h.core.HandleMetaMapBvnVerification(c, input)
 	c.JSON(result.Code, result)
 
+}
+
+func (h *Handler) verifyMetaMapBVNVerification(c *gin.Context) (*dtos.MetaMapBvnVerificationDto, error) {
+	signature := c.GetHeader("x-signature")
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	if err != nil {
+		return nil, err
+	}
+	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
+	hash := helpers.HmacHashHex(h.config.MetaMapWebhookSecret, buf.String(), sha256.New)
+	if hash != signature {
+		return nil, message.ErrInvalidSignatureKey
+	}
+
+	var reqBody dtos.MetaMapBvnVerificationDto
+	err = json.Unmarshal([]byte(buf.String()), &reqBody)
+	if err != nil {
+		return nil, err
+	}
+	h.log.Debug(">>>>>> MetaMapWebhook REQUEST BODY : %v", reqBody)
+	return &reqBody, nil
 }
 
 func (h *Handler) HandleMetaMapTaxNumberVerification(c *gin.Context) {

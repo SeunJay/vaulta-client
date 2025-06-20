@@ -165,7 +165,7 @@ func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.Met
 	if event.Data != nil {
 		data := event.Data
 		// get director with bvn number
-		director, err := c.repo.GetDirector(ctx, helpers.Map{"bvn": data.Bvn})
+		director, err := c.repo.GetDirector(ctx, helpers.Map{"id": event.MetaData.DirectorId, "bvn": data.Bvn})
 		if err != nil {
 			return response.ServerError(err)
 		}
