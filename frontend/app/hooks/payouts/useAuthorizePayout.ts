@@ -105,6 +105,7 @@ const useAuthorizePayout = ({
                         narration: "Narration",
                         token: values.token,
                         two_fa_code: values.two_fa_code,
+                        network: values.network,
                         external_wallet_id: values.external_wallet_id,
                     } as CryptoPaymentPayload;
 
@@ -119,7 +120,10 @@ const useAuthorizePayout = ({
                     }
                 } else {
                     const payload = {
-                        amount: parseFloat(values.amount),
+                        amount:
+                            currencyCode === "NGN"
+                                ? parseFloat(values.amount) * 100
+                                : parseFloat(values.amount),
                         two_fa_code: values.two_fa_code,
                         currency: currencyCode,
                         account_id: values.account_id,

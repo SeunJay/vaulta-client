@@ -259,31 +259,8 @@ const SignupForm = () => {
                 </div>
 
                 <div className="flex flex-col items-center gap-5 xl:flex-row">
-                    <div className="flex w-full flex-col gap-[6px]">
-                        <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
-                            Business Description
-                            <span className="ml-1 text-[#CA8504]">*</span>{" "}
-                        </Label>
-                        <Textarea
-                            name="description"
-                            value={signUpValues.values.description}
-                            onChange={signUpValues.handleChange}
-                            onBlur={signUpValues.handleBlur}
-                            error={
-                                signUpValues?.errors?.description?.length
-                                    ? signUpValues?.errors?.description
-                                          ?.length > 0
-                                    : false
-                            }
-                            hint={signUpValues?.errors?.description}
-                            placeholder=""
-                        />
-                    </div>
-                </div>
-
-                <div className="flex flex-col items-center gap-5 xl:flex-row">
                     {signUpValues.values.business_type === "others" && (
-                        <div className="flex w-full flex-col gap-[12px]">
+                        <div className="flex w-full flex-col gap-[6px]">
                             <Label className="tex-[13px] mb-[px] text-[#414651]">
                                 Other Business Type{" "}
                             </Label>
@@ -304,6 +281,29 @@ const SignupForm = () => {
                             />
                         </div>
                     )}
+                </div>
+
+                <div className="flex flex-col items-center gap-5 xl:flex-row">
+                    <div className="flex w-full flex-col gap-[6px]">
+                        <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
+                            Business Description
+                            <span className="ml-1 text-[#CA8504]">*</span>{" "}
+                        </Label>
+                        <Textarea
+                            name="description"
+                            value={signUpValues.values.description}
+                            onChange={signUpValues.handleChange}
+                            onBlur={signUpValues.handleBlur}
+                            error={
+                                signUpValues?.errors?.description?.length
+                                    ? signUpValues?.errors?.description
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={signUpValues?.errors?.description}
+                            placeholder=""
+                        />
+                    </div>
                 </div>
 
                 <div className="mt-0 flex items-center gap-2.5">

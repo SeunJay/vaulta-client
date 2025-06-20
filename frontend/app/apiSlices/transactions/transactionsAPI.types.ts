@@ -101,6 +101,9 @@ export interface fetchTransactionResponse extends BaseAPIResponse {
         from_account_name: string;
         from_account_number: string;
         from_bank_name: string;
+        to_account_name: string;
+        to_account_number: string;
+        to_bank_name: string;
     };
 }
 
@@ -161,6 +164,9 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         from_account_name: string;
         from_account_number: string;
         from_bank_name: string;
+        to_account_name: string;
+        to_account_number: string;
+        to_bank_name: string;
     };
 }
 

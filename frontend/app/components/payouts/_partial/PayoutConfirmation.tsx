@@ -11,6 +11,7 @@ import PayoutOTPModal from "@/components/modals/payouts/PayoutOTPModal";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModal";
 import { useRouter } from "next/navigation";
+import formatCash from "@/lib/formatCash";
 
 interface Props {
     account_id: string;
@@ -92,9 +93,9 @@ const PayoutConfirmation = ({
             <InfoSummaryCard heading="Payout Confirmation">
                 <div className="flex w-auto flex-col items-center justify-center gap-2 text-[#181D27] dark:text-white">
                     <h2 className="m-0 text-[14px] font-normal">
-                        You are about to send a payout of
+                        You are about to make a transfer of
                     </h2>
-                    <h1 className="text-[18px] font-semibold">{`${symbol}${amount}`}</h1>
+                    <h1 className="text-[24px] font-semibold">{`${symbol}${formatCash("", Number(amount))}`}</h1>
                 </div>
 
                 {currencyCode === "NGN" ? (

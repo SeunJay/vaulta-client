@@ -40,11 +40,11 @@ const WelcomeHeader = () => {
 
     const handleSignOut = async () => {
         await logout(null);
-        toast.success("Signed out successfully");
         updateAuthStatus(false);
         localStorage.clear();
         router.push("/");
-        window.location.reload();
+        // window.location.reload();
+        toast.success("Signed out successfully");
     };
 
     const fullName = useMemo(() => {

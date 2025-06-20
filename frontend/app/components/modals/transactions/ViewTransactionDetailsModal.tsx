@@ -65,7 +65,7 @@ const ViewTransactionDetailsModal = ({
                     </div>
                 </SheetHeader>
 
-                <section className="no-scrollbar mt-[20px] flex flex-col gap-[20px] overflow-y-auto px-[15px] pb-[20px] md:mt-[50px] md:px-[24px]">
+                <section className="no-scrollbar mt-[20px] flex flex-col gap-[20px] overflow-y-auto px-[15px] pb-[20px] md:px-[24px]">
                     {isFetching || data === undefined ? (
                         <Skeleton className="!h-[114px] w-full" />
                     ) : (
@@ -145,8 +145,8 @@ const ViewTransactionDetailsModal = ({
                                 heading="Account Used"
                                 value={data.data.from_currency}
                             />
-                            <>
-                                {data.data.mode === "credit" && (
+                            {data.data.fee_currency !== "USDC" &&
+                                data.data.fee_currency !== "USDC" && (
                                     <>
                                         <InfoSummary
                                             heading="Sender Name"
@@ -168,7 +168,6 @@ const ViewTransactionDetailsModal = ({
                                         />
                                     </>
                                 )}
-                            </>
                         </InfoSummaryCard>
                     )}
 
@@ -176,8 +175,8 @@ const ViewTransactionDetailsModal = ({
                         <Skeleton className="h-[200px] w-full" />
                     ) : (
                         <>
-                            {data.data.fee === "USDC" ||
-                            data.data.fee === "USDT" ? (
+                            {data.data.fee_currency === "USDC" ||
+                            data.data.fee_currency === "USDT" ? (
                                 <>
                                     <InfoSummaryCard heading="Beneficiary Information">
                                         <InfoSummary
@@ -192,6 +191,41 @@ const ViewTransactionDetailsModal = ({
                                             heading="Wallet Address"
                                             value={data.data?.to_address || ""}
                                             isCopy
+                                        />
+                                    </InfoSummaryCard>
+                                </>
+                            ) : null}
+
+                            {data.data.fee_currency !== "USDC" &&
+                            data.data.fee_currency !== "USDT" ? (
+                                <>
+                                    <InfoSummaryCard heading="Beneficiary Information">
+                                        <InfoSummary
+                                            heading="Name"
+                                            value={
+                                                data.data.to_account_name || ""
+                                            }
+                                        />
+                                        <InfoSummary
+                                            heading="Account Name"
+                                            value={
+                                                data.data?.to_account_name || ""
+                                            }
+                                            isCopy
+                                        />
+                                        <InfoSummary
+                                            heading="Account Number"
+                                            value={
+                                                data.data?.to_account_number ||
+                                                ""
+                                            }
+                                            isCopy
+                                        />
+                                        <InfoSummary
+                                            heading="Bank Name"
+                                            value={
+                                                data.data?.to_bank_name || ""
+                                            }
                                         />
                                     </InfoSummaryCard>
                                 </>

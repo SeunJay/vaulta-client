@@ -30,6 +30,8 @@ const AccountBeneficiaries = () => {
     const [beneficiary, setBeneficiary] = useState<FormattedBeneficiary | null>(
         null,
     );
+    const [searchTerm, setSearchTerm] = useState("");
+    const [cursor, setCursor] = useState("");
     const [currencyCode, setCurrencyCode] = useState("");
     const [detailsModal, setDetailsModal] = useState(false);
     const [addModal, setAddModal] = useState(false);
@@ -37,6 +39,12 @@ const AccountBeneficiaries = () => {
     const [deleteModal, setDeleteModal] = useState(false);
     const [confirmDeleteModal, setConfirmDeleteModal] = useState(false);
     const [confirmAddModal, setConfirmAddModal] = useState(false);
+
+    const { data, isFetching } = useFetchBeneficiariesQuery({
+        cursor,
+        searchTerm,
+    });
+
     const {
         isTypeOpen,
         toggleTypePopover,
@@ -53,7 +61,9 @@ const AccountBeneficiaries = () => {
     const [deleteBeneficiary, { isLoading, isSuccess }] =
         useDeleteBeneficiaryMutation();
 
-    const handleCursorChange = (cursor: string) => {};
+    const handleCursorChange = (cursor: string) => {
+        setCursor(cursor);
+    };
 
     const handleAddModalVisibility = (status: boolean) => setAddModal(status);
 
@@ -73,9 +83,9 @@ const AccountBeneficiaries = () => {
         setDetailsModal(status);
     };
 
-    const { data, isFetching } = useFetchBeneficiariesQuery(null);
-
-    const handleSearch = (query: string) => {};
+    const handleSearch = (query: string) => {
+        setSearchTerm(query);
+    };
 
     const columns: ColumnDef<FormattedBeneficiary>[] = [
         {

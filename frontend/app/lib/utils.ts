@@ -99,6 +99,7 @@ export const averageAmountsByDay = (
     data: ExchangeRateDataPoint[],
 ): ExchangeRateDataPoint[] => {
     const daySums: Record<string, number> = {};
+    const latestDaySum: Record<string, number> = {};
     const dayCounts: Record<string, number> = {};
     const firstOccurrenceMap: Record<string, ExchangeRateDataPoint> = {};
 
@@ -107,16 +108,18 @@ export const averageAmountsByDay = (
             daySums[item.day] = 0;
             dayCounts[item.day] = 0;
             firstOccurrenceMap[item.day] = item;
+            latestDaySum[item.day] = item.amount;
         }
         daySums[item.day] += item.amount;
         dayCounts[item.day] += 1;
+        latestDaySum[item.day] = item.amount;
     });
 
     const result: ExchangeRateDataPoint[] = Object.keys(daySums).map(day => {
         const avg = daySums[day] / dayCounts[day];
         return {
             ...firstOccurrenceMap[day],
-            amount: formatToTwoDecimalPlaces(avg),
+            // amount: formatToTwoDecimalPlaces(avg),
         };
     });
 

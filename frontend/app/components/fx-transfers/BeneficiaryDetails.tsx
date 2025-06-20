@@ -76,7 +76,7 @@ const BeneficiaryDetailsForm = () => {
 
     const router = useRouter();
 
-    const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
+    // const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
 
     const handlePaymentMethodChange = (method: string) => {
         setPaymentMethod(method);

@@ -4,6 +4,7 @@ export interface CryptoPaymentPayload {
     token: string;
     two_fa_code: string;
     external_wallet_id: string;
+    network: string;
 }
 
 export interface InternalPaymentPayload {
