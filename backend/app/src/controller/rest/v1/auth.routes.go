@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"backend.app/src/common/constant"
 	"backend.app/src/controller/rest/v1/handlers"
 	"github.com/gin-gonic/gin"
 )
@@ -14,8 +15,10 @@ func AuthRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		auth.PATCH("/reset-password", handler.SendResetPasswordToken)
 		auth.PUT("/reset-password", handler.ResetPassword)
 		auth.POST("/invite-user", handler.AuthenticatedUserMiddleware(),
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
 			handler.InviteUser)
 		auth.POST("/invite-collaborator", handler.AuthenticatedUserMiddleware(),
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
 			handler.InviteCollaborator)
 		auth.PATCH("/accept-invite", handler.StateTokenMiddleware(), handler.AcceptInvitation)
 		auth.POST("/login", handler.Login)

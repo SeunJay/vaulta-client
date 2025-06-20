@@ -137,6 +137,10 @@ type IncMetaData struct {
 	BusinessId string `json:"business_id"`
 }
 
+type DirectorMetaData struct {
+	DirectorId string `json:"director_id"`
+}
+
 // MetaMapCompanyInfo the meta map company data object
 type MetaMapCompanyData struct {
 	Id               string `json:"id,omitempty"`
@@ -149,8 +153,9 @@ type MetaMapCompanyData struct {
 	RegistrationDate string `json:"registrationDate"`
 }
 type MetaMapBvnVerificationDto struct {
-	Data  *MetaMapBvnVerificationData `json:"data,omitempty"`
-	Error *MetaMapStepError           `json:"error,omitempty"`
+	Data     *MetaMapBvnVerificationData `json:"data,omitempty"`
+	Error    *MetaMapStepError           `json:"error,omitempty"`
+	MetaData *DirectorMetaData           `json:"metadata"`
 }
 type MetaMapBvnVerificationData struct {
 	Bvn         string `json:"bvn"`
