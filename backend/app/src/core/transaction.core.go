@@ -25,7 +25,10 @@ func (c *Core) GetAllTransactions(ctx context.Context, user *models.User, query 
 		return response.ServerError(err)
 	}
 
-	return response.Success(constants.TransactionsSuccessfullyFetched, result)
+	return response.Success(constants.TransactionsSuccessfullyFetched, &dtos.TransactionsDtoResponse{
+		Transactions: c.parseToTransactionsDto(result.Transactions),
+		PageInfo:     result.PageInfo,
+	})
 }
 
 // GetSingleTransaction gets a single transaction by its id
@@ -40,7 +43,7 @@ func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, business
 		return response.ServerError(err)
 	}
 
-	return response.Success(constants.TransactionSuccessfullyFetched, transaction)
+	return response.Success(constants.TransactionSuccessfullyFetched, c.parseToTransactionDto(transaction))
 }
 
 // HandleFireBlockTransaction handles the fire blocks transactions
@@ -699,9 +702,13 @@ func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, networ
 		return nil
 	}
 	list := getBLockChainExplorerURL()
-	url := list[network].Testnet1
+	urlObject, ok := list[network]
+	if !ok {
+		return nil
+	}
+	url := urlObject.Testnet1
 	if appMode == "prod" {
-		url = list[network].Mainnet
+		url = urlObject.Mainnet
 	}
 	res := fmt.Sprintf("%s%s", url, *txHash)
 	return &res
@@ -715,4 +722,74 @@ func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, from
 		return (fromAmount * rate.Rate) * 100
 	}
 	return 0
+}
+
+func (c *Core) parseToTransactionsDto(transactions []*models.Transaction) []*dtos.TransactionDto {
+	var transactionsDto []*dtos.TransactionDto
+	for _, transaction := range transactions {
+		transactionsDto = append(transactionsDto, c.parseToTransactionDto(transaction))
+	}
+	return transactionsDto
+}
+
+func (c *Core) parseToTransactionDto(txn *models.Transaction) *dtos.TransactionDto {
+	var hashUrl *string
+	if txn.FromNetwork != nil {
+		hashUrl = c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
+	}
+
+	return &dtos.TransactionDto{
+		Id:                        txn.Id,
+		BusinessId:                txn.BusinessId,
+		Source:                    txn.Source,
+		Destination:               txn.Destination,
+		SystemRateId:              txn.SystemRateId,
+		Reference:                 txn.Reference,
+		Channel:                   txn.Channel,
+		Mode:                      txn.Mode,
+		TransactionType:           txn.TransactionType,
+		Status:                    txn.Status,
+		FromAmount:                txn.FromAmount,
+		FromCurrency:              txn.FromCurrency,
+		FromCurrencyHasMinor:      constants.Currency(txn.FromCurrency).HasMinor(),
+		FromNetwork:               txn.FromNetwork,
+		ToAmount:                  txn.ToAmount,
+		ToCurrency:                txn.ToCurrency,
+		ToCurrencyHasMinor:        constants.Currency(txn.ToCurrency).HasMinor(),
+		ToNetwork:                 txn.ToNetwork,
+		Fee:                       txn.Fee,
+		FeeCurrency:               txn.FeeCurrency,
+		FeeCurrencyHasMinor:       constants.Currency(txn.FeeCurrency).HasMinor(),
+		Narration:                 txn.Narration,
+		ToAccountType:             txn.ToAccountType,
+		ToAccountName:             txn.ToAccountName,
+		ToAccountNumber:           txn.ToAccountNumber,
+		ToBankName:                txn.ToBankName,
+		ToBankAddress:             txn.ToBankAddress,
+		ToCountryCode:             txn.ToCountryCode,
+		ToCountryAccountType:      txn.ToCountryAccountType,
+		ToCountryTransferCodeType: txn.ToCountryTransferCodeType,
+		ToCountryTransferCode:     txn.ToCountryTransferCode,
+		ToIntlTransferCodeType:    txn.ToIntlTransferCodeType,
+		ToIntlTransferCode:        txn.ToIntlTransferCode,
+		PaymentMethod:             txn.PaymentMethod,
+		RoutingNumber:             txn.RoutingNumber,
+		SwiftCode:                 txn.SwiftCode,
+		BankCode:                  txn.BankCode,
+		SortCode:                  txn.SortCode,
+		FromAccountType:           txn.FromAccountType,
+		FromAccountName:           txn.FromAccountName,
+		FromAccountNumber:         txn.FromAccountNumber,
+		FromBankName:              txn.FromBankName,
+		FromBankAddress:           txn.FromBankAddress,
+		CurrentStage:              txn.CurrentStage,
+		ExpiresAt:                 txn.ExpiresAt,
+		CreatedAt:                 txn.CreatedAt,
+		UpdatedAt:                 txn.UpdatedAt,
+		CompletedAt:               txn.CompletedAt,
+		FailureReason:             txn.FailureReason,
+		FromAddress:               txn.FromAddress,
+		ToAddress:                 txn.ToAddress,
+		HashUrl:                   hashUrl,
+	}
 }
