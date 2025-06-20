@@ -1,12 +1,7 @@
 package dtos
 
 import (
-	"time"
-
-	"github.com/google/uuid"
-
 	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/models"
 )
 
 type (
