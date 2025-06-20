@@ -252,7 +252,7 @@ const BeneficiaryModal = ({
                             <>
                                 <div className="flex w-full flex-col gap-[7px]">
                                     <Label className="mb-[px] text-[13px] text-[#414651]">
-                                        Wallet Address
+                                        Wallet Name
                                         <span className="text-red-500">*</span>
                                     </Label>
 

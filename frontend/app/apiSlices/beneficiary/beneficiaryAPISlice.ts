@@ -1,6 +1,7 @@
 import { apiService } from "../index";
 import { BaseAPIResponse } from "@/types";
 import {
+    BeneficiariesParams,
     BeneficiaryPayload,
     FetchBeneficiariesResponse,
     FetchBeneficiaryResponse,
@@ -42,12 +43,23 @@ export const beneficiaryAPISlice = apiService
             }),
             fetchBeneficiaries: build.query<
                 FetchFormattedBeneficiariesResponse,
-                null
+                BeneficiariesParams
             >({
-                query: () => ({
-                    method: "GET",
-                    url: "/beneficiary",
-                }),
+                query: ({
+                    cursor = "",
+                    limit = 3,
+                    searchTerm = "",
+                    filter,
+                }) => {
+                    let filterQuery = "";
+                    if (searchTerm.length > 0) {
+                        filterQuery = `filter=account_name|like|${searchTerm}&logic=or`;
+                    }
+                    return {
+                        method: "GET",
+                        url: `/beneficiary?cursor=${cursor}&limit=${limit}&${filterQuery}`,
+                    };
+                },
                 providesTags: ["Beneficiary"],
                 transformResponse: (response: FetchBeneficiariesResponse) => {
                     const beneficiaries = assignBackgroundColors(

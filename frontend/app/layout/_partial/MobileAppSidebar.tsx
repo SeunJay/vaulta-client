@@ -20,6 +20,7 @@ import React from "react";
 import { LogOutIcon } from "lucide-react";
 import ChevronRightIcon from "@/components/svg_components/ChevronRightIcon";
 import { useAuth } from "@/context/AuthContext";
+import { toast } from "react-toastify";
 
 const MobileAppSidebar = () => {
     const { theme } = useTheme();
@@ -41,7 +42,8 @@ const MobileAppSidebar = () => {
         updateAuthStatus(false);
         localStorage.clear();
         router.push("/");
-        window.location.reload();
+        toast.success("Signed out successfully");
+        // window.location.reload();
     };
 
     const sidebarItems = [

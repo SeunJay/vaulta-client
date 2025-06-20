@@ -34,8 +34,6 @@ export const transactionsAPISlice = apiService
                 }) => {
                     let filterQuery = "";
                     if (searchTerm.length > 0) {
-                        console.log(searchTerm);
-
                         filterQuery = `filter=reference|like|${searchTerm}&logic=or`;
                     }
                     return {

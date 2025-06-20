@@ -33,7 +33,7 @@ const ViewAccountModal = ({
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="w-[95%] gap-[18px] overflow-hidden p-3 pb-[25px] md:max-w-[640px] md:p-6 dark:border dark:border-[#373A41]">
+            <DialogContent className="w-[95%] gap-[18px] overflow-hidden p-3 pb-[25px] md:max-w-[500px] md:p-6 dark:border dark:border-[#373A41]">
                 <DialogHeader className="flex flex-col !items-start gap-[16px]">
                     <div className="flex flex-col gap-[4px]">
                         <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-[#fff]">

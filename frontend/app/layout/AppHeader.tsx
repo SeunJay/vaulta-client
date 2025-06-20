@@ -52,10 +52,11 @@ const AppHeader = () => {
     const handleSignOut = async () => {
         await logout(null);
         updateAuthStatus(false);
-        toast.success("Signed out successfully");
         localStorage.clear();
         router.push("/");
-        window.location.reload();
+        toast.success("Signed out successfully");
+
+        // window.location.reload();
     };
 
     const renderModal = () => {
@@ -121,7 +122,7 @@ const AppHeader = () => {
                             <SunIcon color="#A4A7AE" />
                         )}
                     </button>
-                    <BellIcon />
+                    {/* <BellIcon /> */}
 
                     <div className="relative flex h-auto w-auto items-center gap-[6px] pl-[7px]">
                         <div className="flex items-center gap-[8px]">

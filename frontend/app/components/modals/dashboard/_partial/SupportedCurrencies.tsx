@@ -33,7 +33,7 @@ const SupportedCurrency = ({
 
     return (
         <div
-            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 hover:bg-[#FAFAFA] dark:bg-[#0c0d0f] dark:hover:bg-[#181D27] ${isCurrencyPresent && "cursor-not-allowed opacity-20"} ${name === clickedCurrency && theme === "dark" ? "bg-[#181D27]" : ""}`}
+            className={`flex h-[40px] cursor-pointer items-center justify-between gap-[8px] px-1.5 hover:bg-[#FAFAFA] dark:bg-[#0c0d0f] dark:hover:bg-[#181D27] ${isCurrencyPresent && "!cursor-not-allowed opacity-20"} ${name === clickedCurrency && theme === "dark" ? "bg-[#181D27]" : ""}`}
             onClick={() => {
                 if (isCurrencyPresent) return;
                 handleCurrencyChange(name);

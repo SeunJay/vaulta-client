@@ -30,10 +30,10 @@ const MobileUserProfile = () => {
 
     const handleSignOut = async () => {
         await logout(null);
-        toast.success("Signed out successfully");
         localStorage.clear();
         router.push("/");
         window.location.reload();
+        toast.success("Signed out successfully");
     };
 
     const Avatar = (

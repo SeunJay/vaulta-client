@@ -1,5 +1,12 @@
 import { IAddBeneficiaryForm } from "@/components/modals/beneficiaries/_partial/validationSchema";
-import { BaseAPIResponse } from "@/types";
+import { BaseAPIResponse, GenericObject } from "@/types";
+
+export interface BeneficiariesParams {
+    cursor?: string;
+    limit?: number;
+    searchTerm?: string;
+    filter?: GenericObject;
+}
 
 export interface BeneficiaryPayload {
     account_name: string;
@@ -22,7 +29,7 @@ export interface BeneficiaryPayload {
 }
 
 export interface UpdateBeneficiaryPayload extends BeneficiaryPayload {
-    id:string
+    id: string;
 }
 
 export interface Beneficiary {
