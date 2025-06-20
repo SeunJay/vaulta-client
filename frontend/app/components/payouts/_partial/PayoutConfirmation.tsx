@@ -126,7 +126,7 @@ const PayoutConfirmation = ({
                     <>
                         <InfoSummary
                             heading="Account Name"
-                            value={beneficiaryDetails?.account_name || ""}
+                            value={beneficiaryName}
                         />
                         <InfoSummary
                             heading="Network"
@@ -139,6 +139,7 @@ const PayoutConfirmation = ({
                         <InfoSummary
                             heading="Wallet Address"
                             value={beneficiaryDetails?.account_number || ""}
+                            isCopy
                         />
                     </>
                 ) : null}

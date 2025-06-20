@@ -70,8 +70,10 @@ const AppHeader = () => {
         return modal;
     };
 
+    // h-[54px]
+
     return (
-        <div className="relative h-[54px] w-full">
+        <div className="relative h-[86px] w-full">
             {renderModal()}
             {/* Mobile Header */}
             <div className="flex h-[64px] w-full items-center justify-between border border-[#E9EAEB] pr-[15px] pl-[8px] lg:border-0 xl:hidden dark:border-[#373A41]">
