@@ -41,7 +41,6 @@ const SupportedAssets = ({
 }: Props) => {
     const { allAccounts } = useFetchAllAccounts();
     const createdAssetCurrencies = allAccounts.map(account => account.currency);
-    console.log(createdAssetCurrencies, " createdAssetCurrencies");
 
     const [searchTerm, setSearchTerm] = useState("");
     const [openItem, setOpenItem] = useState<string | undefined>("");
@@ -59,8 +58,6 @@ const SupportedAssets = ({
             isTRC20Selected: false,
         }));
     }, []);
-
-    console.log(cryptoAssets, " cryptoAssets");
 
     useEffect(() => {
         if (!searchTerm) {
