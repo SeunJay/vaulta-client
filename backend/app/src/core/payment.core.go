@@ -230,7 +230,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// get destination crypto wallet by wallet address and token
-	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString()})
+	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -253,15 +253,9 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// using the token and network, search if we have the crypto wallet already created for business
-	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString()})
+	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil {
 		return response.ServerError(err)
-	}
-
-	// check also that source and destination networks are the same
-	if sourceCryptoWallet.Network != destCryptoWallet.Network {
-		c.log.Debug("source and destination networks are not the same")
-		return response.BadRequest(message.ErrNetworkMismatch)
 	}
 
 	// find asset details in supported assets, if not available, fail fast
