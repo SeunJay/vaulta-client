@@ -542,7 +542,7 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 		"subject":        "Transaction Notification",
 		"txnTime":        helpers.FormatTime(*txn.CompletedAt, "Africa/Lagos"),
 	}
-	hashUrl := c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.ToNetwork))
+	hashUrl := c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
 	if hashUrl != nil {
 		content["hashUrl"] = *hashUrl
 	}
@@ -734,8 +734,8 @@ func (c *Core) parseToTransactionsDto(transactions []*models.Transaction) []*dto
 
 func (c *Core) parseToTransactionDto(txn *models.Transaction) *dtos.TransactionDto {
 	var hashUrl *string
-	if txn.ToNetwork != nil {
-		hashUrl = c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.ToNetwork))
+	if txn.FromNetwork != nil {
+		hashUrl = c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
 	}
 
 	return &dtos.TransactionDto{
