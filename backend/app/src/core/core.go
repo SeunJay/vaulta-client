@@ -110,7 +110,8 @@ type Operations interface {
 	CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response
 	CryptoWalletToExternalWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response
 	TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response
-	InitiateFiatToCryptoTransfer(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response
+	InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response
+	InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response
 
 	// payout
 	HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response

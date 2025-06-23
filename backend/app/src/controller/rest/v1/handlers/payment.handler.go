@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"backend.app/src/common/constant"
 	"github.com/gin-gonic/gin"
 
 	"backend.app/src/dtos"
@@ -138,6 +139,14 @@ func (h *Handler) InitiateFiatToCryptoTransfer(c *gin.Context) {
 		return
 	}
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.InitiateFiatToCryptoTransfer(c, &input, user, getSource(c))
+
+	var result *response.Response
+	if input.TransferType == constant.TransferTypeDeposit {
+		result = h.core.InitiateFiatToCryptoTransferFromBalance(c, &input, user, getSource(c))
+	}
+	if input.TransferType == constant.TransferTypeBalance {
+		result = h.core.InitiateFiatToCryptoTransferViaDeposit(c, &input, user, getSource(c))
+	}
+
 	c.JSON(result.Code, result)
 }

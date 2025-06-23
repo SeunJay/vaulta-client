@@ -184,9 +184,10 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		sourceBalanceId uuid.UUID
 		sourceCurrency  string
 		provider        = constants.ProviderFireblocks
+		sourceWallet    *models.CryptoWallet //TODO: review
 	)
 	// TODO: check it is a instant fx transaction
-	if debitTransaction.TransactionType == constants.TransactionTypeInstantFX.ToString() {
+	if debitTransaction.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
 		account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId)
 		if err != nil {
 			return response.ServerError(err)
@@ -196,7 +197,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		provider = constants.ProviderAnchor
 	} else {
 		// get source wallet
-		sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
+		sourceWallet, err = c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
 		if err != nil {
 			return response.ServerError(err)
 		}
