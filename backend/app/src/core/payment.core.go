@@ -724,7 +724,7 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeInstantFX.ToString(), // instant-fx
+		TransactionType: constants.TransactionTypeDepositInstantFX.ToString(), // instant-fx
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAmount:      totalFromAmount, // expected amount to be sent via deposit - includes fee also
 		FromCurrency:    data.FromCurrency.ToString(),
@@ -763,7 +763,7 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 }
 
 func (c *Core) handleDepositForFiatToCrypto(ctx context.Context, account *models.Account, amount models.BigFloat) *response.Response {
-	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"to_amount": amount, "transaction_type": constants.TransactionTypeInstantFX.ToString()})
+	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"to_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString()})
 	if err != nil {
 		return response.ServerError(message.ErrTransactionWithAmountNotFound)
 	}
@@ -1028,7 +1028,7 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeInstantFX.ToString(),
+		TransactionType: constants.TransactionTypeBalanceInstantFX.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAmount:      totalFromAmount, // original amount sent
 		FromCurrency:    data.FromCurrency.ToString(),
