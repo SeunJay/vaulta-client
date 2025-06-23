@@ -41,7 +41,7 @@ export interface fetchTransactionsResponse extends BaseAPIResponse {
         pageInfo: {
             totalCount: number;
             page: number;
-            hasNextPage: number;
+            hasNextPage: boolean;
             next_cursor: "";
             previous_cursor: "";
         };
