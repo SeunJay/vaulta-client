@@ -16,6 +16,7 @@ import MoonIcon from "../svg_components/MoonIcon";
 import { LogOutIcon, SunIcon } from "lucide-react";
 import { Switch } from "../ui/switch";
 import { toast } from "react-toastify";
+import { resetAllApiState } from "@/redux/util";
 
 const MobileUserProfile = () => {
     const { data } = useFetchAuthUserQuery(null);
@@ -31,8 +32,8 @@ const MobileUserProfile = () => {
     const handleSignOut = async () => {
         await logout(null);
         localStorage.clear();
-        router.push("/");
-        window.location.reload();
+        resetAllApiState();
+        router.push("/login");
         toast.success("Signed out successfully");
     };
 

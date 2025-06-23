@@ -1,24 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Slider from "react-slick";
 import Image from "next/image";
-import AliceCarousel from "react-alice-carousel";
-import {
-    BsFillArrowRightCircleFill,
-    BsFillArrowLeftCircleFill,
-    BsChevronCompactLeft,
-    BsChevronCompactRight,
-} from "react-icons/bs";
-import "react-alice-carousel/lib/alice-carousel.css";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
-import authBackgroundImageOne from "../../public/images/auth-bg-1.svg";
 import authBackgroundImageTwo from "../../public/images/auth-bg-2.svg";
 import authBackgroundImageThree from "../../public/images/auth-bg-3.svg";
 import { AnimatePresence, motion } from "framer-motion";
 
 const images = [
-    authBackgroundImageOne,
     authBackgroundImageTwo,
     authBackgroundImageThree,
 ] as StaticImport[];

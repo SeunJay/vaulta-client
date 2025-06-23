@@ -21,6 +21,7 @@ interface Params {
     currencyCode: string;
     account_id: string;
     beneficiary_id: string;
+    narration: string;
 }
 
 interface AuthorizePayoutFormValues {
@@ -66,6 +67,7 @@ const useAuthorizePayout = ({
     network,
     wallet_address,
     currencyCode,
+    narration,
 }: Params) => {
     const [approvalLoading, setApprovalLoading] = useState(false);
     const [isApprovalSuccessful, setIsApprovalSuccessful] = useState(false);
@@ -102,7 +104,7 @@ const useAuthorizePayout = ({
                 if (isCryptoPayout) {
                     const payload = {
                         amount: parseFloat(values.amount),
-                        narration: "Narration",
+                        narration,
                         token: values.token,
                         two_fa_code: values.two_fa_code,
                         network: values.network,
@@ -128,7 +130,7 @@ const useAuthorizePayout = ({
                         currency: currencyCode,
                         account_id: values.account_id,
                         beneficiary_id: wallet_id,
-                        narration: "Narration",
+                        narration,
                     };
 
                     const response = await singlePayout(payload).unwrap();

@@ -18,6 +18,7 @@ interface Props {
     amount: string;
     currencyCode: string;
     balance: string;
+    narration: string;
     beneficiaryDetails: FormattedBeneficiary | null;
     handlePayoutConfirmation: (status: boolean) => void;
 }
@@ -28,11 +29,11 @@ const PayoutConfirmation = ({
     currencyCode,
     balance,
     beneficiaryDetails,
+    narration,
     handlePayoutConfirmation,
 }: Props) => {
     const [otpModal, setOtpModal] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
-    console.log(account_id, " account_id");
 
     const beneficiaryName = beneficiaryDetails
         ? beneficiaryDetails.account_name.split("*")[0]
@@ -50,6 +51,7 @@ const PayoutConfirmation = ({
     } = useAuthorizePayout({
         account_id: account_id,
         amount,
+        narration,
         wallet_id: beneficiaryDetails?.id || "",
         beneficiary_id: beneficiaryDetails?.id || "",
         token: beneficiaryDetails?.currency || "",

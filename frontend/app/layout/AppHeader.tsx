@@ -24,6 +24,7 @@ import { getNameInitials } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "react-toastify";
+import { resetAllApiState } from "@/redux/util";
 
 const AppHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
@@ -53,7 +54,8 @@ const AppHeader = () => {
         await logout(null);
         updateAuthStatus(false);
         localStorage.clear();
-        router.push("/");
+        resetAllApiState();
+        router.push("/login");
         toast.success("Signed out successfully");
 
         // window.location.reload();
