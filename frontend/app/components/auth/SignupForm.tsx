@@ -77,7 +77,7 @@ const SignupForm = () => {
         <form className="w-full" onSubmit={signUpValues.handleSubmit}>
             {renderVerifyEmailModal()}
             {renderConfirmModal()}
-            <div className="flex w-full flex-col gap-[20px]">
+            <div className="flex w-full flex-col gap-[18px]">
                 <div className="flex flex-row items-center gap-5">
                     <div className="flex w-full flex-col gap-[6px] lg:w-[50%]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
@@ -259,31 +259,8 @@ const SignupForm = () => {
                 </div>
 
                 <div className="flex flex-col items-center gap-5 xl:flex-row">
-                    <div className="flex w-full flex-col gap-[6px]">
-                        <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
-                            Business Description
-                            <span className="ml-1 text-[#CA8504]">*</span>{" "}
-                        </Label>
-                        <Textarea
-                            name="description"
-                            value={signUpValues.values.description}
-                            onChange={signUpValues.handleChange}
-                            onBlur={signUpValues.handleBlur}
-                            error={
-                                signUpValues?.errors?.description?.length
-                                    ? signUpValues?.errors?.description
-                                          ?.length > 0
-                                    : false
-                            }
-                            hint={signUpValues?.errors?.description}
-                            placeholder=""
-                        />
-                    </div>
-                </div>
-
-                <div className="flex flex-col items-center gap-5 xl:flex-row">
                     {signUpValues.values.business_type === "others" && (
-                        <div className="flex flex-col gap-[12px] w-full">
+                        <div className="flex w-full flex-col gap-[6px]">
                             <Label className="tex-[13px] mb-[px] text-[#414651]">
                                 Other Business Type{" "}
                             </Label>
@@ -306,8 +283,30 @@ const SignupForm = () => {
                     )}
                 </div>
 
-                <div className="mt-[5px] flex items-center gap-2.5">
-                    {" "}
+                <div className="flex flex-col items-center gap-5 xl:flex-row">
+                    <div className="flex w-full flex-col gap-[6px]">
+                        <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
+                            Business Description
+                            <span className="ml-1 text-[#CA8504]">*</span>{" "}
+                        </Label>
+                        <Textarea
+                            name="description"
+                            value={signUpValues.values.description}
+                            onChange={signUpValues.handleChange}
+                            onBlur={signUpValues.handleBlur}
+                            error={
+                                signUpValues?.errors?.description?.length
+                                    ? signUpValues?.errors?.description
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={signUpValues?.errors?.description}
+                            placeholder=""
+                        />
+                    </div>
+                </div>
+
+                <div className="mt-0 flex items-center gap-2.5">
                     <Checkbox
                         id="isChecked"
                         name={`is_ubo`}

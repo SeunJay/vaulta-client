@@ -1,11 +1,17 @@
 import { apiService } from "../index";
 import { BaseAPIResponse } from "@/types";
 import {
+    BeneficiariesParams,
     BeneficiaryPayload,
     FetchBeneficiariesResponse,
+    FetchBeneficiaryResponse,
     FetchFormattedBeneficiariesResponse,
+    FetchFormattedBeneficiaryResponse,
+    UpdateBeneficiaryPayload,
 } from "./beneficiaryAPI.types";
-import { assignBackgroundColors } from "@/lib/utils";
+import { assignBackgroundColors, formatDateAsText } from "@/lib/utils";
+import { IAddBeneficiaryForm } from "@/components/modals/beneficiaries/_partial/validationSchema";
+import { countryCodeToNameMap } from "@/constants/maps";
 
 export const beneficiaryAPISlice = apiService
     .enhanceEndpoints({
@@ -24,30 +30,115 @@ export const beneficiaryAPISlice = apiService
                 }),
                 invalidatesTags: ["Beneficiary"],
             }),
+            updateBeneficiary: build.mutation<
+                BaseAPIResponse,
+                UpdateBeneficiaryPayload
+            >({
+                query: data => ({
+                    method: "PATCH",
+                    url: `/beneficiary/${data.id}`,
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Beneficiary"],
+            }),
             fetchBeneficiaries: build.query<
                 FetchFormattedBeneficiariesResponse,
-                null
+                BeneficiariesParams
             >({
-                query: () => ({
-                    method: "GET",
-                    url: "/beneficiary",
-                }),
+                query: ({
+                    cursor = "",
+                    limit = 3,
+                    searchTerm = "",
+                    filter,
+                }) => {
+                    let filterQuery = "";
+                    if (searchTerm.length > 0) {
+                        filterQuery = `filter=account_name|like|${searchTerm}&logic=or`;
+                    }
+                    return {
+                        method: "GET",
+                        url: `/beneficiary?cursor=${cursor}&limit=${limit}&${filterQuery}`,
+                    };
+                },
                 providesTags: ["Beneficiary"],
                 transformResponse: (response: FetchBeneficiariesResponse) => {
                     const beneficiaries = assignBackgroundColors(
                         response.data.beneficiaries,
                     ).map(beneficiary => ({
                         ...beneficiary,
+                        account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
                         network: "",
+                        country: countryCodeToNameMap[beneficiary.country],
+                        payment_method:
+                            beneficiary.payment_method.toUpperCase(),
+                        created_at: formatDateAsText(beneficiary.created_at),
                     }));
 
                     return {
                         beneficiaries,
+                        pageInfo: {
+                            ...response.data.pageInfo,
+                        },
                     };
                 },
+            }),
+            fetchSingleBeneficiary: build.query<
+                FetchFormattedBeneficiaryResponse,
+                { id: string }
+            >({
+                query: data => ({
+                    method: "GET",
+                    url: `/beneficiary/${data.id}`,
+                }),
+                providesTags: ["Beneficiary"],
+                transformResponse: (response: FetchBeneficiaryResponse) => {
+                    const beneficiary = response.data;
+                    const formattedBeneficiary: IAddBeneficiaryForm = {
+                        account_name: beneficiary.account_name,
+                        country: countryCodeToNameMap[beneficiary.country],
+                        currency: beneficiary.currency,
+                        address: beneficiary.address,
+                        bank_address: beneficiary.bank_address,
+                        state: beneficiary.state,
+                        city: beneficiary.city,
+                        zip_code: beneficiary.zip_code,
+                        account_number: beneficiary.account_number,
+                        swift_code: beneficiary.swift_code,
+                        sepa_swift_code: beneficiary.swift_code,
+                        sort_code: beneficiary.sort_code,
+                        bank_code: beneficiary.bank_code,
+                        bank_name: beneficiary.bank_name,
+                        network: beneficiary.network,
+                        routing_number: beneficiary.routing_number,
+                        asset: beneficiary.currency,
+                        wallet_address: beneficiary.account_number,
+                        wire_routing_number: beneficiary.routing_number,
+                        swift_routing_number: beneficiary.routing_number,
+                        ach_account_type: beneficiary.swift_code,
+                        payment_method:
+                            beneficiary.payment_method.toUpperCase(),
+                        email: beneficiary.email,
+                    };
+
+                    return {
+                        beneficiary: formattedBeneficiary,
+                    };
+                },
+            }),
+            deleteBeneficiary: build.mutation<BaseAPIResponse, { id: string }>({
+                query: data => ({
+                    method: "DELETE",
+                    url: `/beneficiary/${data.id}`,
+                }),
+                invalidatesTags: ["Beneficiary"],
             }),
         }),
     });
 
-export const { useCreateBeneficiaryMutation, useFetchBeneficiariesQuery } =
-    beneficiaryAPISlice;
+export const {
+    useCreateBeneficiaryMutation,
+    useUpdateBeneficiaryMutation,
+    useFetchBeneficiariesQuery,
+    useFetchSingleBeneficiaryQuery,
+    useDeleteBeneficiaryMutation,
+} = beneficiaryAPISlice;

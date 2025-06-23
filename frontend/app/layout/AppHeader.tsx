@@ -24,6 +24,7 @@ import { getNameInitials } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "react-toastify";
+import { resetAllApiState } from "@/redux/util";
 
 const AppHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
@@ -51,11 +52,13 @@ const AppHeader = () => {
 
     const handleSignOut = async () => {
         await logout(null);
-        // persistor.purge();
         updateAuthStatus(false);
-        toast.success("Signed out successfully");
         localStorage.clear();
-        router.push("/");
+        resetAllApiState();
+        router.push("/login");
+        toast.success("Signed out successfully");
+
+        // window.location.reload();
     };
 
     const renderModal = () => {
@@ -69,8 +72,10 @@ const AppHeader = () => {
         return modal;
     };
 
+    // h-[54px]
+
     return (
-        <div className="relative h-[54px] w-full">
+        <div className="relative h-[86px] w-full">
             {renderModal()}
             {/* Mobile Header */}
             <div className="flex h-[64px] w-full items-center justify-between border border-[#E9EAEB] pr-[15px] pl-[8px] lg:border-0 xl:hidden dark:border-[#373A41]">
@@ -121,7 +126,7 @@ const AppHeader = () => {
                             <SunIcon color="#A4A7AE" />
                         )}
                     </button>
-                    <BellIcon />
+                    {/* <BellIcon /> */}
 
                     <div className="relative flex h-auto w-auto items-center gap-[6px] pl-[7px]">
                         <div className="flex items-center gap-[8px]">

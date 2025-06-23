@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/big"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -228,11 +229,15 @@ func parseToAccountResponseDto(account *models.Account) *dtos.AccountResponseDto
 	var balance *dtos.BalanceDto
 	if account.Balance != nil {
 		currency := constants.Currency(account.Balance.Currency)
+		floatAmount := func(amount *big.Float) float64 {
+			amt, _ := amount.Float64()
+			return amt
+		}
 		balance = &dtos.BalanceDto{
-			Total:        account.Balance.Total,
-			LockedAmount: account.Balance.LockedAmount,
-			Available:    account.Balance.AvailableBalance,
-			Pending:      account.Balance.Pending,
+			Total:        floatAmount(account.Balance.Total.Float),
+			LockedAmount: floatAmount(account.Balance.LockedAmount.Float),
+			Available:    floatAmount(account.Balance.AvailableBalance.Float),
+			Pending:      floatAmount(account.Balance.Pending.Float),
 			Currency:     currency.ToString(),
 			HasMinor:     currency.HasMinor(),
 		}

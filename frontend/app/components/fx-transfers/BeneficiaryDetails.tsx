@@ -14,7 +14,7 @@ import {
 import useInstantFXController from "@/hooks/fx-transfers/useInstantFXController";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { useRouter } from "next/navigation";
-import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
+import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
@@ -76,7 +76,7 @@ const BeneficiaryDetailsForm = () => {
 
     const router = useRouter();
 
-    const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
+    // const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
 
     const handlePaymentMethodChange = (method: string) => {
         setPaymentMethod(method);

@@ -157,9 +157,9 @@ export const TransactionNumberOptions = [
 
 export const supportedCurrencies = [
     { label: "NGN", value: "NGN" },
-    { label: "USD", value: "USD" },
-    { label: "GBP", value: "GBP" },
-    { label: "EUR", value: "EUR" },
+    // { label: "USD", value: "USD" },
+    // { label: "GBP", value: "GBP" },
+    // { label: "EUR", value: "EUR" },
 ];
 
 export const hexColors = [
@@ -758,3 +758,5 @@ export const countries = [
     { label: "Zambia", value: "Zambia", countryCode: "ZM" },
     { label: "Zimbabwe", value: "Zimbabwe", countryCode: "ZW" },
 ];
+
+

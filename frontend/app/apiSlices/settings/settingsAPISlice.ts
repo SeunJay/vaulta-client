@@ -8,7 +8,7 @@ import {
 
 export const settingsAPISlice = apiService
     .enhanceEndpoints({
-        addTagTypes: ["Settings"],
+        addTagTypes: ["Users"],
     })
     .injectEndpoints({
         endpoints: build => ({
@@ -21,14 +21,14 @@ export const settingsAPISlice = apiService
                     url: "/settings/change-password",
                     data: { ...data },
                 }),
-                invalidatesTags: ["Settings"],
+                invalidatesTags: ["Users"],
             }),
             initiate2FA: build.mutation<Initial2FASetupResponse, null>({
                 query: data => ({
                     method: "POST",
                     url: "/settings/initiate-2fa",
                 }),
-                invalidatesTags: ["Settings"],
+                invalidatesTags: ["Users"],
             }),
             complete2FA: build.mutation<
                 Complete2FASetupResponse,
@@ -39,7 +39,18 @@ export const settingsAPISlice = apiService
                     url: "/settings/complete-2fa",
                     data: { ...data },
                 }),
-                invalidatesTags: ["Settings"],
+                invalidatesTags: ["Users"],
+            }),
+            reset2FA: build.mutation<
+                BaseAPIResponse,
+                { recovery_code: string }
+            >({
+                query: data => ({
+                    method: "POST",
+                    url: "/settings/reset-2fa",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Users"],
             }),
         }),
     });
@@ -48,4 +59,5 @@ export const {
     useUpdatePasswordMutation,
     useInitiate2FAMutation,
     useComplete2FAMutation,
+    useReset2FAMutation,
 } = settingsAPISlice;

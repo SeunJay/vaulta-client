@@ -13,6 +13,7 @@ interface Params {
 
 const initialValues: IAddBeneficiaryForm = {
     account_name: "",
+    wallet_name: "",
     country: "",
     currency: "",
     address: "",
@@ -54,11 +55,11 @@ const buildPayload = (
 
     const payload = {
         ...values,
-        currency: currencyCode,
+        currency: currencyCode || values.currency,
         country: countryNameToCodeMap[values.country],
         account_number: values.account_number.toString(),
         routing_number: routing_number?.toString(),
-        bank_code: payment_method === "nuban" ? "000058" : "",
+        bank_code: payment_method === "nuban" ? values.bank_code : "",
         swift_code:
             payment_method === "swift"
                 ? values.swift_code
@@ -88,7 +89,7 @@ const useAddBeneficiaryController = ({ currencyCode }: Params) => {
             try {
                 if (isCryptoBeneficiary) {
                     const payload = {
-                        wallet_name: values.account_name,
+                        wallet_name: values.wallet_name as string,
                         wallet_address: values.wallet_address,
                         token: values.asset,
                         network: values.network,

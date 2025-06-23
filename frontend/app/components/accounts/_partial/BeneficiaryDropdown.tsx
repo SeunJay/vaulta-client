@@ -102,7 +102,7 @@ export default function BeneficiaryDropdown({
                                 </span>
                             )}
                             <span className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                                {selected?.account_name}
+                                {selected?.account_name.split("*")[0]}
                             </span>
                         </div>
                         <div className="ml-2 flex cursor-pointer items-center gap-3">
@@ -173,7 +173,11 @@ export default function BeneficiaryDropdown({
                                             </span>
                                             <div className="flex flex-col gap-[6px]">
                                                 <span className="text-[14px] leading-[20px] font-semibold text-[#717680] dark:text-[#fff]">
-                                                    {beneficiary.account_name}
+                                                    {
+                                                        beneficiary.account_name.split(
+                                                            "*",
+                                                        )[0]
+                                                    }
                                                 </span>
 
                                                 <span className="text-[12px] leading-[18px] text-[#717680]">{`${beneficiary.account_number} | ${beneficiary.bank_name}`}</span>

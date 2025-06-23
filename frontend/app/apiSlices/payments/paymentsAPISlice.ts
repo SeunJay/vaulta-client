@@ -1,6 +1,9 @@
 import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
-import { CryptoPaymentPayload } from "./paymentsAPI.types";
+import {
+    CryptoPaymentPayload,
+    InternalPaymentPayload,
+} from "./paymentsAPI.types";
 
 export const paymentsAPISlice = apiService
     .enhanceEndpoints({
@@ -19,8 +22,22 @@ export const paymentsAPISlice = apiService
                 }),
                 invalidatesTags: ["Payouts"],
             }),
+            // InternalPaymentPayload
+            singlePayout: build.mutation<
+                BaseAPIResponse,
+                InternalPaymentPayload
+            >({
+                query: data => ({
+                    method: "POST",
+                    url: "/payments/account/single-payout",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Payouts"],
+            }),
         }),
     });
 
-export const { useCryptoWalletToExternalWalletPaymentMutation } =
-    paymentsAPISlice;
+export const {
+    useCryptoWalletToExternalWalletPaymentMutation,
+    useSinglePayoutMutation,
+} = paymentsAPISlice;

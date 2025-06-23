@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation";
 import { Switch } from "../ui/switch";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "react-toastify";
+import { resetAllApiState } from "@/redux/util";
 
 const WelcomeHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
@@ -40,10 +41,11 @@ const WelcomeHeader = () => {
 
     const handleSignOut = async () => {
         await logout(null);
-        toast.success('Signed out successfully')
         updateAuthStatus(false);
         localStorage.clear();
-        router.push("/");
+        resetAllApiState();
+        router.push("/login");
+        toast.success("Signed out successfully");
     };
 
     const fullName = useMemo(() => {

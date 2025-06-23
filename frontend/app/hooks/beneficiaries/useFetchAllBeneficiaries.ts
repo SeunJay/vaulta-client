@@ -3,8 +3,10 @@ import { useFetchCryptoBeneficiariesQuery } from "@/apiSlices/external-wallet/ex
 import { useMemo } from "react";
 
 const useFetchAllBeneficiaries = () => {
-    const { data: walletBeneficiariesResponse } =
-        useFetchBeneficiariesQuery(null);
+    const { data: walletBeneficiariesResponse } = useFetchBeneficiariesQuery({
+        cursor: "",
+        searchTerm: "",
+    });
     const { data: cryptoBeneficiariesResponse } =
         useFetchCryptoBeneficiariesQuery(null);
 

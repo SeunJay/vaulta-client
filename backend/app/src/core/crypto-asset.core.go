@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"errors"
+	"math/big"
 
 	"github.com/google/uuid"
 
@@ -123,11 +124,15 @@ func parseCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.Crypt
 	var balance *dtos.BalanceDto
 	if cryptoWallet.Balance != nil {
 		currency := constants.Currency(cryptoWallet.DisplaySymbol)
+		floatAmount := func(amount *big.Float) float64 {
+			amt, _ := amount.Float64()
+			return amt
+		}
 		balance = &dtos.BalanceDto{
-			Total:        cryptoWallet.Balance.Total,
-			LockedAmount: cryptoWallet.Balance.LockedAmount,
-			Available:    cryptoWallet.Balance.AvailableBalance,
-			Pending:      cryptoWallet.Balance.Pending,
+			Total:        floatAmount(cryptoWallet.Balance.Total.Float),
+			LockedAmount: floatAmount(cryptoWallet.Balance.LockedAmount.Float),
+			Available:    floatAmount(cryptoWallet.Balance.AvailableBalance.Float),
+			Pending:      floatAmount(cryptoWallet.Balance.Pending.Float),
 			Currency:     currency.ToString(),
 			HasMinor:     currency.HasMinor(),
 		}

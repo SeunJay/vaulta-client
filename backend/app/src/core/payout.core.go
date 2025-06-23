@@ -63,7 +63,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
 	// get beneficiary
-	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId})
+	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId, "business_id": user.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -110,6 +110,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		FromCurrency: data.Currency.ToString(),
 		ToAmount:     numericAmount,
 		ToCurrency:   data.Currency.ToString(),
+		FeeCurrency:  data.Currency.ToString(),
 		Narration:    &data.Narration,
 	}
 	// create debit transaction
@@ -146,11 +147,13 @@ func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, a
 		provider = constants.ProviderAnchor.String()
 		beneficiaryProvider, err := c.repo.GetBeneficiaryProvider(ctx, helpers.Map{"beneficiary_id": beneficiary.Id, "provider": provider})
 		if err != nil {
-			return nil
+			return err
 		}
+		account.ProviderReference = c.Config.AnchorVaultaMasterAccount
+		account.AccountType = string(banking.AnchorAccountTypeDepositAccount)
 		anchorData, err := c.banking.Anchor.BankTransfer(txn, account, beneficiaryProvider)
 		if err != nil {
-			return nil
+			return err
 		}
 		providerTxnId = anchorData.Id
 
@@ -188,10 +191,10 @@ func (c *Core) validateSourceAccount(account *models.Account, currency string) e
 }
 
 func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {
-	if data.Type == banking.AnchorEventTypeBookTransferSuccessful.ToString() {
+	if data.Type == banking.AnchorEventTypeNipTransferSuccessful.ToString() {
 		return c.processPayoutSuccessful(ctx, data, constants.ProviderAnchor.String())
 	}
-	if data.Type == banking.AnchorEventTypeBookTransferFailed.ToString() {
+	if data.Type == banking.AnchorEventTypeNipTransferFailed.ToString() {
 		return c.processPayoutFailed(ctx, data, constants.ProviderAnchor.String())
 	}
 	return response.BadRequest(message.ErrEventTypeNotSupported)
@@ -214,13 +217,6 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		return response.BadRequest(message.ErrInvalidTransaction)
 	}
 	amount := txn.FromAmount
-	// update transaction
-	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
-		Status:      constants.TransactionStatusSuccess.ToString(),
-		CompletedAt: helpers.PointerTime(time.Now().UTC()),
-	}); err != nil {
-
-	}
 
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
 	if err != nil {
@@ -247,9 +243,18 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	if _, err := c.DebitLienToGl(ctx, account.BalanceId, txn, glSplit); err != nil {
 		return response.ServerError(err)
 	}
+
+	// update transaction
+	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+		Status:      constants.TransactionStatusSuccess.ToString(),
+		CompletedAt: helpers.PointerTime(time.Now().UTC()),
+	}); err != nil {
+		return response.ServerError(err)
+	}
+
 	// send debit transaction notification
 	if err = c.sendTransactionPayOutNotification(ctx, txn, account); err != nil {
-
+		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
 	}
 
 	return response.Success(constant.Success, nil)
@@ -297,7 +302,7 @@ func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *model
 	}
 
 	// !!! TODO Cater for fee
-	balance, err := c.repo.GetBalanceById(ctx, account.Id)
+	balance, err := c.repo.GetBalanceById(ctx, account.BalanceId)
 	if err != nil {
 		return err
 	}
@@ -320,5 +325,5 @@ func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *model
 		Email: business.Email,
 	}
 
-	return c.SendNotification(ctx, user, constant.NotificationTemplateTransactionAccountFunding, content)
+	return c.SendNotification(ctx, user, constant.NotificationTemplateTransactionPayout, content)
 }

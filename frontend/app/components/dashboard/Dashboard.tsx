@@ -42,6 +42,7 @@ const Dashboard = () => {
     useEffect(() => {
         if (!currencyCode && allAccounts.length > 0) {
             const firstAccount = allAccounts[0];
+
             dispatch(
                 updateActiveAccount({
                     id: firstAccount?.id,

@@ -4889,9 +4889,9 @@
             "type": "object",
             "required": [
                 "account_id",
+                "amount",
                 "beneficiary_id",
-                "from_amount",
-                "from_currency",
+                "currency",
                 "narration",
                 "two_fa_code"
             ],
@@ -4899,13 +4899,13 @@
                 "account_id": {
                     "type": "string"
                 },
+                "amount": {
+                    "type": "number"
+                },
                 "beneficiary_id": {
                     "type": "string"
                 },
-                "from_amount": {
-                    "type": "number"
-                },
-                "from_currency": {
+                "currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
                 "narration": {

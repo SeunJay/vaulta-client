@@ -27,9 +27,23 @@ export interface ExternalWallet {
 export interface FetchExternalWalletsResponse extends BaseAPIResponse {
     data: {
         external_wallets: ExternalWallet[];
+        pageInfo: {
+            hasNextPage: boolean;
+            next_cursor: string;
+            page: number;
+            previous_cursor: string;
+            totalCount: number;
+        };
     };
 }
 
 export interface FetchFormattedBeneficiariesResponse {
     beneficiaries: FormattedBeneficiary[];
+    pageInfo: {
+        hasNextPage: boolean;
+        next_cursor: string;
+        page: number;
+        previous_cursor: string;
+        totalCount: number;
+    };
 }

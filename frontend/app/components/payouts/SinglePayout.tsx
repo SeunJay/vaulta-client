@@ -11,11 +11,12 @@ import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import FileInput from "../form/input/FileInput";
 import BeneficiaryDropdown from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
-import BeneficiaryModal from "../modals/payouts/BeneficiaryModal";
+import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
+import { parseCurrencyString } from "@/lib/utils";
 
 const SinglePayout = () => {
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
@@ -39,7 +40,7 @@ const SinglePayout = () => {
         setBeneficiaryConfirmModal(status);
 
     const { singlePayoutForm } = useSinglePayoutController({
-        balance: Number(balance),
+        balance: parseCurrencyString(balance),
     });
 
     beneficiaries = useMemo(() => {
@@ -221,7 +222,7 @@ const SinglePayout = () => {
                             <Button
                                 type="button"
                                 variant="primary"
-                                className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
+                                className="flex h-[55px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                                 disabled={
                                     !singlePayoutForm.dirty ||
                                     Object.values(singlePayoutForm.errors)
@@ -236,7 +237,9 @@ const SinglePayout = () => {
                 </>
             ) : (
                 <PayoutConfirmation
+                    account_id={id}
                     amount={singlePayoutForm.values.amount}
+                    narration={singlePayoutForm.values.remarks}
                     balance={balance}
                     currencyCode={currencyCode}
                     beneficiaryDetails={beneficiary}

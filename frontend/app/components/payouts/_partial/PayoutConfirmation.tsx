@@ -11,24 +11,33 @@ import PayoutOTPModal from "@/components/modals/payouts/PayoutOTPModal";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModal";
 import { useRouter } from "next/navigation";
+import formatCash from "@/lib/formatCash";
 
 interface Props {
+    account_id: string;
     amount: string;
     currencyCode: string;
     balance: string;
+    narration: string;
     beneficiaryDetails: FormattedBeneficiary | null;
     handlePayoutConfirmation: (status: boolean) => void;
 }
 
 const PayoutConfirmation = ({
+    account_id,
     amount,
     currencyCode,
     balance,
     beneficiaryDetails,
+    narration,
     handlePayoutConfirmation,
 }: Props) => {
     const [otpModal, setOtpModal] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
+
+    const beneficiaryName = beneficiaryDetails
+        ? beneficiaryDetails.account_name.split("*")[0]
+        : "";
 
     const router = useRouter();
 
@@ -40,8 +49,11 @@ const PayoutConfirmation = ({
         approvalLoading,
         handleSuccessUpdate,
     } = useAuthorizePayout({
+        account_id: account_id,
         amount,
+        narration,
         wallet_id: beneficiaryDetails?.id || "",
+        beneficiary_id: beneficiaryDetails?.id || "",
         token: beneficiaryDetails?.currency || "",
         wallet_address: beneficiaryDetails?.account_number || "",
         network: beneficiaryDetails?.network || "",
@@ -83,28 +95,31 @@ const PayoutConfirmation = ({
             <InfoSummaryCard heading="Payout Confirmation">
                 <div className="flex w-auto flex-col items-center justify-center gap-2 text-[#181D27] dark:text-white">
                     <h2 className="m-0 text-[14px] font-normal">
-                        You are about to send a payout of
+                        You are about to make a transfer of
                     </h2>
-                    <h1 className="text-[18px] font-semibold">{`${symbol}${amount}`}</h1>
+                    <h1 className="text-[24px] font-semibold">{`${symbol}${formatCash("", Number(amount))}`}</h1>
                 </div>
 
                 {currencyCode === "NGN" ? (
                     <>
                         <InfoSummary
                             heading="Account Name"
-                            value={beneficiaryDetails?.account_name || ""}
+                            value={beneficiaryName}
+                            isLengthy={false}
                         />
                         <InfoSummary
                             heading="Bank"
                             value={beneficiaryDetails?.bank_name || ""}
+                            isLengthy={false}
                         />
                         <InfoSummary
                             heading="Account Number"
                             value={beneficiaryDetails?.account_number || ""}
+                            isLengthy={false}
                         />
                         <InfoSummary
                             heading="Transaction Fee"
-                            value={`${symbol}5`}
+                            value={`${symbol}`}
                         />
                     </>
                 ) : null}
@@ -113,7 +128,7 @@ const PayoutConfirmation = ({
                     <>
                         <InfoSummary
                             heading="Account Name"
-                            value={beneficiaryDetails?.account_name || ""}
+                            value={beneficiaryName}
                         />
                         <InfoSummary
                             heading="Network"
@@ -126,6 +141,7 @@ const PayoutConfirmation = ({
                         <InfoSummary
                             heading="Wallet Address"
                             value={beneficiaryDetails?.account_number || ""}
+                            isCopy
                         />
                     </>
                 ) : null}
