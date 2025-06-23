@@ -148,6 +148,8 @@ var (
 	ErrInvalidTransferPath                  = errors.New("invalid transfer path")
 	ErrProcessorDataNotFound                = errors.New("processor data not found")
 	ErrTransactionAlreadyProcessed          = errors.New("transaction already processed")
+	ErrTransactionCannotBeProcessed         = errors.New("transaction cannot be processed. amount mismatch")
+	ErrTransactionWithAmountNotFound        = errors.New("transaction with amount not found")
 	ErrExternalWalletNotFound               = errors.New("external wallet not found")
 	ErrExternalWalletAlreadyExists          = errors.New("external wallet already exists")
 	ErrExternalWalletSlugAlreadyExists      = errors.New("external wallet with slug already exists")

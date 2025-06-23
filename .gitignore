@@ -4,3 +4,4 @@ go.work*
 backend/*/tmp
 *.conf
 *DS_Store
+/.idea/*

@@ -27,6 +27,6 @@ type InstantFiatToCryptoTransferDto struct {
 	Amount           float64            `json:"amount" validate:"required,numeric"`         // min=5000
 	Narration        string             `json:"narration" validate:"required,min=3,max=50"` // purpose
 	ExternalWalletId uuid.UUID          `json:"external_wallet_id" validate:"required,uuid"`
-	RateLockId       uuid.UUID          `json:"rate_lock_id" validate:"required,uuid"`
+	ExchangeRateId   uuid.UUID          `json:"exchange_rate_id" validate:"required,uuid"`
 	TwoFACode        string             `json:"two_fa_code" validate:"required,len=6"`
 }

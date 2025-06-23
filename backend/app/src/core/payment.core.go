@@ -2,7 +2,7 @@ package core
 
 import (
 	"context"
-	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"strings"
@@ -102,6 +102,11 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	amountFloat := big.NewFloat(data.Attributes.Payment.Amount)
 	amount := models.BigFloat{Float: amountFloat}
 	currency := data.Attributes.Payment.Currency
+
+	result := c.handleDepositForFiatToCrypto(ctx, account, amount)
+	if result.Error != nil && !errors.Is(result.Error, message.ErrTransactionWithAmountNotFound) {
+		return response.ServerError(result.Error) //TODO: need discussion
+	}
 
 	// create new txn object
 	txnType := constants.TransactionTypeAccountFunding
@@ -582,24 +587,32 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 
 // InitiateFiatToCryptoTransferViaDeposit initiates a new instant fiat to crypto transfer via bank deposit
 func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response {
-	// confirm that exchange rate lock is still active, from redis
-	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyPaymentsExchangeRateLock.ToString(), user.BusinessId.String(), data.RateLockId.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
-	var rate *models.SystemRate
-	exchangeRateJson := c.redisService.GetValue(ctx, key)
-	if exchangeRateJson == "" {
-		// TODO: do we want to return an error here, or proceed to use the latest system rate for this corridor?
-		return response.BadRequest(message.ErrExchangeRateExpired)
-	}
-	err := json.Unmarshal([]byte(exchangeRateJson), &rate)
-	if err != nil {
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-
 	// first verify 2fa
 	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
 		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
 		return verify2FAResult
+	}
+
+	// check if business id exists on record
+	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that source business has been activated
+	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// check that exchange rate has not expired. we will be using this to determine the lifespan of the new transaction
+	rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": data.ExchangeRateId, "from_currency": data.FromCurrency, "to_currency": data.ToCurrency})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that the exchange rate is still valid for the next 5 minutes - we're taking into account time to receive webhook notification
+	if rate.ExpiresAt == nil || (rate.ExpiresAt != nil && rate.ExpiresAt.Sub(time.Now().UTC()) < time.Duration(5*time.Minute)) {
+		c.log.Debug("cannot use an exchange rate that will soon expire")
+		return response.ServerError(message.ErrExchangeRateExpired)
 	}
 
 	// check that we support the fromCurrency for this operation
@@ -618,33 +631,7 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 		return response.BadRequest(err)
 	}
 
-	// check if business id exists on record
-	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
-	if err != nil {
-		return response.ServerError(err)
-	}
-	// confirm that source business has been activated
-	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
-		return response.BadRequest(message.ErrBusinessNotActive)
-	}
-
-	// confirm we can post debit transactions to the initiating business
-	if sourceBusiness.Status == constants.AccountStatusPND.ToString() {
-		return response.BadRequest(message.ErrLockedForDebitTransactions)
-	}
-
-	// get matching external wallet by id
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.ToCurrency.ToString()})
-	if err != nil {
-		return response.BadRequest(err)
-	}
-
-	// if externalWallet is not active, fail fast
-	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
-		return response.BadRequest(message.ErrExternalWalletNotActive)
-	}
-
-	// get source account details matching the fromCurrency
+	// get source account matching the fromCurrency
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.FromCurrency.ToString()})
 	if err != nil {
 		return response.ServerError(err)
@@ -656,10 +643,27 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 	}
 
 	if account.DefaultAccountDetails == nil {
-		return response.BadRequest(message.ErrAccountDetailNotFound)
+		c.log.Debug("account: %v has no default account details", account.Id)
+		return response.BadRequest(message.ErrSomethingWentWrong)
+	}
+
+	// get external wallet by id
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.ToCurrency.ToString()})
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// if externalWallet is not active, fail fast
+	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
+		return response.BadRequest(message.ErrExternalWalletNotActive)
 	}
 
 	fireblocksBusinessId := c.Config.FireblocksBusinessId
+	if fireblocksBusinessId == "" {
+		c.log.Debug("fireblocks business id is empty, exiting...")
+		return response.ServerError(message.ErrSomethingWentWrong)
+	}
+
 	// get crypto wallet details for fireblocks
 	fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": data.ToCurrency.ToString(), "network": data.ToNetwork.String()})
 	if err != nil {
@@ -712,7 +716,7 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 	network := externalWallet.Network
 	newDebitTxn := models.Transaction{
 		BusinessId:      sourceBusiness.Id,
-		SourceId:        account.DefaultAccountDetails.Id, // we're using the account details id
+		SourceId:        account.Id, // we're using the account id
 		Source:          constants.TransactionSourceAccount,
 		Destination:     &trxDestination,
 		DestinationId:   &externalWallet.Id,
@@ -720,11 +724,11 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletPayout.ToString(),
+		TransactionType: constants.TransactionTypeInstantFX.ToString(), // instant-fx
 		Status:          constants.TransactionStatusPending.ToString(),
-		FromAmount:      totalFromAmount, // original amount sent
+		FromAmount:      totalFromAmount, // expected amount to be sent via deposit - includes fee also
 		FromCurrency:    data.FromCurrency.ToString(),
-		ToAmount:        totalEquivalentToAmount, // original amount converted
+		ToAmount:        totalEquivalentToAmount, // original amount converted to destination currency
 		ToCurrency:      data.ToCurrency.ToString(),
 		ToNetwork:       &network,
 		Fee:             equivalentTotalFeeNGN,
@@ -740,7 +744,7 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 		}},
 		FeeCurrency: data.FromCurrency.ToString(),
 		Narration:   &narration,
-		AgreedRate:  &rate.Rate,
+		ExpiresAt:   rate.ExpiresAt,
 		ToAddress:   &externalWallet.WalletAddress,
 	}
 
@@ -751,33 +755,137 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 	}
 
 	// add to audit log
-	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, account.DefaultAccountDetails.Id, source); err != nil {
+	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, account.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING FIAT TO CRYPTO TRANSACTION CREATED ACTION TO AUDIT LOG: %v", err)
 	}
 
 	return response.Success(constants.FiatToCryptoTransactionSuccessfullyCreated, transaction)
 }
 
-// InitiateFiatToCryptoTransferFromBalance initiates a new instant fiat to crypto transfer from business balance
-func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response {
-	// confirm that exchange rate lock is still active, from redis
-	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyPaymentsExchangeRateLock.ToString(), user.BusinessId.String(), data.RateLockId.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
-	var rate *models.SystemRate
-	exchangeRateJson := c.redisService.GetValue(ctx, key)
-	if exchangeRateJson == "" {
-		// TODO: do we want to return an error here, or proceed to use the latest system rate for this corridor?
+func (c *Core) handleDepositForFiatToCrypto(ctx context.Context, account *models.Account, amount models.BigFloat) *response.Response {
+	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"to_amount": amount, "transaction_type": constants.TransactionTypeInstantFX.ToString()})
+	if err != nil {
+		return response.ServerError(message.ErrTransactionWithAmountNotFound)
+	}
+	if existingTransaction.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+		c.log.Debug("transaction has expired")
 		return response.BadRequest(message.ErrExchangeRateExpired)
 	}
-	err := json.Unmarshal([]byte(exchangeRateJson), &rate)
+	if existingTransaction.Status != constants.TransactionStatusPending.ToString() { // or, awaiting_deposit
+		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
+	}
+	// compare amounts
+	if existingTransaction.FromAmount.Cmp(amount.Float) != 0 {
+		c.log.Debug("received amount: %s does not match expected amount: %s", amount.String(), existingTransaction.FromAmount.String())
+		return response.BadRequest(message.ErrTransactionCannotBeProcessed)
+	}
+
+	// get external wallet by id
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": existingTransaction.DestinationId})
+	if err != nil {
+		return response.BadRequest(err)
+	}
+
+	// if externalWallet is not active, fail fast
+	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
+		return response.BadRequest(message.ErrExternalWalletNotActive)
+	}
+
+	fireblocksBusinessId := c.Config.FireblocksBusinessId
+	if fireblocksBusinessId == "" {
+		c.log.Debug("fireblocks business id is empty, exiting...")
+		return response.ServerError(message.ErrSomethingWentWrong)
+	}
+
+	// get crypto wallet details for fireblocks
+	fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": existingTransaction.ToCurrency, "network": existingTransaction.ToNetwork})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// confirm fireblocks internal ledger balance
+	fireblocksSourceBalance, err := c.findAndVerifyBalance(ctx, fireblocksCryptoWallet.BalanceId, 10)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// let's ensure there is sufficient balance
+	if fireblocksSourceBalance.AvailableBalance.Float.Cmp(existingTransaction.ToAmount.Float) == -1 {
+		c.log.Debug("insufficient internal ledger balance: %s", fireblocksSourceBalance.AvailableBalance.String())
+		return response.BadRequest(message.ErrSomethingWentWrong)
+	}
+
+	// set destination
+	destination := models.TransactionDestination{
+		Type:           models.PeerTypeOneTimeAddress,
+		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
+	}
+
+	// send the credit transaction to fireblocks
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: *externalWallet.AssetId,
+		Amount:  existingTransaction.ToAmount.String(),
+		Source: models.TransactionSource{
+			Id:   fireblocksCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination:  destination,
+		Note:         *existingTransaction.Narration,
+		ExternalTxId: &existingTransaction.Reference,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    existingTransaction.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+
+	_, err = c.repo.CreateProcessorData(ctx, processorData)
 	if err != nil {
 		return response.ServerError(message.ErrSomethingWentWrong)
 	}
 
+	// debit source wallet to lien
+	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, existingTransaction, existingTransaction.FromAmount); err != nil {
+		return response.ServerError(err)
+	}
+
+	// TODO: do we need to add log?
+	return response.Success(constant.Success, nil)
+}
+
+// InitiateFiatToCryptoTransferFromBalance initiates a new instant fiat to crypto transfer from business balance
+func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data *dtos.InstantFiatToCryptoTransferDto, user *models.User, source *models.AuditSource) *response.Response {
 	// first verify 2fa
 	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
 		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
 		return verify2FAResult
+	}
+
+	// check if business id exists on record
+	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that source business has been activated
+	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// check that exchange rate has not expired. we will be using this to determine the lifespan of the new transaction
+	rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": data.ExchangeRateId, "from_currency": data.FromCurrency, "to_currency": data.ToCurrency})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that the exchange rate is still valid for the next 5 minutes - we're taking into account time to receive webhook notification
+	if rate.ExpiresAt == nil || (rate.ExpiresAt != nil && rate.ExpiresAt.Sub(time.Now().UTC()) < time.Duration(5*time.Minute)) {
+		c.log.Debug("cannot use an exchange rate that will soon expire")
+		return response.ServerError(message.ErrExchangeRateExpired)
 	}
 
 	// check that we support the fromCurrency for this operation
@@ -796,19 +904,20 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 		return response.BadRequest(err)
 	}
 
-	// check if business id exists on record
-	sourceBusiness, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	// get source account details matching the fromCurrency
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.FromCurrency.ToString()})
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// confirm that source business has been activated
-	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
-		return response.BadRequest(message.ErrBusinessNotActive)
+
+	// check if account is active
+	if account.Status != constants.AccountStatusActive.ToString() {
+		return response.BadRequest(message.ErrAccountNotActive)
 	}
 
-	// confirm we can post debit transactions to the initiating business
-	if sourceBusiness.Status == constants.AccountStatusPND.ToString() {
-		return response.BadRequest(message.ErrLockedForDebitTransactions)
+	if account.DefaultAccountDetails == nil {
+		c.log.Debug("account: %v has no default account details", account.Id)
+		return response.BadRequest(message.ErrSomethingWentWrong)
 	}
 
 	// get matching external wallet by id
@@ -822,22 +931,12 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 		return response.BadRequest(message.ErrExternalWalletNotActive)
 	}
 
-	// get source account details matching the fromCurrency
-	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.FromCurrency.ToString()})
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	// check if account is active
-	if account.Status != constants.AccountStatusActive.ToString() {
-		return response.BadRequest(message.ErrAccountNotActive)
-	}
-
-	if account.DefaultAccountDetails == nil {
-		return response.BadRequest(message.ErrAccountDetailNotFound)
-	}
-
 	fireblocksBusinessId := c.Config.FireblocksBusinessId
+	if fireblocksBusinessId == "" {
+		c.log.Debug("fireblocks business id is empty, exiting...")
+		return response.ServerError(message.ErrSomethingWentWrong)
+	}
+
 	// get crypto wallet details for fireblocks
 	fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": data.ToCurrency.ToString(), "network": data.ToNetwork.String()})
 	if err != nil {
@@ -877,15 +976,15 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 	totalEquivalentToAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(equivalentToAmount)}
 	totalEquivalentFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(equivalentTotalFeeNGN)}
 
+	totalFromAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
+	// add total equivalent amount + equivalent fee amount in NGN
+	totalFromAmount.Add(totalFromAmount.Float, totalEquivalentFeeAmount.Float)
+
 	// confirm source internal ledger balance
 	sourceBalance, err := c.findAndVerifyBalance(ctx, account.BalanceId, 10)
 	if err != nil {
 		return response.ServerError(err)
 	}
-
-	totalFromAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
-	// add total equivalent amount + equivalent fee amount in NGN
-	totalFromAmount.Add(totalFromAmount.Float, totalEquivalentFeeAmount.Float)
 
 	// let's ensure there is sufficient balance
 	if sourceBalance.AvailableBalance.Float.Cmp(totalFromAmount.Float) == -1 {
@@ -893,7 +992,7 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
 
-	// confirm source internal ledger balance
+	// confirm fireblocks internal ledger balance
 	fireblocksSourceBalance, err := c.findAndVerifyBalance(ctx, fireblocksCryptoWallet.BalanceId, 10)
 	if err != nil {
 		return response.ServerError(err)
@@ -919,8 +1018,9 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 	// create a transaction record internally - the debit first
 	network := externalWallet.Network
 	newDebitTxn := models.Transaction{
+		Id:              uuid.New(),
 		BusinessId:      sourceBusiness.Id,
-		SourceId:        account.DefaultAccountDetails.Id, // we're using the account details id
+		SourceId:        account.Id, // we're using the account id
 		Source:          constants.TransactionSourceAccount,
 		Destination:     &trxDestination,
 		DestinationId:   &externalWallet.Id,
@@ -928,11 +1028,11 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletPayout.ToString(),
+		TransactionType: constants.TransactionTypeInstantFX.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAmount:      totalFromAmount, // original amount sent
 		FromCurrency:    data.FromCurrency.ToString(),
-		ToAmount:        totalEquivalentToAmount, // original amount converted
+		ToAmount:        totalEquivalentToAmount, // original amount converted to destination currency
 		ToCurrency:      data.ToCurrency.ToString(),
 		ToNetwork:       &network,
 		Fee:             equivalentTotalFeeNGN,
@@ -948,13 +1048,8 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 		}},
 		FeeCurrency: data.FromCurrency.ToString(),
 		Narration:   &narration,
-		AgreedRate:  &rate.Rate,
+		ExpiresAt:   rate.ExpiresAt,
 		ToAddress:   &externalWallet.WalletAddress,
-	}
-	// then we can create the transaction record
-	transaction, err := c.repo.CreateTransaction(ctx, &newDebitTxn)
-	if err != nil {
-		return response.ServerError(err)
 	}
 
 	// send the credit transaction to fireblocks
@@ -973,12 +1068,18 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 		return response.ServerError(err)
 	}
 
-	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
-		err = c.createProcessorData(ctx, transactionId, processorReference)
-		if err != nil {
-			return
-		}
-	}(ctx, transaction.Id, transactionResponse.Id)
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    newDebitTxn.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+
+	// then we can create the transaction record alongside the processor data
+	transaction, err := c.repo.CreateTransactionWithProcessorData(ctx, &newDebitTxn, processorData)
+	if err != nil {
+		return response.ServerError(err)
+	}
 
 	// debit source wallet to lien
 	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, transaction, totalFromAmount); err != nil {
@@ -986,7 +1087,7 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 	}
 
 	// add to audit log
-	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, account.DefaultAccountDetails.Id, source); err != nil {
+	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, account.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING FIAT TO CRYPTO TRANSACTION CREATED ACTION TO AUDIT LOG: %v", err)
 	}
 
@@ -1005,45 +1106,11 @@ func (c *Core) createProcessorData(ctx context.Context, transactionId uuid.UUID,
 }
 
 func validateTransferPath(fromCurrency, toCurrency constants.Currency) error {
+	// TODO: update when we begin supporting multiple corridors
 	switch {
 	case fromCurrency == constants.CurrencyNGN && (toCurrency == constants.CurrencyUSDC || toCurrency == constants.CurrencyUSDT):
 	default:
 		return message.ErrInvalidTransferPath
 	}
 	return nil
-}
-
-func (c *Core) LockExchangeRate(ctx context.Context, data *dtos.GetRatesDto, user *models.User, source *models.AuditSource) *response.Response {
-	resp := c.GetLatestRate(ctx, data)
-	if resp.Error != nil {
-		return resp
-	}
-
-	rate, ok := resp.Data.(*models.SystemRate)
-	if !ok {
-		c.log.Debug("failed to cast resp.Data to *models.SystemRate")
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-
-	key := fmt.Sprintf("%s:%s:%s:%s:%s", constant.RedisKeyPaymentsExchangeRateLock.ToString(), user.BusinessId.String(), rate.Id.String(), data.FromCurrency.ToString(), data.ToCurrency.ToString())
-	duration, err := time.ParseDuration(c.Config.ExchangeRateLockDuration)
-	if err != nil {
-		duration = 3 * time.Minute // setting a default of 3 minutes
-	}
-
-	rateBytes, err := json.Marshal(rate)
-	if err != nil {
-		c.log.Debug("failed to marshal rate to json: %v", err)
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-
-	if err = c.redisService.Set(ctx, key, rateBytes, duration); err != nil {
-		return response.ServerError(err)
-	}
-	// add to audit log
-	if err = c.logLockExchangeRateCreated(ctx, user, data, user.Id, source); err != nil {
-		c.log.Debug(">>>>> ERROR ADDING LOCK EXCHANGE RATE CREATED ACTION TO AUDIT LOG: %v", err)
-	}
-
-	return response.Success(constant.ExchangeRateLockedSuccessfully, &dtos.ExchangeRateLockResponseDto{Id: rate.Id})
 }
