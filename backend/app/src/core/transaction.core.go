@@ -180,17 +180,35 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
 	}
 
-	// get source wallet
-	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
-	if err != nil {
-		return response.ServerError(err)
+	var (
+		sourceBalanceId uuid.UUID
+		sourceCurrency  string
+		provider        = constants.ProviderFireblocks
+	)
+	// TODO: check it is a instant fx transaction
+	if debitTransaction.TransactionType == constants.TransactionTypeInstantFX.ToString() {
+		account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		sourceCurrency = account.Currency
+		sourceBalanceId = debitTransaction.SourceId
+		provider = constants.ProviderAnchor
+	} else {
+		// get source wallet
+		sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		sourceBalanceId = sourceWallet.BalanceId
+		sourceCurrency = sourceWallet.DisplaySymbol
 	}
-	currency := sourceWallet.DisplaySymbol
+
 	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
 
 	// get gl main account
-	glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+	glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": sourceCurrency, "slug": fmt.Sprintf("%s-main", strings.ToLower(sourceCurrency)), "provider": provider})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -210,7 +228,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	if debitTransaction.Fee > 0 {
 		for _, breakdown := range debitTransaction.FeeBreakdown.Data {
 			// get fees gl account
-			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": breakdown.Provider})
+			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": debitTransaction.FeeCurrency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(debitTransaction.FeeCurrency)), "provider": breakdown.Provider})
 			if err != nil {
 				return response.ServerError(err)
 			}
@@ -230,7 +248,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	}
 
 	// credit GL account from lien
-	if _, err = c.DebitLienToGl(ctx, sourceWallet.BalanceId, debitTransaction, glAccountSplits); err != nil {
+	if _, err = c.DebitLienToGl(ctx, sourceBalanceId, debitTransaction, glAccountSplits); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -242,6 +260,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	}
 	debitTransaction.CompletedAt = completedAt
 
+	// TODO: send notification for fiat to crypto transaction
 	// send debit transaction notification
 	go func() {
 		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
@@ -323,6 +342,19 @@ func (c *Core) getAndValidateWallet(ctx context.Context, assetId string, walletI
 	}
 
 	return wallet, nil
+}
+
+func (c *Core) getAndValidateAccount(ctx context.Context, accountId uuid.UUID) (*models.Account, error) {
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountId})
+	if err != nil {
+		return nil, err
+	}
+
+	if account.Status != constants.AccountStatusActive.ToString() {
+		return nil, message.ErrAccountNotActive
+	}
+
+	return account, nil
 }
 
 // handleFireBlocksWalletToWalletFunding handles the wallet-to-wallet funding based on transaction gotten from fireblocks
