@@ -16,6 +16,7 @@ import ChangePasswordModal from "../modals/settings/ChangePasswordModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import TwoFAModal from "../modals/settings/TwoFAModal";
+import ResetTwoModal from "../modals/settings/ResetTwoFAModal";
 
 const UserProfile = () => {
     const [changePasswordModalOpen, setChangePasswordModalOpen] =
@@ -23,9 +24,11 @@ const UserProfile = () => {
     const [changePasswordConfirmModal, setChangePasswordConfirmModal] =
         useState(false);
     const [twoFAConfirmModal, setTwoFAConfirmModal] = useState(false);
+    const [resetTwoFAConfirmModal, setResetTwoFAConfirmModal] = useState(false);
     const [twoFAModalOpen, setTwoFAModalOpen] = useState(false);
+    const [resetTwoFAModalOpen, setResetTwoFAModalOpen] = useState(false);
     const {
-        authUser: { firstName, lastName, email },
+        authUser: { firstName, lastName, email, is_two_fa_setup },
     } = useAppSelector(getAuthData);
 
     const { data: businessInfo, isFetching } = useFetchBusinessQuery(null);
@@ -42,8 +45,16 @@ const UserProfile = () => {
         setTwoFAConfirmModal(status);
     };
 
+    const handleResetTwoFAConfirmModalVisibility = (status: boolean) => {
+        setResetTwoFAConfirmModal(status);
+    };
+
     const handleTwoFAModalVisibility = (status: boolean) => {
         setTwoFAModalOpen(status);
+    };
+
+    const handleResetTwoFAModalVisibility = (status: boolean) => {
+        setResetTwoFAModalOpen(status);
     };
 
     return (
@@ -73,11 +84,26 @@ const UserProfile = () => {
                 Icon={SuccessIcon}
                 handleModalVisibility={handleTwoFAConfirmModalVisibility}
             />
+            <ConfirmationModal
+                isOpen={resetTwoFAConfirmModal}
+                title={`Reset 2FA Setup`}
+                description={`Your 2FA setup has been successfully reset.`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleResetTwoFAConfirmModalVisibility}
+            />
             <TwoFAModal
                 isOpen={twoFAModalOpen}
                 handleModalVisibility={handleTwoFAModalVisibility}
                 callbackOnSuccess={() =>
                     handleTwoFAConfirmModalVisibility(true)
+                }
+            />
+            <ResetTwoModal
+                isOpen={resetTwoFAModalOpen}
+                handleModalVisibility={handleResetTwoFAModalVisibility}
+                callbackOnSuccess={() =>
+                    handleResetTwoFAConfirmModalVisibility(true)
                 }
             />
             <ProfileCard>
@@ -196,15 +222,25 @@ const UserProfile = () => {
                         Add an extra layer of security to your account.
                     </p>
                 </div>
-
-                <Button
-                    variant="ghost"
-                    className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
-                    type="button"
-                    onClick={() => handleTwoFAModalVisibility(true)}
-                >
-                    Setup 2FA
-                </Button>
+                {is_two_fa_setup ? (
+                    <Button
+                        variant="ghost"
+                        className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                        type="button"
+                        onClick={() => setResetTwoFAModalOpen(true)}
+                    >
+                        Reset 2FA
+                    </Button>
+                ) : (
+                    <Button
+                        variant="ghost"
+                        className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                        type="button"
+                        onClick={() => handleTwoFAModalVisibility(true)}
+                    >
+                        Setup 2FA
+                    </Button>
+                )}
             </section>
         </div>
     );

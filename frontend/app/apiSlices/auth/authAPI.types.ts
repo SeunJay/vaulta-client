@@ -78,6 +78,7 @@ export interface AuthUserResponse extends BaseAPIResponse {
         role: string;
         pin_exists: boolean;
         password_changed: boolean;
+        is_two_fa_setup: boolean;
         email: string;
         status: string;
         created_at: string;
