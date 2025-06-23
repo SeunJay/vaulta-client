@@ -239,6 +239,7 @@ const SinglePayout = () => {
                 <PayoutConfirmation
                     account_id={id}
                     amount={singlePayoutForm.values.amount}
+                    narration={singlePayoutForm.values.remarks}
                     balance={balance}
                     currencyCode={currencyCode}
                     beneficiaryDetails={beneficiary}

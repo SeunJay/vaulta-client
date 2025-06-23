@@ -2,6 +2,7 @@ import { resetFX } from "@/redux/fx/fxSlice";
 import storage from "redux-persist/lib/storage";
 import { store } from "./store";
 import { resetSettings } from "./settings/settingsSlice";
+import { apiService } from "@/apiSlices";
 
 // Helper to fully reset fx reducer
 export const resetFxFully = async () => {
@@ -36,4 +37,8 @@ export const resetSettingsFully = async () => {
         // Write back updated persisted state
         await storage.setItem("persist:root", JSON.stringify(parsed));
     }
+};
+
+export const resetAllApiState = () => {
+    store.dispatch(apiService.util.resetApiState());
 };
