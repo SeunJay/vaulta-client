@@ -29,11 +29,13 @@ const TransactionsOverview = () => {
     const handleCursorChange = (cursor: string) => {
         setCursor(cursor);
     };
-    
+
     const { data, isFetching } = useFetchTransactionsQuery({
         cursor,
         searchTerm,
     });
+
+    console.log(data?.pageInfo, " meta tag");
 
     const handleTransactionDetailsModalVisibility = (status: boolean) => {
         setViewTransactionModal(status);
@@ -307,7 +309,8 @@ const TransactionsOverview = () => {
                 previousCursor={data?.pageInfo.previous_cursor || ""}
                 nextCursor={data?.pageInfo.next_cursor || ""}
                 handleCursorChange={handleCursorChange}
-                hasNextPage={false}
+                hasNextPage={data?.pageInfo?.hasNextPage}
+                isRowSelection={false}
                 onSelectItem={item => {
                     setClickedTransactionId(item.id);
                     setViewTransactionModal(true);

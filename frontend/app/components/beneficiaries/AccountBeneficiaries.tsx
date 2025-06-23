@@ -404,7 +404,7 @@ const AccountBeneficiaries = () => {
                 previousCursor={data?.pageInfo.previous_cursor || ""}
                 nextCursor={data?.pageInfo.next_cursor || ""}
                 handleCursorChange={handleCursorChange}
-                hasNextPage={false}
+                hasNextPage={data?.pageInfo?.hasNextPage}
                 onSelectItem={item => {
                     setBeneficiaryId(item.id);
                     setCurrencyCode(item.currency);

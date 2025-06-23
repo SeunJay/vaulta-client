@@ -15,6 +15,7 @@ import {
     formatTo24HourTime,
 } from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
+import { transactionsTypeMap } from "@/constants/maps";
 
 export const transactionsAPISlice = apiService
     .enhanceEndpoints({
@@ -71,7 +72,10 @@ export const transactionsAPISlice = apiService
                             return {
                                 id: transaction.id,
                                 category: isCredit ? "Inflow" : "Outflow",
-                                transactionType: transaction.transaction_type,
+                                transactionType:
+                                    transactionsTypeMap[
+                                        transaction.transaction_type
+                                    ],
                                 reference: transaction.reference,
                                 amount: `${isCredit ? "+" : "-"}${currency}${formattedAmount}`,
                                 status: transaction.status,
