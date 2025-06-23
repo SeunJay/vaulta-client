@@ -3053,66 +3053,6 @@
                 }
             }
         },
-        "/v1/payments/exchange-rates/lock": {
-            "post": {
-                "description": "Locks an exchange rate",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Payments"
-                ],
-                "summary": "Lock exchnage rate",
-                "parameters": [
-                    {
-                        "description": "data to exchange rate lock",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.GetRatesDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "desc",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/dtos.ExchangeRateLockResponseDto"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
         "/v1/payments/fiat/crypto": {
             "post": {
                 "description": "Initiates a fiat to crypto transfer",
@@ -3437,6 +3377,17 @@
             "x-enum-varnames": [
                 "SourceOfFundsPersonal",
                 "SourceOfFundsBusiness"
+            ]
+        },
+        "constant.TransferType": {
+            "type": "string",
+            "enum": [
+                "balance",
+                "deposit"
+            ],
+            "x-enum-varnames": [
+                "TransferTypeBalance",
+                "TransferTypeDeposit"
             ]
         },
         "constant.Turnover": {
@@ -3789,7 +3740,9 @@
                 "account-payout",
                 "crypto-wallet-to-wallet",
                 "crypto-wallet-funding",
-                "crypto-wallet-payout"
+                "crypto-wallet-payout",
+                "deposit-instant-fx",
+                "balance-instant-fx"
             ],
             "x-enum-varnames": [
                 "TransactionTypeAccountFunding",
@@ -3799,7 +3752,9 @@
                 "TransactionTypeAccountPayout",
                 "TransactionTypeCryptoWalletToWallet",
                 "TransactionTypeCryptoWalletFunding",
-                "TransactionTypeCryptoWalletPayout"
+                "TransactionTypeCryptoWalletPayout",
+                "TransactionTypeDepositInstantFX",
+                "TransactionTypeBalanceInstantFX"
             ]
         },
         "dtos.AcceptInviteDto": {
@@ -4010,7 +3965,7 @@
             "type": "object",
             "properties": {
                 "available": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "currency": {
                     "type": "string"
@@ -4019,13 +3974,13 @@
                     "type": "boolean"
                 },
                 "locked_amount": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "pending": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "total": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 }
             }
         },
@@ -4333,6 +4288,7 @@
             "required": [
                 "amount",
                 "narration",
+                "network",
                 "token",
                 "two_fa_code",
                 "wallet_address"
@@ -4343,6 +4299,9 @@
                 },
                 "narration": {
                     "type": "string"
+                },
+                "network": {
+                    "$ref": "#/definitions/constants.Network"
                 },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
@@ -4423,14 +4382,6 @@
                 }
             }
         },
-        "dtos.ExchangeRateLockResponseDto": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                }
-            }
-        },
         "dtos.GetCryptoTransferFeeDto": {
             "type": "object",
             "required": [
@@ -4468,21 +4419,6 @@
                 }
             }
         },
-        "dtos.GetRatesDto": {
-            "type": "object",
-            "required": [
-                "from_currency",
-                "to_currency"
-            ],
-            "properties": {
-                "from_currency": {
-                    "$ref": "#/definitions/constants.Currency"
-                },
-                "to_currency": {
-                    "$ref": "#/definitions/constants.Currency"
-                }
-            }
-        },
         "dtos.GetTransactionFeeDto": {
             "type": "object",
             "required": [
@@ -4506,18 +4442,22 @@
             "type": "object",
             "required": [
                 "amount",
+                "exchange_rate_id",
                 "external_wallet_id",
                 "from_currency",
                 "narration",
-                "rate_lock_id",
                 "to_currency",
                 "to_network",
+                "transfer_type",
                 "two_fa_code"
             ],
             "properties": {
                 "amount": {
                     "description": "min=5000",
                     "type": "number"
+                },
+                "exchange_rate_id": {
+                    "type": "string"
                 },
                 "external_wallet_id": {
                     "type": "string"
@@ -4531,14 +4471,14 @@
                     "maxLength": 50,
                     "minLength": 3
                 },
-                "rate_lock_id": {
-                    "type": "string"
-                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
+                },
+                "transfer_type": {
+                    "$ref": "#/definitions/constant.TransferType"
                 },
                 "two_fa_code": {
                     "type": "string"
