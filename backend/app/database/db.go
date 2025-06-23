@@ -26,7 +26,7 @@ func ConnectDB(config *config.ConfigType, log *logger.Logger) Database {
 	redis := redisservice.NewConnection(config.RedisUri)
 	db := Database{
 		RedisClient: redis.Client,
-		BusinessDb:  postgresdb.ConnectPostgresDB(config),
+		BusinessDb:  postgresdb.ConnectBusinessDB(config),
 	}
 	return db
 }

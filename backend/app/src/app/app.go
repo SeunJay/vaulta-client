@@ -9,6 +9,7 @@ import (
 
 	"backend.app/config"
 	"backend.app/database"
+	"backend.app/database/postgresdb"
 
 	"backend.app/pkg/httpserver"
 
@@ -29,7 +30,7 @@ func Run(cfg *config.ConfigType) {
 
 	// Connect to DB
 	db := database.ConnectDB(cfg, l)
-	//defer db.PostgresDb.Connection(
+	defer postgresdb.CloseDB(db.BusinessDb)
 
 	// HTTP Server
 	server := gin.New()
