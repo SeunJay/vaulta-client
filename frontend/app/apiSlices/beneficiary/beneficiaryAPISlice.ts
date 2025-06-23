@@ -47,7 +47,7 @@ export const beneficiaryAPISlice = apiService
             >({
                 query: ({
                     cursor = "",
-                    limit = 3,
+                    limit = 10,
                     searchTerm = "",
                     filter,
                 }) => {

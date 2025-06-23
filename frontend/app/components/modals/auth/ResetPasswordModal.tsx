@@ -116,7 +116,7 @@ const ResetPasswordModal = ({
                         <Button
                             type="button"
                             variant={"primary"}
-                            className="w-full !bg-[#EAAA08] !cursor-pointer"
+                            className="w-full !bg-[#EAAA08] !cursor-pointer !text-white"
                             disabled={token.length < 6}
                             onClick={() => handleClick(token)}
                         >

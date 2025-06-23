@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ArrowLeftIcon from "../svg_components/ArrowLeftIcon";
@@ -15,8 +15,31 @@ const ForgotPasswordOTPForm = () => {
     const { email } = useAppSelector(getAuthData);
     const dispatch = useAppDispatch();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [resendInTimer, setResendInTimer] = useState(60);
+    const [resendIn, setResendIn] = useState(true);
 
     const [sendResetPasswordToken] = useSendResetPasswordTokenMutation();
+
+    useEffect(() => {
+        // timer for resending password
+        let interval: NodeJS.Timeout;
+        if (resendInTimer === 0) {
+            // if resend time is reached, reset timer
+            // setResendInTimer(60);
+            setResendIn(false);
+        } else {
+            interval = setInterval(() => {
+                setResendInTimer(prev => {
+                    if (prev - 1 === 0) clearInterval(interval);
+                    return prev - 1;
+                });
+            }, 1000);
+        }
+
+        return () => {
+            clearInterval(interval);
+        };
+    }, [resendIn, resendInTimer]);
 
     const handleModalVisibility = (status: boolean) => {
         setIsModalOpen(status);
@@ -83,10 +106,15 @@ const ForgotPasswordOTPForm = () => {
             <p className="m-0 mx-auto text-[14px] text-[#535862]">
                 Didn’t receive the email?
                 <span
-                    className="ml-1 cursor-pointer text-[#A15C07]"
-                    onClick={() => handleResendResetPasswordToken()}
+                    className={`ml-1 cursor-pointer text-[#A15C07] ${resendInTimer > 0 && "!cursor-not-allowed"}`}
+                    onClick={() => {
+                        if (resendInTimer > 0) return;
+                        handleResendResetPasswordToken();
+                    }}
                 >
-                    Click to resend
+                    {resendInTimer > 0
+                        ? `Resend in ${resendInTimer}s`
+                        : "Click to resend code"}
                 </span>
             </p>
 

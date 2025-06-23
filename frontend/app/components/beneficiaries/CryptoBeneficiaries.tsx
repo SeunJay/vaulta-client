@@ -70,7 +70,10 @@ const CryptoBeneficiaries = () => {
         setDetailsModal(status);
     };
 
-    const { data, isFetching } = useFetchCryptoBeneficiariesQuery(null);
+    const { data, isFetching } = useFetchCryptoBeneficiariesQuery({
+        cursor: "",
+        searchTerm: "",
+    });
 
     const handleSearch = (query: string) => {};
 
@@ -355,7 +358,7 @@ const CryptoBeneficiaries = () => {
                 previousCursor={data?.pageInfo.previous_cursor || ""}
                 nextCursor={data?.pageInfo.next_cursor || ""}
                 handleCursorChange={handleCursorChange}
-                hasNextPage={false}
+                hasNextPage={data?.pageInfo?.hasNextPage}
                 onSelectItem={item => {
                     setBeneficiaryId(item.id);
                     setCurrencyCode(item.currency);

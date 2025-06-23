@@ -8,7 +8,10 @@ const useFetchAllBeneficiaries = () => {
         searchTerm: "",
     });
     const { data: cryptoBeneficiariesResponse } =
-        useFetchCryptoBeneficiariesQuery(null);
+        useFetchCryptoBeneficiariesQuery({
+            cursor: "",
+            searchTerm: "",
+        });
 
     const walletBeneficiaries = useMemo(() => {
         if (!walletBeneficiariesResponse) return [];

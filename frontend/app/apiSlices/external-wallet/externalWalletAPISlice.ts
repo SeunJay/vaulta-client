@@ -10,6 +10,7 @@ import {
     formatDateAsText,
     truncateText,
 } from "@/lib/utils";
+import { BeneficiariesParams } from "../beneficiary/beneficiaryAPI.types";
 
 export const externalWalletAPISlice = apiService
     .enhanceEndpoints({
@@ -30,12 +31,23 @@ export const externalWalletAPISlice = apiService
             }),
             fetchCryptoBeneficiaries: build.query<
                 FetchFormattedBeneficiariesResponse,
-                null
+                BeneficiariesParams
             >({
-                query: data => ({
-                    method: "GET",
-                    url: "/external-wallet",
-                }),
+                query: ({
+                    cursor = "",
+                    limit = 10,
+                    searchTerm = "",
+                    filter,
+                }) => {
+                    let filterQuery = "";
+                    if (searchTerm.length > 0) {
+                        filterQuery = `filter=account_name|like|${searchTerm}&logic=or`;
+                    }
+                    return {
+                        method: "GET",
+                        url: `/external-wallet?cursor=${cursor}&limit=${limit}&${filterQuery}`,
+                    };
+                },
                 providesTags: ["External-Wallets"],
                 transformResponse: (response: FetchExternalWalletsResponse) => {
                     const cryptoBeneficiaries =
