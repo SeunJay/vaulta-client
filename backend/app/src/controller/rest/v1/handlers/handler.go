@@ -120,7 +120,6 @@ type Operations interface {
 	CryptoWalletToExternalWalletTransfer(c *gin.Context)
 	SinglePayOut(c *gin.Context)
 	InitiateFiatToCryptoTransfer(c *gin.Context)
-	LockExchangeRate(c *gin.Context)
 
 	// settings
 	ChangePassword(c *gin.Context)

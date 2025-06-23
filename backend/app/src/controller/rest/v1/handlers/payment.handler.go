@@ -141,31 +141,3 @@ func (h *Handler) InitiateFiatToCryptoTransfer(c *gin.Context) {
 	result := h.core.InitiateFiatToCryptoTransfer(c, &input, user, getSource(c))
 	c.JSON(result.Code, result)
 }
-
-// @Tags Payments
-// @Summary Lock exchnage rate
-// @Description Locks an exchange rate
-// @Accept  json
-// @Produce  json
-// @Param   request   body    dtos.GetRatesDto   true  "data to exchange rate lock"
-// @Success 201 {object} response.Response{data=dtos.ExchangeRateLockResponseDto} "desc"
-// @Failure 400 {object} map[string]interface{} "Invalid input"
-// @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/payments/exchange-rates/lock [post]
-func (h *Handler) LockExchangeRate(c *gin.Context) {
-	var input dtos.GetRatesDto
-	// bind input
-	if err := c.BindJSON(&input); err != nil {
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
-	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
-		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
-	}
-	user := c.MustGet("authUser").(*models.User)
-	result := h.core.LockExchangeRate(c, &input, user, getSource(c))
-	c.JSON(result.Code, result)
-}
