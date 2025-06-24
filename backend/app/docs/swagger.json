@@ -3669,7 +3669,9 @@
                 "account-payout",
                 "crypto-wallet-to-wallet",
                 "crypto-wallet-funding",
-                "crypto-wallet-payout"
+                "crypto-wallet-payout",
+                "deposit-instant-fx",
+                "balance-instant-fx"
             ],
             "x-enum-varnames": [
                 "TransactionTypeAccountFunding",
@@ -3679,7 +3681,9 @@
                 "TransactionTypeAccountPayout",
                 "TransactionTypeCryptoWalletToWallet",
                 "TransactionTypeCryptoWalletFunding",
-                "TransactionTypeCryptoWalletPayout"
+                "TransactionTypeCryptoWalletPayout",
+                "TransactionTypeDepositInstantFX",
+                "TransactionTypeBalanceInstantFX"
             ]
         },
         "dtos.AcceptInviteDto": {
@@ -3890,7 +3894,7 @@
             "type": "object",
             "properties": {
                 "available": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "currency": {
                     "type": "string"
@@ -3899,13 +3903,13 @@
                     "type": "boolean"
                 },
                 "locked_amount": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "pending": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "total": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 }
             }
         },
@@ -4475,11 +4479,14 @@
         "dtos.Reset2FADto": {
             "type": "object",
             "required": [
-                "recovery_code"
+                "recovery_codes"
             ],
             "properties": {
-                "recovery_code": {
-                    "type": "string"
+                "recovery_codes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

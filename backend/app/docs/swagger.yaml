@@ -365,6 +365,8 @@ definitions:
     - crypto-wallet-to-wallet
     - crypto-wallet-funding
     - crypto-wallet-payout
+    - deposit-instant-fx
+    - balance-instant-fx
     type: string
     x-enum-varnames:
     - TransactionTypeAccountFunding
@@ -375,6 +377,8 @@ definitions:
     - TransactionTypeCryptoWalletToWallet
     - TransactionTypeCryptoWalletFunding
     - TransactionTypeCryptoWalletPayout
+    - TransactionTypeDepositInstantFX
+    - TransactionTypeBalanceInstantFX
   dtos.AcceptInviteDto:
     properties:
       first_name:
@@ -525,17 +529,17 @@ definitions:
   dtos.BalanceDto:
     properties:
       available:
-        $ref: '#/definitions/models.BigFloat'
+        type: number
       currency:
         type: string
       has_minor:
         type: boolean
       locked_amount:
-        $ref: '#/definitions/models.BigFloat'
+        type: number
       pending:
-        $ref: '#/definitions/models.BigFloat'
+        type: number
       total:
-        $ref: '#/definitions/models.BigFloat'
+        type: number
     type: object
   dtos.ChangePasswordDto:
     properties:
@@ -942,10 +946,12 @@ definitions:
     type: object
   dtos.Reset2FADto:
     properties:
-      recovery_code:
-        type: string
+      recovery_codes:
+        items:
+          type: string
+        type: array
     required:
-    - recovery_code
+    - recovery_codes
     type: object
   dtos.ResetPasswordDto:
     properties:
