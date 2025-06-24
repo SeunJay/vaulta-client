@@ -78,7 +78,7 @@ type TwoFARecoveryCodesResponseDto struct {
 }
 
 type Reset2FADto struct {
-	RecoveryCode string `json:"recovery_code" validate:"required"`
+	RecoveryCodes []string `json:"recovery_codes" validate:"required"`
 }
 
 type TwoFADetailsResponseDto struct {

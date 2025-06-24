@@ -93,6 +93,8 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 		return response.BadRequest(message.Err2faNotSetup)
 	}
 
+	// generate and encrypt recovery codes if it doesn't exist
+	var plainRecoveryCodes []string
 	if len(user.TwoFaRecoveryCodes) < 1 { // exempt generating recovery code for users who reset 2fa
 		// generate recovery codes - 16 words by default
 		recoveryCodes, err := helpers.GenerateRecoveryCodes(16)
@@ -100,7 +102,23 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 			c.log.Debug("unable to generate recovery codes")
 			return response.ServerError(message.ErrUnableToGenerate2faRecoveryCodes)
 		}
-		user.TwoFaRecoveryCodes = recoveryCodes
+
+		// encrypt recovery codes before persisting to db
+		encryptedCodes, err := helpers.BatchEncrypt(c.Config.EncryptionKey, recoveryCodes, user.Id)
+		if err != nil {
+			c.log.Debug("unable to encrypt recovery codes: %v", err)
+			return response.ServerError(message.ErrSomethingWentWrong)
+		}
+
+		user.TwoFaRecoveryCodes = encryptedCodes
+		plainRecoveryCodes = recoveryCodes
+	} else {
+		// decrypt existing codes to return to user
+		plainRecoveryCodes, err = helpers.BatchDecrypt(c.Config.EncryptionKey, user.TwoFaRecoveryCodes, user.Id)
+		if err != nil {
+			c.log.Debug("unable to decrypt recovery codes: %v", err)
+			return response.ServerError(message.ErrSomethingWentWrong)
+		}
 	}
 
 	if valid := c.twoFAService.ValidateCode(input.Code, *user.TwoFaKey); !valid {
@@ -123,7 +141,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 	}
 
 	return response.Success(constants.TwoFACompletedSuccessfully, dtos.TwoFARecoveryCodesResponseDto{
-		RecoveryCodes: user.TwoFaRecoveryCodes,
+		RecoveryCodes: plainRecoveryCodes,
 	})
 }
 
@@ -168,19 +186,9 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 		return response.BadRequest(message.Err2faNotSetup)
 	}
 
-	var (
-		recoveryCodes = user.TwoFaRecoveryCodes
-		foundMatch    bool
-	)
-
-	for i, code := range recoveryCodes {
-		if foundMatch = code == input.RecoveryCode; foundMatch {
-			// we remove the found code from the recovery code list
-			recoveryCodes = helpers.RemoveAt(recoveryCodes, i)
-			break
-		}
-	}
-	if !foundMatch {
+	// validate that all n - recovery codes are provided in correct order
+	if err = helpers.ValidateRecoveryCodesSequence(c.Config.EncryptionKey, input.RecoveryCodes, user.TwoFaRecoveryCodes, user.Id); err != nil {
+		c.log.Debug("recovery codes validation failed: %v", err)
 		return response.BadRequest(message.ErrUnableToReset2fa)
 	}
 
@@ -189,11 +197,10 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 		return response.ServerError(message.ErrUnableToGenerate2fa)
 	}
 
-	// then we update the user object
+	// Update user with new encrypted codes
 	update := map[string]interface{}{
-		"two_fa_key":            key.Secret,
-		"is_two_fa_setup":       helpers.PointerBool(false),
-		"two_fa_recovery_codes": recoveryCodes,
+		"two_fa_key":      key.Secret,
+		"is_two_fa_setup": helpers.PointerBool(false),
 	}
 
 	err = c.repo.UpdateUserFields(ctx, user.Id, update)
