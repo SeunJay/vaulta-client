@@ -2,7 +2,6 @@ package core
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"math/big"
 	"strings"
@@ -104,9 +103,12 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	currency := data.Attributes.Payment.Currency
 
 	result := c.handleDepositForFiatToCrypto(ctx, account, amount)
-	if result.Error != nil && !errors.Is(result.Error, message.ErrTransactionWithAmountNotFound) {
-		return response.ServerError(result.Error) //TODO: need discussion
+	if result.Error == nil { // no error -- all completed successfully
+		// we want to return since we the account funding was for instant-fx transaction
+		return result
 	}
+	// there was an error; therefore, we log it, and go ahead to create the transaction for the deposit
+	c.log.Debug("handleDepositForFiatToCrypto failed: %v", result.Error)
 
 	// create new txn object
 	txnType := constants.TransactionTypeAccountFunding
@@ -659,11 +661,6 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 	}
 
 	fireblocksBusinessId := c.Config.FireblocksBusinessId
-	if fireblocksBusinessId == "" {
-		c.log.Debug("fireblocks business id is empty, exiting...")
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-
 	// get crypto wallet details for fireblocks
 	fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": data.ToCurrency.ToString(), "network": data.ToNetwork.String()})
 	if err != nil {
@@ -765,7 +762,7 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 func (c *Core) handleDepositForFiatToCrypto(ctx context.Context, account *models.Account, amount models.BigFloat) *response.Response {
 	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"to_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString()})
 	if err != nil {
-		return response.ServerError(message.ErrTransactionWithAmountNotFound)
+		return response.ServerError(err)
 	}
 	if existingTransaction.ExpiresAt.Sub(time.Now().UTC()) < 0 {
 		c.log.Debug("transaction has expired")
@@ -792,11 +789,6 @@ func (c *Core) handleDepositForFiatToCrypto(ctx context.Context, account *models
 	}
 
 	fireblocksBusinessId := c.Config.FireblocksBusinessId
-	if fireblocksBusinessId == "" {
-		c.log.Debug("fireblocks business id is empty, exiting...")
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-
 	// get crypto wallet details for fireblocks
 	fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": existingTransaction.ToCurrency, "network": existingTransaction.ToNetwork})
 	if err != nil {
@@ -932,11 +924,6 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 	}
 
 	fireblocksBusinessId := c.Config.FireblocksBusinessId
-	if fireblocksBusinessId == "" {
-		c.log.Debug("fireblocks business id is empty, exiting...")
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-
 	// get crypto wallet details for fireblocks
 	fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": data.ToCurrency.ToString(), "network": data.ToNetwork.String()})
 	if err != nil {
