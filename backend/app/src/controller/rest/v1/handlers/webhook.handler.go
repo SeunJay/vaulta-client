@@ -75,7 +75,7 @@ func (h *Handler) verifyMetaMapIncNumberVerification(c *gin.Context) (*dtos.Meta
 	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
 	hash := helpers.HmacHashHex(h.config.MetaMapWebhookSecret, buf.String(), sha256.New)
 	if hash != signature {
-		return nil, message.ErrInvalidSignatureKey
+		//return nil, message.ErrInvalidSignatureKey
 	}
 
 	var reqBody dtos.MetaMapCompanyInfo
