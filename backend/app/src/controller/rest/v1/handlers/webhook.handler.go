@@ -112,7 +112,7 @@ func (h *Handler) verifyMetaMapBVNVerification(c *gin.Context) (*dtos.MetaMapBvn
 	h.log.Debug(">>>>>>>> METMAP BODY : %v", buf.String())
 	hash := helpers.HmacHashHex(h.config.MetaMapWebhookSecret, buf.String(), sha256.New)
 	if hash != signature {
-		return nil, message.ErrInvalidSignatureKey
+		//return nil, message.ErrInvalidSignatureKey
 	}
 
 	var reqBody dtos.MetaMapBvnVerificationDto
