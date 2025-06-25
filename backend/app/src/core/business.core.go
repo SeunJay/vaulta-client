@@ -171,6 +171,9 @@ func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.Met
 		}
 		// check company status
 		firstName, lastName := helpers.ExtractFirstNameAndLastName(director.FullName)
+		c.log.Debug("%s - %s", strings.ToLower(data.LastName), strings.ToLower(lastName))
+		c.log.Debug("%s - %s", strings.ToLower(data.FirstName), strings.ToLower(firstName))
+
 		if strings.ToLower(data.LastName) != strings.ToLower(lastName) {
 			// invalidate director last name
 			reason := constant.DirectorLastNameDoesNotMatch
@@ -184,6 +187,7 @@ func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.Met
 
 		// compare company registration date
 		dateOfBirth := helpers.StringToDateTime(helpers.ExtractDateFromDateTime(event.Data.DateOfBirth), constants.TimeLayout1)
+		c.log.Debug("%v - %s", dateOfBirth, director.DateOfBirth)
 		if !dateOfBirth.Equal(director.DateOfBirth) {
 			// invalidate director date of birth info
 			reason := constant.DirectorDateOfBirthDoesNotMatch
