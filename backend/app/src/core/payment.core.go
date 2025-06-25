@@ -683,7 +683,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	}
 	// debit source balance to destination balance
 	creditTxnId := uuid.New()
-	if _, err = c.BalanceToBalanceTransfer(ctx, txn.Id, creditTxnId, sourceEntity.Balance.Id, destinationEntity.Balance.Id, fromAmount); err != nil {
+	if _, err = c.BalanceToBalanceTransfer(ctx, txn, creditTxnId, sourceEntity.Balance.Id, destinationEntity.Balance.Id, fromAmount); err != nil {
 		if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
 			Status:        constants.TransactionStatusFailed.ToString(),
 			CompletedAt:   helpers.ToTimePointer(time.Now().UTC()),
@@ -691,7 +691,6 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		}); err != nil {
 			return response.ServerError(err)
 		}
-
 		return response.ServerError(err)
 	}
 	// mark debit as successful
@@ -753,7 +752,7 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 	// create debit transaction object
 	newCreditTxn := &models.Transaction{
 		Id:          creditTxnId,
-		BusinessId:  txn.Id,
+		BusinessId:  txn.BusinessId,
 		Source:      *txn.Destination,
 		SourceId:    *txn.DestinationId,
 		FromNetwork: txn.FromNetwork,
@@ -774,7 +773,7 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
-		Mode:            constants.TransactionModeDebit.ToString(),
+		Mode:            constants.TransactionModeCredit.ToString(),
 		TransactionType: txnType.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
 
