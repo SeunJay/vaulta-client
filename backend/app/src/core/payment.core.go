@@ -609,6 +609,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	if err != nil {
 		return response.ServerError(err)
 	}
+
 	// ensure from and source currency matches
 	if sourceEntity.Currency != data.FromCurrency.ToString() {
 		return response.BadRequest(message.ErrInvalidCurrency(data.FromCurrency.ToString()))
@@ -705,7 +706,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	if err = c.sendSwapCurrencyNotification(ctx, business, txn, sourceEntity, destinationEntity, exchangeRate); err != nil {
 		c.log.Debug(">>>>>> sendSwapCurrencyNotification error : %v ", err)
 	}
-	return response.Success(constant.ApprovalCompleted, nil)
+	return response.Success(constant.CurrencySwapCompleted, nil)
 }
 
 func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *models.Business, txn *models.Transaction, sourceEntity, destinationEntity *dtos.SwapEntity, exchangeRate *models.SystemRate) error {
@@ -838,10 +839,11 @@ func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, busin
 		if err != nil {
 			return nil, err
 		}
+
 		entityDto.Id = wallet.Id
 		entityDto.Source = constants.TransactionSourceCryptoWallet
 		entityDto.Balance = wallet.Balance
-		entityDto.Currency = wallet.AssetId
+		entityDto.Currency = wallet.DisplaySymbol
 		entityDto.Network = &wallet.Network
 	}
 
