@@ -9,6 +9,7 @@ import SwitchVerticalIcon from "@/components/svg_components/SwitchVerticalIcon";
 import { parseCurrencyString } from "@/lib/utils";
 import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 import { updateSwapCurrencyFields } from "@/redux/swap/swapSlice";
+import formatCash from "@/lib/formatCash";
 
 interface FXAccount {
     id: string;
@@ -119,8 +120,14 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
         const isSenderAmountPositive = Number(senderAmount) > 0;
         const isBalanceSufficient =
             parseCurrencyString(senderAccount.balance) > Number(senderAmount);
+        const isDifferentCurrency =
+            senderAccount.currencyCode !== receiverAccount.currencyCode;
 
-        if (isSenderAmountPositive && isBalanceSufficient) {
+        if (
+            isSenderAmountPositive &&
+            isBalanceSufficient &&
+            isDifferentCurrency
+        ) {
             setDisable(false);
         } else {
             setDisable(true);
@@ -162,9 +169,9 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                     account={receiverAccount}
                     accounts={allAccounts}
                     onChange={handleReceiverAccountChange}
-                    amount={(
-                        Number(senderAmount) * Number(latestRate)
-                    ).toString()}
+                    amount={(Number(senderAmount) * Number(latestRate)).toFixed(
+                        2,
+                    )}
                     onAmountChange={handleReceiverAmountChange}
                     otherSelectedCurrency={senderAccount.currencyCode}
                     disabled={true}
@@ -184,7 +191,8 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                     Exchange rate (refreshed every 30 secs)
                 </p>
                 <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
-                    1 {senderAccount.currencyCode} = {latestRate}
+                    1 {senderAccount.currencyCode} ={" "}
+                    {formatCash("", latestRate)}
                     {receiverAccount.currencyCode}
                 </p>
             </div>
@@ -205,7 +213,10 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
 
                     {Number(senderAmount) > 0 && (
                         <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
-                            {latestRate} {receiverAccount.currencyCode}
+                            {(
+                                Number(senderAmount) * Number(latestRate)
+                            ).toFixed(2)}{" "}
+                            {receiverAccount.currencyCode}
                         </span>
                     )}
                 </div>
