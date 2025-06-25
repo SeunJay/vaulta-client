@@ -63,6 +63,14 @@ definitions:
     x-enum-varnames:
     - SourceOfFundsPersonal
     - SourceOfFundsBusiness
+  constant.TransferType:
+    enum:
+    - balance
+    - deposit
+    type: string
+    x-enum-varnames:
+    - TransferTypeBalance
+    - TransferTypeDeposit
   constant.Turnover:
     enum:
     - 0-$49k
@@ -764,6 +772,8 @@ definitions:
         type: number
       narration:
         type: string
+      network:
+        $ref: '#/definitions/constants.Network'
       token:
         $ref: '#/definitions/constants.Currency'
       two_fa_code:
@@ -773,6 +783,7 @@ definitions:
     required:
     - amount
     - narration
+    - network
     - token
     - two_fa_code
     - wallet_address
@@ -808,12 +819,9 @@ definitions:
     - destination_id
     - from_amount
     - from_currency
-    - from_network
-    - narration
     - source
     - source_id
     - to_currency
-    - to_network
     - two_fa_code
     type: object
   dtos.EmailDto:
@@ -903,6 +911,41 @@ definitions:
     - amount
     - currency
     - transaction_type
+    type: object
+  dtos.InstantFiatToCryptoTransferDto:
+    properties:
+      amount:
+        description: min=5000
+        type: number
+      exchange_rate_id:
+        type: string
+      external_wallet_id:
+        type: string
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      narration:
+        description: purpose
+        maxLength: 50
+        minLength: 3
+        type: string
+      to_currency:
+        $ref: '#/definitions/constants.Currency'
+      to_network:
+        $ref: '#/definitions/constants.Network'
+      transfer_type:
+        $ref: '#/definitions/constant.TransferType'
+      two_fa_code:
+        type: string
+    required:
+    - amount
+    - exchange_rate_id
+    - external_wallet_id
+    - from_currency
+    - narration
+    - to_currency
+    - to_network
+    - transfer_type
+    - two_fa_code
     type: object
   dtos.InviteUserDto:
     properties:
@@ -3779,6 +3822,43 @@ paths:
             additionalProperties: true
             type: object
       summary: Crypto Internal Wallet To External Wallet Transfer
+      tags:
+      - Payments
+  /v1/payments/fiat/crypto:
+    post:
+      consumes:
+      - application/json
+      description: Initiates a fiat to crypto transfer
+      parameters:
+      - description: data to initiate fiat to crypto transfer
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.InstantFiatToCryptoTransferDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Transaction'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Fiat to Crypto Transfer
       tags:
       - Payments
   /v1/payments/swap-currency:
