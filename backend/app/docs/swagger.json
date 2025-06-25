@@ -4296,12 +4296,9 @@
                 "destination_id",
                 "from_amount",
                 "from_currency",
-                "from_network",
-                "narration",
                 "source",
                 "source_id",
                 "to_currency",
-                "to_network",
                 "two_fa_code"
             ],
             "properties": {
@@ -5324,6 +5321,10 @@
                 },
                 "id": {
                     "type": "string"
+                },
+                "is_internal_wallet": {
+                    "description": "check if not found in Vaulta's workspace with providers - fireblocks etc.",
+                    "type": "boolean"
                 },
                 "network": {
                     "type": "string"
