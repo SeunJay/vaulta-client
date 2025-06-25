@@ -445,7 +445,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	// get matching external wallet by id
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.Token.ToString(), "network": data.Network.String()})
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "business": user.BusinessId, "currency": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -650,7 +650,7 @@ func (c *Core) InitiateFiatToCryptoTransferViaDeposit(ctx context.Context, data 
 	}
 
 	// get external wallet by id
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.ToCurrency.ToString()})
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "business": user.BusinessId, "currency": data.ToCurrency.ToString(), "network": data.ToNetwork})
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -913,7 +913,7 @@ func (c *Core) InitiateFiatToCryptoTransferFromBalance(ctx context.Context, data
 	}
 
 	// get matching external wallet by id
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.ToCurrency.ToString()})
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "business": user.BusinessId, "currency": data.ToCurrency.ToString(), "network": data.ToNetwork})
 	if err != nil {
 		return response.BadRequest(err)
 	}
