@@ -3,18 +3,16 @@ import CustomTable from "../tables/CustomTable";
 import { FormattedAllTransaction } from "@/apiSlices/transactions/transactionsAPI.types";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "../ui/button";
-import {
-    transactionDotClassMap,
-    transactions,
-    transactionStatusClassMap,
-} from "./_partial";
+import { transactionDotClassMap, transactionStatusClassMap } from "./_partial";
 import InflowIcon from "../svg_components/InflowIcon";
 import OutFlowIcon from "../svg_components/OutFlowIcon";
 import MobileTableRow from "../accounts/_partial/MobileTableRow";
 import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
 import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactionsAPISlice";
+import { useRouter } from "next/navigation";
 
 const RecentActivityContainer = () => {
+    const router = useRouter();
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
     const [clickedTransactionId, setClickedTransactionId] = useState("");
     const [cursor, setCursor] = useState("");
@@ -248,14 +246,14 @@ const RecentActivityContainer = () => {
                 isLoading={isFetching}
                 data={data?.transactions || []}
                 columns={columns}
-                page={1}
+                page={data?.pageInfo.page || 1}
                 previousCursor={data?.pageInfo.previous_cursor || ""}
                 nextCursor={data?.pageInfo.next_cursor || ""}
                 handleCursorChange={handleCursorChange}
                 hasNextPage={false}
                 onSelectItem={item => {
                     setClickedTransactionId(item.id);
-                    setViewTransactionModal(true);
+                    router.push(`/transactions/${item.id}`);
                 }}
                 resource="Transactions"
                 isShowControls={false}

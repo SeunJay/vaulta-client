@@ -61,7 +61,7 @@ const MobileUserProfile = () => {
                     </div>
 
                     <div className="flex flex-col gap-2.5 px-2 py-3">
-                        <div className="flex items-center justify-between px-2 py-3">
+                        {/* <div className="flex items-center justify-between px-2 py-3">
                             <button
                                 className="flex items-center gap-2.5"
                                 aria-label="Toggle theme"
@@ -84,7 +84,7 @@ const MobileUserProfile = () => {
                                 checked={theme === "dark"}
                                 onCheckedChange={toggleTheme}
                             />
-                        </div>
+                        </div> */}
 
                         <button
                             className="flex items-center gap-2.5 pl-2"
