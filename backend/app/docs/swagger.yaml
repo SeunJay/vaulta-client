@@ -808,12 +808,9 @@ definitions:
     - destination_id
     - from_amount
     - from_currency
-    - from_network
-    - narration
     - source
     - source_id
     - to_currency
-    - to_network
     - two_fa_code
     type: object
   dtos.EmailDto:
@@ -987,10 +984,12 @@ definitions:
     type: object
   dtos.Reset2FADto:
     properties:
-      recovery_code:
-        type: string
+      recovery_codes:
+        items:
+          type: string
+        type: array
     required:
-    - recovery_code
+    - recovery_codes
     type: object
   dtos.ResetPasswordDto:
     properties:
