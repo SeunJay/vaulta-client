@@ -16,6 +16,9 @@ export interface FetchLatestExchangeRateResponse extends BaseAPIResponse {
         to_currency: string;
         rate: number;
         created_at: string;
+        rate_currency_has_minor: boolean;
+        from_currency_has_minor: boolean;
+        to_currency_has_minor: boolean;
     };
 }
 
