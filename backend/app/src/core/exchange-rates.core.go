@@ -46,5 +46,5 @@ func (c *Core) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *respo
 	if err != nil {
 		return response.ServerError(err)
 	}
-	return response.Success(constant.RequestSuccessful, rate)
+	return response.Success(constant.RequestSuccessful, rate.MapSystemRate())
 }

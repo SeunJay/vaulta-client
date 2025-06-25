@@ -793,4 +793,5 @@ func (c *Core) parseToTransactionDto(txn *models.Transaction) *dtos.TransactionD
 		HashUrl:                   hashUrl,
 		ExchangeRate:              txn.AgreedRate,
 	}
+
 }
