@@ -1,0 +1,62 @@
+<p>Dear {{.name}}</p>
+
+<p>
+  This is to notify you of a Currency Swap transaction just completed on your account, details of the transaction are listed below.
+</p>
+
+<table>
+  <tr>
+    <td>Transaction Type</td>
+    <td>{{.type}}</td>
+  </tr>
+  <tr>
+    <td>Transaction Mode</td>
+    <td>{{.mode}}</td>
+  </tr>
+  <!-- <tr>
+    <td>Account Name</td>
+    <td>{{.accountName}}</td>
+  </tr>
+  <tr>
+    <td>Account Number</td>
+    <td>{{.accountNumber}}</td>
+  </tr>
+  <tr>
+    <td>Bank Name</td>
+    <td>{{.bankName}}</td>
+  </tr> -->
+  <tr>
+    <td>Swapped Amount</td>
+    <td>{{.fromAmount}}</td>
+  </tr>
+  <tr>
+    <td>Received Amount</td>
+    <td>{{.toAmount}}</td>
+  </tr>
+  <tr>
+    <td>Exchange Rate</td>
+    <td>{{.exchangeRate}}</td>
+  </tr>
+  <tr>
+    <td>{{.fromCurrency}} Balance</td>
+    <td>{{.sourceBalance}}</td>
+  </tr>
+  <tr>
+    <td>{{.toCurrency}} Balance</td>
+    <td>{{.destinationBalance}}</td>
+  </tr>
+  <tr>
+    <td>Fee</td>
+    <td>{{.fee}}</td>
+  </tr>
+  <tr>
+    <td>Reference</td>
+    <td>{{.reference}}</td>
+  </tr>
+  <tr>
+    <td>Narration</td>
+    <td>{{.narration}}</td>
+  </tr>
+</table>
+
+<p>Kind Regards</p>

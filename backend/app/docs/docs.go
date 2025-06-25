@@ -3064,6 +3064,54 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/payments/swap-currency": {
+            "post": {
+                "description": "Transfers funds to an external bank account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Swap Currency",
+                "parameters": [
+                    {
+                        "description": "data to swap between two currencies",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CurrencySwapDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/payments/wallet-to-wallet": {
             "post": {
                 "description": "Transfers between internal crypto wallets",
@@ -3680,7 +3728,10 @@ const docTemplate = `{
                 "account-payout",
                 "crypto-wallet-to-wallet",
                 "crypto-wallet-funding",
-                "crypto-wallet-payout"
+                "crypto-wallet-payout",
+                "deposit-instant-fx",
+                "balance-instant-fx",
+                "currency-swap"
             ],
             "x-enum-varnames": [
                 "TransactionTypeAccountFunding",
@@ -3690,7 +3741,10 @@ const docTemplate = `{
                 "TransactionTypeAccountPayout",
                 "TransactionTypeCryptoWalletToWallet",
                 "TransactionTypeCryptoWalletFunding",
-                "TransactionTypeCryptoWalletPayout"
+                "TransactionTypeCryptoWalletPayout",
+                "TransactionTypeDepositInstantFX",
+                "TransactionTypeBalanceInstantFX",
+                "TransactionTypeCurrencySwap"
             ]
         },
         "dtos.AcceptInviteDto": {
@@ -3901,7 +3955,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "available": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "currency": {
                     "type": "string"
@@ -3910,13 +3964,13 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "locked_amount": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "pending": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 },
                 "total": {
-                    "$ref": "#/definitions/models.BigFloat"
+                    "type": "number"
                 }
             }
         },
@@ -4242,6 +4296,59 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "wallet_address": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.CurrencySwapDto": {
+            "type": "object",
+            "required": [
+                "destination",
+                "destination_id",
+                "from_amount",
+                "from_currency",
+                "from_network",
+                "narration",
+                "source",
+                "source_id",
+                "to_currency",
+                "to_network",
+                "two_fa_code"
+            ],
+            "properties": {
+                "destination": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "destination_id": {
+                    "type": "string"
+                },
+                "from_amount": {
+                    "type": "number"
+                },
+                "from_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "from_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "narration": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "source": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "source_id": {
+                    "type": "string"
+                },
+                "to_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "to_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "two_fa_code": {
                     "type": "string"
                 }
             }
