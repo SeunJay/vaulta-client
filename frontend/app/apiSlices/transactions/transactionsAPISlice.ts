@@ -50,12 +50,11 @@ export const transactionsAPISlice = apiService
                             const currency =
                                 currencyNameToSymbol[transaction.from_currency];
                             const feeCurrency = transaction.fee_currency;
-                            const isNaira = feeCurrency === "NGN";
                             const formattedFee = formatCash(
                                 currencyNameToSymbol[feeCurrency],
                                 transaction.fee,
                             ) as string;
-                            const amount = isNaira
+                            const amount = transaction.from_currency_has_minor
                                 ? Number(transaction.from_amount) / 100
                                 : Number(transaction.from_amount);
 
@@ -112,7 +111,6 @@ export const transactionsAPISlice = apiService
                     const feeCurrency =
                         response.data.fee_currency ||
                         response.data.from_currency;
-                    const isNaira = feeCurrency === "NGN";
                     const formattedFee = formatCash(
                         currencyNameToSymbol[feeCurrency],
                         response.data.fee,
@@ -121,7 +119,7 @@ export const transactionsAPISlice = apiService
                         Number(response.data.from_amount) +
                         (response.data.fee || 0);
 
-                    const totalDebited = isNaira
+                    const totalDebited = response.data.from_currency_has_minor
                         ? totalAmount / 100
                         : totalAmount;
 
@@ -130,7 +128,7 @@ export const transactionsAPISlice = apiService
                         totalDebited,
                     ) as string;
 
-                    const fromAmount = isNaira
+                    const fromAmount = response.data.from_currency_has_minor
                         ? Number(response.data.from_amount) / 100
                         : Number(response.data.from_amount);
 
@@ -139,7 +137,7 @@ export const transactionsAPISlice = apiService
                         fromAmount,
                     ) as string;
 
-                    const toAmount = isNaira
+                    const toAmount = response.data.to_currency_has_minor
                         ? Number(response.data.to_amount) / 100
                         : Number(response.data.to_amount);
 
@@ -156,13 +154,27 @@ export const transactionsAPISlice = apiService
                         response.data.created_at,
                     );
 
+                    const formattedCompletedTime = response.data.completed_at
+                        ? formatTo24HourTime(response.data.completed_at)
+                        : "";
+
+                    const formattedCompletedDate = response.data.completed_at
+                        ? formatDateAsText(response.data.completed_at)
+                        : "";
+
                     const formattedTransaction = {
                         ...response.data,
+                        transaction_type:
+                            transactionsTypeMap[response.data.transaction_type],
+                        payment_method: response.data.payment_method
+                            ? response.data.payment_method?.toUpperCase()
+                            : "N/A",
                         fee: formattedFee,
                         total_debited,
                         from_amount,
                         to_amount,
                         created_at: `${formattedDate}*${formattedTime}`,
+                        completed_at: `${formattedCompletedDate}*${formattedCompletedTime}`,
                     };
 
                     return {

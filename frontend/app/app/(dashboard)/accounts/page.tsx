@@ -2,7 +2,6 @@ import React from "react";
 import { ProtectedRoute } from "@/components/protected/ProtectedRoute";
 import AccountsContainer from "@/components/accounts/AccountsContainer";
 import AccountsMainControls from "@/components/accounts/AccountsMainControls";
-import TransactionHistory from "@/components/accounts/TransactionHistory";
 
 const Accounts = () => {
     return (

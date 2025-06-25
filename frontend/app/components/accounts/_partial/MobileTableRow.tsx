@@ -5,6 +5,7 @@ import {
 import ViewTransactionDetailsModal from "@/components/modals/transactions/ViewTransactionDetailsModal";
 import InflowIcon from "@/components/svg_components/InflowIcon";
 import OutFlowIcon from "@/components/svg_components/OutFlowIcon";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
 interface Props {
@@ -24,6 +25,7 @@ const MobileTableRow = ({
     status,
     dateCreated,
 }: Props) => {
+    const router = useRouter();
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
     const handleTransactionDetailsModalVisibility = (status: boolean) => {
         setViewTransactionModal(status);
@@ -36,7 +38,9 @@ const MobileTableRow = ({
     return (
         <div
             className="mt-[15px] flex h-[72px] w-full items-center justify-between border border-t-0 border-r-0 border-l-0 border-b-[#E9EAEB] md:hidden dark:border-b-[#22262F]"
-            onClick={() => handleTransactionDetailsModalVisibility(true)}
+            onClick={() => {
+                router.push(`/transactions/${id}`);
+            }}
         >
             <ViewTransactionDetailsModal
                 transactionId={id}

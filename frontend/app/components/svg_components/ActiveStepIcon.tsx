@@ -1,11 +1,16 @@
 import React from "react";
 
-const ActiveStepIcon = () => {
+interface Props {
+    width?: string;
+    height?: string;
+}
+
+const ActiveStepIcon = ({ width = "32", height = "32" }: Props) => {
     return (
         <div>
             <svg
-                width="32"
-                height="32"
+                width={width}
+                height={height}
                 viewBox="0 0 32 32"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -27,10 +32,7 @@ const ActiveStepIcon = () => {
                         filterUnits="userSpaceOnUse"
                         colorInterpolationFilters="sRGB"
                     >
-                        <feFlood
-                            floodOpacity="0"
-                            result="BackgroundImageFix"
-                        />
+                        <feFlood floodOpacity="0" result="BackgroundImageFix" />
                         <feColorMatrix
                             in="SourceAlpha"
                             type="matrix"

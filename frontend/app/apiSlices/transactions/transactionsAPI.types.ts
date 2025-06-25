@@ -33,6 +33,9 @@ interface Transaction {
     transaction_type: string;
     txn_hash: string;
     updated_at: string;
+    to_currency_has_minor: boolean;
+    from_currency_has_minor: boolean;
+    fee_currency_has_minor: boolean;
 }
 
 export interface fetchTransactionsResponse extends BaseAPIResponse {
@@ -96,14 +99,19 @@ export interface fetchTransactionResponse extends BaseAPIResponse {
         to_currency: string;
         to_network: string;
         transaction_type: string;
+        payment_method: string;
         txn_hash: string;
         updated_at: string;
+        completed_at: string;
         from_account_name: string;
         from_account_number: string;
         from_bank_name: string;
         to_account_name: string;
         to_account_number: string;
         to_bank_name: string;
+        to_currency_has_minor: boolean;
+        from_currency_has_minor: boolean;
+        fee_currency_has_minor: boolean;
     };
 }
 
@@ -156,6 +164,7 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         source_id: string;
         status: string;
         to_address: string;
+        payment_method: string;
         to_amount: string;
         to_currency: string;
         to_network: string;
@@ -167,6 +176,7 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         to_account_name: string;
         to_account_number: string;
         to_bank_name: string;
+        completed_at: string;
     };
 }
 
