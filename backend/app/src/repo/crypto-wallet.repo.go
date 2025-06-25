@@ -129,3 +129,18 @@ func (r *Repo) GetAllCryptoWallets(ctx context.Context, businessId uuid.UUID, qu
 	}, nil
 
 }
+
+func (r *Repo) CheckIfCryptoWalletExists(ctx context.Context, filter map[string]interface{}) (bool, error) {
+	var cryptoWallet *models.CryptoWallet
+	db := r.Repo.BusinessDb.WithContext(ctx).
+		Select("id"). // only select id field
+		Where(filter).Debug().
+		Take(&cryptoWallet)
+	if db.Error != nil {
+		return false, errors.New("record not found")
+	}
+	if cryptoWallet.Id == uuid.Nil {
+		return false, nil
+	}
+	return true, nil
+}
