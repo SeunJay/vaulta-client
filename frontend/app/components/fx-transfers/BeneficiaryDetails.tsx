@@ -33,6 +33,7 @@ import {
     updateFXPaymentMethod,
 } from "@/redux/fx/fxSlice";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
+import { parseCurrencyString } from "@/lib/utils";
 
 const BeneficiaryDetailsForm = () => {
     const dispatch = useAppDispatch();
@@ -63,7 +64,7 @@ const BeneficiaryDetailsForm = () => {
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
     const { instantFXForm } = useInstantFXController({
-        balance: Number(balance),
+        balance: parseCurrencyString(balance),
         amount: Number(amount),
     });
 
