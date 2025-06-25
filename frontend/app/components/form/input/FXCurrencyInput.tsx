@@ -26,6 +26,7 @@ interface Props {
     labelText: string;
     otherSelectedCurrency?: string;
     amount: string;
+    disabled?: boolean;
     onAmountChange: (amount: string) => void;
 }
 
@@ -37,6 +38,7 @@ const FXCurrencyInput = ({
     onChange,
     amount,
     onAmountChange,
+    disabled = false,
 }: Props) => {
     const currencyCode = account.currencyCode;
     const [open, setOpen] = useState(false);
@@ -171,6 +173,7 @@ const FXCurrencyInput = ({
                             autoComplete="off"
                             allowNegativeValue={false}
                             style={{ width: "auto" }}
+                            disabled={disabled}
                         />
                         <span
                             ref={spanRef}

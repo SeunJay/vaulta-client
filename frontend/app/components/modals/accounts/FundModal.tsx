@@ -13,6 +13,7 @@ interface Props {
     balance: string;
     network: string;
     handleModalVisibility: (status: boolean) => void;
+    onOtpModalTrigger: () => void;
 }
 
 const FundModal = ({
@@ -23,6 +24,7 @@ const FundModal = ({
     balance,
     id,
     network,
+    onOtpModalTrigger,
 }: Props) => {
     const [activeTab, setActiveTab] = useState("asset-transfer");
 
@@ -100,6 +102,7 @@ const FundModal = ({
                         <SwapForm
                             handleModalVisibility={handleModalVisibility}
                             popoverContainer={modalRef}
+                            onOtpModalTrigger={onOtpModalTrigger}
                         />
                     </TabsContent>
                 </Tabs>

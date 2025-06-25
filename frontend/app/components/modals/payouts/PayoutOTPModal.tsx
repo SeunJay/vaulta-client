@@ -126,7 +126,7 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
                         <Button
                             type="submit"
                             variant={"primary"}
-                            className="!h-[40px] w-full !bg-[#EAAA08] text-white"
+                            className="!h-[40px] w-full !bg-[#EAAA08] !text-white"
                             disabled={
                                 !formik.dirty ||
                                 loading ||

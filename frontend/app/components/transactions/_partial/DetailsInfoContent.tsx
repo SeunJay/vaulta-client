@@ -41,7 +41,7 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
 
                         <div className="flex flex-col gap-[4px]">
                             <p className="m-0 text-[24px] font-bold text-[#181D27] dark:text-white">
-                                {transaction.data.to_amount}
+                                {transaction.data.total_debited}
                             </p>
                         </div>
                     </div>
@@ -211,9 +211,10 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                 transaction.data.fee_currency !== "USDT" ? (
                                     <>
                                         {transaction.data.transaction_type.toLowerCase() !==
-                                            "account fund" && (
+                                            "account fund" &&
+                                        transaction.data.transaction_type.toLowerCase() !==
+                                            "currency swap" ? (
                                             <>
-                                                {" "}
                                                 <InfoSummaryCard heading="Beneficiary Information">
                                                     <InfoSummary
                                                         heading="Name"
@@ -252,7 +253,7 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                                     />
                                                 </InfoSummaryCard>
                                             </>
-                                        )}
+                                        ) : null}
                                     </>
                                 ) : null}
                             </>
