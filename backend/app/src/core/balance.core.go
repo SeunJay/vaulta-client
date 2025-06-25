@@ -167,7 +167,7 @@ func (c *Core) CreditBalanceFromGl(ctx context.Context, balanceId, transactionId
 
 	return response, nil
 }
-func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitTxnId, debitBalanceId, creditBalanceId uuid.UUID, amount models.BigFloat, creditTxn *models.Transaction) (*models.BalanceTxnResponse, error) {
+func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitTxnId, creditTxnId, debitBalanceId, creditBalanceId uuid.UUID, amount models.BigFloat) (*models.BalanceTxnResponse, error) {
 	debitBalance, err := c.findAndVerifyBalance(ctx, debitBalanceId, 10)
 	if err != nil {
 		c.log.Debug(">>>>>> debitBalance - findAndVerifyBalance error: %v ", err)
@@ -190,7 +190,7 @@ func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitTxnId, debitBa
 		c.log.Debug(">>>>>> debitBalance - UpdateBalanceLedger error: %v ", err)
 		return nil, message.ErrInvalidSystemError
 	}
-	response, err = c.repo.UpdateBalanceLedger(ctx, creditBalanceId, creditBalance.IncrementBalance(amount, creditTxn.Id))
+	response, err = c.repo.UpdateBalanceLedger(ctx, creditBalanceId, creditBalance.IncrementBalance(amount, creditTxnId))
 	if err != nil {
 		c.log.Debug(">>>>>> creditBalance - UpdateBalanceLedger error: %v ", err)
 		return nil, message.ErrInvalidSystemError

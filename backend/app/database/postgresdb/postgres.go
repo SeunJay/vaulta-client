@@ -58,7 +58,7 @@ func getBusinessDialect(config *config.ConfigType) gorm.Dialector {
 }
 
 func monitorConnectionPool(sqlDB *sql.DB) {
-	ticker := time.NewTicker(5 * time.Minute)
+	ticker := time.NewTicker(30 * time.Minute)
 	defer ticker.Stop()
 
 	for range ticker.C {

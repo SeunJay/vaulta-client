@@ -24,6 +24,10 @@ func PaymentRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		payment.POST("/fiat/crypto",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.InitiateFiatToCryptoTransfer)
+
+		payment.POST("/swap-currency",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
+			handler.SwapCurrency)
 	}
 
 }

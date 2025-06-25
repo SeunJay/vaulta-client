@@ -3053,9 +3053,9 @@
                 }
             }
         },
-        "/v1/payments/fiat/crypto": {
+        "/v1/payments/swap-currency": {
             "post": {
-                "description": "Initiates a fiat to crypto transfer",
+                "description": "Transfers funds to an external bank account",
                 "consumes": [
                     "application/json"
                 ],
@@ -3065,15 +3065,15 @@
                 "tags": [
                     "Payments"
                 ],
-                "summary": "Fiat to Crypto Transfer",
+                "summary": "Swap Currency",
                 "parameters": [
                     {
-                        "description": "data to initiate fiat to crypto transfer",
+                        "description": "data to swap between two currencies",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/dtos.InstantFiatToCryptoTransferDto"
+                            "$ref": "#/definitions/dtos.CurrencySwapDto"
                         }
                     }
                 ],
@@ -3081,19 +3081,7 @@
                     "201": {
                         "description": "desc",
                         "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/models.Transaction"
-                                        }
-                                    }
-                                }
-                            ]
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
                         }
                     },
                     "400": {
@@ -3377,17 +3365,6 @@
             "x-enum-varnames": [
                 "SourceOfFundsPersonal",
                 "SourceOfFundsBusiness"
-            ]
-        },
-        "constant.TransferType": {
-            "type": "string",
-            "enum": [
-                "balance",
-                "deposit"
-            ],
-            "x-enum-varnames": [
-                "TransferTypeBalance",
-                "TransferTypeDeposit"
             ]
         },
         "constant.Turnover": {
@@ -3742,7 +3719,8 @@
                 "crypto-wallet-funding",
                 "crypto-wallet-payout",
                 "deposit-instant-fx",
-                "balance-instant-fx"
+                "balance-instant-fx",
+                "currency-swap"
             ],
             "x-enum-varnames": [
                 "TransactionTypeAccountFunding",
@@ -3754,7 +3732,8 @@
                 "TransactionTypeCryptoWalletFunding",
                 "TransactionTypeCryptoWalletPayout",
                 "TransactionTypeDepositInstantFX",
-                "TransactionTypeBalanceInstantFX"
+                "TransactionTypeBalanceInstantFX",
+                "TransactionTypeCurrencySwap"
             ]
         },
         "dtos.AcceptInviteDto": {
@@ -4288,7 +4267,6 @@
             "required": [
                 "amount",
                 "narration",
-                "network",
                 "token",
                 "two_fa_code",
                 "wallet_address"
@@ -4300,9 +4278,6 @@
                 "narration": {
                     "type": "string"
                 },
-                "network": {
-                    "$ref": "#/definitions/constants.Network"
-                },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
                 },
@@ -4310,6 +4285,59 @@
                     "type": "string"
                 },
                 "wallet_address": {
+                    "type": "string"
+                }
+            }
+        },
+        "dtos.CurrencySwapDto": {
+            "type": "object",
+            "required": [
+                "destination",
+                "destination_id",
+                "from_amount",
+                "from_currency",
+                "from_network",
+                "narration",
+                "source",
+                "source_id",
+                "to_currency",
+                "to_network",
+                "two_fa_code"
+            ],
+            "properties": {
+                "destination": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "destination_id": {
+                    "type": "string"
+                },
+                "from_amount": {
+                    "type": "number"
+                },
+                "from_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "from_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "narration": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "source": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "source_id": {
+                    "type": "string"
+                },
+                "to_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "to_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "two_fa_code": {
                     "type": "string"
                 }
             }
@@ -4435,53 +4463,6 @@
                 },
                 "transaction_type": {
                     "$ref": "#/definitions/constants.TransactionType"
-                }
-            }
-        },
-        "dtos.InstantFiatToCryptoTransferDto": {
-            "type": "object",
-            "required": [
-                "amount",
-                "exchange_rate_id",
-                "external_wallet_id",
-                "from_currency",
-                "narration",
-                "to_currency",
-                "to_network",
-                "transfer_type",
-                "two_fa_code"
-            ],
-            "properties": {
-                "amount": {
-                    "description": "min=5000",
-                    "type": "number"
-                },
-                "exchange_rate_id": {
-                    "type": "string"
-                },
-                "external_wallet_id": {
-                    "type": "string"
-                },
-                "from_currency": {
-                    "$ref": "#/definitions/constants.Currency"
-                },
-                "narration": {
-                    "description": "purpose",
-                    "type": "string",
-                    "maxLength": 50,
-                    "minLength": 3
-                },
-                "to_currency": {
-                    "$ref": "#/definitions/constants.Currency"
-                },
-                "to_network": {
-                    "$ref": "#/definitions/constants.Network"
-                },
-                "transfer_type": {
-                    "$ref": "#/definitions/constant.TransferType"
-                },
-                "two_fa_code": {
-                    "type": "string"
                 }
             }
         },

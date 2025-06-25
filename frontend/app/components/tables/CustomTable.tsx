@@ -35,6 +35,7 @@ interface ICustomTableProps<T extends object> {
     isLoading?: boolean;
     hasNextPage?: boolean;
     isSearchMode?: boolean;
+    isRowSelection?: boolean;
     previousCursor: string;
     nextCursor: string;
     resource?: string;
@@ -49,6 +50,7 @@ const CustomTable = <T extends object>({
     columns,
     page,
     isLoading = false,
+    isRowSelection = false,
     previousCursor,
     nextCursor,
     handleCursorChange,
@@ -178,16 +180,20 @@ const CustomTable = <T extends object>({
             )}
             {data.length !== 0 ? (
                 <div className="mt-4 hidden items-center justify-end space-x-2 py-4 lg:flex">
-                    <div className="text-muted-foreground flex-1 text-sm">
-                        {table.getFilteredSelectedRowModel().rows.length} of{" "}
-                        {table.getFilteredRowModel().rows.length} row(s)
-                        selected.
-                    </div>
+                    {isRowSelection && (
+                        <div className="text-muted-foreground flex-1 text-sm">
+                            {table.getFilteredSelectedRowModel().rows.length} of{" "}
+                            {table.getFilteredRowModel().rows.length} row(s)
+                            selected.
+                        </div>
+                    )}
                     <div className="space-x-2">
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => handleCursorChange(previousCursor)}
+                            disabled={previousCursor === ""}
+                            className={`${previousCursor === "" && "!cursor-not-allowed"}`}
                         >
                             Previous
                         </Button>
@@ -195,7 +201,8 @@ const CustomTable = <T extends object>({
                             variant="outline"
                             size="sm"
                             onClick={() => handleCursorChange(nextCursor)}
-                            // disabled={!hasNextPage}
+                            disabled={nextCursor === ""}
+                            className={`${nextCursor === "" && "!cursor-not-allowed"}`}
                         >
                             Next
                         </Button>

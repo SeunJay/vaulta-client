@@ -15,6 +15,7 @@ var (
 	ErrRecordNotFound                       = errors.New("record not found")
 	ErrAccountNotFound                      = errors.New("account not found")
 	ErrBalanceNotFound                      = errors.New("balance not found")
+	ErrAssetNetworkRequired                 = errors.New("asset network required")
 	ErrAccountNotActive                     = errors.New("account not active")
 	ErrAccountDetailNotFound                = errors.New("account detail not found")
 	ErrCustomerNotFound                     = errors.New("customer not found")
@@ -185,6 +186,7 @@ var (
 	ErrEventTypeNotSupported                = errors.New("event status not supported")
 	ErrCurrencyNotYetImplemented            = errors.New("currency not yet implemented")
 	ErrExchangeRateExpired                  = errors.New("rate expired. please fetch a new rate")
+	ErrSourceAndDestinationCannotBeTheSame  = errors.New("source and destination cannot be the same")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation
