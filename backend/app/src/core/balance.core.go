@@ -185,6 +185,7 @@ func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitTxnId, creditT
 		return nil, message.ErrInvalidBalance
 	}
 
+	// !!! TODO - process both in a single db transaction
 	response, err := c.repo.UpdateBalanceLedger(ctx, debitBalanceId, debitBalance.DecrementBalance(amount, debitTxnId))
 	if err != nil {
 		c.log.Debug(">>>>>> debitBalance - UpdateBalanceLedger error: %v ", err)
