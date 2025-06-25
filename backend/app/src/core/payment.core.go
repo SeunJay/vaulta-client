@@ -706,7 +706,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	if err = c.sendSwapCurrencyNotification(ctx, business, txn, sourceEntity, destinationEntity, exchangeRate); err != nil {
 		c.log.Debug(">>>>>> sendSwapCurrencyNotification error : %v ", err)
 	}
-	return nil
+	return response.Success(constant.ApprovalCompleted, nil)
 }
 
 func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *models.Business, txn *models.Transaction, sourceEntity, destinationEntity *dtos.SwapEntity, exchangeRate *models.SystemRate) error {

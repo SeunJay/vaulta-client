@@ -23,6 +23,7 @@ const (
 	SuccessfullyConfirmedEmail                 = "successfully confirmed email"
 	LoginTokenSentSuccessfully                 = "login token sent successfully"
 	Success                                    = "success"
+	CurrencySwapCompleted                      = "currency swap successfully completed"
 	BiometricsVerificationLinkSentSuccessfully = "biometrics verification link sent successfully"
 
 	AuditLogsSuccessfullyFetched = "audit logs successfully fetched"

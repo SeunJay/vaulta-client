@@ -27,14 +27,14 @@ type CurrencySwapDto struct {
 	SourceId     uuid.UUID                   `json:"source_id" validate:"required"`
 	FromAmount   float64                     `json:"from_amount" validate:"required,numeric"`
 	FromCurrency constants.Currency          `json:"from_currency" validate:"required,is_enum"`
-	FromNetwork  *constants.Network          `json:"from_network" validate:"required,is_enum"`
+	FromNetwork  *constants.Network          `json:"from_network" validate:"omitempty,is_enum"`
 
 	Destination   constants.TransactionSource `json:"destination" validate:"required,is_enum"`
 	DestinationId uuid.UUID                   `json:"destination_id" validate:"required"`
-	ToNetwork     *constants.Network          `json:"to_network" validate:"required,is_enum"`
+	ToNetwork     *constants.Network          `json:"to_network" validate:"omitempty,is_enum"`
 	ToCurrency    constants.Currency          `json:"to_currency" validate:"required,is_enum"`
 
-	Narration string `json:"narration" validate:"required,min=3,max=50"`
+	Narration string `json:"narration" validate:"omitempty,min=3,max=50"`
 	TwoFACode string `json:"two_fa_code" validate:"required,len=6"`
 }
 
