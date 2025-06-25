@@ -47,21 +47,36 @@ export const transactionsAPISlice = apiService
                     const formattedTransactions =
                         response.data.transactions.map(transaction => {
                             const isCredit = transaction.mode === "credit";
-                            const currency =
+                            const fromCurrency =
                                 currencyNameToSymbol[transaction.from_currency];
+                            const toCurrency =
+                                currencyNameToSymbol[transaction.to_currency];
                             const feeCurrency = transaction.fee_currency;
                             const formattedFee = formatCash(
                                 currencyNameToSymbol[feeCurrency],
                                 transaction.fee,
                             ) as string;
-                            const amount = transaction.from_currency_has_minor
-                                ? Number(transaction.from_amount) / 100
-                                : Number(transaction.from_amount);
+
+                            const fromAmount =
+                                transaction.from_currency_has_minor
+                                    ? Number(transaction.from_amount) / 100
+                                    : Number(transaction.from_amount);
+
+                            const toAmount = transaction.to_currency_has_minor
+                                ? Number(transaction.to_amount) / 100
+                                : Number(transaction.to_amount);
+
+                            const amount = isCredit ? toAmount : fromAmount;
 
                             const formattedAmount = formatNumberShort(
-                                amount,
+                                Number(amount.toFixed(4)),
                                 2,
                             );
+
+                            const currency = isCredit
+                                ? toCurrency
+                                : fromCurrency;
+
                             const formattedDate = formatDateAsText(
                                 transaction.created_at,
                             );
@@ -108,9 +123,14 @@ export const transactionsAPISlice = apiService
                     url: `/transaction/${id}`,
                 }),
                 transformResponse: (response: fetchTransactionResponse) => {
+                    const isCredit = response.data.mode === "credit";
                     const feeCurrency =
                         response.data.fee_currency ||
                         response.data.from_currency;
+                    const toCurrency = response.data.to_currency;
+                    const fromCurrency = response.data.from_currency;
+
+                    const currency = isCredit ? toCurrency : fromCurrency;
                     const formattedFee = formatCash(
                         currencyNameToSymbol[feeCurrency],
                         response.data.fee,
@@ -133,7 +153,7 @@ export const transactionsAPISlice = apiService
                         : Number(response.data.from_amount);
 
                     const from_amount = formatCash(
-                        currencyNameToSymbol[feeCurrency],
+                        currencyNameToSymbol[currency],
                         fromAmount,
                     ) as string;
 
@@ -162,6 +182,13 @@ export const transactionsAPISlice = apiService
                         ? formatDateAsText(response.data.completed_at)
                         : "";
 
+                    const total = isCredit ? toAmount : fromAmount;
+
+                    const formattedTotal = formatCash(
+                        currencyNameToSymbol[currency],
+                        total,
+                    ) as string;
+
                     const formattedTransaction = {
                         ...response.data,
                         transaction_type:
@@ -170,7 +197,7 @@ export const transactionsAPISlice = apiService
                             ? response.data.payment_method?.toUpperCase()
                             : "N/A",
                         fee: formattedFee,
-                        total_debited,
+                        total_debited: formattedTotal,
                         from_amount,
                         to_amount,
                         created_at: `${formattedDate}*${formattedTime}`,

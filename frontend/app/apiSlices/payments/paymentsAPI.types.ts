@@ -1,3 +1,5 @@
+import { Currency, Network, TransactionSource } from "@/types/payout";
+
 export interface CryptoPaymentPayload {
     amount: number;
     narration: string;
@@ -13,5 +15,19 @@ export interface InternalPaymentPayload {
     amount: number;
     currency: string;
     narration: string;
+    two_fa_code: string;
+}
+
+export interface SwapCurrencyPayload {
+    destination: TransactionSource;
+    destination_id: string;
+    from_amount: number;
+    from_currency: string;
+    from_network?: string;
+    narration: string;
+    source: TransactionSource;
+    source_id: string;
+    to_currency: string;
+    to_network?: string;
     two_fa_code: string;
 }

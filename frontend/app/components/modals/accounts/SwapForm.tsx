@@ -1,87 +1,147 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import FXCurrencyInput from "@/components/form/input/FXCurrencyInput";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
-import { useAppSelector } from "@/redux/hook";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
 import SwitchVerticalIcon from "@/components/svg_components/SwitchVerticalIcon";
-import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { parseCurrencyString } from "@/lib/utils";
+import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
+import { updateSwapCurrencyFields } from "@/redux/swap/swapSlice";
 
 interface FXAccount {
     id: string;
     currencyCode: string;
     balance: string;
+    network: string;
 }
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;
+    onOtpModalTrigger: () => void;
     popoverContainer?: React.RefObject<HTMLElement | null>;
 }
 
-const SwapForm = ({ handleModalVisibility }: Props) => {
+const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
+    const [disable, setDisable] = useState(true);
     const controls = useAnimation();
-
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance, id } = activeAccount;
+    const { allAccounts } = useFetchAllAccounts();
 
+    const dispatch = useAppDispatch();
+
+    const initialAccount: FXAccount = useMemo(
+        () => ({
+            id: activeAccount.id,
+            currencyCode: activeAccount.currencyCode,
+            balance: activeAccount.balance,
+            network: activeAccount.network,
+        }),
+        [activeAccount],
+    );
+
+    const [senderAccount, setSenderAccount] =
+        useState<FXAccount>(initialAccount);
+    const [receiverAccount, setReceiverAccount] =
+        useState<FXAccount>(initialAccount);
     const [senderAmount, setSenderAmount] = useState("0");
     const [receiverAmount, setReceiverAmount] = useState("0");
 
-    const { allAccounts } = useFetchAllAccounts();
+    const [myBalance, setMyBalance] = useState(() =>
+        parseCurrencyString(initialAccount.balance),
+    );
 
-    const [senderAccount, setSenderAccount] = useState<FXAccount>({
-        id,
-        currencyCode,
-        balance,
+    const { latestRate } = useExchangeRates({
+        from_currency: senderAccount.currencyCode,
+        to_currency: receiverAccount.currencyCode,
     });
 
-    const [receiverAccount, setReceiverAccount] = useState<FXAccount>({
-        id,
-        currencyCode,
-        balance,
-    });
+    // Update form values when sender/receiver accounts change
+    useEffect(() => {
+        setMyBalance(parseCurrencyString(senderAccount.balance));
+    }, [senderAccount]);
 
-    const handleSenderAmountChange = (amount: string) =>
+    const updateAccount = (accountId: string): FXAccount | null => {
+        const found = allAccounts.find(a => a.id === accountId);
+        return found
+            ? {
+                  id: found.id,
+                  currencyCode: found.currency,
+                  balance: found.balance,
+                  network: found.network || "",
+              }
+            : null;
+    };
+
+    const handleSenderAccountChange = useCallback(
+        (id: string) => {
+            const updated = updateAccount(id);
+            if (!updated) return;
+            setSenderAccount(updated);
+            setMyBalance(parseCurrencyString(updated.balance));
+        },
+        [allAccounts],
+    );
+
+    const handleReceiverAccountChange = useCallback(
+        (id: string) => {
+            const updated = updateAccount(id);
+            if (!updated) return;
+            setReceiverAccount(updated);
+        },
+        [allAccounts],
+    );
+
+    const handleSenderAmountChange = (amount: string) => {
         setSenderAmount(amount);
+    };
 
-    const handleReceiverAmountChange = (amount: string) =>
+    const handleReceiverAmountChange = (amount: string) => {
         setReceiverAmount(amount);
+    };
 
     const handleSwap = useCallback(() => {
-        setSenderAccount(prev => ({ ...receiverAccount }));
-        setReceiverAccount(prev => ({ ...senderAccount }));
+        setSenderAccount(receiverAccount);
+        setReceiverAccount(senderAccount);
 
         controls
             .start({
                 rotate: 360,
                 transition: { duration: 0.5, ease: "linear" },
             })
-            .then(() => {
-                controls.set({ rotate: 0 });
-            });
-    }, [controls, senderAccount, receiverAccount]);
+            .then(() => controls.set({ rotate: 0 }));
+    }, [senderAccount, receiverAccount, controls]);
 
-    const handleSenderAccountChange = (id: string) => {
-        const updatedAccount = allAccounts.find(account => account.id === id);
-        if (!updatedAccount) return;
-        const senderAcct = {
-            id: updatedAccount.id,
-            currencyCode: updatedAccount.currency,
-            balance: updatedAccount.balance,
-        };
-        setSenderAccount(senderAcct);
-    };
+    const handleClose = () => handleModalVisibility(false);
 
-    const handleReceiverAccountChange = (id: string) => {
-        const updatedAccount = allAccounts.find(account => account.id === id);
-        if (!updatedAccount) return;
-        const senderAcct = {
-            id: updatedAccount.id,
-            currencyCode: updatedAccount.currency,
-            balance: updatedAccount.balance,
+    useEffect(() => {
+        const isSenderAmountPositive = Number(senderAmount) > 0;
+        const isBalanceSufficient =
+            parseCurrencyString(senderAccount.balance) > Number(senderAmount);
+
+        if (isSenderAmountPositive && isBalanceSufficient) {
+            setDisable(false);
+        } else {
+            setDisable(true);
+        }
+    }, [senderAmount, senderAccount.balance]);
+
+    const handleSubmit = () => {
+        const payload = {
+            source_id: senderAccount.id,
+            destination_id: receiverAccount.id,
+            from_amount: Number(senderAmount),
+            from_currency: senderAccount.currencyCode,
+            to_currency: receiverAccount.currencyCode,
+            from_network: senderAccount.network,
+            to_network: receiverAccount.network,
+            two_fa_code: "",
+            narration: "",
         };
-        setReceiverAccount(senderAcct);
+        dispatch(updateSwapCurrencyFields(payload));
+        onOtpModalTrigger();
+        handleClose();
     };
 
     return (
@@ -94,6 +154,7 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
                     onChange={handleSenderAccountChange}
                     amount={senderAmount}
                     onAmountChange={handleSenderAmountChange}
+                    otherSelectedCurrency={receiverAccount.currencyCode}
                 />
 
                 <FXCurrencyInput
@@ -101,8 +162,12 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
                     account={receiverAccount}
                     accounts={allAccounts}
                     onChange={handleReceiverAccountChange}
-                    amount={receiverAmount}
+                    amount={(
+                        Number(senderAmount) * Number(latestRate)
+                    ).toString()}
                     onAmountChange={handleReceiverAmountChange}
+                    otherSelectedCurrency={senderAccount.currencyCode}
+                    disabled={true}
                 />
 
                 <motion.span
@@ -118,46 +183,49 @@ const SwapForm = ({ handleModalVisibility }: Props) => {
                 <p className="text-[12px] leading-[18px] text-[#535862]">
                     Exchange rate (refreshed every 30 secs)
                 </p>
-
                 <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
-                    1 {senderAccount.currencyCode} = 1.35
+                    1 {senderAccount.currencyCode} = {latestRate}
                     {receiverAccount.currencyCode}
                 </p>
             </div>
 
             <div className="flex w-full flex-col gap-[8px]">
-                <div className="flex items-center justify-between">
-                    <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
+                <div className="flex justify-between">
+                    <span className="text-[12px] text-[#535862] dark:text-white">
                         Fee
-                    </h2>
-                    <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
-                        {currencyNameToSymbol[receiverAccount.currencyCode]}10
-                    </h2>
+                    </span>
+                    <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
+                        {/* {currencyNameToSymbol[senderAccount.currencyCode]}10 */}
+                    </span>
                 </div>
-                <div className="flex items-center justify-between">
-                    <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
+                <div className="flex justify-between">
+                    <span className="text-[12px] text-[#535862] dark:text-white">
                         Total Amount Receivable
-                    </h2>
-                    <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
-                        10 {receiverAccount.currencyCode}
-                    </h2>
+                    </span>
+
+                    {Number(senderAmount) > 0 && (
+                        <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
+                            {latestRate} {receiverAccount.currencyCode}
+                        </span>
+                    )}
                 </div>
             </div>
 
-            <div className="mx-auto mt-[12px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
+            <div className="mx-auto mt-[12px] flex w-full flex-col-reverse items-center gap-4 md:flex-row md:gap-5">
                 <Button
                     variant="ghost"
-                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                    className="h-[50px] w-full flex-1 rounded-[7px] border border-[#D5D7DA] text-[#414651] dark:text-white"
                     type="button"
-                    onClick={() => handleModalVisibility(false)}
+                    onClick={handleClose}
                 >
                     Cancel
                 </Button>
                 <Button
                     type="button"
-                    variant={"primary"}
-                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
-                    onClick={() => handleModalVisibility(false)}
+                    variant="primary"
+                    className="h-[50px] w-full flex-1 rounded-[7px] bg-[#EAAA08] text-white"
+                    onClick={handleSubmit}
+                    disabled={disable}
                 >
                     Swap
                 </Button>
