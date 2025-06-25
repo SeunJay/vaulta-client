@@ -152,6 +152,7 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		return response.ServerError(err)
 	}
 	debitTransaction.CompletedAt = completedAt
+	debitTransaction.TxnHash = &data.TxHash
 
 	// send debit transaction notification
 	go func() {
@@ -244,6 +245,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		return response.ServerError(err)
 	}
 	debitTransaction.CompletedAt = completedAt
+	debitTransaction.TxnHash = &data.TxHash
 
 	// send debit transaction notification
 	go func() {
