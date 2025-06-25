@@ -367,6 +367,7 @@ definitions:
     - crypto-wallet-payout
     - deposit-instant-fx
     - balance-instant-fx
+    - currency-swap
     type: string
     x-enum-varnames:
     - TransactionTypeAccountFunding
@@ -379,6 +380,7 @@ definitions:
     - TransactionTypeCryptoWalletPayout
     - TransactionTypeDepositInstantFX
     - TransactionTypeBalanceInstantFX
+    - TransactionTypeCurrencySwap
   dtos.AcceptInviteDto:
     properties:
       first_name:
@@ -775,6 +777,45 @@ definitions:
     - two_fa_code
     - wallet_address
     type: object
+  dtos.CurrencySwapDto:
+    properties:
+      destination:
+        $ref: '#/definitions/constants.TransactionSource'
+      destination_id:
+        type: string
+      from_amount:
+        type: number
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      from_network:
+        $ref: '#/definitions/constants.Network'
+      narration:
+        maxLength: 50
+        minLength: 3
+        type: string
+      source:
+        $ref: '#/definitions/constants.TransactionSource'
+      source_id:
+        type: string
+      to_currency:
+        $ref: '#/definitions/constants.Currency'
+      to_network:
+        $ref: '#/definitions/constants.Network'
+      two_fa_code:
+        type: string
+    required:
+    - destination
+    - destination_id
+    - from_amount
+    - from_currency
+    - from_network
+    - narration
+    - source
+    - source_id
+    - to_currency
+    - to_network
+    - two_fa_code
+    type: object
   dtos.EmailDto:
     properties:
       email:
@@ -946,12 +987,10 @@ definitions:
     type: object
   dtos.Reset2FADto:
     properties:
-      recovery_codes:
-        items:
-          type: string
-        type: array
+      recovery_code:
+        type: string
     required:
-    - recovery_codes
+    - recovery_code
     type: object
   dtos.ResetPasswordDto:
     properties:
@@ -3740,6 +3779,38 @@ paths:
             additionalProperties: true
             type: object
       summary: Crypto Internal Wallet To External Wallet Transfer
+      tags:
+      - Payments
+  /v1/payments/swap-currency:
+    post:
+      consumes:
+      - application/json
+      description: Transfers funds to an external bank account
+      parameters:
+      - description: data to swap between two currencies
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CurrencySwapDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Swap Currency
       tags:
       - Payments
   /v1/payments/wallet-to-wallet:

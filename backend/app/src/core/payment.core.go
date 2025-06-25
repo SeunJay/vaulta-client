@@ -585,3 +585,266 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 
 	return response.Success(constants.CryptoWalletTransactionSuccessfullyCreated, transaction)
 }
+
+func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, user *models.User, source *models.AuditSource) *response.Response {
+	// verify 2fa first
+	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	if verify2FAResult.Error != nil {
+		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
+		return verify2FAResult
+	}
+
+	// get business
+	// check if business id exists on record
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that business has been activated
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	sourceEntity, err := c.getSwapEntity(ctx, data.Source.ToString(), data.SourceId, user.BusinessId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// ensure from and source currency matches
+	if sourceEntity.Currency != data.FromCurrency.ToString() {
+		return response.BadRequest(message.ErrInvalidCurrency(data.FromCurrency.ToString()))
+	}
+	// check source ledger balance with fromAmount
+	// check for insufficient balance
+	fromAmount := models.BigFloat{Float: big.NewFloat(data.FromAmount)}
+
+	// let's ensure there is sufficient balance
+	if sourceEntity.Balance.AvailableBalance.Float.Cmp(fromAmount.Float) == -1 {
+		c.log.Debug("insufficient internal ledger balance: %s", sourceEntity.Balance.AvailableBalance.String())
+		return response.BadRequest(message.ErrInsufficientBalance)
+	}
+
+	// get exchange rate
+	toAmount, exchangeRate, err := c.getToAmountFromRate(ctx, fromAmount.Float, data.FromCurrency, data.ToCurrency)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	destinationEntity, err := c.getSwapEntity(ctx, data.Destination.ToString(), data.DestinationId, user.BusinessId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	numericToAmount := models.BigFloat{Float: toAmount}
+
+	// create debit txn on source
+	txnType := constants.TransactionTypeCurrencySwap
+	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
+	// create debit transaction object
+	newDebitTxn := &models.Transaction{
+		BusinessId:  business.Id,
+		Source:      sourceEntity.Source,
+		SourceId:    data.SourceId,
+		FromNetwork: sourceEntity.Network,
+		// destination entity
+		Destination:   &destinationEntity.Source,
+		DestinationId: &destinationEntity.Id,
+		ToNetwork:     destinationEntity.Network,
+
+		// from account details
+		FromAccountName:   sourceEntity.AccountName,
+		FromAccountNumber: sourceEntity.AccountNumber,
+		FromBankName:      sourceEntity.BankName,
+		FromBankAddress:   sourceEntity.BankAddress,
+
+		// to account details
+		ToAccountName:   destinationEntity.AccountName,
+		ToAccountNumber: destinationEntity.AccountNumber,
+		ToBankName:      destinationEntity.BankName,
+		ToBankAddress:   destinationEntity.BankAddress,
+
+		Reference:       reference,
+		Channel:         constants.TransactionChannelApp.ToString(),
+		Mode:            constants.TransactionModeDebit.ToString(),
+		TransactionType: txnType.ToString(),
+		Status:          constants.TransactionStatusPending.ToString(),
+
+		FromAmount:   fromAmount,
+		FromCurrency: data.FromCurrency.ToString(),
+		ToAmount:     numericToAmount,
+		ToCurrency:   data.ToCurrency.ToString(),
+		FeeCurrency:  data.ToCurrency.ToString(), // !!! TODO Cater for fees properly
+		Narration:    &data.Narration,
+
+		AgreedRate: &exchangeRate.Rate,
+	}
+	// create debit transaction
+	txn, err := c.repo.CreateTransaction(ctx, newDebitTxn)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// debit source balance to destination balance
+	creditTxnId := uuid.New()
+	if _, err = c.BalanceToBalanceTransfer(ctx, txn.Id, creditTxnId, sourceEntity.Balance.Id, destinationEntity.Balance.Id, fromAmount); err != nil {
+		if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+			Status:        constants.TransactionStatusFailed.ToString(),
+			CompletedAt:   helpers.ToTimePointer(time.Now().UTC()),
+			FailureReason: helpers.PointerString(err.Error()),
+		}); err != nil {
+			return response.ServerError(err)
+		}
+
+		return response.ServerError(err)
+	}
+	// mark debit as successful
+	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{Status: constants.TransactionStatusSuccess.ToString(), CompletedAt: helpers.ToTimePointer(time.Now().UTC())}); err != nil {
+		return response.ServerError(err)
+	}
+	// create credit txn on destination object
+	if err = c.createSwapCreditTransaction(ctx, txn, creditTxnId); err != nil {
+		return response.ServerError(err)
+	}
+	// send notification to user
+	if err = c.sendSwapCurrencyNotification(ctx, business, txn, sourceEntity, destinationEntity, exchangeRate); err != nil {
+		c.log.Debug(">>>>>> sendSwapCurrencyNotification error : %v ", err)
+	}
+	return response.Success(constant.ApprovalCompleted, nil)
+}
+
+func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *models.Business, txn *models.Transaction, sourceEntity, destinationEntity *dtos.SwapEntity, exchangeRate *models.SystemRate) error {
+	// !!! TODO Cater for fee
+	sourceBalance, err := c.repo.GetBalanceById(ctx, sourceEntity.Balance.Id)
+	if err != nil {
+		return err
+	}
+	destinationBalance, err := c.repo.GetBalanceById(ctx, destinationEntity.Balance.Id)
+	if err != nil {
+		return err
+	}
+	content := helpers.Map{
+		"fromAmount":   helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"toAmount":     helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
+		"fee":          helpers.FormatMoney(txn.FeeCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
+		"type":         helpers.FormatTransactionType(txn.TransactionType),
+		"mode":         txn.Mode,
+		"name":         business.CompanyName,
+		"narration":    txn.Narration,
+		"reference":    txn.Reference,
+		"fromCurrency": txn.FromCurrency,
+		"toCurrency":   txn.ToCurrency,
+		"exchangeRate": helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.Rate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
+		// "accountName":        txn.FromAccountName,
+		// "accountNumber":      txn.FromAccountNumber,
+		// "bankName":           txn.FromBankName,
+		"sourceBalance":      helpers.FormatMoney(txn.FromCurrency, sourceBalance.AvailableBalance.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"destinationBalance": helpers.FormatMoney(txn.ToCurrency, destinationBalance.AvailableBalance.Float, constants.Currency(txn.ToCurrency).HasMinor()),
+		"subject":            fmt.Sprintf("%s -> %s Swap Transaction Completed", txn.FromCurrency, txn.ToCurrency),
+		"date":               helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
+	}
+	user := &models.NotificationUser{
+		Email: business.Email,
+	}
+
+	return c.SendNotification(ctx, user, constant.NotificationTemplateTransactionSwapCurrency, content)
+}
+
+func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Transaction, creditTxnId uuid.UUID) error {
+	// create debit txn on source
+	txnType := constants.TransactionTypeCurrencySwap
+	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
+	// create debit transaction object
+	newCreditTxn := &models.Transaction{
+		Id:          creditTxnId,
+		BusinessId:  txn.Id,
+		Source:      *txn.Destination,
+		SourceId:    *txn.DestinationId,
+		FromNetwork: txn.FromNetwork,
+		// destination entity
+		ToNetwork: txn.ToNetwork,
+
+		// from account details
+		FromAccountName:   txn.FromAccountName,
+		FromAccountNumber: txn.FromAccountNumber,
+		FromBankName:      txn.FromBankName,
+		FromBankAddress:   txn.FromBankAddress,
+
+		// to account details
+		ToAccountName:   txn.ToAccountName,
+		ToAccountNumber: txn.ToAccountNumber,
+		ToBankName:      txn.ToBankName,
+		ToBankAddress:   txn.ToBankAddress,
+
+		Reference:       reference,
+		Channel:         constants.TransactionChannelApp.ToString(),
+		Mode:            constants.TransactionModeDebit.ToString(),
+		TransactionType: txnType.ToString(),
+		Status:          constants.TransactionStatusSuccess.ToString(),
+
+		FromAmount:   txn.FromAmount,
+		FromCurrency: txn.FromCurrency,
+		ToAmount:     txn.ToAmount,
+		ToCurrency:   txn.ToCurrency,
+		FeeCurrency:  txn.ToCurrency, // !!! TODO Cater for fees properly
+		Narration:    txn.Narration,
+		AgreedRate:   txn.AgreedRate,
+	}
+	// create debit transaction
+	_, err := c.repo.CreateTransaction(ctx, newCreditTxn)
+	return err
+}
+
+func (c *Core) getToAmountFromRate(ctx context.Context, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) (*big.Float, *models.SystemRate, error) {
+	// get exchange rate
+	currentRate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"from_currency": fromCurrency, "to_currency": toCurrency})
+	if err != nil {
+		return nil, nil, err
+	}
+	var toAmount *big.Float
+	exchangeRate := big.NewFloat(currentRate.Rate)
+	// create toAmount based on exchange rate
+	if fromCurrency.ToString() == currentRate.RateCurrency {
+		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
+	}
+	if toCurrency.ToString() == currentRate.RateCurrency {
+		//toAmount = float64(fromAmount) * exchangeRate
+		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
+	}
+
+	return toAmount, currentRate, nil
+}
+
+func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, businessId uuid.UUID) (*dtos.SwapEntity, error) {
+	var entityDto dtos.SwapEntity
+
+	if entity == constants.TransactionSourceAccount.ToString() {
+		account, err := c.repo.GetAccount(ctx, helpers.Map{"id": entityId, "business_id": businessId})
+		if err != nil {
+			return nil, err
+		}
+		entityDto.Id = account.Id
+		entityDto.Source = constants.TransactionSourceAccount
+		entityDto.Balance = account.Balance
+		entityDto.Currency = account.Currency
+
+		if account.DefaultAccountDetails != nil {
+			accountDetails := account.DefaultAccountDetails
+
+			entityDto.AccountName = accountDetails.AccountName
+			entityDto.AccountNumber = accountDetails.AccountNumber
+			entityDto.BankName = accountDetails.BankName
+			entityDto.BankAddress = accountDetails.BankAddress
+		}
+	}
+
+	if entity == constants.TransactionSourceCryptoWallet.ToString() {
+		wallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": entityId, "business_id": businessId})
+		if err != nil {
+			return nil, err
+		}
+		entityDto.Id = wallet.Id
+		entityDto.Source = constants.TransactionSourceCryptoWallet
+		entityDto.Balance = wallet.Balance
+		entityDto.Currency = wallet.AssetId
+		entityDto.Network = &wallet.Network
+	}
+
+	return &entityDto, nil
+}
