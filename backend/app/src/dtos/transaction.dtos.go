@@ -79,6 +79,8 @@ type (
 		FromAddress               *string                      `json:"from_address,omitempty"`
 		ToAddress                 *string                      `json:"to_address,omitempty"`
 		HashUrl                   *string                      `json:"hash_url,omitempty"`
+		ExchangeRate              *float64                     `json:"exchange_rate,omitempty"`
+		ExchangeRateCurrency      *string                      `json:"exchange_rate_currency,omitempty"`
 	}
 
 	TransactionsDtoResponse struct {
