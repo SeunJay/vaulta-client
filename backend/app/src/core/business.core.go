@@ -186,13 +186,13 @@ func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.Met
 		}
 
 		// compare company registration date
-		// dateOfBirth := helpers.StringToDateTime(helpers.ExtractDateFromDateTime(event.Data.DateOfBirth), constants.TimeLayout1)
-		// c.log.Debug("%v - %v", dateOfBirth, director.DateOfBirth)
-		// if !dateOfBirth.Equal(director.DateOfBirth) {
-		// 	// invalidate director date of birth info
-		// 	reason := constant.DirectorDateOfBirthDoesNotMatch
-		// 	return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
-		// }
+		dateOfBirth := helpers.StringToDateTime(helpers.ExtractDateFromDateTime(event.Data.DateOfBirth), constants.TimeLayout2)
+		c.log.Debug("%v - %v", dateOfBirth, director.DateOfBirth)
+		if !dateOfBirth.Equal(director.DateOfBirth) {
+			// invalidate director date of birth info
+			reason := constant.DirectorDateOfBirthDoesNotMatch
+			return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
+		}
 
 		// validate company info
 		return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionApproved, nil)
@@ -207,6 +207,7 @@ func (c *Core) registerDirectorBvnVerification(ctx context.Context, director *mo
 	}
 
 	directorUpdate.BvnVerificationStatus = helpers.PointerString(decision.ToString())
+	directorUpdate.BvnVerified = true
 
 	directorHistory := director.DirectorDecisionHistory
 	directorHistory.Status = decision.ToString()
