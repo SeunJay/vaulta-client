@@ -34,6 +34,7 @@ const (
 	NotificationTemplateDirectorVerificationCompleted   NotificationTemplate = "kyb.director-verification-completed"
 	NotificationTemplateCryptoTransactionTransfer       NotificationTemplate = "transaction.crypto-transfer"
 	NotificationTemplateSlackNexusEvents                NotificationTemplate = "slack.nexus-events"
+	NotificationTemplateInitiateReset2FA                NotificationTemplate = "settings.initiate-reset-2fa"
 
 	NotificationTemplateBiometricsVerificationSent NotificationTemplate = "kyb.biometrics-verification-sent"
 
@@ -65,6 +66,7 @@ func (n NotificationTemplate) GetMap() map[NotificationTemplate][]NotificationCh
 		NotificationTemplateTransactionPayout:               {NotificationChannelEmail},
 		NotificationTemplateCryptoTransactionTransfer:       {NotificationChannelEmail},
 		NotificationTemplateTransactionSwapCurrency:         {NotificationChannelEmail},
+		NotificationTemplateInitiateReset2FA:                {NotificationChannelEmail},
 	}
 }
 

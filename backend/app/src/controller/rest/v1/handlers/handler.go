@@ -125,7 +125,8 @@ type Operations interface {
 	ChangePassword(c *gin.Context)
 	Initiate2FA(c *gin.Context)
 	Complete2FA(c *gin.Context)
-	Reset2FA(c *gin.Context)
+	Initiate2FAReset(c *gin.Context)
+	Complete2FAReset(c *gin.Context)
 
 	// transaction
 	GetAllTransactions(c *gin.Context)

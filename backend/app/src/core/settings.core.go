@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"backend.app/src/common/constant"
@@ -68,7 +69,7 @@ func (c *Core) Initiate2FA(ctx context.Context, user *models.User, source *model
 		c.log.Debug("unable to log user 2fa initiated action: %v", err)
 	}
 
-	return response.Success(constants.TwoFAInitiatedSuccessfully, dtos.TwoFADetailsResponseDto{
+	return response.Success(constant.TwoFAInitiatedSuccessfully, dtos.TwoFADetailsResponseDto{
 		QRCode: key.QRImage,
 	})
 }
@@ -93,6 +94,8 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 		return response.BadRequest(message.Err2faNotSetup)
 	}
 
+	// generate and encrypt recovery codes if it doesn't exist
+	var plainRecoveryCodes []string
 	if len(user.TwoFaRecoveryCodes) < 1 { // exempt generating recovery code for users who reset 2fa
 		// generate recovery codes - 16 words by default
 		recoveryCodes, err := helpers.GenerateRecoveryCodes(16)
@@ -100,7 +103,23 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 			c.log.Debug("unable to generate recovery codes")
 			return response.ServerError(message.ErrUnableToGenerate2faRecoveryCodes)
 		}
-		user.TwoFaRecoveryCodes = recoveryCodes
+
+		// encrypt recovery codes before persisting to db
+		encryptedCodes, err := helpers.BatchEncrypt(c.Config.Base64SecretKey, recoveryCodes, user.Id)
+		if err != nil {
+			c.log.Debug("unable to encrypt recovery codes: %v", err)
+			return response.ServerError(message.ErrSomethingWentWrong)
+		}
+
+		user.TwoFaRecoveryCodes = encryptedCodes
+		plainRecoveryCodes = recoveryCodes
+	} else {
+		// decrypt existing codes to return to user
+		plainRecoveryCodes, err = helpers.BatchDecrypt(c.Config.Base64SecretKey, user.TwoFaRecoveryCodes, user.Id)
+		if err != nil {
+			c.log.Debug("unable to decrypt recovery codes: %v", err)
+			return response.ServerError(message.ErrSomethingWentWrong)
+		}
 	}
 
 	if valid := c.twoFAService.ValidateCode(input.Code, *user.TwoFaKey); !valid {
@@ -122,8 +141,8 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 		c.log.Debug("unable to log user 2fa completed action: %v", err)
 	}
 
-	return response.Success(constants.TwoFACompletedSuccessfully, dtos.TwoFARecoveryCodesResponseDto{
-		RecoveryCodes: user.TwoFaRecoveryCodes,
+	return response.Success(constant.TwoFACompletedSuccessfully, dtos.TwoFARecoveryCodesResponseDto{
+		RecoveryCodes: plainRecoveryCodes,
 	})
 }
 
@@ -151,11 +170,11 @@ func (c *Core) Verify2FA(ctx context.Context, user *models.User, input *dtos.Con
 		c.log.Debug("unable to log user 2fa verified action: %v", err)
 	}
 
-	return response.Success(constants.TwoFAVerifiedSuccessfully, nil)
+	return response.Success(constant.TwoFAVerifiedSuccessfully, nil)
 }
 
-// Reset2FAWithRecoveryCode handles the reset of 2FA for the user
-func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response {
+// InitiateReset2FA handles initiating the reset of 2FA for the user
+func (c *Core) InitiateReset2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response {
 	// get business
 	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -168,19 +187,54 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 		return response.BadRequest(message.Err2faNotSetup)
 	}
 
-	var (
-		recoveryCodes = user.TwoFaRecoveryCodes
-		foundMatch    bool
-	)
+	// call token service to generate a new token
+	tokenType := constant.RedisKeyReset2FAToken.ToString()
+	key := fmt.Sprintf("%s:%s", tokenType, user.Email)
+	duration := helpers.GetDurationFromTimeString(string(constants.TokenTtlAuth)) // 5 mins is enough
+	token := c.TokenService.SetToken(ctx, key, &duration)
 
-	for i, code := range recoveryCodes {
-		if foundMatch = code == input.RecoveryCode; foundMatch {
-			// we remove the found code from the recovery code list
-			recoveryCodes = helpers.RemoveAt(recoveryCodes, i)
-			break
+	// send 2fa reset notification
+	go func() {
+		if err = c.send2FAResetInitiatedNotification(ctx, token, string(constants.TokenTtlAuth), user); err != nil {
+			c.log.Debug("unable to send reset 2fa notification: ", err)
+			return
 		}
+	}()
+
+	// add to audit log
+	err = c.logUser2FAReset(ctx, user, user.Id, source)
+	if err != nil {
+		c.log.Debug("unable to log user 2fa reset action: %v", err)
 	}
-	if !foundMatch {
+
+	return response.Success(constant.TwoFAResetInitiatedSuccessfully, nil)
+}
+
+// Reset2FAWithRecoveryCode handles the reset of 2FA for the user
+func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response {
+	// validate 2fa reset token
+	tokenType := constant.RedisKeyReset2FAToken.ToString()
+	redisKey := fmt.Sprintf("%s:%s", tokenType, user.Email)
+	valid := c.TokenService.ValidateToken(ctx, redisKey, input.Token)
+	if !valid {
+		return response.BadRequest(message.ErrInvalidToken, constants.HttpStatusInvalidToken)
+	}
+
+	// get business
+	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// check if the user has completed 2FA prior now, if not, throw error
+	if user.IsTwoFaSetup == nil || !(*user.IsTwoFaSetup) {
+		c.log.Debug("2fa not set up")
+		return response.BadRequest(message.Err2faNotSetup)
+	}
+
+	// validate that all n - recovery codes are provided in correct order
+	if err = helpers.ValidateRecoveryCodesSequence(c.Config.Base64SecretKey, input.RecoveryCodes, user.TwoFaRecoveryCodes, user.Id); err != nil {
+		c.log.Debug("recovery codes validation failed: %v", err)
 		return response.BadRequest(message.ErrUnableToReset2fa)
 	}
 
@@ -189,11 +243,10 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 		return response.ServerError(message.ErrUnableToGenerate2fa)
 	}
 
-	// then we update the user object
+	// update user with new encrypted codes
 	update := map[string]interface{}{
-		"two_fa_key":            key.Secret,
-		"is_two_fa_setup":       helpers.PointerBool(false),
-		"two_fa_recovery_codes": recoveryCodes,
+		"two_fa_key":      key.Secret,
+		"is_two_fa_setup": helpers.PointerBool(false),
 	}
 
 	err = c.repo.UpdateUserFields(ctx, user.Id, update)
@@ -207,7 +260,23 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 		c.log.Debug("unable to log user 2fa reset action: %v", err)
 	}
 
-	return response.Success(constants.TwoFAResetSuccessfully, dtos.TwoFADetailsResponseDto{
+	return response.Success(constant.TwoFAResetCompletedSuccessfully, dtos.TwoFADetailsResponseDto{
 		QRCode: key.QRImage,
 	})
+}
+
+// send transaction notification
+func (c *Core) send2FAResetInitiatedNotification(ctx context.Context, token, expiresAt string, user *models.User) error {
+	content := helpers.Map{
+		"name":       user.FirstName,
+		"token":      token,
+		"expires_at": expiresAt,
+		"senderName": "Vaulta Support",
+		"subject":    "Account Recovery: Reset Your Two-Factor Authentication",
+		"time":       helpers.FormatTime(time.Now().UTC(), "Africa/Lagos"),
+	}
+	emailUser := &models.NotificationUser{
+		Email: user.Email,
+	}
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateInitiateReset2FA, content)
 }
