@@ -58,7 +58,7 @@ const VerifyEmailModal = ({
     const handleResendConfirmationEmail = async () => {
         try {
             const response = await resendConfirmationEmail({
-                email: "seunjay92@gmail.com",
+                email,
             }).unwrap();
             if (response.status === APIStatus.Success) {
                 setResendInTimer(60);

@@ -185,7 +185,7 @@ const PayoutConfirmation = ({
 
                         <h2 className="m-0 text-[14px] text-[#414651] dark:text-white">
                             Balance
-                            <span className="ml-1.5 text-[#717680] dark:text-white">
+                            <span className="ml-1.5 text-[#717680] dark:text-white font-semibold">
                                 ({`${symbol}${balance}`})
                             </span>
                         </h2>
