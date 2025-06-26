@@ -33,6 +33,7 @@ export const transactionsTypeMap: Record<string, string> = {
     "account-funding": "Account Fund",
     "crypto-wallet-payout": "Payout",
     "crypto-wallet-funding": "Wallet Fund",
+    "currency-swap": "Currency Swap",
 };
 
 export const countryNameToCodeMap: Record<string, string> = {

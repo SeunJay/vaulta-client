@@ -1030,10 +1030,15 @@ definitions:
     type: object
   dtos.Reset2FADto:
     properties:
-      recovery_code:
+      recovery_codes:
+        items:
+          type: string
+        type: array
+      token:
         type: string
     required:
-    - recovery_code
+    - recovery_codes
+    - token
     type: object
   dtos.ResetPasswordDto:
     properties:
@@ -1555,6 +1560,10 @@ definitions:
         type: string
       id:
         type: string
+      is_internal_wallet:
+        description: check if not found in Vaulta's workspace with providers - fireblocks
+          etc.
+        type: boolean
       network:
         type: string
       provider:
@@ -2098,11 +2107,11 @@ paths:
       summary: Initiate 2FA
       tags:
       - Settings
-  /settings/reset-2fa:
+  /settings/reset-2fa/complete:
     post:
       consumes:
       - application/json
-      description: Resets 2FA
+      description: Completes Reseting 2FA
       parameters:
       - description: recovery code
         in: body
@@ -2117,7 +2126,22 @@ paths:
           description: desc
           schema:
             $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-      summary: Reset 2FA
+      summary: Complete 2FA Reset
+      tags:
+      - Settings
+  /settings/reset-2fa/initiate:
+    post:
+      consumes:
+      - application/json
+      description: Initiates 2FA Reset
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+      summary: Initiate 2FA Reset
       tags:
       - Settings
   /users/add-pin:

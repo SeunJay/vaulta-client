@@ -447,9 +447,9 @@ const docTemplate = `{
                 }
             }
         },
-        "/settings/reset-2fa": {
+        "/settings/reset-2fa/complete": {
             "post": {
-                "description": "Resets 2FA",
+                "description": "Completes Reseting 2FA",
                 "consumes": [
                     "application/json"
                 ],
@@ -459,7 +459,7 @@ const docTemplate = `{
                 "tags": [
                     "Settings"
                 ],
-                "summary": "Reset 2FA",
+                "summary": "Complete 2FA Reset",
                 "parameters": [
                     {
                         "description": "recovery code",
@@ -471,6 +471,29 @@ const docTemplate = `{
                         }
                     }
                 ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/settings/reset-2fa/initiate": {
+            "post": {
+                "description": "Initiates 2FA Reset",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Initiate 2FA Reset",
                 "responses": {
                     "200": {
                         "description": "desc",
@@ -4713,10 +4736,17 @@ const docTemplate = `{
         "dtos.Reset2FADto": {
             "type": "object",
             "required": [
-                "recovery_code"
+                "recovery_codes",
+                "token"
             ],
             "properties": {
-                "recovery_code": {
+                "recovery_codes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "token": {
                     "type": "string"
                 }
             }
@@ -5455,6 +5485,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "is_internal_wallet": {
+                    "description": "check if not found in Vaulta's workspace with providers - fireblocks etc.",
+                    "type": "boolean"
                 },
                 "network": {
                     "type": "string"

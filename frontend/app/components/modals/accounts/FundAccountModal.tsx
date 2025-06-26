@@ -78,6 +78,7 @@ const FundAccountModal = ({ isOpen, handleModalVisibility }: Props) => {
                             <SwapForm
                                 handleModalVisibility={handleModalVisibility}
                                 popoverContainer={modalRef}
+                                onOtpModalTrigger={() => {}}
                             />
                         </TabsContent>
                     </Tabs>

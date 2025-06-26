@@ -128,7 +128,7 @@ export const FXPaymentOptions = [
         iconName: "asset",
         name: "Asset Transfer",
         fee: "5%",
-        prompt: "Send crypto (USDT/USDC) directly to your Vaulta wallet using your preferred blockchain network (ERC20/TRC20). Should reflect in your account within 10–30 minutes.",
+        prompt: "Send crypto (USDT/USDC) directly to your Vaulta wallet using your preferred blockchain network (ERC20/TRC20).Should reflect in your account within 10–30 minutes.",
     },
     {
         iconName: "mobile",

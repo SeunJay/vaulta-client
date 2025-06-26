@@ -152,6 +152,7 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		return response.ServerError(err)
 	}
 	debitTransaction.CompletedAt = completedAt
+	debitTransaction.TxnHash = &data.TxHash
 
 	// send debit transaction notification
 	go func() {
@@ -263,6 +264,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		return response.ServerError(err)
 	}
 	debitTransaction.CompletedAt = completedAt
+	debitTransaction.TxnHash = &data.TxHash
 
 	// TODO: send notification for fiat to crypto transaction
 	// send debit transaction notification
@@ -826,4 +828,5 @@ func (c *Core) parseToTransactionDto(txn *models.Transaction) *dtos.TransactionD
 		HashUrl:                   hashUrl,
 		ExchangeRate:              txn.AgreedRate,
 	}
+
 }

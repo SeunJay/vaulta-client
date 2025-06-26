@@ -12,7 +12,8 @@ func SettingsRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		settings.PATCH("/change-password", handler.ChangePassword)
 		settings.POST("/initiate-2fa", handler.Initiate2FA)
 		settings.POST("/complete-2fa", handler.Complete2FA)
-		settings.POST("/reset-2fa", handler.Reset2FA)
+		settings.POST("/reset-2fa/initiate", handler.Initiate2FAReset)
+		settings.POST("/reset-2fa/complete", handler.Complete2FAReset)
 	}
 
 }

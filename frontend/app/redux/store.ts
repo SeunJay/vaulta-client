@@ -8,6 +8,7 @@ import kybReducer from "../redux/kyb/kybSlice";
 import dashboardReducer from "../redux/dashboard/dashboardSlice";
 import fxReducer from "../redux/fx/fxSlice";
 import settingsReducer from "../redux/settings/settingsSlice";
+import swapReducer from "../redux/swap/swapSlice";
 import { apiService } from "@/apiSlices";
 
 const reducers = combineReducers({
@@ -17,12 +18,13 @@ const reducers = combineReducers({
     dashboard: dashboardReducer,
     fx: fxReducer,
     settings: settingsReducer,
+    swap: swapReducer,
 });
 
 const persistConfig = {
     key: "root",
     storage,
-    whitelist: ["kyb", "auth", "dashboard", "fx", "settings"],
+    whitelist: ["kyb", "auth", "dashboard", "fx", "settings", "swap"],
 };
 
 const persistedReducer = persistReducer(persistConfig, reducers);

@@ -148,7 +148,7 @@ type Operations interface {
 	// settings
 	Initiate2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response
 	Complete2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response
-	Verify2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response
+	InitiateReset2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response
 	Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response
 
 	// transactions
