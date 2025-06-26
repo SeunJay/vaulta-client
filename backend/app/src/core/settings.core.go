@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"backend.app/src/common/constant"
@@ -68,7 +69,7 @@ func (c *Core) Initiate2FA(ctx context.Context, user *models.User, source *model
 		c.log.Debug("unable to log user 2fa initiated action: %v", err)
 	}
 
-	return response.Success(constants.TwoFAInitiatedSuccessfully, dtos.TwoFADetailsResponseDto{
+	return response.Success(constant.TwoFAInitiatedSuccessfully, dtos.TwoFADetailsResponseDto{
 		QRCode: key.QRImage,
 	})
 }
@@ -140,7 +141,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 		c.log.Debug("unable to log user 2fa completed action: %v", err)
 	}
 
-	return response.Success(constants.TwoFACompletedSuccessfully, dtos.TwoFARecoveryCodesResponseDto{
+	return response.Success(constant.TwoFACompletedSuccessfully, dtos.TwoFARecoveryCodesResponseDto{
 		RecoveryCodes: plainRecoveryCodes,
 	})
 }
@@ -169,11 +170,56 @@ func (c *Core) Verify2FA(ctx context.Context, user *models.User, input *dtos.Con
 		c.log.Debug("unable to log user 2fa verified action: %v", err)
 	}
 
-	return response.Success(constants.TwoFAVerifiedSuccessfully, nil)
+	return response.Success(constant.TwoFAVerifiedSuccessfully, nil)
+}
+
+// InitiateReset2FA handles initiating the reset of 2FA for the user
+func (c *Core) InitiateReset2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response {
+	// get business
+	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// check if the user has completed 2FA prior now, if not, throw error
+	if user.IsTwoFaSetup == nil || !(*user.IsTwoFaSetup) {
+		c.log.Debug("2fa not set up")
+		return response.BadRequest(message.Err2faNotSetup)
+	}
+
+	// call token service to generate a new token
+	tokenType := constant.RedisKeyReset2FAToken.ToString()
+	key := fmt.Sprintf("%s:%s", tokenType, user.Email)
+	duration := helpers.GetDurationFromTimeString(string(constants.TokenTtlAuth)) // 5 mins is enough
+	token := c.TokenService.SetToken(ctx, key, &duration)
+
+	// send 2fa reset notification
+	go func() {
+		if err = c.send2FAResetInitiatedNotification(ctx, token, string(constants.TokenTtlAuth), user); err != nil {
+			c.log.Debug("unable to send reset 2fa notification: ", err)
+			return
+		}
+	}()
+
+	// add to audit log
+	err = c.logUser2FAReset(ctx, user, user.Id, source)
+	if err != nil {
+		c.log.Debug("unable to log user 2fa reset action: %v", err)
+	}
+
+	return response.Success(constant.TwoFAResetInitiatedSuccessfully, nil)
 }
 
 // Reset2FAWithRecoveryCode handles the reset of 2FA for the user
 func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response {
+	// validate 2fa reset token
+	tokenType := constant.RedisKeyReset2FAToken.ToString()
+	redisKey := fmt.Sprintf("%s:%s", tokenType, user.Email)
+	valid := c.TokenService.ValidateToken(ctx, redisKey, input.Token)
+	if !valid {
+		return response.BadRequest(message.ErrInvalidToken, constants.HttpStatusInvalidToken)
+	}
+
 	// get business
 	_, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
 	if err != nil {
@@ -197,7 +243,7 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 		return response.ServerError(message.ErrUnableToGenerate2fa)
 	}
 
-	// Update user with new encrypted codes
+	// update user with new encrypted codes
 	update := map[string]interface{}{
 		"two_fa_key":      key.Secret,
 		"is_two_fa_setup": helpers.PointerBool(false),
@@ -214,7 +260,23 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 		c.log.Debug("unable to log user 2fa reset action: %v", err)
 	}
 
-	return response.Success(constants.TwoFAResetSuccessfully, dtos.TwoFADetailsResponseDto{
+	return response.Success(constant.TwoFAResetCompletedSuccessfully, dtos.TwoFADetailsResponseDto{
 		QRCode: key.QRImage,
 	})
+}
+
+// send transaction notification
+func (c *Core) send2FAResetInitiatedNotification(ctx context.Context, token, expiresAt string, user *models.User) error {
+	content := helpers.Map{
+		"name":       user.FirstName,
+		"token":      token,
+		"expires_at": expiresAt,
+		"senderName": "Vaulta Support",
+		"subject":    "Account Recovery: Reset Your Two-Factor Authentication",
+		"time":       helpers.FormatTime(time.Now().UTC(), "Africa/Lagos"),
+	}
+	emailUser := &models.NotificationUser{
+		Email: user.Email,
+	}
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateInitiateReset2FA, content)
 }
