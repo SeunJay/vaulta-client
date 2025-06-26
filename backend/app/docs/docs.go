@@ -447,9 +447,9 @@ const docTemplate = `{
                 }
             }
         },
-        "/settings/reset-2fa": {
+        "/settings/reset-2fa/complete": {
             "post": {
-                "description": "Resets 2FA",
+                "description": "Completes Reseting 2FA",
                 "consumes": [
                     "application/json"
                 ],
@@ -459,7 +459,7 @@ const docTemplate = `{
                 "tags": [
                     "Settings"
                 ],
-                "summary": "Reset 2FA",
+                "summary": "Complete 2FA Reset",
                 "parameters": [
                     {
                         "description": "recovery code",
@@ -471,6 +471,29 @@ const docTemplate = `{
                         }
                     }
                 ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/settings/reset-2fa/initiate": {
+            "post": {
+                "description": "Initiates 2FA Reset",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Initiate 2FA Reset",
                 "responses": {
                     "200": {
                         "description": "desc",
@@ -4591,7 +4614,8 @@ const docTemplate = `{
         "dtos.Reset2FADto": {
             "type": "object",
             "required": [
-                "recovery_codes"
+                "recovery_codes",
+                "token"
             ],
             "properties": {
                 "recovery_codes": {
@@ -4599,6 +4623,9 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "token": {
+                    "type": "string"
                 }
             }
         },
