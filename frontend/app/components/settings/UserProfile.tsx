@@ -17,6 +17,11 @@ import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import TwoFAModal from "../modals/settings/TwoFAModal";
 import ResetTwoModal from "../modals/settings/ResetTwoFAModal";
+import use2FAResetOTP from "@/hooks/settings/use2FAResetOTP";
+import OTPEmailModal from "../modals/auth/OTPEmailModal";
+import { useInitiateReset2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
+import { toast } from "react-toastify";
+import { APIStatus } from "@/types";
 
 const UserProfile = () => {
     const [changePasswordModalOpen, setChangePasswordModalOpen] =
@@ -24,6 +29,7 @@ const UserProfile = () => {
     const [changePasswordConfirmModal, setChangePasswordConfirmModal] =
         useState(false);
     const [twoFAConfirmModal, setTwoFAConfirmModal] = useState(false);
+    const [otpEmailModal, setOtpEmailModal] = useState(false);
     const [resetTwoFAConfirmModal, setResetTwoFAConfirmModal] = useState(false);
     const [twoFAModalOpen, setTwoFAModalOpen] = useState(false);
     const [resetTwoFAModalOpen, setResetTwoFAModalOpen] = useState(false);
@@ -32,6 +38,29 @@ const UserProfile = () => {
     } = useAppSelector(getAuthData);
 
     const { data: businessInfo, isFetching } = useFetchBusinessQuery(null);
+
+    const [initiateReset2FA, { isLoading: initiate2FALoading }] =
+        useInitiateReset2FAMutation();
+
+    const handleInitiateReset2FA = async () => {
+        try {
+            const response = await initiateReset2FA(null).unwrap();
+            if (response.status === APIStatus.Success) {
+                setOtpEmailModal(true);
+            }
+        } catch (error: any) {
+            toast.error(error.data.message, {
+                position: "top-left",
+            });
+        }
+    };
+
+    const {
+        twoFAResetOTPValues,
+        isLoading,
+        isSuccessful,
+        handleSuccessUpdate,
+    } = use2FAResetOTP({ email });
 
     const handleChangePasswordModalVisibility = (status: boolean) => {
         setChangePasswordModalOpen(status);
@@ -55,6 +84,10 @@ const UserProfile = () => {
 
     const handleResetTwoFAModalVisibility = (status: boolean) => {
         setResetTwoFAModalOpen(status);
+    };
+
+    const handleOtpEmailModalVisibility = (status: boolean) => {
+        setOtpEmailModal(status);
     };
 
     return (
@@ -101,10 +134,23 @@ const UserProfile = () => {
             />
             <ResetTwoModal
                 isOpen={resetTwoFAModalOpen}
+                token={twoFAResetOTPValues.values.token}
                 handleModalVisibility={handleResetTwoFAModalVisibility}
-                callbackOnSuccess={() =>
-                    handleResetTwoFAConfirmModalVisibility(true)
-                }
+                callbackOnSuccess={() => {
+                    twoFAResetOTPValues.resetForm();
+                    handleResetTwoFAConfirmModalVisibility(true);
+                }}
+            />
+            <OTPEmailModal
+                isOpen={otpEmailModal}
+                email={email}
+                loading={isLoading}
+                isSuccessful={isSuccessful}
+                handleSuccessUpdate={handleSuccessUpdate}
+                formik={twoFAResetOTPValues}
+                onSubmit={twoFAResetOTPValues.handleSubmit}
+                handleModalVisibility={handleOtpEmailModalVisibility}
+                onSuccessCallback={() => setResetTwoFAModalOpen(true)}
             />
             <ProfileCard>
                 <div className="flex w-full items-center gap-[20px]">
@@ -227,9 +273,9 @@ const UserProfile = () => {
                         variant="ghost"
                         className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
                         type="button"
-                        onClick={() => setResetTwoFAModalOpen(true)}
+                        onClick={handleInitiateReset2FA}
                     >
-                        Reset 2FA
+                        {initiate2FALoading ? "loading..." : "Reset 2FA"}
                     </Button>
                 ) : (
                     <Button

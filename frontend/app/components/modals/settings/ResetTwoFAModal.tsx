@@ -8,20 +8,22 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import Label from "@/components/form/Label";
-import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import { useReset2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
+import { Textarea } from "@/components/ui/textarea";
 
 export interface Props {
     isOpen: boolean;
+    token: string;
     handleModalVisibility: (status: boolean) => void;
     callbackOnSuccess?: () => void;
 }
 
 const ResetTwoModal = ({
     isOpen,
+    token,
     handleModalVisibility,
     callbackOnSuccess,
 }: Props) => {
@@ -29,17 +31,20 @@ const ResetTwoModal = ({
 
     const [reset2FA, { isLoading }] = useReset2FAMutation();
 
-    const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleCodeChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         setCode(e.target.value);
     };
 
     const handleReset2FA = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        const codes = code.split(" ");
+
         try {
             const response = await reset2FA({
-                recovery_code: code,
+                recovery_codes: codes,
+                token,
             }).unwrap();
-
             if (response.status === APIStatus.Success) {
                 handleModalVisibility(false);
                 callbackOnSuccess && callbackOnSuccess();
@@ -50,6 +55,8 @@ const ResetTwoModal = ({
             });
         }
     };
+
+    if (!isOpen) return;
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
@@ -71,16 +78,14 @@ const ResetTwoModal = ({
                 >
                     <div className="flex flex-col gap-[6px]">
                         <Label className="mb-[px] text-[14px] font-medium text-[#414651]">
-                            Reset your 2FA setup by entering one of your current
-                            recovery codes
+                            Enter all your recovery codes
                         </Label>
 
-                        <Input
+                        <Textarea
                             name="code"
+                            placeholder="Enter codes"
                             value={code}
                             onChange={handleCodeChange}
-                            placeholder="Enter code"
-                            type="text"
                         />
                     </div>
                     <div className="mx-auto mt-[12px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
