@@ -747,7 +747,7 @@ func (c *Core) parseToTransactionDto(txn *models.Transaction) *dtos.TransactionD
 		Reference:                 txn.Reference,
 		Channel:                   txn.Channel,
 		Mode:                      txn.Mode,
-		TransactionType:           txn.TransactionType,
+		TransactionType:           constants.TransactionType(txn.TransactionType).GetMappedString(),
 		Status:                    txn.Status,
 		FromAmount:                txn.FromAmount,
 		FromCurrency:              txn.FromCurrency,
