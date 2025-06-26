@@ -134,7 +134,8 @@ type MetaMapCompanyInfo struct {
 }
 
 type IncMetaData struct {
-	BusinessId string `json:"business_id"`
+	Entity string `json:"entity"`
+	Id     string `json:"id"`
 }
 
 type DirectorMetaData struct {

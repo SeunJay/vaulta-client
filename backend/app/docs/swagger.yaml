@@ -55,14 +55,6 @@ definitions:
     - NumOfTransactions26To50
     - NumOfTransactions51To75
     - NumOfTransactions76To100
-  constant.SourceOfFunds:
-    enum:
-    - personal
-    - business
-    type: string
-    x-enum-varnames:
-    - SourceOfFundsPersonal
-    - SourceOfFundsBusiness
   constant.Turnover:
     enum:
     - 0-$49k
@@ -299,14 +291,6 @@ definitions:
     - ProviderFireblocks
     - ProviderVaulta
     - ProviderAnchor
-  constants.SourceOfFunds:
-    enum:
-    - personal
-    - business
-    type: string
-    x-enum-varnames:
-    - SourceOfFundsPersonal
-    - SourceOfFundsBusiness
   constants.Title:
     enum:
     - mr
@@ -1082,7 +1066,8 @@ definitions:
         minLength: 2
         type: string
       source_of_fund:
-        $ref: '#/definitions/constant.SourceOfFunds'
+        maxLength: 200
+        type: string
     type: object
   dtos.SendBiometricVerificationDto:
     properties:
@@ -1192,7 +1177,8 @@ definitions:
         minLength: 2
         type: string
       source_of_fund:
-        $ref: '#/definitions/constants.SourceOfFunds'
+        maxLength: 200
+        type: string
     required:
     - expected_annual_turnover
     - expected_monthly_turnover
@@ -1421,6 +1407,8 @@ definitions:
         type: string
       incorporation_certificate:
         $ref: '#/definitions/multipart.FileHeader'
+      incorporation_date:
+        type: string
       incorporation_number:
         maxLength: 50
         minLength: 2
@@ -1448,6 +1436,7 @@ definitions:
     - country_of_incorporation
     - country_of_operation
     - incorporation_certificate
+    - incorporation_date
     - incorporation_number
     - name
     - postal_code
@@ -1587,6 +1576,8 @@ definitions:
         type: string
       incorporation_certificate:
         $ref: '#/definitions/multipart.FileHeader'
+      incorporation_date:
+        type: string
       incorporation_number:
         maxLength: 50
         minLength: 2

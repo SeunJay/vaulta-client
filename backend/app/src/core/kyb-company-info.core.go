@@ -234,7 +234,7 @@ func (c *Core) SubmitCompanyTransactionProfile(ctx context.Context, data *dtos.T
 
 	update := models.Business{
 		PurposeOfAccount:              data.PurposeOfAccount,
-		SourceOfFunds:                 data.SourceOfFund.ToString(),
+		SourceOfFunds:                 data.SourceOfFund,
 		ExpectedTransactionCurrencies: pq.StringArray(currencies),
 		ExpectedMonthlyTurnover:       data.ExpectedMonthlyTurnover.ToString(),
 		ExpectedAnnualTurnover:        data.ExpectedAnnualTurnover.ToString(),
@@ -307,7 +307,7 @@ func (c *Core) ReSubmitTransactionProfile(ctx context.Context, data *dtos.Resubm
 	}
 
 	if data.SourceOfFund != nil {
-		update.SourceOfFunds = data.SourceOfFund.ToString()
+		update.SourceOfFunds = *data.SourceOfFund
 	}
 
 	if data.ExpectedMonthlyTurnover != nil {
