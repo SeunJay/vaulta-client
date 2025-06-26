@@ -1,6 +1,6 @@
 "use client";
-import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactionsAPISlice";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import TransactionsAnalytics from "./TransactionsAnalytics";
 import FilterPopover from "../ui/filters/FilterPopover";
@@ -16,6 +16,7 @@ import {
     transactionDotClassMap,
     transactionStatusClassMap,
 } from "../dashboard/_partial";
+import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactionsAPISlice";
 import CustomTable from "../tables/CustomTable";
 import MobileTableRow from "../accounts/_partial/MobileTableRow";
 import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
@@ -26,6 +27,8 @@ const TransactionsOverview = () => {
     const [cursor, setCursor] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
 
+    const router = useRouter();
+
     const handleCursorChange = (cursor: string) => {
         setCursor(cursor);
     };
@@ -34,8 +37,6 @@ const TransactionsOverview = () => {
         cursor,
         searchTerm,
     });
-
-    console.log(data?.pageInfo, " meta tag");
 
     const handleTransactionDetailsModalVisibility = (status: boolean) => {
         setViewTransactionModal(status);
@@ -305,7 +306,7 @@ const TransactionsOverview = () => {
                 isLoading={isFetching}
                 data={data?.transactions || []}
                 columns={columns}
-                page={1}
+                page={data?.pageInfo.page || 1}
                 previousCursor={data?.pageInfo.previous_cursor || ""}
                 nextCursor={data?.pageInfo.next_cursor || ""}
                 handleCursorChange={handleCursorChange}
@@ -313,7 +314,7 @@ const TransactionsOverview = () => {
                 isRowSelection={false}
                 onSelectItem={item => {
                     setClickedTransactionId(item.id);
-                    setViewTransactionModal(true);
+                    router.push(`/transactions/${item.id}`);
                 }}
                 resource="Transactions"
                 isShowControls={false}

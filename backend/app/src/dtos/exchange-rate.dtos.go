@@ -1,6 +1,8 @@
 package dtos
 
-import "github.com/Vaulta-Inc/go-internals/common/constants"
+import (
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+)
 
 // GetRatesAnalyticsDto data object used to fetch rates with analytics
 type GetRatesAnalyticsDto struct {

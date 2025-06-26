@@ -10,6 +10,10 @@ import FundModal from "../modals/accounts/FundModal";
 import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { getSwapCurrencyFields } from "@/redux/swap/swapSlice";
+import useSwapCurrencyController from "@/hooks/payouts/useSwapCurrencyController";
+import PayoutOTPModal from "../modals/payouts/PayoutOTPModal";
+import { resetSwapFully } from "@/redux/util";
 
 const account = {
     currencyCode: "USD",
@@ -18,11 +22,33 @@ const account = {
 };
 
 const AccountsMainControls = () => {
+    const [otpModal, setOtpModal] = useState(false);
     const [fundModal, setFundModal] = useState(false);
     const [createAccountModal, setCreateAccountModal] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
+    const [swapConfirmModal, setSwapConfirmModal] = useState(false);
 
     const { activeAccount } = useAppSelector(getDashboardData);
+    const swapCurrencyFields = useAppSelector(getSwapCurrencyFields);
+
+    const {
+        swapCurrencyForm,
+        isApprovalSuccessful,
+        approvalLoading,
+        handleSuccessUpdate,
+    } = useSwapCurrencyController({
+        senderBalance: 0,
+        destination_id: swapCurrencyFields.destination_id,
+        from_amount: swapCurrencyFields.from_amount,
+        from_currency: swapCurrencyFields.from_currency,
+        from_network: swapCurrencyFields.from_network,
+        narration: swapCurrencyFields.narration,
+        source_id: swapCurrencyFields.source_id,
+        to_currency: swapCurrencyFields.to_currency,
+        to_network: swapCurrencyFields.to_network,
+        two_fa_code: swapCurrencyFields.two_fa_code,
+    });
+
     const { currencyCode, balance, id, network } = activeAccount;
 
     const symbol = currencyNameToSymbol[currencyCode];
@@ -38,6 +64,14 @@ const AccountsMainControls = () => {
         setConfirmModal(status);
     };
 
+    const handleOTPModalVisibility = (status: boolean) => {
+        setOtpModal(status);
+    };
+
+    const handleSwapConfirmModalVisibility = (status: boolean) => {
+        setSwapConfirmModal(status);
+    };
+
     return (
         <section className="flex w-full flex-col items-start justify-between gap-[24px] md:flex-row md:items-center">
             <FundModal
@@ -48,6 +82,32 @@ const AccountsMainControls = () => {
                 balance={balance}
                 network={network}
                 handleModalVisibility={handleFundModalVisibility}
+                onOtpModalTrigger={() => setOtpModal(true)}
+            />
+
+            <PayoutOTPModal
+                isOpen={otpModal}
+                loading={approvalLoading}
+                isSuccessful={isApprovalSuccessful}
+                handleSuccessUpdate={handleSuccessUpdate}
+                formik={swapCurrencyForm}
+                onSubmit={swapCurrencyForm.handleSubmit}
+                handleModalVisibility={handleOTPModalVisibility}
+                onSuccessCallback={() => {
+                    handleSwapConfirmModalVisibility(true);
+                }}
+            />
+
+            <ConfirmationModal
+                isOpen={swapConfirmModal}
+                title={`Currency Swap`}
+                description={`Your currency swap was successful`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleSwapConfirmModalVisibility}
+                callback={() => {
+                    resetSwapFully();
+                }}
             />
 
             <CreateAccountModal

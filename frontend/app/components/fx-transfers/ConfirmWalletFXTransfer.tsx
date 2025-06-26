@@ -18,6 +18,7 @@ import OTPModal from "../modals/auth/OTPModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { resetFxFully } from "@/redux/util";
+import { parseCurrencyString } from "@/lib/utils";
 
 interface Props {
     paymentMethod: string;
@@ -41,7 +42,10 @@ const ConfirmWalletFXTransfer = ({
 
     const senderCurrencySign = currencyNameToSymbol[currencyCode];
     const receiverCurrencySign = currencyNameToSymbol[receiverCurrency];
-    const acctBalance = formatCash(senderCurrencySign, Number(balance));
+    const acctBalance = formatCash(
+        senderCurrencySign,
+        parseCurrencyString(balance),
+    );
 
     const handleConfirmModalVisibility = (status: boolean) =>
         setConfirmModal(status);

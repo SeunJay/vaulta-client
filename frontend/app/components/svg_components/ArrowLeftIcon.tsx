@@ -1,3 +1,5 @@
+'use client'
+import { useTheme } from "@/context/ThemeContext";
 import React from "react";
 
 interface ArrowLeftIconProps {
@@ -5,6 +7,9 @@ interface ArrowLeftIconProps {
 }
 
 const ArrowLeftIcon = ({ strokeColor = "#A4A7AE" }: ArrowLeftIconProps) => {
+    const { theme } = useTheme();
+    const isDarkMode = theme === "dark";
+    const iconColor = isDarkMode ? "#FFFFFF" : strokeColor;
     return (
         <div>
             <svg
@@ -16,7 +21,7 @@ const ArrowLeftIcon = ({ strokeColor = "#A4A7AE" }: ArrowLeftIconProps) => {
             >
                 <path
                     d="M15.8333 10.0001H4.16663M4.16663 10.0001L9.99996 15.8334M4.16663 10.0001L9.99996 4.16675"
-                    stroke={strokeColor}
+                    stroke={iconColor}
                     strokeWidth="1.66667"
                     strokeLinecap="round"
                     strokeLinejoin="round"

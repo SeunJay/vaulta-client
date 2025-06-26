@@ -1,6 +1,6 @@
 import CrossedEyeIcon from "@/components/svg_components/CrossedEyeIcon";
 import EyeIcon from "@/components/svg_components/EyeIcon";
-import React, { FC, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 
 interface InputProps {
     value: string | number | undefined;
@@ -17,7 +17,7 @@ interface InputProps {
     disabled?: boolean;
     success?: boolean;
     error?: boolean | string;
-    hint?: string; // Optional hint text
+    hint?: string; // Optional helper text shown only when error is truthy
 }
 
 const Input: FC<InputProps> = ({
@@ -38,18 +38,24 @@ const Input: FC<InputProps> = ({
     hint,
 }) => {
     const [showPassword, setShowPassword] = useState(false);
+    const [focused, setFocused] = useState(false);
     // Determine input styles based on state (disabled, success, error)
-    let inputClasses = `h-[40px] w-full rounded-lg border appearance-none border-[#D5D7DA] px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 dark:bg-[#0C0E12] dark:text-white/90 dark:placeholder:text-white/30 ${className}`;
+    let inputClasses = `h-[40px] w-full rounded-lg appearance-none px-4 py-2.5 border text-sm shadow-theme-xs placeholder:text-gray-400 
+    dark:placeholder:text-white/30 ${className}`;
 
     if (disabled) {
-        inputClasses += ` text-gray-500 bg-gray-100 border-gray-300 cursor-not-allowed dark:bg-[#0C0E12] dark:text-gray-400 dark:border-gray-700`;
+        inputClasses += ` text-gray-500 bg-gray-100 border border-gray-300 cursor-not-allowed dark:bg-[#0C0E12] dark:text-gray-400 dark:border-gray-700`;
     } else if (hint) {
-        inputClasses += ` text-error-800 border-red-500 focus:border-red-400 border border-red-400 dark:text-error-400 dark:border-red-500`;
+        inputClasses += `text-error-800 border border-red-500 focus:border-red-400 dark:text-error-400 dark:border-red-500`;
     } else if (success) {
-        inputClasses += ` text-success-500 border-success-400 focus:ring-success-500/10 focus:border-success-300 dark:text-success-400 dark:border-success-500`;
-    } else {
-        inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-[#EAAA08] dark:border-gray-700 dark:bg-[#0C0E12] dark:text-white/90 dark:focus:border-brand-800`;
-    }
+        inputClasses += ` text-success-500 dark:text-success-400 dark:border-[#CA8504]`;
+    } else if (focused) {
+        inputClasses += ` border border-[#CA8504] dark:border-[#CA8504]`;
+    } 
+
+    // // else {
+    //     inputClasses += ` border bg-transparent text-gray-800 border-gray-300 focus:border-[#CA8504] dark:border-gray-700 dark:bg-[#0C0E12] dark:text-white/90 dark:focus:border-[#CA8504]`;
+    // }
 
     return (
         <div className="relative">
@@ -67,6 +73,8 @@ const Input: FC<InputProps> = ({
                 disabled={disabled}
                 className={inputClasses}
                 autoComplete="off"
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
             />
             {type === "password" && (
                 <span

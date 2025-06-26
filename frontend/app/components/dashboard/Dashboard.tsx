@@ -20,14 +20,20 @@ import {
 import SwapCurrencyModal from "../modals/accounts/SwapCurrencyModal";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { useRouter } from "next/navigation";
+import { getSwapCurrencyFields } from "@/redux/swap/swapSlice";
+import useSwapCurrencyController from "@/hooks/payouts/useSwapCurrencyController";
+import PayoutOTPModal from "../modals/payouts/PayoutOTPModal";
+import { resetSwapFully } from "@/redux/util";
 
 const Dashboard = () => {
+    const [otpModal, setOtpModal] = useState(false);
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
     const [fundModal, setFundModal] = useState(false);
     const [swapCurrencyModal, setSwapCurrencyModal] = useState(false);
     const [isCreateAcctModalOpen, setIsCreateAcctModalOpen] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
+    const [swapConfirmModal, setSwapConfirmModal] = useState(false);
     const router = useRouter();
 
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
@@ -38,6 +44,25 @@ const Dashboard = () => {
     const symbol = currencyNameToSymbol[currencyCode];
 
     const dispatch = useAppDispatch();
+    const swapCurrencyFields = useAppSelector(getSwapCurrencyFields);
+
+    const {
+        swapCurrencyForm,
+        isApprovalSuccessful,
+        approvalLoading,
+        handleSuccessUpdate,
+    } = useSwapCurrencyController({
+        senderBalance: 0,
+        destination_id: swapCurrencyFields.destination_id,
+        from_amount: swapCurrencyFields.from_amount,
+        from_currency: swapCurrencyFields.from_currency,
+        from_network: swapCurrencyFields.from_network,
+        narration: swapCurrencyFields.narration,
+        source_id: swapCurrencyFields.source_id,
+        to_currency: swapCurrencyFields.to_currency,
+        to_network: swapCurrencyFields.to_network,
+        two_fa_code: swapCurrencyFields.two_fa_code,
+    });
 
     useEffect(() => {
         if (!currencyCode && allAccounts.length > 0) {
@@ -70,6 +95,14 @@ const Dashboard = () => {
         setConfirmModal(status);
     };
 
+    const handleSwapConfirmModalVisibility = (status: boolean) => {
+        setSwapConfirmModal(status);
+    };
+
+    const handleOTPModalVisibility = (status: boolean) => {
+        setOtpModal(status);
+    };
+
     return (
         <div className="flex h-full w-full flex-col gap-[24px]">
             <CreateAccountModal
@@ -85,10 +118,12 @@ const Dashboard = () => {
                 balance={balance}
                 network={network}
                 handleModalVisibility={handleFundModalVisibility}
+                onOtpModalTrigger={() => setOtpModal(true)}
             />
             <SwapCurrencyModal
                 isOpen={swapCurrencyModal}
                 handleModalVisibility={handleSwapCurrencyModalVisibility}
+                onOtpModalTrigger={() => setOtpModal(true)}
             />
             <ConfirmationModal
                 isOpen={confirmModal}
@@ -97,6 +132,29 @@ const Dashboard = () => {
                 iconBgColor="#DCFAE6"
                 Icon={SuccessIcon}
                 handleModalVisibility={handleConfirmModalVisibility}
+            />
+            <ConfirmationModal
+                isOpen={swapConfirmModal}
+                title={`Currency Swap`}
+                description={`Your currency swap was successful`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleSwapConfirmModalVisibility}
+                callback={() => {
+                    resetSwapFully();
+                }}
+            />
+            <PayoutOTPModal
+                isOpen={otpModal}
+                loading={approvalLoading}
+                isSuccessful={isApprovalSuccessful}
+                handleSuccessUpdate={handleSuccessUpdate}
+                formik={swapCurrencyForm}
+                onSubmit={swapCurrencyForm.handleSubmit}
+                handleModalVisibility={handleOTPModalVisibility}
+                onSuccessCallback={() => {
+                    handleSwapConfirmModalVisibility(true);
+                }}
             />
 
             <BalanceCard

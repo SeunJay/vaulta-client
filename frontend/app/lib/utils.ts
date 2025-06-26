@@ -202,3 +202,8 @@ export const formatTo24HourTime = (isoString: string): string => {
 export const formatToTwoDecimalPlaces = (value: number): number => {
     return parseFloat(value.toFixed(2));
 };
+
+export const getPathPrefix = (pathname: string): string => {
+    const match = pathname.match(/^([^\/]+)/);
+    return match ? match[1] : "";
+};

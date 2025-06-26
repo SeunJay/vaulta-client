@@ -35,12 +35,26 @@ const useExchangeRates = ({
         }
         if (!latestExchangeRatesResponse.data) return 1;
 
-        const isSameCurrency =
-            from_currency === latestExchangeRatesResponse.data.rate_currency;
+        const exchangeRate = latestExchangeRatesResponse.data.rate;
+        let amount = 1;
 
-        return isSameCurrency
-            ? latestExchangeRatesResponse.data?.rate / 100
-            : latestExchangeRatesResponse.data?.rate / 100;
+        const rateCurrency = latestExchangeRatesResponse.data.rate_currency;
+        const rateMinorStatus =
+            latestExchangeRatesResponse.data.rate_currency_has_minor;
+        const fromCurrency = latestExchangeRatesResponse.data.from_currency;
+        const toCurrency = latestExchangeRatesResponse.data.to_currency;
+
+        if (rateCurrency === fromCurrency) {
+            amount = 100 / exchangeRate;
+        }
+
+        if (rateCurrency === toCurrency) {
+            amount = rateMinorStatus ? exchangeRate / 100 : exchangeRate;
+        }
+
+        console.log(amount);
+
+        return amount;
     }, [latestExchangeRatesResponse]);
 
     const relativeTime = useMemo(() => {

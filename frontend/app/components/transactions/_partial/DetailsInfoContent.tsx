@@ -1,0 +1,268 @@
+import React from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { FormattedTransactionResponse } from "@/apiSlices/transactions/transactionsAPI.types";
+import {
+    transactionDotClassMap,
+    transactionStatusClassMap,
+} from "@/components/dashboard/_partial";
+import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
+import InfoSummary from "@/components/ui/info-summary/InfoSummary";
+
+interface Props {
+    isFetching: boolean;
+    transaction: FormattedTransactionResponse | undefined;
+}
+
+const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
+    return (
+        <section className="flex w-full flex-col gap-[24px]">
+            {isFetching || transaction === undefined ? (
+                <Skeleton className="!h-[88px] w-full md:w-[446px]" />
+            ) : (
+                <div className="h-[88px] w-full rounded-[8px] border border-[#E9EAEB] px-[16px] py-[10px] md:w-[446px] dark:border-[#45464b]">
+                    <div className="flex h-full flex-col gap-[0px]">
+                        <div className="flex items-center justify-between">
+                            <h2 className="m-0 text-[14px] font-normal text-[#181D27] dark:text-white">
+                                Transfer
+                                {transaction.data.to_account_name
+                                    ? ` to ${transaction.data.to_account_name}`
+                                    : ""}
+                            </h2>
+
+                            <div
+                                className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] capitalize ${transactionStatusClassMap[transaction.data.status]}`}
+                            >
+                                <span
+                                    className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transaction.data.status]}`}
+                                ></span>
+                                {transaction.data.status}
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-[4px]">
+                            <p className="m-0 text-[24px] font-bold text-[#181D27] dark:text-white">
+                                {transaction.data.total_debited}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <div className="flex h-auto w-full flex-col gap-[24px] md:flex-row">
+                <div className="h-auto w-full md:w-[50%]">
+                    {isFetching || transaction === undefined ? (
+                        <Skeleton className="h-[150px] w-full" />
+                    ) : (
+                        <InfoSummaryCard heading="Transaction Information">
+                            <InfoSummary
+                                heading="Reference"
+                                value={transaction.data.reference}
+                                isCopy
+                            />
+                            <InfoSummary
+                                heading={`Total ${transaction.data.mode === "credit" ? "Credited" : "Debited"}`}
+                                value={transaction.data.total_debited}
+                            />
+                            <InfoSummary
+                                heading="Created at"
+                                value={`${transaction.data.created_at.split("*")[0]}, ${transaction.data.created_at.split("*")[1]}`}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Completed at"
+                                value={`${transaction.data.completed_at.split("*")[0]}, ${transaction.data.completed_at.split("*")[1]}`}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Fees"
+                                value={transaction.data.fee}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Transaction Type"
+                                value={transaction.data.transaction_type}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Payment Method"
+                                value={transaction.data.payment_method}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Remarks"
+                                value={transaction.data.narration}
+                                isLengthy={false}
+                            />
+                        </InfoSummaryCard>
+                    )}
+                </div>
+
+                <div className="flex h-auto w-full flex-col gap-[24px] md:w-[50%]">
+                    <div className="h-auto w-full">
+                        {isFetching || transaction === undefined ? (
+                            <Skeleton className="h-[100px] w-full" />
+                        ) : (
+                            <InfoSummaryCard heading="Sender Information">
+                                {transaction.data.fee_currency === "USDC" ||
+                                transaction.data.fee_currency === "USDC" ? (
+                                    <>
+                                        <InfoSummary
+                                            heading="Account Used"
+                                            value={
+                                                transaction.data
+                                                    ?.from_currency || ""
+                                            }
+                                        />
+                                        <InfoSummary
+                                            heading="Network"
+                                            value={
+                                                transaction.data
+                                                    ?.from_network || ""
+                                            }
+                                        />
+                                        <InfoSummary
+                                            heading="Wallet Address"
+                                            value={
+                                                transaction.data
+                                                    ?.from_address || ""
+                                            }
+                                            isCopy
+                                        />
+                                    </>
+                                ) : null}
+
+                                {transaction.data.fee_currency !== "USDC" &&
+                                    transaction.data.fee_currency !==
+                                        "USDC" && (
+                                        <>
+                                            <InfoSummary
+                                                heading="Account Used"
+                                                value={
+                                                    transaction.data
+                                                        .from_currency
+                                                }
+                                            />
+                                            <InfoSummary
+                                                heading="Account Name"
+                                                value={
+                                                    transaction.data
+                                                        .from_account_name
+                                                }
+                                                isLengthy={false}
+                                            />
+                                            <InfoSummary
+                                                heading="Account Number"
+                                                value={
+                                                    transaction.data
+                                                        .from_account_number
+                                                }
+                                                isLengthy={false}
+                                                isCopy
+                                            />
+                                            <InfoSummary
+                                                heading="Bank Name"
+                                                value={
+                                                    transaction.data
+                                                        .from_bank_name
+                                                }
+                                                isLengthy={false}
+                                            />
+                                        </>
+                                    )}
+                            </InfoSummaryCard>
+                        )}
+                    </div>
+
+                    <div className="h-auto w-full">
+                        {isFetching || transaction === undefined ? (
+                            <Skeleton className="h-[200px] w-full" />
+                        ) : (
+                            <>
+                                {transaction.data.fee_currency === "USDC" ||
+                                transaction.data.fee_currency === "USDT" ? (
+                                    <>
+                                        <InfoSummaryCard heading="Beneficiary Information">
+                                            <InfoSummary
+                                                heading="Asset"
+                                                value={
+                                                    transaction.data.to_currency
+                                                }
+                                            />
+                                            <InfoSummary
+                                                heading="Network"
+                                                value={
+                                                    transaction.data
+                                                        ?.to_network || ""
+                                                }
+                                            />
+                                            <InfoSummary
+                                                heading="Wallet Address"
+                                                value={
+                                                    transaction.data
+                                                        ?.to_address || ""
+                                                }
+                                                isCopy
+                                            />
+                                        </InfoSummaryCard>
+                                    </>
+                                ) : null}
+
+                                {transaction.data.fee_currency !== "USDC" &&
+                                transaction.data.fee_currency !== "USDT" ? (
+                                    <>
+                                        {transaction.data.transaction_type.toLowerCase() !==
+                                            "account fund" &&
+                                        transaction.data.transaction_type.toLowerCase() !==
+                                            "currency swap" ? (
+                                            <>
+                                                <InfoSummaryCard heading="Beneficiary Information">
+                                                    <InfoSummary
+                                                        heading="Name"
+                                                        value={
+                                                            transaction.data
+                                                                .to_account_name ||
+                                                            ""
+                                                        }
+                                                    />
+                                                    <InfoSummary
+                                                        heading="Account Name"
+                                                        value={
+                                                            transaction.data
+                                                                ?.to_account_name ||
+                                                            ""
+                                                        }
+                                                        isCopy
+                                                    />
+                                                    <InfoSummary
+                                                        heading="Account Number"
+                                                        value={
+                                                            transaction.data
+                                                                ?.to_account_number ||
+                                                            ""
+                                                        }
+                                                        isCopy
+                                                    />
+                                                    <InfoSummary
+                                                        heading="Bank Name"
+                                                        value={
+                                                            transaction.data
+                                                                ?.to_bank_name ||
+                                                            ""
+                                                        }
+                                                        isLengthy={false}
+                                                    />
+                                                </InfoSummaryCard>
+                                            </>
+                                        ) : null}
+                                    </>
+                                ) : null}
+                            </>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+export default DetailsInfoContent;

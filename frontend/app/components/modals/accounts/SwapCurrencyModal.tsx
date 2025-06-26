@@ -5,9 +5,14 @@ import SwapForm from "./SwapForm";
 interface Props {
     isOpen: boolean;
     handleModalVisibility: (status: boolean) => void;
+    onOtpModalTrigger: () => void;
 }
 
-const SwapCurrencyModal = ({ isOpen, handleModalVisibility }: Props) => {
+const SwapCurrencyModal = ({
+    isOpen,
+    handleModalVisibility,
+    onOtpModalTrigger,
+}: Props) => {
     return (
         <CustomBaseModal
             isOpen={isOpen}
@@ -27,8 +32,11 @@ const SwapCurrencyModal = ({ isOpen, handleModalVisibility }: Props) => {
                 </div>
             </div>
 
-            <div className=" flex w-full flex-col gap-[12px]">
-                <SwapForm handleModalVisibility={handleModalVisibility} />
+            <div className="flex w-full flex-col gap-[12px]">
+                <SwapForm
+                    handleModalVisibility={handleModalVisibility}
+                    onOtpModalTrigger={onOtpModalTrigger}
+                />
             </div>
         </CustomBaseModal>
     );

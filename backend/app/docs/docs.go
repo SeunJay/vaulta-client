@@ -5337,6 +5337,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "is_internal_wallet": {
+                    "description": "check if not found in Vaulta's workspace with providers - fireblocks etc.",
+                    "type": "boolean"
+                },
                 "network": {
                     "type": "string"
                 },

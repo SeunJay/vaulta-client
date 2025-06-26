@@ -112,19 +112,11 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 	// so we're treating wallet to wallet
 	if data.WalletAddress != nil {
 		// get destination crypto wallet by wallet address and token
-		destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString()})
+		destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
 		if err != nil {
 			return response.BadRequest(err)
 		}
-		// assert that only supported crypto tokens are allowed
-		if err = data.Token.IsCryptoAndSupported(constants.Network(destCryptoWallet.Network)); err != nil {
-			return response.BadRequest(err)
-		}
-		// check also that source and destination networks are the same
-		if sourceCryptoWallet.Network != destCryptoWallet.Network {
-			c.log.Debug("source and destination networks are not the same")
-			return response.BadRequest(message.ErrNetworkMismatch)
-		}
+
 		// set destination
 		destination = models.TransactionDestination{
 			Id:   destCryptoWallet.ProviderReference,
@@ -144,14 +136,33 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 			return response.BadRequest(message.ErrExternalWalletNotActive)
 		}
 
-		// set destination
-		destination = models.TransactionDestination{
-			Type:           models.PeerTypeOneTimeAddress,
-			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
+		// confirm also that one of the internal wallet addresses in our fireblocks workspace is not being used.
+		// if used, set a flag on this external account to treat its transactions as wallet to wallet(internal)
+		// TODO: we will remove this when all existing external wallets are updated to use the new wallet to wallet(internal) flow
+		// change to: if externalWallet.IsInternalWallet == nil || (externalWallet.IsInternalWallet != nil && *externalWallet.IsInternalWallet){}
+		isInternal, _ := c.IsInternalWalletAddress(ctx, externalWallet.WalletAddress)
+
+		if !isInternal {
+			// set destination
+			destination = models.TransactionDestination{
+				Type:           models.PeerTypeOneTimeAddress,
+				OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
+			}
+		} else {
+			// get destination crypto wallet by wallet address and token
+			destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": externalWallet.WalletAddress, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+			if err != nil {
+				return response.BadRequest(err)
+			}
+			// set destination
+			destination = models.TransactionDestination{
+				Id:   destCryptoWallet.ProviderReference,
+				Type: models.PeerTypeVaultAccount,
+			}
 		}
 	}
 
-	internalFees, err := c.getTotalCryptoTransactionFees(ctx, data.Token, data.Amount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	internalFees, err := c.getTotalInternalTransactionFees(ctx, data.Token, data.Amount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -186,7 +197,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 	return response.Success(constants.CryptoNetworkFeeSuccessfullyFetched, fee)
 }
 
-func (c *Core) getTotalCryptoTransactionFees(ctx context.Context, token constants.Currency, amount float64, provider constants.Provider, transactionType constants.TransactionType) (float64, error) {
+func (c *Core) getTotalInternalTransactionFees(ctx context.Context, token constants.Currency, amount float64, provider constants.Provider, transactionType constants.TransactionType) (float64, error) {
 	transactionFees, err := c.calculateTransactionFees(ctx, token, transactionType, amount, &provider)
 	if err != nil {
 		return 0, err
@@ -202,7 +213,7 @@ func (c *Core) getTotalCryptoTransactionFees(ctx context.Context, token constant
 
 // lite function to get wallet-to-wallet transfer fee
 func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, token constants.Currency, legacyAssetId string, inputAmount float64, destCryptoWalletProviderReference string) *response.Response {
-	internalFees, err := c.getTotalCryptoTransactionFees(ctx, token, inputAmount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	internalFees, err := c.getTotalInternalTransactionFees(ctx, token, inputAmount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -237,7 +248,7 @@ func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCry
 
 // lite function to get wallet to external wallet transfer fee
 func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, token constants.Currency, legacyAssetId string, inputAmount float64, externalWalletAddress string) *response.Response {
-	internalFees, err := c.getTotalCryptoTransactionFees(ctx, token, inputAmount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	internalFees, err := c.getTotalInternalTransactionFees(ctx, token, inputAmount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
 	if err != nil {
 		return response.ServerError(err)
 	}

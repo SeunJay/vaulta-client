@@ -20,7 +20,7 @@ import {
 } from "@/apiSlices/auth/authAPISlice";
 import MobileUserProfile from "@/components/profile/MobileUserProfile";
 import BellIcon from "@/components/svg_components/BellIcon";
-import { getNameInitials } from "@/lib/utils";
+import { getNameInitials, getPathPrefix } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "react-toastify";
@@ -29,7 +29,8 @@ import { resetAllApiState } from "@/redux/util";
 const AppHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
     const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
-    const pathName = usePathname().replace("/", "");
+    let pathName = usePathname().replace("/", "");
+    pathName = getPathPrefix(pathName)
     const { theme, toggleTheme } = useTheme();
     const { updateAuthStatus } = useAuth();
     const router = useRouter();
@@ -162,7 +163,7 @@ const AppHeader = () => {
                                     </div>
 
                                     <div className="flex flex-col gap-2.5 px-2 py-3">
-                                        <div className="flex items-center justify-between gap-0 px-2 py-3">
+                                        {/* <div className="flex items-center justify-between gap-0 px-2 py-3">
                                             <button className="flex cursor-pointer items-center gap-2.5">
                                                 {theme === "light" ? (
                                                     <MoonIcon />
@@ -182,7 +183,7 @@ const AppHeader = () => {
                                                 checked={isChecked}
                                                 onCheckedChange={handleChange}
                                             />
-                                        </div>
+                                        </div> */}
                                         <button
                                             className="flex cursor-pointer items-center gap-2.5 pl-2"
                                             onClick={handleSignOut}

@@ -454,10 +454,50 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.BadRequest(message.ErrExternalWalletNotActive)
 	}
 
-	// calculate fees on the fly
-	feesResponse := c.getCryptoWalletToExternalWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, externalWallet.WalletAddress)
-	if feesResponse.Error != nil {
-		return response.ServerError(feesResponse.Error)
+	// confirm also that one of the internal wallet addresses in our fireblocks workspace is not being used.
+	// if used, set a flag on this external account to treat its transactions as wallet to wallet(internal)
+	//TODO: we will remove this when all existing external wallets are updated to use the new wallet to wallet(internal) flow
+	// change to: if externalWallet.IsInternalWallet == nil || (externalWallet.IsInternalWallet != nil && *externalWallet.IsInternalWallet){}
+	isInternal, _ := c.IsInternalWalletAddress(ctx, externalWallet.WalletAddress)
+
+	var (
+		feesResponse  *response.Response
+		destination   models.TransactionDestination
+		destinationId *uuid.UUID
+		txnType       = constants.TransactionTypeCryptoWalletPayout
+	)
+	if !isInternal {
+		// calculate fees on the fly
+		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, externalWallet.WalletAddress)
+		if feesResponse.Error != nil {
+			return response.ServerError(feesResponse.Error)
+		}
+
+		// set destination
+		destinationId = &externalWallet.Id
+		destination = models.TransactionDestination{
+			Type:           models.PeerTypeOneTimeAddress,
+			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
+		}
+	} else {
+		// calculate fees on the fly - the destination has been identified as internal
+		// get destination crypto wallet by wallet address and token
+		destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": externalWallet.WalletAddress, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+		if err != nil {
+			return response.BadRequest(err)
+		}
+		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, destCryptoWallet.ProviderReference)
+		if feesResponse.Error != nil {
+			return response.ServerError(feesResponse.Error)
+		}
+
+		// set destination
+		destinationId = &destCryptoWallet.Id
+		destination = models.TransactionDestination{
+			Id:   destCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		}
+		txnType = constants.TransactionTypeCryptoWalletToWallet
 	}
 	fee, ok := feesResponse.Data.(dtos.CryptoTransactionFeeResponseDto)
 	if !ok {
@@ -485,14 +525,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	// generate unique reference id for external transaction
-	txnType := constants.TransactionTypeCryptoWalletPayout
 	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
-	// set destination
-	destination := models.TransactionDestination{
-		Type:           models.PeerTypeOneTimeAddress,
-		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
-	}
 	narration := fmt.Sprintf("Wallet Transfer to %s - %s", externalWallet.Slug, data.Narration)
 
 	// amount sent to provider will be - data.Amount
@@ -524,7 +558,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Source:          constants.TransactionSourceCryptoWallet,
 		SourceId:        sourceCryptoWallet.Id,
 		Destination:     &trxDestination,
-		DestinationId:   &externalWallet.Id,
+		DestinationId:   destinationId,
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
@@ -609,6 +643,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	if err != nil {
 		return response.ServerError(err)
 	}
+
 	// ensure from and source currency matches
 	if sourceEntity.Currency != data.FromCurrency.ToString() {
 		return response.BadRequest(message.ErrInvalidCurrency(data.FromCurrency.ToString()))
@@ -683,7 +718,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	}
 	// debit source balance to destination balance
 	creditTxnId := uuid.New()
-	if _, err = c.BalanceToBalanceTransfer(ctx, txn.Id, creditTxnId, sourceEntity.Balance.Id, destinationEntity.Balance.Id, fromAmount); err != nil {
+	if _, err = c.BalanceToBalanceTransfer(ctx, txn, creditTxnId, sourceEntity.Balance.Id, destinationEntity.Balance.Id, fromAmount); err != nil {
 		if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
 			Status:        constants.TransactionStatusFailed.ToString(),
 			CompletedAt:   helpers.ToTimePointer(time.Now().UTC()),
@@ -691,7 +726,6 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		}); err != nil {
 			return response.ServerError(err)
 		}
-
 		return response.ServerError(err)
 	}
 	// mark debit as successful
@@ -706,7 +740,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	if err = c.sendSwapCurrencyNotification(ctx, business, txn, sourceEntity, destinationEntity, exchangeRate); err != nil {
 		c.log.Debug(">>>>>> sendSwapCurrencyNotification error : %v ", err)
 	}
-	return response.Success(constant.ApprovalCompleted, nil)
+	return response.Success(constant.CurrencySwapCompleted, nil)
 }
 
 func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *models.Business, txn *models.Transaction, sourceEntity, destinationEntity *dtos.SwapEntity, exchangeRate *models.SystemRate) error {
@@ -753,7 +787,7 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 	// create debit transaction object
 	newCreditTxn := &models.Transaction{
 		Id:          creditTxnId,
-		BusinessId:  txn.Id,
+		BusinessId:  txn.BusinessId,
 		Source:      *txn.Destination,
 		SourceId:    *txn.DestinationId,
 		FromNetwork: txn.FromNetwork,
@@ -774,7 +808,7 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
-		Mode:            constants.TransactionModeDebit.ToString(),
+		Mode:            constants.TransactionModeCredit.ToString(),
 		TransactionType: txnType.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
 
@@ -839,10 +873,11 @@ func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, busin
 		if err != nil {
 			return nil, err
 		}
+
 		entityDto.Id = wallet.Id
 		entityDto.Source = constants.TransactionSourceCryptoWallet
 		entityDto.Balance = wallet.Balance
-		entityDto.Currency = wallet.AssetId
+		entityDto.Currency = wallet.DisplaySymbol
 		entityDto.Network = &wallet.Network
 	}
 
