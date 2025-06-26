@@ -105,7 +105,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 		}
 
 		// encrypt recovery codes before persisting to db
-		encryptedCodes, err := helpers.BatchEncrypt(c.Config.EncryptionKey, recoveryCodes, user.Id)
+		encryptedCodes, err := helpers.BatchEncrypt(c.Config.Base64SecretKey, recoveryCodes, user.Id)
 		if err != nil {
 			c.log.Debug("unable to encrypt recovery codes: %v", err)
 			return response.ServerError(message.ErrSomethingWentWrong)
@@ -115,7 +115,7 @@ func (c *Core) Complete2FA(ctx context.Context, user *models.User, input *dtos.C
 		plainRecoveryCodes = recoveryCodes
 	} else {
 		// decrypt existing codes to return to user
-		plainRecoveryCodes, err = helpers.BatchDecrypt(c.Config.EncryptionKey, user.TwoFaRecoveryCodes, user.Id)
+		plainRecoveryCodes, err = helpers.BatchDecrypt(c.Config.Base64SecretKey, user.TwoFaRecoveryCodes, user.Id)
 		if err != nil {
 			c.log.Debug("unable to decrypt recovery codes: %v", err)
 			return response.ServerError(message.ErrSomethingWentWrong)
@@ -233,7 +233,7 @@ func (c *Core) Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2F
 	}
 
 	// validate that all n - recovery codes are provided in correct order
-	if err = helpers.ValidateRecoveryCodesSequence(c.Config.EncryptionKey, input.RecoveryCodes, user.TwoFaRecoveryCodes, user.Id); err != nil {
+	if err = helpers.ValidateRecoveryCodesSequence(c.Config.Base64SecretKey, input.RecoveryCodes, user.TwoFaRecoveryCodes, user.Id); err != nil {
 		c.log.Debug("recovery codes validation failed: %v", err)
 		return response.BadRequest(message.ErrUnableToReset2fa)
 	}

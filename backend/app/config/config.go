@@ -59,7 +59,6 @@ type ConfigType struct {
 	AnchorBaseUrl                     string `validate:"required"`
 	AnchorWebhookSecretKey            string `validate:"required"`
 	AnchorVaultaMasterAccount         string `validate:"required"`
-	EncryptionKey                     string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -118,7 +117,6 @@ func GetConfig() *ConfigType {
 		AnchorBaseUrl:                     os.Getenv("ANCHOR_BASE_URL"),
 		AnchorWebhookSecretKey:            os.Getenv("ANCHOR_WEBHOOK_SECRET_KEY"),
 		AnchorVaultaMasterAccount:         os.Getenv("ANCHOR_VAULTA_MASTER_ACC"),
-		EncryptionKey:                     os.Getenv("ENCRYPTION_KEY"),
 	}
 
 	validate := validator.New()
