@@ -111,13 +111,12 @@ func (r *Repo) UpdateMultipleBiometricUsers(ctx context.Context, biometricUsers 
 	}
 
 	for i, biometricUser := range biometricUsers {
-		if err := tx.Model(&models.Director{Id: biometricUser.Id}).UpdateColumns(&biometricUsers).Error; err != nil {
+		if err := tx.Model(&models.BiometricsUser{Id: biometricUser.Id}).UpdateColumns(&biometricUser).Error; err != nil {
 			r.log.Error("Basic::UpdateMultipleBiometricUsers error: %v %v:, (%v)", "update not successful for id", i, err)
 			tx.Rollback()
 			return err
 		}
 	}
-
 	return tx.Commit().Error
 }
 
