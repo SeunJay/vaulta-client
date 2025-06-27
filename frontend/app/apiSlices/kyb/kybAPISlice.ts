@@ -367,6 +367,7 @@ export const kybAPISlice = apiService
                     const entities = response.data;
                     return {
                         ...entities,
+                        incorporation_date: entities.incorporation_date,
                         incorporation_certificate,
                         shareholding_details,
                     };

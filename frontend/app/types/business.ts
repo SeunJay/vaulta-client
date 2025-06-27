@@ -200,6 +200,7 @@ export interface Entity {
     shares_held: number;
     country_of_incorporation: string;
     country_of_operation: string;
+    incorporation_date: string;
     status: string;
     address: string;
     state: string;
@@ -223,6 +224,7 @@ export interface FormattedEntity {
     incorporation_number: string;
     shares_held: number;
     country_of_incorporation: string;
+    incorporation_date: string;
     country_of_operation: string;
     status: string;
     address: string;
@@ -334,6 +336,7 @@ export interface FormattedSingleEntityWithSharesResponse
         shares_held: number;
         country_of_incorporation: string;
         country_of_operation: string;
+        incorporation_date: string;
         status: string;
         address: string;
         state: string;
@@ -359,6 +362,7 @@ export interface FormattedSingleEntityWithShares {
     shares_held: number;
     country_of_incorporation: string;
     country_of_operation: string;
+    incorporation_date: string;
     status: string;
     address: string;
     state: string;

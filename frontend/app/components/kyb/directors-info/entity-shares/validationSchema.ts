@@ -22,6 +22,9 @@ export const validationSchema = Yup.object().shape({
     incorporation_number: Yup.string()
         .trim()
         .required("Incorporation number is required"),
+    incorporation_date: Yup.string()
+        .trim()
+        .required("Incorporation date is required"),
     status: Yup.string().optional(),
     postal_code: Yup.string().trim().required("Postal code is required"),
     shares_held: Yup.number()
@@ -114,6 +117,7 @@ export interface DefaultEntity {
     name: string;
     address: string;
     country_of_incorporation: string;
+    incorporation_date: string;
     country_of_operation: string;
     state: string;
     incorporation_number: string;
@@ -140,6 +144,7 @@ export const defaultEntity: DefaultEntity = {
     country_of_operation: "",
     state: "",
     incorporation_number: "",
+    incorporation_date: "",
     status: "",
     postal_code: "",
     shares_held: 0,
