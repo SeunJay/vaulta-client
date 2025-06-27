@@ -60,8 +60,8 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 	if event.Status != constant.KYBDecisionReviewNeeded.ToString() {
 		c.sendBiometricsVerifiedNotification(ctx, event.Status, bioMetricsUser, business)
 	}
-
-	message := fmt.Sprintf("meta map has just %s the biometrics info of %s for (%s) with email - %s", getDecisionFromStatus(constant.MetaMapStatus(event.Status)), bioMetricsUser.Name, business.CompanyName, business.Email)
+	fullName := helpers.GetFullName(bioMetricsUser.FirstName, bioMetricsUser.LastName, bioMetricsUser.MiddleName)
+	message := fmt.Sprintf("meta map has just %s the biometrics info of %s for (%s) with email - %s", getDecisionFromStatus(constant.MetaMapStatus(event.Status)), fullName, business.CompanyName, business.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -114,8 +114,8 @@ func (c *Core) processBiometricsVerificationExpired(ctx context.Context, event *
 	// if event.Status != constant.KYBDecisionReviewNeeded.ToString() {
 	// 	c.sendBiometricsVerifiedNotification(ctx, event.Status, bioMetricsUser, business)
 	// }
-
-	message := fmt.Sprintf("meta map has just %s the biometrics info of %s for (%s) with email - %s", status, bioMetricsUser.Name, business.CompanyName, business.Email)
+	fullName := helpers.GetFullName(bioMetricsUser.FirstName, bioMetricsUser.LastName, bioMetricsUser.MiddleName)
+	message := fmt.Sprintf("meta map has just %s the biometrics info of %s for (%s) with email - %s", status, fullName, business.CompanyName, business.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -170,8 +170,8 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &update); err != nil {
 		return response.ServerError(err)
 	}
-
-	message := fmt.Sprintf("meta map has just started biometrics info verification of %s for (%s) with email - %s", bioMetricsUser.Name, business.CompanyName, business.Email)
+	fullName := helpers.GetFullName(bioMetricsUser.FirstName, bioMetricsUser.LastName, bioMetricsUser.MiddleName)
+	message := fmt.Sprintf("meta map has just started biometrics info verification of %s for (%s) with email - %s", fullName, business.CompanyName, business.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -182,7 +182,7 @@ func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context,
 func (c *Core) sendBiometricsVerifiedNotification(ctx context.Context, status string, user *models.BiometricsUser, business *models.Business) error {
 	content := map[string]interface{}{
 		"status":  status,
-		"name":    user.Name,
+		"name":    user.FirstName,
 		"email":   user.Email,
 		"subject": "Biometrics Verification",
 	}
@@ -192,15 +192,15 @@ func (c *Core) sendBiometricsVerifiedNotification(ctx context.Context, status st
 	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateBiometricsVerificationCompleted, content)
 }
 
-func (c *Core) sendDirectorsVerifiedNotification(ctx context.Context, status string, user *models.Director) error {
+func (c *Core) sendDirectorsVerifiedNotification(ctx context.Context, status string, director *models.Director) error {
 	content := helpers.Map{
 		"status":  status,
-		"name":    user.FullName,
-		"email":   user.Email,
+		"name":    director.FirstName,
+		"email":   director.Email,
 		"subject": "Directors Verification",
 	}
 	emailUser := &models.NotificationUser{
-		Email: user.Email,
+		Email: director.Email,
 	}
 	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateDirectorVerificationCompleted, content)
 }
@@ -224,12 +224,21 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 	if director.Status == constant.KYBDecisionApproved.ToString() {
 		return response.BadRequest(message.ErrDirectorAlreadyVerified)
 	}
-
-	// validate director info
 	data := event.Step.Data[0]
+	var reason *string
+	// validate director info
+	if director.ValidIdNumber != data.SearchParams.DocumentNumber {
+		reason = helpers.PointerString("director's identification number does not match")
+		event.Status = string(constants.KYBDecisionRejected)
+	}
 
-	if data.SearchParams.FullName != strings.ToUpper(director.FullName) {
-
+	fullName := fmt.Sprintf("%s %s", director.FirstName, director.LastName)
+	if director.MiddleName != nil {
+		fullName = fmt.Sprintf("%s %s %s", director.FirstName, *director.MiddleName, director.LastName)
+	}
+	if helpers.ToSlug(data.SearchParams.FullName) != helpers.ToSlug(fullName) {
+		reason = helpers.PointerString("director's name does not match")
+		event.Status = string(constants.KYBDecisionRejected)
 	}
 
 	var directorUpdate models.Director
@@ -241,6 +250,9 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 		Decision:    getDecisionFromStatus(constant.MetaMapStatus(event.Status)),
 		SubmittedAt: time.Now().UTC(),
 		SubmittedBy: "provider",
+	}
+	if reason != nil {
+		decision.Reason = reason
 	}
 	historyData.History = append(historyData.History, decision)
 	directorUpdate.DirectorDecisionHistory = historyData
@@ -260,7 +272,7 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 	}
 
 	// send slack notification
-	message := fmt.Sprintf("meta map has just %s the director info of %s with email - %s", getDecisionFromStatus(constant.MetaMapStatus(event.Status)), director.FullName, director.Email)
+	message := fmt.Sprintf("meta map has just %s the director info of %s with email - %s", getDecisionFromStatus(constant.MetaMapStatus(event.Status)), fullName, director.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -299,8 +311,9 @@ func (c *Core) processDirectorVerificationExpired(ctx context.Context, event *dt
 			return response.ServerError(err)
 		}
 	}
+	fullName := helpers.GetFullName(director.FirstName, director.LastName, director.MiddleName)
 	// send slack notification
-	message := fmt.Sprintf("meta map has just rejected the director info of %s with email - %s", director.FullName, director.Email)
+	message := fmt.Sprintf("meta map has just rejected the director info of %s with email - %s", fullName, director.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -336,8 +349,9 @@ func (c *Core) processDirectorVerificationInputCompleted(ctx context.Context, ev
 	if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
 		return response.ServerError(err)
 	}
+	fullName := helpers.GetFullName(director.FirstName, director.LastName, director.MiddleName)
 	// send slack notification
-	message := fmt.Sprintf("meta map has started director info verification for %s with email - %s", director.FullName, director.Email)
+	message := fmt.Sprintf("meta map has started director info verification for %s with email - %s", fullName, director.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -401,8 +415,8 @@ func (c *Core) FullNameSplitDirectorsAndBiometricUsers(ctx context.Context, user
 		name := splitFullName(director.FullName)
 		directorsUpdates[i] = &models.Director{
 			Id:         director.Id,
-			FirstName:  &name.FirstName,
-			LastName:   &name.LastName,
+			FirstName:  name.FirstName,
+			LastName:   name.LastName,
 			MiddleName: name.MiddleName,
 			UpdatedAt:  updatedAt,
 		}
@@ -423,8 +437,8 @@ func (c *Core) FullNameSplitDirectorsAndBiometricUsers(ctx context.Context, user
 		name := splitFullName(biometricUser.Name)
 		biometricUsersUpdates[i] = &models.BiometricsUser{
 			Id:         biometricUser.Id,
-			FirstName:  &name.FirstName,
-			LastName:   &name.LastName,
+			FirstName:  name.FirstName,
+			LastName:   name.LastName,
 			MiddleName: name.MiddleName,
 		}
 	}

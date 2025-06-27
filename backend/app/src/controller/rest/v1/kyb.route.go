@@ -79,9 +79,9 @@ func KYBRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		kyb.POST("/biometrics-verification",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
 			handler.SendBiometricVerification)
-		kyb.PATCH("/resend-biometrics-verification",
-			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
-			handler.ReSendBiometricVerification)
+		// kyb.PATCH("/resend-biometrics-verification",
+		// 	handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
+		// 	handler.ReSendBiometricVerification)
 		kyb.GET("/biometrics-info",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleCompliance}),
 			handler.GetBiometricInfo)

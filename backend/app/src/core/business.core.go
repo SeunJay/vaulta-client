@@ -234,16 +234,15 @@ func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.Met
 			return response.ServerError(err)
 		}
 		// check company status
-		firstName, lastName := helpers.ExtractFirstNameAndLastName(director.FullName)
-		c.log.Debug("%s - %s", strings.ToLower(data.LastName), strings.ToLower(lastName))
-		c.log.Debug("%s - %s", strings.ToLower(data.FirstName), strings.ToLower(firstName))
+		c.log.Debug("%s - %s", strings.ToLower(data.LastName), strings.ToLower(director.LastName))
+		c.log.Debug("%s - %s", strings.ToLower(data.FirstName), strings.ToLower(director.FirstName))
 
-		if strings.ToLower(data.LastName) != strings.ToLower(lastName) {
+		if strings.ToLower(data.LastName) != strings.ToLower(director.LastName) {
 			// invalidate director last name
 			reason := constant.DirectorLastNameDoesNotMatch
 			return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
 		}
-		if strings.ToLower(data.FirstName) != strings.ToLower(firstName) {
+		if strings.ToLower(data.FirstName) != strings.ToLower(director.FirstName) {
 			// invalidate director first name
 			reason := constant.DirectorFirstNameDoesNotMatch
 			return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
