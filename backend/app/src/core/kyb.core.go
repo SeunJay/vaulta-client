@@ -336,7 +336,6 @@ func (c *Core) processDirectorVerificationInputCompleted(ctx context.Context, ev
 	if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
 		return response.ServerError(err)
 	}
-
 	// send slack notification
 	message := fmt.Sprintf("meta map has started director info verification for %s with email - %s", director.FullName, director.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
@@ -358,6 +357,7 @@ func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID
 			unapprovedDirectors++
 		}
 	}
+
 	c.log.Debug("existing - %v :unapproved - %v", existingDirectors, unapprovedDirectors)
 	//all directors have been approved
 	if unapprovedDirectors == 0 && len(existingDirectors) > 0 {
@@ -446,14 +446,14 @@ func splitFullName(name string) (split nameUpdate) {
 	fullName := strings.Split(name, " ")
 	switch len(fullName) {
 	case 1:
-		split.FirstName = fullName[0]
 		split.LastName = fullName[0]
+		split.FirstName = fullName[0]
 	case 2:
-		split.FirstName = fullName[0]
-		split.LastName = fullName[1]
+		split.LastName = fullName[0]
+		split.FirstName = fullName[1]
 	case 3:
-		split.FirstName = fullName[0]
-		split.LastName = fullName[1]
+		split.LastName = fullName[0]
+		split.FirstName = fullName[1]
 		split.MiddleName = &fullName[2]
 	}
 	return
