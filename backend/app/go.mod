@@ -5,7 +5,7 @@ go 1.23.7
 require (
 	firebase.google.com/go v3.13.0+incompatible
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	github.com/Vaulta-Inc/go-internals v0.0.0-20250625133526-dec899875a6c
+	github.com/Vaulta-Inc/go-internals v0.0.0-20250627112556-331f625943ea
 	github.com/aws/aws-sdk-go v1.51.11
 	github.com/gin-contrib/cors v1.7.1
 	github.com/gin-gonic/gin v1.9.1
