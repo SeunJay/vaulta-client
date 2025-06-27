@@ -69,6 +69,8 @@ type Operations interface {
 	// biometrics user
 	CreateBiometricUser(ctx context.Context, biometricUser *models.BiometricsUser) (*models.BiometricsUser, error)
 	GetBiometricUser(ctx context.Context, filter map[string]interface{}) (*models.BiometricsUser, error)
+	GetMultipleBiometricUsers(ctx context.Context, filter map[string]any) ([]*models.BiometricsUser, error)
+	UpdateMultipleBiometricUsers(ctx context.Context, biometricUsers []*models.BiometricsUser) error
 	UpdateBiometricUserById(ctx context.Context, id uuid.UUID, biometricUser *models.BiometricsUser) error
 
 	// beneficiary
@@ -103,6 +105,7 @@ type Operations interface {
 	GetDirector(ctx context.Context, filter map[string]any) (*models.Director, error)
 	GetMultipleDirectors(ctx context.Context, filter map[string]any) ([]*models.Director, error)
 	UpdateDirectorByID(ctx context.Context, id uuid.UUID, director *models.Director) error
+	UpdateMultipleDirectors(ctx context.Context, directors []*models.Director) error
 	CountDirector(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error)
 	TotalDirector(ctx context.Context, businessId uuid.UUID, field string) (float64, error)
 	DeleteDirector(ctx context.Context, director *models.Director) error

@@ -909,6 +909,21 @@ func (mr *MockOperationsMockRecorder) GetLien(ctx, filter interface{}) *gomock.C
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetLien", reflect.TypeOf((*MockOperations)(nil).GetLien), ctx, filter)
 }
 
+// GetMultipleBiometricUsers mocks base method.
+func (m *MockOperations) GetMultipleBiometricUsers(ctx context.Context, filter map[string]any) ([]*models.BiometricsUser, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetMultipleBiometricUsers", ctx, filter)
+	ret0, _ := ret[0].([]*models.BiometricsUser)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetMultipleBiometricUsers indicates an expected call of GetMultipleBiometricUsers.
+func (mr *MockOperationsMockRecorder) GetMultipleBiometricUsers(ctx, filter interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMultipleBiometricUsers", reflect.TypeOf((*MockOperations)(nil).GetMultipleBiometricUsers), ctx, filter)
+}
+
 // GetMultipleDirectors mocks base method.
 func (m *MockOperations) GetMultipleDirectors(ctx context.Context, filter map[string]any) ([]*models.Director, error) {
 	m.ctrl.T.Helper()
@@ -1344,6 +1359,34 @@ func (m *MockOperations) UpdateManyNotificationsByID(ctx context.Context, ids []
 func (mr *MockOperationsMockRecorder) UpdateManyNotificationsByID(ctx, ids, notification interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateManyNotificationsByID", reflect.TypeOf((*MockOperations)(nil).UpdateManyNotificationsByID), ctx, ids, notification)
+}
+
+// UpdateMultipleBiometricUsers mocks base method.
+func (m *MockOperations) UpdateMultipleBiometricUsers(ctx context.Context, biometricUsers []*models.BiometricsUser) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateMultipleBiometricUsers", ctx, biometricUsers)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateMultipleBiometricUsers indicates an expected call of UpdateMultipleBiometricUsers.
+func (mr *MockOperationsMockRecorder) UpdateMultipleBiometricUsers(ctx, biometricUsers interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateMultipleBiometricUsers", reflect.TypeOf((*MockOperations)(nil).UpdateMultipleBiometricUsers), ctx, biometricUsers)
+}
+
+// UpdateMultipleDirectors mocks base method.
+func (m *MockOperations) UpdateMultipleDirectors(ctx context.Context, directors []*models.Director) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateMultipleDirectors", ctx, directors)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateMultipleDirectors indicates an expected call of UpdateMultipleDirectors.
+func (mr *MockOperationsMockRecorder) UpdateMultipleDirectors(ctx, directors interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateMultipleDirectors", reflect.TypeOf((*MockOperations)(nil).UpdateMultipleDirectors), ctx, directors)
 }
 
 // UpdateNotificationByID mocks base method.

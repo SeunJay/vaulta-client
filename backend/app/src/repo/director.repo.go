@@ -71,6 +71,55 @@ func (r *Repo) UpdateDirectorByID(ctx context.Context, id uuid.UUID, director *m
 	return nil
 }
 
+// UpdateMultipleDirectors updates multiple directors by a given filter
+func (r *Repo) UpdateMultipleDirectors(ctx context.Context, directors []*models.Director) error {
+	// start session
+	tx := r.Repo.BusinessDb.Begin().WithContext(ctx)
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	if err := tx.Error; err != nil {
+		return err
+	}
+
+	for i, director := range directors {
+		if err := tx.Model(&models.Director{Id: director.Id}).UpdateColumns(&director).Error; err != nil {
+			r.log.Error("Basic::UpdateMultipleDirectors error: %v %v:, (%v)", "update not successful for id", i, err)
+			tx.Rollback()
+			return err
+		}
+	}
+
+	return tx.Commit().Error
+}
+
+// UpdateMultipleBiometricUsers updates multiple biometric users by a given filter
+func (r *Repo) UpdateMultipleBiometricUsers(ctx context.Context, biometricUsers []*models.BiometricsUser) error {
+	// start session
+	tx := r.Repo.BusinessDb.Begin().WithContext(ctx)
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	if err := tx.Error; err != nil {
+		return err
+	}
+
+	for i, biometricUser := range biometricUsers {
+		if err := tx.Model(&models.BiometricsUser{Id: biometricUser.Id}).UpdateColumns(&biometricUser).Error; err != nil {
+			r.log.Error("Basic::UpdateMultipleBiometricUsers error: %v %v:, (%v)", "update not successful for id", i, err)
+			tx.Rollback()
+			return err
+		}
+	}
+	return tx.Commit().Error
+}
+
 // CountDirector counts director(s) based on the query filter
 func (r *Repo) CountDirector(ctx context.Context, businessId uuid.UUID, queryFilter []*models.QueryFilter) (int64, error) {
 	var count int64

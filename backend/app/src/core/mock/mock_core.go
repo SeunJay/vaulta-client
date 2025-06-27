@@ -222,6 +222,20 @@ func (mr *MockOperationsMockRecorder) DeleteEntityWithShares(ctx, entityId, user
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteEntityWithShares", reflect.TypeOf((*MockOperations)(nil).DeleteEntityWithShares), ctx, entityId, user, source)
 }
 
+// FullNameSplitDirectorsAndBiometricUsers mocks base method.
+func (m *MockOperations) FullNameSplitDirectorsAndBiometricUsers(ctx context.Context, user *models.User) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "FullNameSplitDirectorsAndBiometricUsers", ctx, user)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// FullNameSplitDirectorsAndBiometricUsers indicates an expected call of FullNameSplitDirectorsAndBiometricUsers.
+func (mr *MockOperationsMockRecorder) FullNameSplitDirectorsAndBiometricUsers(ctx, user interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FullNameSplitDirectorsAndBiometricUsers", reflect.TypeOf((*MockOperations)(nil).FullNameSplitDirectorsAndBiometricUsers), ctx, user)
+}
+
 // GetAccounts mocks base method.
 func (m *MockOperations) GetAccounts(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()

@@ -44,6 +44,17 @@ func (r *Repo) GetBiometricUser(ctx context.Context, filter map[string]interface
 	return &biometricUser, nil
 }
 
+// GetMultipleBiometricUsers gets multiple biometric users by the set field(s)
+func (r *Repo) GetMultipleBiometricUsers(ctx context.Context, filter map[string]any) ([]*models.BiometricsUser, error) {
+	var biometricUsers []*models.BiometricsUser
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.BiometricsUser{}).Where(filter).Debug().Find(&biometricUsers)
+	if db.Error != nil {
+		r.log.Error("Basic::GetMultipleBiometricUsers error: %v, (%v)", "record not found", db.Error)
+		return biometricUsers, message.ErrSomethingWentWrong
+	}
+	return biometricUsers, nil
+}
+
 // UpdateBiometricUserById updates a single biometric user by a given id
 func (r *Repo) UpdateBiometricUserById(ctx context.Context, id uuid.UUID, biometricUser *models.BiometricsUser) error {
 	biometricUser.UpdatedAt = time.Now().UTC()
