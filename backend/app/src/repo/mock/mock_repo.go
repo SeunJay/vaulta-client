@@ -15,8 +15,8 @@ import (
 
 	model "backend.app/src/model"
 	models "github.com/Vaulta-Inc/go-internals/models"
-	gomock "github.com/golang/mock/gomock"
 	uuid "github.com/google/uuid"
+	gomock "go.uber.org/mock/gomock"
 )
 
 // MockOperations is a mock of Operations interface.

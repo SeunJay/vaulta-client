@@ -18,8 +18,8 @@ import (
 	banking "github.com/Vaulta-Inc/go-internals/integrations/banking"
 	models "github.com/Vaulta-Inc/go-internals/models"
 	response "github.com/Vaulta-Inc/go-internals/response"
-	gomock "github.com/golang/mock/gomock"
 	uuid "github.com/google/uuid"
+	gomock "go.uber.org/mock/gomock"
 )
 
 // MockOperations is a mock of Operations interface.
@@ -690,6 +690,20 @@ func (mr *MockOperationsMockRecorder) Initiate2FA(ctx, user, source any) *gomock
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Initiate2FA", reflect.TypeOf((*MockOperations)(nil).Initiate2FA), ctx, user, source)
 }
 
+// InitiateReset2FA mocks base method.
+func (m *MockOperations) InitiateReset2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "InitiateReset2FA", ctx, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// InitiateReset2FA indicates an expected call of InitiateReset2FA.
+func (mr *MockOperationsMockRecorder) InitiateReset2FA(ctx, user, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InitiateReset2FA", reflect.TypeOf((*MockOperations)(nil).InitiateReset2FA), ctx, user, source)
+}
+
 // InviteCollaborator mocks base method.
 func (m *MockOperations) InviteCollaborator(ctx context.Context, user *models.User, data *dtos.EmailDto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
@@ -1094,20 +1108,6 @@ func (m *MockOperations) UploadDocument(ctx context.Context, data *dtos.UploadDo
 func (mr *MockOperationsMockRecorder) UploadDocument(ctx, data, user, source any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UploadDocument", reflect.TypeOf((*MockOperations)(nil).UploadDocument), ctx, data, user, source)
-}
-
-// Verify2FA mocks base method.
-func (m *MockOperations) Verify2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Verify2FA", ctx, user, input, source)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// Verify2FA indicates an expected call of Verify2FA.
-func (mr *MockOperationsMockRecorder) Verify2FA(ctx, user, input, source any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Verify2FA", reflect.TypeOf((*MockOperations)(nil).Verify2FA), ctx, user, input, source)
 }
 
 // VerifyAccountNumber mocks base method.
