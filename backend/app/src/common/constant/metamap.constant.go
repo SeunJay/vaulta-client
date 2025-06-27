@@ -19,6 +19,7 @@ const (
 	MetaMapEventStepCompleted              MetaMapEvent = "step_completed"
 	MetaMapEventVerificationInputCompleted MetaMapEvent = "verification_inputs_completed"
 	MetaMapEventVerificationCompleted      MetaMapEvent = "verification_completed"
+	MetaMapEventVerificationExpired        MetaMapEvent = "verification_expired"
 )
 
 // String converts MetaMapStep enum to string

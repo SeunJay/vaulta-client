@@ -21,6 +21,10 @@ func (c *Core) HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMa
 		return c.handleVerificationCompleted(ctx, event)
 	}
 
+	if event.EventName == constant.MetaMapEventVerificationExpired.String() {
+		return c.handleVerificationExpired(ctx, event)
+	}
+
 	return response.BadRequest(errors.New("event not yet implemented"))
 }
 
@@ -49,6 +53,21 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 	if event.FlowId == c.Config.MetaMapDirectorVerificationFlowId {
 		// biometrics verification
 		return c.processDirectorVerificationVerified(ctx, event)
+	}
+
+	return response.BadRequest(message.ErrInvalidFlowId)
+}
+
+func (c *Core) handleVerificationExpired(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
+
+	if event.FlowId == c.Config.MetaMapBioVerificationFlowId {
+		// biometrics verification
+		return c.processBiometricsVerificationExpired(ctx, event)
+	}
+
+	if event.FlowId == c.Config.MetaMapDirectorVerificationFlowId {
+		// biometrics verification
+		return c.processDirectorVerificationExpired(ctx, event)
 	}
 
 	return response.BadRequest(message.ErrInvalidFlowId)

@@ -271,7 +271,6 @@ func (c *Core) registerDirectorBvnVerification(ctx context.Context, director *mo
 	}
 
 	directorUpdate.BvnVerificationStatus = helpers.PointerString(decision.ToString())
-	directorUpdate.BvnVerified = true
 
 	directorHistory := director.DirectorDecisionHistory
 	directorHistory.Status = decision.ToString()
