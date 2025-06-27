@@ -24,6 +24,8 @@ const Details = () => {
         },
     );
 
+    const transactionType = data?.data.transaction_type || "";
+
     return (
         <div className="h-auto w-full flex-col gap-[32px]">
             <div className="flex w-full flex-col justify-between gap-3 md:flex-row md:items-center">
@@ -66,12 +68,15 @@ const Details = () => {
                         >
                             Details
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="history"
-                            className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] border-2 px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-x-0 dark:border-t-0 dark:!bg-transparent dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
-                        >
-                            History
-                        </TabsTrigger>
+
+                        {transactionType === "instant fx" && (
+                            <TabsTrigger
+                                value="history"
+                                className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] border-2 px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-x-0 dark:border-t-0 dark:!bg-transparent dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
+                            >
+                                History
+                            </TabsTrigger>
+                        )}
                     </div>
                 </TabsList>
 
