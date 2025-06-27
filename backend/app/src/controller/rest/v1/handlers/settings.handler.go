@@ -88,15 +88,31 @@ func (h *Handler) Complete2FA(c *gin.Context) {
 }
 
 // @Tags Settings
-// @Summary Reset 2FA
+// @Summary Initiate 2FA Reset
 // @Schemes
-// @Description Resets 2FA
+// @Description Initiates 2FA Reset
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{} "desc"
+// @Router /settings/reset-2fa/initiate [post]
+func (h *Handler) Initiate2FAReset(c *gin.Context) {
+	user := c.MustGet("authUser").(*models.User)
+
+	// send to core
+	result := h.core.InitiateReset2FA(c, user, getSource(c))
+	c.JSON(result.Code, result)
+}
+
+// @Tags Settings
+// @Summary Complete 2FA Reset
+// @Schemes
+// @Description Completes Reseting 2FA
 // @Param   request   body     dtos.Reset2FADto   true  "recovery code"
 // @Accept json
 // @Produce json
 // @Success 200 {object} response.Response{} "desc"
-// @Router /settings/reset-2fa [post]
-func (h *Handler) Reset2FA(c *gin.Context) {
+// @Router /settings/reset-2fa/complete [post]
+func (h *Handler) Complete2FAReset(c *gin.Context) {
 	var input dtos.Reset2FADto
 	// bind input
 	if err := c.BindJSON(&input); err != nil {

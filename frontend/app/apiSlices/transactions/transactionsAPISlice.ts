@@ -12,7 +12,7 @@ import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import {
     formatDateAsText,
     formatNumberShort,
-    formatTo24HourTime,
+    formatToHumanTime,
 } from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
 import { transactionsTypeMap } from "@/constants/maps";
@@ -80,7 +80,7 @@ export const transactionsAPISlice = apiService
                             const formattedDate = formatDateAsText(
                                 transaction.created_at,
                             );
-                            const formattedTime = formatTo24HourTime(
+                            const formattedTime = formatToHumanTime(
                                 transaction.created_at,
                             );
                             return {
@@ -166,7 +166,7 @@ export const transactionsAPISlice = apiService
                         toAmount,
                     ) as string;
 
-                    const formattedTime = formatTo24HourTime(
+                    const formattedTime = formatToHumanTime(
                         response.data.created_at,
                     );
 
@@ -175,7 +175,7 @@ export const transactionsAPISlice = apiService
                     );
 
                     const formattedCompletedTime = response.data.completed_at
-                        ? formatTo24HourTime(response.data.completed_at)
+                        ? formatToHumanTime(response.data.completed_at)
                         : "";
 
                     const formattedCompletedDate = response.data.completed_at

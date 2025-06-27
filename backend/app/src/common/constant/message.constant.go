@@ -56,4 +56,10 @@ const (
 	RequestSuccessful                              = "request successful"
 	PermissionsFetchedSuccessfully                 = "permissions fetched successfully"
 	YourSavingsAccountHasBeenSuccessfullyActivated = "your education savings account has been opened and is now ready for use"
+
+	TwoFAInitiatedSuccessfully      = "2fa initiated successfully"
+	TwoFACompletedSuccessfully      = "2fa setup completed successfully"
+	TwoFAVerifiedSuccessfully       = "2fa verified successfully"
+	TwoFAResetInitiatedSuccessfully = "2fa reset initiated successfully"
+	TwoFAResetCompletedSuccessfully = "2fa reset completed successfully"
 )

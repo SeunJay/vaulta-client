@@ -15,6 +15,7 @@ const (
 	RedisKeyValidateBvn         RedisKey = "bvn:validate"
 	RedisKeyBalanceLock         RedisKey = "balance:lock"
 	RedisKeyBankingAllBanks     RedisKey = "banking:all:banks"
+	RedisKeyReset2FAToken       RedisKey = "settings:user:reset:2fa:token"
 )
 
 func (r RedisKey) ToString() string {

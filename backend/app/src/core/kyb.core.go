@@ -69,6 +69,60 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 	return response.Success(constant.Success, nil)
 }
 
+func (c *Core) processBiometricsVerificationExpired(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
+	// get biometrics user
+	bioMetricsUser, err := c.repo.GetBiometricUser(ctx, helpers.Map{"id": event.Metadata.ObjectId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// check if user is verified
+	if bioMetricsUser.Status == constant.KYBDecisionApproved.ToString() {
+		return response.BadRequest(message.ErrUserBiometricsAlreadyVerified)
+	}
+	var updateBioMetrics models.BiometricsUser
+	status := constants.KYBDecisionRejected.ToString()
+	updateBioMetrics.Status = status
+	// update biometrics user
+	if err = c.repo.UpdateBiometricUserById(ctx, bioMetricsUser.Id, &updateBioMetrics); err != nil {
+		return response.ServerError(err)
+	}
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": bioMetricsUser.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// approve company info
+	var update models.Business
+	kybData := business.KYB
+	biometricsInfo := kybData.DirectorsInformation.BiometricVerification
+	biometricsInfo.Status = status
+	decision := models.DecisionData{
+		Decision:    status,
+		SubmittedAt: time.Now().UTC(),
+		SubmittedBy: "provider",
+	}
+	biometricsInfo.History = append(biometricsInfo.History, decision)
+	kybData.DirectorsInformation.BiometricVerification = biometricsInfo
+	update.KYB = kybData
+
+	// submit company info proper
+	if err = c.repo.UpdateBusinessByID(ctx, business.Id, &update); err != nil {
+		return response.ServerError(err)
+	}
+
+	// // send email to user if rejected or verified
+	// if event.Status != constant.KYBDecisionReviewNeeded.ToString() {
+	// 	c.sendBiometricsVerifiedNotification(ctx, event.Status, bioMetricsUser, business)
+	// }
+
+	message := fmt.Sprintf("meta map has just %s the biometrics info of %s for (%s) with email - %s", status, bioMetricsUser.Name, business.CompanyName, business.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
 func (c *Core) processBiometricsVerificationInputsCompleted(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
 	// get biometrics user
 	bioMetricsUser, err := c.repo.GetBiometricUser(ctx, helpers.Map{"id": event.Metadata.ObjectId})
@@ -171,6 +225,13 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 		return response.BadRequest(message.ErrDirectorAlreadyVerified)
 	}
 
+	// validate director info
+	data := event.Step.Data[0]
+
+	if data.SearchParams.FullName != strings.ToUpper(director.FullName) {
+
+	}
+
 	var directorUpdate models.Director
 	directorUpdate.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
 
@@ -200,6 +261,46 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 
 	// send slack notification
 	message := fmt.Sprintf("meta map has just %s the director info of %s with email - %s", getDecisionFromStatus(constant.MetaMapStatus(event.Status)), director.FullName, director.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) processDirectorVerificationExpired(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
+	// get director
+	director, err := c.repo.GetDirector(ctx, helpers.Map{"id": event.Metadata.ObjectId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// check if user is verified
+	if director.Status == constant.KYBDecisionApproved.ToString() {
+		return response.BadRequest(message.ErrDirectorAlreadyVerified)
+	}
+
+	if director.Status != constants.KYBDecisionRejected.ToString() {
+		var directorUpdate models.Director
+		directorUpdate.Status = constants.KYBDecisionRejected.ToString()
+
+		historyData := director.DirectorDecisionHistory
+		historyData.Status = constants.KYBDecisionRejected.ToString()
+		decision := models.DecisionData{
+			Decision:    constants.KYBDecisionRejected.ToString(),
+			SubmittedAt: time.Now().UTC(),
+			Reason:      helpers.PointerString("invalid uploaded file"),
+			SubmittedBy: "provider",
+		}
+		historyData.History = append(historyData.History, decision)
+		directorUpdate.DirectorDecisionHistory = historyData
+
+		// update director info
+		if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
+			return response.ServerError(err)
+		}
+	}
+	// send slack notification
+	message := fmt.Sprintf("meta map has just rejected the director info of %s with email - %s", director.FullName, director.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}

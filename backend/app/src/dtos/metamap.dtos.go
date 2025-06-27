@@ -48,12 +48,12 @@ type IdStatusDto struct {
 
 // MetaMapStep the meta map step object
 type MetaMapStep struct {
-	Status       int              `json:"status,omitempty"`
-	CacheHit     bool             `json:"cacheHit,omitempty"`
-	Id           string           `json:"id,omitempty"`
-	Error        MetaMapStepError `json:"error,omitempty"`
-	Data         MetaMapStepData  `json:"data,omitempty"`
-	DocumentType string           `json:"documentType,omitempty"`
+	Status       int               `json:"status,omitempty"`
+	CacheHit     bool              `json:"cacheHit,omitempty"`
+	Id           string            `json:"id,omitempty"`
+	Error        MetaMapStepError  `json:"error,omitempty"`
+	Data         []MetaMapStepData `json:"data,omitempty"`
+	DocumentType string            `json:"documentType,omitempty"`
 }
 
 // MetaMapError the meta map error object
@@ -93,17 +93,24 @@ type FieldValue struct {
 
 // MetaMapStepData the meta map step data object
 type MetaMapStepData struct {
-	Score               int    `json:"score,omitempty"`
-	AgeFromSelfie       string `json:"ageFromSelfie,omitempty"`
-	SelfiePhotoUrl      string `json:"selfiePhotoUrl,omitempty"`
-	NameSearched        string `json:"nameSearched,omitempty"`
-	ProfileUrl          string `json:"profileUrl,omitempty"`
-	SearchedOn          string `json:"searchedOn,omitempty"`
-	SearchId            string `json:"searchedId,omitempty"`
-	OriginalMatchStatus string `json:"originalMatchStatus,omitempty"`
-	Age                 int    `json:"age,omitempty"`
-	AgeThreshold        int    `json:"ageThreshold,omitempty"`
-	Underage            bool   `json:"underage,omitempty"`
+	Score               int                `json:"score,omitempty"`
+	AgeFromSelfie       string             `json:"ageFromSelfie,omitempty"`
+	SelfiePhotoUrl      string             `json:"selfiePhotoUrl,omitempty"`
+	NameSearched        string             `json:"nameSearched,omitempty"`
+	ProfileUrl          string             `json:"profileUrl,omitempty"`
+	SearchedOn          string             `json:"searchedOn,omitempty"`
+	SearchId            string             `json:"searchedId,omitempty"`
+	OriginalMatchStatus string             `json:"originalMatchStatus,omitempty"`
+	Age                 int                `json:"age,omitempty"`
+	AgeThreshold        int                `json:"ageThreshold,omitempty"`
+	Underage            bool               `json:"underage,omitempty"`
+	SearchParams        MetaMapSearchParam `json:"searchParams,omitempty"`
+}
+
+type MetaMapSearchParam struct {
+	DocumentNumber string `json:"documentNumber,omitempty"`
+	FullName       string `json:"fullName,omitempty"`
+	DateOfBirth    string `json:"dateOfBirth,omitempty"`
 }
 
 // MetaMapDeviceFingerprint the meta map device fingerprint data object
@@ -134,7 +141,8 @@ type MetaMapCompanyInfo struct {
 }
 
 type IncMetaData struct {
-	BusinessId string `json:"business_id"`
+	Entity string `json:"entity"`
+	Id     string `json:"id"`
 }
 
 type DirectorMetaData struct {

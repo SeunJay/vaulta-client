@@ -457,13 +457,14 @@ func (c *Core) SubmitEntityWithShares(ctx context.Context, data *models.CreateEn
 	if err != nil {
 		return response.ServerError(err)
 	}
-
+	incDate := helpers.StringToDate(data.IncorporationDate, constants.TimeLayout1)
 	newEntity := &models.EntityWithShares{
 		Name:                        data.Name,
 		BusinessId:                  user.BusinessId,
 		IncorporationNumber:         data.IncorporationNumber,
 		SharesHeld:                  data.SharesHeld,
 		CountryOfIncorporation:      data.CountryOfIncorporation,
+		IncorporationDate:           incDate,
 		CountryOfOperation:          data.CountryOfOperation,
 		Status:                      constants.DirectorStatusInReview.String(),
 		Address:                     data.Address,
@@ -558,7 +559,10 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 	if data.IncorporationNumber != nil {
 		entityUpdate.IncorporationNumber = *data.IncorporationNumber
 	}
-
+	if data.IncorporationDate != nil {
+		incDate := helpers.StringToDate(*data.IncorporationDate, constants.TimeLayout1)
+		entityUpdate.IncorporationDate = incDate
+	}
 	if data.SharesHeld != nil {
 		if *data.SharesHeld < float64(25) {
 			return response.BadRequest(message.ErrEntityShareMustBeGreaterThan25)

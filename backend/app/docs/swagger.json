@@ -435,9 +435,9 @@
                 }
             }
         },
-        "/settings/reset-2fa": {
+        "/settings/reset-2fa/complete": {
             "post": {
-                "description": "Resets 2FA",
+                "description": "Completes Reseting 2FA",
                 "consumes": [
                     "application/json"
                 ],
@@ -447,7 +447,7 @@
                 "tags": [
                     "Settings"
                 ],
-                "summary": "Reset 2FA",
+                "summary": "Complete 2FA Reset",
                 "parameters": [
                     {
                         "description": "recovery code",
@@ -459,6 +459,29 @@
                         }
                     }
                 ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/settings/reset-2fa/initiate": {
+            "post": {
+                "description": "Initiates 2FA Reset",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Initiate 2FA Reset",
                 "responses": {
                     "200": {
                         "description": "desc",
@@ -3356,17 +3379,6 @@
                 "NumOfTransactions76To100"
             ]
         },
-        "constant.SourceOfFunds": {
-            "type": "string",
-            "enum": [
-                "personal",
-                "business"
-            ],
-            "x-enum-varnames": [
-                "SourceOfFundsPersonal",
-                "SourceOfFundsBusiness"
-            ]
-        },
         "constant.Turnover": {
             "type": "string",
             "enum": [
@@ -3640,17 +3652,6 @@
                 "ProviderFireblocks",
                 "ProviderVaulta",
                 "ProviderAnchor"
-            ]
-        },
-        "constants.SourceOfFunds": {
-            "type": "string",
-            "enum": [
-                "personal",
-                "business"
-            ],
-            "x-enum-varnames": [
-                "SourceOfFundsPersonal",
-                "SourceOfFundsBusiness"
             ]
         },
         "constants.Title": {
@@ -4579,10 +4580,17 @@
         "dtos.Reset2FADto": {
             "type": "object",
             "required": [
-                "recovery_code"
+                "recovery_codes",
+                "token"
             ],
             "properties": {
-                "recovery_code": {
+                "recovery_codes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "token": {
                     "type": "string"
                 }
             }
@@ -4708,7 +4716,8 @@
                     "minLength": 2
                 },
                 "source_of_fund": {
-                    "$ref": "#/definitions/constant.SourceOfFunds"
+                    "type": "string",
+                    "maxLength": 200
                 }
             }
         },
@@ -4868,7 +4877,8 @@
                     "minLength": 2
                 },
                 "source_of_fund": {
-                    "$ref": "#/definitions/constants.SourceOfFunds"
+                    "type": "string",
+                    "maxLength": 200
                 }
             }
         },
@@ -5179,6 +5189,7 @@
                 "country_of_incorporation",
                 "country_of_operation",
                 "incorporation_certificate",
+                "incorporation_date",
                 "incorporation_number",
                 "name",
                 "postal_code",
@@ -5204,6 +5215,9 @@
                 },
                 "incorporation_certificate": {
                     "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "incorporation_date": {
+                    "type": "string"
                 },
                 "incorporation_number": {
                     "type": "string",
@@ -5424,6 +5438,9 @@
                 },
                 "incorporation_certificate": {
                     "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "incorporation_date": {
+                    "type": "string"
                 },
                 "incorporation_number": {
                     "type": "string",
