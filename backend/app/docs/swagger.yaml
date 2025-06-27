@@ -460,7 +460,7 @@ definitions:
         type: string
       email:
         type: string
-      full_name:
+      first_name:
         maxLength: 50
         minLength: 2
         type: string
@@ -468,6 +468,10 @@ definitions:
         $ref: '#/definitions/constants.Gender'
       is_ubo:
         type: boolean
+      last_name:
+        maxLength: 50
+        minLength: 2
+        type: string
       pep:
         type: boolean
       phone_number:
@@ -500,8 +504,9 @@ definitions:
     - country_of_residence
     - date_of_birth
     - email
-    - full_name
+    - first_name
     - gender
+    - last_name
     - phone_number
     - postal_code
     - proof_of_address_file
@@ -919,7 +924,7 @@ definitions:
         type: string
       email:
         type: string
-      full_name:
+      first_name:
         maxLength: 50
         minLength: 2
         type: string
@@ -927,6 +932,10 @@ definitions:
         $ref: '#/definitions/constants.Gender'
       is_ubo:
         type: boolean
+      last_name:
+        maxLength: 50
+        minLength: 2
+        type: string
       pep:
         type: boolean
       phone_number:
@@ -952,6 +961,9 @@ definitions:
         type: string
       valid_id_type:
         $ref: '#/definitions/constants.IdentityType'
+    required:
+    - first_name
+    - last_name
     type: object
   dtos.ResendBiometricVerificationDto:
     properties:
@@ -961,10 +973,21 @@ definitions:
         type: string
       email:
         type: string
-      name:
+      first_name:
         maxLength: 100
         minLength: 2
         type: string
+      last_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      middle_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+    required:
+    - first_name
+    - last_name
     type: object
   dtos.Reset2FADto:
     properties:
@@ -1077,14 +1100,23 @@ definitions:
         type: string
       email:
         type: string
-      name:
+      first_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      last_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      middle_name:
         maxLength: 100
         minLength: 2
         type: string
     required:
     - city
     - email
-    - name
+    - first_name
+    - last_name
     type: object
   dtos.SignInDto:
     properties:

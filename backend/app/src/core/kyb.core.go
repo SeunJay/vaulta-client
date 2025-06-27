@@ -223,15 +223,21 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 	if director.Status == constant.KYBDecisionApproved.ToString() {
 		return response.BadRequest(message.ErrDirectorAlreadyVerified)
 	}
-
-	// validate director info
 	data := event.Step.Data[0]
+	var reason *string
+	// validate director info
+	if director.ValidIdNumber != data.SearchParams.DocumentNumber {
+		reason = helpers.PointerString("director's identification number does not match")
+		event.Status = string(constants.KYBDecisionRejected)
+	}
+
 	fullName := fmt.Sprintf("%s %s", director.FirstName, director.LastName)
 	if director.MiddleName != nil {
 		fullName = fmt.Sprintf("%s %s %s", director.FirstName, *director.MiddleName, director.LastName)
 	}
 	if helpers.ToSlug(data.SearchParams.FullName) != helpers.ToSlug(fullName) {
-
+		reason = helpers.PointerString("director's name does not match")
+		event.Status = string(constants.KYBDecisionRejected)
 	}
 
 	var directorUpdate models.Director
@@ -243,6 +249,9 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 		Decision:    getDecisionFromStatus(constant.MetaMapStatus(event.Status)),
 		SubmittedAt: time.Now().UTC(),
 		SubmittedBy: "provider",
+	}
+	if reason != nil {
+		decision.Reason = reason
 	}
 	historyData.History = append(historyData.History, decision)
 	directorUpdate.DirectorDecisionHistory = historyData

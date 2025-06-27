@@ -3862,8 +3862,9 @@ const docTemplate = `{
                 "country_of_residence",
                 "date_of_birth",
                 "email",
-                "full_name",
+                "first_name",
                 "gender",
+                "last_name",
                 "phone_number",
                 "postal_code",
                 "proof_of_address_file",
@@ -3904,7 +3905,7 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "full_name": {
+                "first_name": {
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 2
@@ -3914,6 +3915,11 @@ const docTemplate = `{
                 },
                 "is_ubo": {
                     "type": "boolean"
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
                 },
                 "pep": {
                     "type": "boolean"
@@ -4492,6 +4498,10 @@ const docTemplate = `{
         },
         "dtos.ReSubmitDirectorDto": {
             "type": "object",
+            "required": [
+                "first_name",
+                "last_name"
+            ],
             "properties": {
                 "address": {
                     "type": "string",
@@ -4522,7 +4532,7 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "full_name": {
+                "first_name": {
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 2
@@ -4532,6 +4542,11 @@ const docTemplate = `{
                 },
                 "is_ubo": {
                     "type": "boolean"
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
                 },
                 "pep": {
                     "type": "boolean"
@@ -4572,6 +4587,10 @@ const docTemplate = `{
         },
         "dtos.ResendBiometricVerificationDto": {
             "type": "object",
+            "required": [
+                "first_name",
+                "last_name"
+            ],
             "properties": {
                 "city": {
                     "type": "string",
@@ -4581,7 +4600,17 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "name": {
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "middle_name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 2
@@ -4737,7 +4766,8 @@ const docTemplate = `{
             "required": [
                 "city",
                 "email",
-                "name"
+                "first_name",
+                "last_name"
             ],
             "properties": {
                 "city": {
@@ -4748,7 +4778,17 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "name": {
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "middle_name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 2
