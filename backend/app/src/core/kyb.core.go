@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"backend.app/src/common/constant"
@@ -224,6 +225,13 @@ func (c *Core) processDirectorVerificationVerified(ctx context.Context, event *d
 		return response.BadRequest(message.ErrDirectorAlreadyVerified)
 	}
 
+	// validate director info
+	data := event.Step.Data[0]
+
+	if data.SearchParams.FullName != strings.ToUpper(director.FullName) {
+
+	}
+
 	var directorUpdate models.Director
 	directorUpdate.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
 
@@ -271,25 +279,26 @@ func (c *Core) processDirectorVerificationExpired(ctx context.Context, event *dt
 		return response.BadRequest(message.ErrDirectorAlreadyVerified)
 	}
 
-	var directorUpdate models.Director
-	directorUpdate.Status = constants.KYBDecisionRejected.ToString()
+	if director.Status != constants.KYBDecisionRejected.ToString() {
+		var directorUpdate models.Director
+		directorUpdate.Status = constants.KYBDecisionRejected.ToString()
 
-	historyData := director.DirectorDecisionHistory
-	historyData.Status = constants.KYBDecisionRejected.ToString()
-	decision := models.DecisionData{
-		Decision:    constants.KYBDecisionRejected.ToString(),
-		SubmittedAt: time.Now().UTC(),
-		Reason:      helpers.PointerString("invalid uploaded file"),
-		SubmittedBy: "provider",
+		historyData := director.DirectorDecisionHistory
+		historyData.Status = constants.KYBDecisionRejected.ToString()
+		decision := models.DecisionData{
+			Decision:    constants.KYBDecisionRejected.ToString(),
+			SubmittedAt: time.Now().UTC(),
+			Reason:      helpers.PointerString("invalid uploaded file"),
+			SubmittedBy: "provider",
+		}
+		historyData.History = append(historyData.History, decision)
+		directorUpdate.DirectorDecisionHistory = historyData
+
+		// update director info
+		if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
+			return response.ServerError(err)
+		}
 	}
-	historyData.History = append(historyData.History, decision)
-	directorUpdate.DirectorDecisionHistory = historyData
-
-	// update biometrics user
-	if err = c.repo.UpdateDirectorByID(ctx, director.Id, &directorUpdate); err != nil {
-		return response.ServerError(err)
-	}
-
 	// send slack notification
 	message := fmt.Sprintf("meta map has just rejected the director info of %s with email - %s", director.FullName, director.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
