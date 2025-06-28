@@ -206,6 +206,9 @@ export const kybAPISlice = apiService
                         title: director.title,
                         business_id: director.business_id,
                         full_name: director.full_name,
+                        first_name: director.first_name,
+                        last_name: director.last_name,
+                        middle_name: director.middle_name,
                         phone_number: director.phone_number,
                         gender: director.gender,
                         email: director.email,
@@ -258,6 +261,9 @@ export const kybAPISlice = apiService
                         title: data.title,
                         business_id: data.business_id,
                         full_name: data.full_name,
+                        first_name: data.first_name,
+                        last_name: data.last_name,
+                        middle_name: data.middle_name,
                         phone_number: data.phone_number,
                         gender: data.gender,
                         email: data.email,
@@ -367,6 +373,7 @@ export const kybAPISlice = apiService
                     const entities = response.data;
                     return {
                         ...entities,
+                        incorporation_date: entities.incorporation_date,
                         incorporation_certificate,
                         shareholding_details,
                     };

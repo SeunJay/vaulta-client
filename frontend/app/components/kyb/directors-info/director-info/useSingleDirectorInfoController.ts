@@ -84,8 +84,10 @@ const useSingleDirectorInfoController = ({ directorId }: Params) => {
 
             const isPep = values.pep.toLowerCase() === "yes" ? true : false;
             formData.append("title", values.title);
-            initialValues.full_name !== values.full_name &&
-                formData.append("full_name", values.full_name);
+            initialValues.first_name !== values.first_name &&
+                formData.append("first_name", values.first_name);
+            initialValues.last_name !== values.last_name &&
+                formData.append("last_name", values.last_name);
             initialValues.email !== values.email &&
                 formData.append("email", values.email);
             initialValues.address !== values.address &&

@@ -105,6 +105,7 @@ const useEntitySharesController = () => {
                           country_of_operation:
                               countryCodeToNameMap[entity.country_of_operation],
                           incorporation_number: entity.incorporation_number,
+                          incorporation_date: entity.incorporation_date,
                           postal_code: entity.postal_code,
                           shares_held: entity.shares_held,
                           status: entity.status,

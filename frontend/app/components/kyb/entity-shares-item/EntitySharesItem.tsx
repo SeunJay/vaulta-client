@@ -12,7 +12,7 @@ import {
 } from "@/redux/kyb/kybSlice";
 import EditIcon from "@/components/svg_components/EditIcon";
 import KybInfoItem from "../kyb-info/KybInfoItem";
-import { capitalizeFirstLetter } from "@/lib/utils";
+import { capitalizeFirstLetter, formatDateAsText } from "@/lib/utils";
 import { DefaultEntity } from "../directors-info/entity-shares/validationSchema";
 import PreviewKybDoc from "../preview-kyb-doc/PreviewKybDoc";
 import { KybHistory } from "@/types/business";
@@ -64,7 +64,7 @@ export default function EntitySharesItem({ entity }: Props) {
                     <div className="flex w-full items-center justify-between">
                         {openItem ? (
                             <h2 className="m-0 font-medium text-[#181D27] dark:text-[#fff]">
-                               Add Entity with 25% Shares or More
+                                Add Entity with 25% Shares or More
                             </h2>
                         ) : (
                             <div className="flex items-center gap-3">
@@ -140,6 +140,14 @@ export default function EntitySharesItem({ entity }: Props) {
                     <KybInfoItem
                         name="Incorporation Number"
                         value={entity?.incorporation_number || "-"}
+                    />
+                    <KybInfoItem
+                        name="Incorporation Date"
+                        value={
+                            entity.incorporation_date
+                                ? formatDateAsText(entity.incorporation_date)
+                                : ""
+                        }
                     />
 
                     <KybInfoItem

@@ -14,7 +14,10 @@ export interface DefaultDirector {
     business_id: string;
     title: string;
     is_ubo: boolean;
-    full_name: string;
+    full_name?: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     phone_number: string;
     gender: string;
     email: string;
@@ -47,6 +50,9 @@ export const defaultDirector: DefaultDirector = {
     title: "",
     is_ubo: false,
     full_name: "",
+    first_name: "",
+    last_name: "",
+    middle_name: "",
     phone_number: "",
     gender: "",
     email: "",
@@ -75,7 +81,8 @@ export const defaultDirector: DefaultDirector = {
 
 export const validationSchema = Yup.object().shape({
     title: Yup.string().trim().required("Title is required"),
-    full_name: Yup.string().trim().required("Full name is required"),
+    first_name: Yup.string().trim().required("First name is required"),
+    last_name: Yup.string().trim().required("Last name is required"),
     phone_number: Yup.string().trim().required("Phone number is required"),
     gender: Yup.string().trim().required("Gender is required"),
     email: Yup.string()

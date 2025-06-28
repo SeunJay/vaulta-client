@@ -230,31 +230,60 @@ const EditDirector = ({ title, directorId }: Props) => {
                     <div className="flex flex-col items-center gap-5 lg:flex-row">
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Full Name
+                                First Name
                                 <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
-                                name="full_name"
+                                name="first_name"
                                 value={
-                                    singleDirectorInfoValues.values.full_name
+                                    singleDirectorInfoValues.values.first_name
                                 }
                                 onChange={singleDirectorInfoValues.handleChange}
-                                placeholder="Enter full name"
+                                placeholder=""
                                 type="type"
                                 error={
-                                    singleDirectorInfoValues?.errors?.full_name
+                                    singleDirectorInfoValues?.errors?.first_name
                                         ?.length
                                         ? singleDirectorInfoValues?.errors
-                                              ?.full_name?.length > 0
+                                              ?.first_name?.length > 0
                                         : false
                                 }
                                 hint={
-                                    singleDirectorInfoValues?.errors?.full_name
+                                    singleDirectorInfoValues?.errors?.first_name
                                 }
                             />
                         </div>
 
+                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                Last Name
+                                <span className="text-red-500">*</span>{" "}
+                            </Label>
+
+                            <Input
+                                name="last_name"
+                                value={
+                                    singleDirectorInfoValues.values.last_name
+                                }
+                                onChange={singleDirectorInfoValues.handleChange}
+                                placeholder=""
+                                type="type"
+                                error={
+                                    singleDirectorInfoValues?.errors?.last_name
+                                        ?.length
+                                        ? singleDirectorInfoValues?.errors
+                                              ?.last_name?.length > 0
+                                        : false
+                                }
+                                hint={
+                                    singleDirectorInfoValues?.errors?.last_name
+                                }
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col items-center gap-5 lg:flex-row">
                         <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Email
@@ -765,8 +794,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                         disabled={
                             // !singleDirectorInfoValues.dirty ||
                             Object.values(singleDirectorInfoValues.errors)
-                                .length > 0 ||
-                            loading
+                                .length > 0 || loading
                         }
                     >
                         {loading ? "loading..." : "Submit"}

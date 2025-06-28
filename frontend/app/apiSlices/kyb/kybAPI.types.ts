@@ -41,7 +41,9 @@ export interface ContactPersonInfoPayload {
 }
 
 export interface BiometricsVerificationPayload {
-    name: string;
+    first_name: string;
+    last_name: string;
+    middle_name?: string;
     email: string;
     city: string;
 }
