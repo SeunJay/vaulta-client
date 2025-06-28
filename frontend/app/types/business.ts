@@ -395,6 +395,9 @@ export interface BiometricsInfo {
     business_id: string;
     email: string;
     name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     city: string;
     status: string;
     date_of_birth: string;

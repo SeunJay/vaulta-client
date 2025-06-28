@@ -2,7 +2,9 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store";
 
 interface BioInfo {
-    name: string;
+    first_name: string;
+    last_name: string;
+    middle_name?: string;
     email: string;
     city: string;
 }
@@ -19,7 +21,6 @@ interface KybSlice {
     bioVerificationInfo: BioInfo;
 }
 
-
 const initialState: KybSlice = {
     activeKybTab: "business-info",
     activeBusinessInfoTab: "company-info",
@@ -30,7 +31,9 @@ const initialState: KybSlice = {
     activeDirectorId: "",
     activeEntityId: "",
     bioVerificationInfo: {
-        name: "",
+        first_name: "",
+        last_name: "",
+        middle_name: "",
         email: "",
         city: "",
     },
@@ -90,9 +93,10 @@ export const kybSlice = createSlice({
             action: PayloadAction<BioInfo>,
         ) => {
             const {
-                payload: { name, email, city },
+                payload: { first_name, last_name, email, city },
             } = action;
-            state.bioVerificationInfo.name = name;
+            state.bioVerificationInfo.first_name = first_name;
+            state.bioVerificationInfo.last_name = last_name;
             state.bioVerificationInfo.email = email;
             state.bioVerificationInfo.city = city;
         },

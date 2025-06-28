@@ -20,25 +20,49 @@ const BioVerificationForm = () => {
             >
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col items-center gap-5 lg:flex-row">
-                        <div className="flex w-full flex-col gap-[7px]">
+                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
-                                Full Name{" "}
+                                First Name
                                 <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
-                                name="name"
-                                value={biometricsFormValues.values.name}
+                                name="first_name"
+                                value={biometricsFormValues.values.first_name}
                                 onChange={biometricsFormValues.handleChange}
                                 placeholder=""
                                 type="type"
                                 error={
-                                    biometricsFormValues?.errors?.name?.length
-                                        ? biometricsFormValues?.errors?.name
-                                              ?.length > 0
+                                    biometricsFormValues?.errors?.first_name
+                                        ?.length
+                                        ? biometricsFormValues?.errors
+                                              ?.first_name?.length > 0
                                         : false
                                 }
-                                hint={biometricsFormValues?.errors?.name}
+                                hint={biometricsFormValues?.errors?.first_name}
+                            />
+                        </div>
+
+                        <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
+                            <Label className="mb-[px] text-[13px] text-[#414651]">
+                                Last Name
+                                <span className="text-red-500">*</span>{" "}
+                            </Label>
+
+                            <Input
+                                name="last_name"
+                                value={biometricsFormValues.values.last_name}
+                                onChange={biometricsFormValues.handleChange}
+                                placeholder=""
+                                type="type"
+                                error={
+                                    biometricsFormValues?.errors?.last_name
+                                        ?.length
+                                        ? biometricsFormValues?.errors
+                                              ?.last_name?.length > 0
+                                        : false
+                                }
+                                hint={biometricsFormValues?.errors?.last_name}
                             />
                         </div>
                     </div>
