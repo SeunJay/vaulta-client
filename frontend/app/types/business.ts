@@ -134,6 +134,9 @@ export interface Director {
     title: string;
     is_ubo: boolean;
     full_name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     phone_number: string;
     gender: string;
     email: string;
@@ -168,6 +171,9 @@ export interface FormattedDirector {
     business_id: string;
     is_ubo: boolean;
     full_name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     phone_number: string;
     gender: string;
     email: string;
@@ -276,6 +282,9 @@ export interface FormattedBusinessDirector {
     business_id: string;
     is_ubo: boolean;
     full_name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     phone_number: string;
     gender: string;
     email: string;
