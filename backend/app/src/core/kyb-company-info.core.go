@@ -117,11 +117,16 @@ func (c *Core) ReSubmitCompanyInformation(ctx context.Context, data *dtos.ReSubm
 		return response.BadRequest(message.ErrCompanyInformationNotSubmitted)
 	}
 
+	// disallow update during incorporation number verification
+	if business.KYB.IncorporationNumberVerificationStatus == string(constant.KYBDecisionVerificationSubmitted) {
+		return response.BadRequest(message.ErrVerificationAlreadyInProgress)
+	}
+
 	// ensure company information has not been approved
 	if business.KYB.BusinessInformation.CompanyInformation.Status == constant.KYBDecisionApproved.ToString() {
 		return response.BadRequest(message.ErrCompanyInfoAlreadyApproved)
 	}
-
+	incNumberApproved := business.KYB.IncorporationNumberVerificationStatus == string(constant.KYBDecisionApproved)
 	// // ensure regulatory body is sent if regulated
 	if data.IsRegulated && data.RegulatoryBody == nil {
 		return response.BadRequest(message.ErrRegulatoryBodyIsRequired)
@@ -130,12 +135,12 @@ func (c *Core) ReSubmitCompanyInformation(ctx context.Context, data *dtos.ReSubm
 	update := models.Business{}
 
 	var incDate time.Time
-	if data.IncorporationDate != nil {
+	if data.IncorporationDate != nil && !incNumberApproved {
 		incDate = helpers.StringToDate(*data.IncorporationDate, constant.TimeLayout1)
 		update.IncorporationDate = &incDate
 	}
 
-	if len(data.ClientCountries) > 0 {
+	if len(data.ClientCountries) > 0 && !incNumberApproved {
 		var countries []string
 		for i := 0; i < len(data.ClientCountries); i++ {
 			countries = append(countries, string(data.ClientCountries[i]))
@@ -143,19 +148,19 @@ func (c *Core) ReSubmitCompanyInformation(ctx context.Context, data *dtos.ReSubm
 		update.ClientCountries = pq.StringArray(countries)
 	}
 
-	if data.RegistrationType != nil {
+	if data.RegistrationType != nil && !incNumberApproved {
 		update.RegistrationType = data.RegistrationType.ToString()
 	}
 
-	if data.CountryOfIncorporation != nil {
+	if data.CountryOfIncorporation != nil && !incNumberApproved {
 		update.CountryOfIncorporation = *data.CountryOfIncorporation
 	}
 
-	if data.IncorporationNumber != nil {
+	if data.IncorporationNumber != nil && !incNumberApproved {
 		update.IncorporationNumber = *data.IncorporationNumber
 	}
 
-	if data.TaxNumber != nil {
+	if data.TaxNumber != nil && !incNumberApproved {
 		update.TaxNumber = *data.TaxNumber
 	}
 
@@ -171,11 +176,11 @@ func (c *Core) ReSubmitCompanyInformation(ctx context.Context, data *dtos.ReSubm
 	kybData.BusinessInformation.CompanyInformation = companyInfo
 	update.KYB = kybData
 
-	if data.PreviousCompanyName != nil {
+	if data.PreviousCompanyName != nil && !incNumberApproved {
 		update.PreviousCompanyName = data.PreviousCompanyName
 	}
 
-	if data.IsRegulated {
+	if data.IsRegulated && !incNumberApproved {
 		update.RegulatoryBody = data.RegulatoryBody
 	}
 
