@@ -26,8 +26,21 @@ func (c *Core) processBiometricsVerificationVerified(ctx context.Context, event 
 	if bioMetricsUser.Status == constant.KYBDecisionApproved.ToString() {
 		return response.BadRequest(message.ErrUserBiometricsAlreadyVerified)
 	}
+
+	// var reason *string
+	// // validate ubo info
+	// fullName := fmt.Sprintf("%s %s", director.FirstName, director.LastName)
+	// if director.MiddleName != nil {
+	// 	fullName = fmt.Sprintf("%s %s %s", director.FirstName, *director.MiddleName, director.LastName)
+	// }
+	// if helpers.ToSlug(data.SearchParams.FullName) != helpers.ToSlug(fullName) {
+	// 	reason = helpers.PointerString("director's name does not match")
+	// 	event.Status = string(constants.KYBDecisionRejected)
+	// }
 	var updateBioMetrics models.BiometricsUser
 	updateBioMetrics.Status = getDecisionFromStatus(constant.MetaMapStatus(event.Status))
+	updateBioMetrics.VerificationProvider = "metamap"
+	updateBioMetrics.VerificationId = event.MatiDashboardUrl
 	// update biometrics user
 	if err = c.repo.UpdateBiometricUserById(ctx, bioMetricsUser.Id, &updateBioMetrics); err != nil {
 		return response.ServerError(err)

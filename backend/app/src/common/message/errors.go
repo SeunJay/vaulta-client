@@ -36,6 +36,7 @@ var (
 	ErrScholarshipNotFound                  = errors.New("scholarship not found")
 	ErrWalletNotFound                       = errors.New("wallet not found")
 	ErrCompanyInfoAlreadyApproved           = errors.New("company info already approved")
+	ErrVerificationAlreadyInProgress        = errors.New("verification already in progress")
 	ErrUserNotFound                         = errors.New("user not found")
 	ErrUserWithEmailAlreadyExists           = errors.New("user with email already exists")
 	ErrGiftNotFound                         = errors.New("gift not found")

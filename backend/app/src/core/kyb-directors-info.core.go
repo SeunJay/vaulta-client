@@ -174,6 +174,11 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		return response.BadRequest(message.ErrDirectorAlreadyApproved)
 	}
 
+	// disallow update during bvn number verification
+	if director.BvnVerificationStatus != nil && *director.BvnVerificationStatus == string(constants.KYBDecisionVerificationSubmitted) {
+		return response.BadRequest(message.ErrVerificationAlreadyInProgress)
+	}
+
 	// get business
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": director.BusinessId})
 	if err != nil {
@@ -206,41 +211,41 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 	}
 
 	var directorUpdate models.Director
-
-	if data.Title != nil {
+	bvnVerified := director.Bvn != nil && director.BvnVerificationStatus != nil && *director.BvnVerificationStatus == string(constants.KYBDecisionApproved)
+	if data.Title != nil && !bvnVerified {
 		directorUpdate.Title = data.Title.ToString()
 	}
 	firstName := director.FirstName
-	if data.FirstName != nil {
+	if data.FirstName != nil && !bvnVerified {
 		firstName = *data.FirstName
 		directorUpdate.FirstName = firstName
 	}
 
 	lastName := director.LastName
-	if data.LastName != nil {
+	if data.LastName != nil && !bvnVerified {
 		lastName = *data.LastName
 		directorUpdate.LastName = lastName
 	}
 
 	middleName := director.MiddleName
-	if data.MiddleName != nil {
+	if data.MiddleName != nil && !bvnVerified {
 		middleName = data.MiddleName
 		directorUpdate.MiddleName = middleName
 	}
 
-	if data.IsUbo != nil {
+	if data.IsUbo != nil && !bvnVerified {
 		directorUpdate.IsUbo = *data.IsUbo
 	}
 
-	if data.PhoneNumber != nil {
+	if data.PhoneNumber != nil && !bvnVerified {
 		directorUpdate.PhoneNumber = *data.PhoneNumber
 	}
 
-	if data.Gender != nil {
+	if data.Gender != nil && !bvnVerified {
 		directorUpdate.Gender = data.Gender.String()
 	}
 
-	if data.DateOfBirth != nil {
+	if data.DateOfBirth != nil && !bvnVerified {
 		dob := helpers.StringToDate(*data.DateOfBirth, constants.TimeLayout1)
 		directorUpdate.DateOfBirth = dob
 	}
@@ -249,11 +254,11 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		directorUpdate.ValidIdType = data.ValidIdType.ToString()
 	}
 
-	if data.Email != nil {
+	if data.Email != nil && !bvnVerified {
 		directorUpdate.Email = *data.Email
 	}
 
-	if data.City != nil {
+	if data.City != nil && !bvnVerified {
 		directorUpdate.City = *data.City
 	}
 
@@ -261,23 +266,23 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		directorUpdate.ValidIdNumber = *data.ValidIdNumber
 	}
 
-	if data.CountryOfResidence != nil {
+	if data.CountryOfResidence != nil && !bvnVerified {
 		directorUpdate.CountryOfResidence = *data.CountryOfResidence
 	}
 
-	if data.Citizenship != nil {
+	if data.Citizenship != nil && !bvnVerified {
 		directorUpdate.Citizenship = *data.Citizenship
 	}
 
-	if data.State != nil {
+	if data.State != nil && !bvnVerified {
 		directorUpdate.State = *data.State
 	}
 
-	if data.Address != nil {
+	if data.Address != nil && !bvnVerified {
 		directorUpdate.Address = *data.Address
 	}
 
-	if data.SharesHeld != nil {
+	if data.SharesHeld != nil && !bvnVerified {
 		// ensure shares is less than or equal to 100 %
 		numOfShares, err := c.repo.TotalDirector(ctx, business.Id, "shares_held")
 		if err != nil {
@@ -291,11 +296,11 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		directorUpdate.SharesHeld = *data.SharesHeld
 	}
 
-	if data.Bvn != nil {
+	if data.Bvn != nil && !bvnVerified {
 		directorUpdate.Bvn = data.Bvn
 	}
 
-	if data.PostalCode != nil {
+	if data.PostalCode != nil && !bvnVerified {
 		directorUpdate.PostalCode = *data.PostalCode
 	}
 	fullName := helpers.GetFullName(firstName, lastName, middleName)
@@ -320,7 +325,7 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		directorUpdate.ProofOfAddressUrl = proofOfAddress.Url
 	}
 
-	if data.Pep != nil {
+	if data.Pep != nil && !bvnVerified {
 		directorUpdate.Pep = *data.Pep
 	}
 
@@ -552,6 +557,12 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 		return response.BadRequest(message.ErrEntityAlreadyApproved)
 	}
 
+	if entity.IncorporationNumberVerificationStatus == string(constants.KYBDecisionVerificationSubmitted) {
+		return response.BadRequest(message.ErrVerificationAlreadyInProgress)
+	}
+
+	incNumberApproved := entity.IncorporationNumberVerificationStatus == string(constants.KYBDecisionApproved)
+
 	// get business
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": entity.BusinessId})
 	if err != nil {
@@ -571,14 +582,14 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 
 	}
 
-	if data.IncorporationNumber != nil {
+	if data.IncorporationNumber != nil && !incNumberApproved {
 		entityUpdate.IncorporationNumber = *data.IncorporationNumber
 	}
-	if data.IncorporationDate != nil {
+	if data.IncorporationDate != nil && !incNumberApproved {
 		incDate := helpers.StringToDate(*data.IncorporationDate, constants.TimeLayout1)
 		entityUpdate.IncorporationDate = incDate
 	}
-	if data.SharesHeld != nil {
+	if data.SharesHeld != nil && !incNumberApproved {
 		if *data.SharesHeld < float64(25) {
 			return response.BadRequest(message.ErrEntityShareMustBeGreaterThan25)
 		}
@@ -601,21 +612,21 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 		entityUpdate.SharesHeld = *data.SharesHeld
 	}
 
-	if data.CountryOfIncorporation != nil {
+	if data.CountryOfIncorporation != nil && !incNumberApproved {
 		entityUpdate.CountryOfIncorporation = *data.CountryOfIncorporation
 	}
 
-	if data.State != nil {
+	if data.State != nil && !incNumberApproved {
 		entityUpdate.State = *data.State
 	}
-	if data.CountryOfOperation != nil {
+	if data.CountryOfOperation != nil && !incNumberApproved {
 		entityUpdate.CountryOfOperation = *data.CountryOfOperation
 	}
-	if data.Address != nil {
+	if data.Address != nil && !incNumberApproved {
 		entityUpdate.Address = *data.Address
 	}
 
-	if data.PostalCode != nil {
+	if data.PostalCode != nil && !incNumberApproved {
 		entityUpdate.PostalCode = *data.PostalCode
 	}
 
@@ -641,7 +652,7 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 		entityUpdate.ShareholdingDetailsUrl = shareHolding.Url
 	}
 
-	if data.Pep != nil {
+	if data.Pep != nil && !incNumberApproved {
 		entityUpdate.Pep = *data.Pep
 	}
 
@@ -824,6 +835,11 @@ func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.Use
 	if err != nil {
 		return response.ServerError(err)
 	}
+
+	if biometricsUser.Status == string(constant.KYBDecisionLinkSent) || biometricsUser.Status == string(constant.KYBDecisionVerificationStarted) {
+		return response.BadRequest(message.ErrVerificationAlreadyInProgress)
+	}
+
 	email := biometricsUser.Email
 
 	var updateBiometricUser models.BiometricsUser
