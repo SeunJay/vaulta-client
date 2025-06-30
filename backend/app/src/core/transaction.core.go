@@ -193,7 +193,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
 
-	// TODO: check if it is an instant fx transaction
+	// check if it is an instant fx transaction
 	if debitTransaction.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
 		// compare amounts
 		if debitTransaction.ToAmount.Cmp(amount.Float) != 0 {
@@ -383,63 +383,105 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 		return response.ServerError(err)
 	}
 
-	// get destination wallet
-	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.DestinationAddress})
+	var (
+		currency          = debitTxn.FromCurrency
+		newCreditTxn      *models.Transaction
+		destinationWallet *models.CryptoWallet
+	)
+	glAccountSplits, err := c.buildGLSplitsOnTransaction(ctx, debitTxn, currency)
 	if err != nil {
 		return response.ServerError(err)
 	}
-	currency := destinationWallet.DisplaySymbol
-	network := data.AssetType
-	reference := helpers.GenerateUniqueReferenceId(16)
-	buildNarration := func(narration string) *string {
-		msg := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
-		msg = fmt.Sprintf("%s - %s", msg, narration)
-		return &msg
+
+	// if it is to vaulta's main account on fireblocks
+	// debit from source account to gl
+	if data.Destination.Id == c.Config.FireblocksVaultaProviderReference {
+		// get gl account
+		glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+		if err != nil {
+			return response.ServerError(err)
+		}
+
+		glBalance, err := c.findAndVerifyBalance(ctx, glAccount.BalanceId, 10)
+		if err != nil {
+			return response.ServerError(err)
+		}
+
+		if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, glBalance.Id, debitTxn, nil, glAccountSplits); err != nil {
+			c.log.Debug("unable to debit lien to balance: %+v", err)
+			return response.ServerError(err)
+		}
+
+	} else {
+		// get destination wallet
+		destinationWallet, err = c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.DestinationAddress})
+		if err != nil {
+			return response.ServerError(err)
+		}
+
+		network := data.AssetType
+		reference := helpers.GenerateUniqueReferenceId(16)
+		buildNarration := func(narration string) *string {
+			msg := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
+			msg = fmt.Sprintf("%s - %s", msg, narration)
+			return &msg
+		}
+
+		amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
+		amount := models.BigFloat{Float: amountBigFloat}
+		destination := constants.TransactionSourceCryptoWallet
+		// create credit txn with transaction data
+		newCreditTxn = &models.Transaction{
+			Id:              uuid.New(),
+			BusinessId:      destinationWallet.BusinessId,
+			Source:          constants.TransactionSourceCryptoWallet,
+			SourceId:        sourceWallet.Id,
+			Reference:       reference,
+			Channel:         constants.TransactionChannelApp.ToString(),
+			Mode:            constants.TransactionModeCredit.ToString(),
+			TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
+			Status:          constants.TransactionStatusSuccess.ToString(),
+			Destination:     &destination,
+			DestinationId:   &destinationWallet.Id,
+			FromAmount:      amount,
+			FromCurrency:    currency,
+			FromNetwork:     &network,
+			ToAmount:        amount,
+			ToCurrency:      currency,
+			ToNetwork:       &network,
+			Narration:       buildNarration(data.Note),
+			FromAddress:     &data.SourceAddress,
+			ToAddress:       &data.DestinationAddress,
+			TxnHash:         &data.TxHash,
+			FeeCurrency:     currency,
+			CompletedAt:     helpers.PointerTime(time.Now().UTC()),
+		}
+
+		processorData := &models.ProcessorData{
+			Object:       "transaction",
+			ObjectRef:    newCreditTxn.Id,
+			Processor:    constants.ProviderFireblocks.String(),
+			ProcessorRef: data.Id,
+		}
+		newCreditTxn, err = c.repo.CreateTransactionWithProcessorData(ctx, newCreditTxn, processorData)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		// if it is not to vaulta's main account on fireblocks
+		if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, glAccountSplits); err != nil {
+			c.log.Debug("unable to debit lien to balance: %+v", err)
+			return response.ServerError(err)
+		}
+		// send crypto wallet funding notification
+		if err = c.sendCryptoTransactionNotification(ctx, newCreditTxn, destinationWallet, data.Source.Name); err != nil {
+			return response.ServerError(err)
+		}
 	}
 
-	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
-	amount := models.BigFloat{Float: amountBigFloat}
-	destination := constants.TransactionSourceCryptoWallet
-	// create credit txn with transaction data
-	creditTransaction := &models.Transaction{
-		BusinessId:      destinationWallet.BusinessId,
-		Source:          constants.TransactionSourceCryptoWallet,
-		SourceId:        sourceWallet.Id,
-		Reference:       reference,
-		Channel:         constants.TransactionChannelApp.ToString(),
-		Mode:            constants.TransactionModeCredit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
-		Status:          constants.TransactionStatusSuccess.ToString(),
-		Destination:     &destination,
-		DestinationId:   &destinationWallet.Id,
-		FromAmount:      amount,
-		FromCurrency:    currency,
-		FromNetwork:     &network,
-		ToAmount:        amount,
-		ToCurrency:      currency,
-		ToNetwork:       &network,
-		Narration:       buildNarration(data.Note),
-		FromAddress:     &data.SourceAddress,
-		ToAddress:       &data.DestinationAddress,
-		TxnHash:         &data.TxHash,
-		FeeCurrency:     currency,
-		CompletedAt:     helpers.PointerTime(time.Now().UTC()),
-	}
+	return response.Success(constant.Success, nil)
+}
 
-	newCreditTxn, err := c.repo.CreateTransaction(ctx, creditTransaction)
-	if err != nil {
-		return response.ServerError(err)
-	}
-	// create processor data
-	if _, err = c.repo.CreateProcessorData(ctx, &models.ProcessorData{
-		Object:       "transaction",
-		ObjectRef:    newCreditTxn.Id,
-		Processor:    constants.ProviderFireblocks.String(),
-		ProcessorRef: data.Id,
-	}); err != nil {
-		return response.ServerError(err)
-	}
-
+func (c *Core) buildGLSplitsOnTransaction(ctx context.Context, debitTxn *models.Transaction, currency string) ([]models.GlAccountSplit, error) {
 	// get fees breakdown from debit transaction
 	var glAccountSplits []models.GlAccountSplit
 	if debitTxn.Fee > 0 {
@@ -448,13 +490,13 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": breakdown.Provider})
 			if err != nil {
 				c.log.Debug("unable to get fees gl account: %+v", err)
-				return response.ServerError(err)
+				return nil, err
 			}
 
 			glFeeBalance, err := c.findAndVerifyBalance(ctx, glFeeAccount.BalanceId, 10)
 			if err != nil {
 				c.log.Debug("unable to find and verify balance: %+v", err)
-				return response.ServerError(err)
+				return nil, err
 			}
 
 			// since no error, we add to the glAccountSplits
@@ -465,18 +507,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 			})
 		}
 	}
-
-	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, glAccountSplits); err != nil {
-		c.log.Debug("unable to debit lien to balance: %+v", err)
-		return response.ServerError(err)
-	}
-
-	// send crypto wallet funding notification
-	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
-		return response.ServerError(err)
-	}
-
-	return response.Success(constant.Success, nil)
+	return glAccountSplits, nil
 }
 
 // handleFireBlocksExternalToWalletFunding handles the wallet funding from external sources based on transaction gotten from fireblocks

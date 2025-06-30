@@ -361,12 +361,13 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 		return nil, err
 	}
 
-	//increment destination balance
-	_, err = c.repo.UpdateBalanceLedger(ctx, destinationBalance.Id, destinationBalance.IncrementBalance(creditTxn.FromAmount, creditTxn.Id))
-	if err != nil {
-		return nil, err
+	//increment destination balance if it's not nil --> cater for special case - instant fx
+	if creditTxn != nil {
+		_, err = c.repo.UpdateBalanceLedger(ctx, destinationBalance.Id, destinationBalance.IncrementBalance(creditTxn.FromAmount, creditTxn.Id))
+		if err != nil {
+			return nil, err
+		}
 	}
-
 	// update gls
 	go func() {
 		for _, gl := range glSplit {

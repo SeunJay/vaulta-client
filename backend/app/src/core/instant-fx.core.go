@@ -169,9 +169,11 @@ func (c *Core) processAccountSourceTransfer(ctx context.Context, data *dtos.Inst
 	// process based on the funding source type
 	switch data.TransferFundingSourceType {
 	case constant.TransferFundingSourceTypeDeposit:
-		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source)
+		transactionType := constants.TransactionTypeDepositInstantFX
+		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source, transactionType)
 	case constant.TransferFundingSourceTypeBalance:
-		return c.processAccountSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source)
+		transactionType := constants.TransactionTypeBalanceInstantFX
+		return c.processAccountSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source, transactionType)
 	default:
 		return response.BadRequest(message.ErrInvalidTransferFundingSource(data.TransferFundingSourceType.String()))
 	}
@@ -189,7 +191,8 @@ func (c *Core) processCryptoWalletSourceTransfer(ctx context.Context, data *dtos
 	// process based on the funding source type
 	switch data.TransferFundingSourceType {
 	case constant.TransferFundingSourceTypeDeposit:
-		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source)
+		transactionType := constants.TransactionTypeDepositInstantFX
+		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source, transactionType)
 	case constant.TransferFundingSourceTypeBalance:
 		// validate source balance
 		resp := c.validateCryptoWalletSourceBalance(ctx, instantFXEntity, calc)
@@ -198,8 +201,9 @@ func (c *Core) processCryptoWalletSourceTransfer(ctx context.Context, data *dtos
 			return resp
 		}
 
+		transactionType := constants.TransactionTypeBalanceInstantFX
 		// process crypto wallet transfer when balance funding is passed
-		return c.processCryptoWalletSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source)
+		return c.processCryptoWalletSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source, transactionType)
 	default:
 		return response.BadRequest(message.ErrInvalidTransferFundingSource(data.TransferFundingSourceType.String()))
 	}
@@ -259,10 +263,10 @@ func (c *Core) validateFireblocksBalance(ctx context.Context, fireblocksProvider
 }
 
 // processInstantFXViaDeposit handles deposit-based funding
-func (c *Core) processInstantFXViaDeposit(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) processInstantFXViaDeposit(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource, transactionType constants.TransactionType) *response.Response {
 	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 
-	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef)
+	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef, transactionType)
 	transaction, err := c.repo.CreateTransaction(ctx, transaction)
 	if err != nil {
 		c.log.Error("failed to create transaction: ", err)
@@ -278,10 +282,10 @@ func (c *Core) processInstantFXViaDeposit(ctx context.Context, data *dtos.Instan
 }
 
 // processAccountSourceTransferViaBalance handles balance-based funding for the account source
-func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource, transactionType constants.TransactionType) *response.Response {
 	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 
-	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef)
+	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef, transactionType)
 	// execute Fireblocks transaction
 	// since we're transferring from vaulta's fireblocks' account, we need to specify the providerReference
 	if data.Source == constants.TransactionSourceAccount && data.Destination == constants.TransactionDestinationExternalWallet {
@@ -331,10 +335,10 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 }
 
 // processCryptoWalletSourceTransferViaBalance handles balance-based funding for the crypto wallet source
-func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource, transactionType constants.TransactionType) *response.Response {
 	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 
-	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef)
+	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef, transactionType)
 	// execute Fireblocks transaction
 	// since we're transferring from vaulta's fireblocks' account, we need to specify the providerReference
 	if data.Source == constants.TransactionSourceCryptoWallet && data.Destination == constants.TransactionDestinationBeneficiary {
@@ -359,7 +363,12 @@ func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, 
 		return response.ServerError(err)
 	}
 
-	// we also initiate sending to beneficiary's account
+	// debit source balance to lien -- crypto
+	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, transaction, calc.TotalDeductibleAmount); err != nil {
+		return response.ServerError(err)
+	}
+
+	// we also initiate sending to the beneficiary's account
 	provider := constants.ProviderAnchor.String()
 	beneficiaryProvider, err := c.repo.GetBeneficiaryProvider(ctx, helpers.Map{"beneficiary_id": instantFXEntity.Destination.Id, "provider": provider})
 	if err != nil {
@@ -370,7 +379,12 @@ func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, 
 		ProviderReference: c.Config.AnchorVaultaMasterAccount,
 		AccountType:       string(banking.AnchorAccountTypeDepositAccount),
 	}
-	anchorData, err := c.banking.Anchor.BankTransfer(transaction, account, beneficiaryProvider)
+	// let's temporarily invert the from amount and currency for this
+	invertTransaction := transaction
+	invertTransaction.FromCurrency = transaction.ToCurrency
+	invertTransaction.ToAmount = transaction.ToAmount
+
+	anchorData, err := c.banking.Anchor.BankTransfer(invertTransaction, account, beneficiaryProvider)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -387,21 +401,14 @@ func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, 
 		return response.ServerError(err)
 	}
 
-	// debit source balance to lien -- crypto
-	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, transaction, calc.TotalDeductibleAmount); err != nil {
-		return response.ServerError(err)
-	}
-
 	// get gl account
 	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": data.ToCurrency, "slug": fmt.Sprintf("%s-main", strings.ToLower(string(data.ToCurrency)))})
 	if err != nil {
 		return response.ServerError(err)
 	}
+
 	// debit source balance to lien - account
-	// let's temporarily invert the from currency for this
-	invertTransaction := transaction
-	invertTransaction.FromCurrency = transaction.ToCurrency
-	if _, err = c.DebitBalanceToLien(ctx, glAccount.BalanceId, transaction, calc.TotalEquivalentToAmount); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, glAccount.BalanceId, invertTransaction, calc.TotalEquivalentToAmount); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -414,7 +421,7 @@ func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, 
 }
 
 // createBaseTransaction creates the base transaction object
-func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UUID, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, externalTrxRef string) *models.Transaction {
+func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UUID, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, externalTrxRef string, transactionType constants.TransactionType) *models.Transaction {
 	bigFloatFloat64 := func(amount *big.Float) float64 {
 		result, _ := amount.Float64()
 		return result
@@ -429,7 +436,7 @@ func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UU
 		Reference:       externalTrxRef,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
-		TransactionType: constants.TransactionTypeDepositInstantFX.ToString(),
+		TransactionType: transactionType.ToString(),
 		Status:          constants.TransactionStatusPending.ToString(),
 		FromAmount:      calc.AmountBigFloat,
 		FromCurrency:    instantFXEntity.Source.Currency,

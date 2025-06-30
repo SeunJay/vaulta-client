@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"github.com/google/uuid"
 	"math/big"
 	"strings"
 	"time"
@@ -201,7 +202,6 @@ func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.Ni
 }
 
 func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEventData, provider string) *response.Response {
-
 	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Relationships.Transfer.Data.Id})
 	if err != nil {
 		return response.ServerError(err)
@@ -217,44 +217,86 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		return response.BadRequest(message.ErrInvalidTransaction)
 	}
 	amount := txn.FromAmount
+	var (
+		currency        string
+		sourceBalanceId uuid.UUID
+		glSplit         = []models.GlAccountSplit{}
+	)
 
-	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
-	if err != nil {
-		return response.ServerError(err)
-	}
-	currency := account.Currency
-	// get GL account
-	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
-		"provider": provider,
-		"currency": currency,
-		"slug":     fmt.Sprintf("%s-main", strings.ToLower(currency)),
-	})
-	if err != nil {
-		return response.ServerError(err)
-	}
+	if txn.TransactionType == constants.TransactionTypeBalanceInstantFX.ToString() {
+		currency = txn.ToCurrency
 
-	glSplit := []models.GlAccountSplit{
-		{
-			Amount:  amount,
-			Balance: *glAccount.Balance,
-		},
-	}
-	// debit lien to GL
-	if _, err := c.DebitLienToGl(ctx, account.BalanceId, txn, glSplit); err != nil {
-		return response.ServerError(err)
-	}
+		// get gl main account
+		glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": provider})
+		if err != nil {
+			return response.ServerError(err)
+		}
 
-	// update transaction
-	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
-		Status:      constants.TransactionStatusSuccess.ToString(),
-		CompletedAt: helpers.PointerTime(time.Now().UTC()),
-	}); err != nil {
-		return response.ServerError(err)
-	}
+		glMainBalance, err := c.findAndVerifyBalance(ctx, glMainAccount.BalanceId, 10)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		sourceBalanceId = glMainBalance.Id
 
-	// send debit transaction notification
-	if err = c.sendTransactionPayOutNotification(ctx, txn, account); err != nil {
-		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
+		// invert transaction object
+		invertTxn := txn
+		invertTxn.FromAmount = txn.ToAmount
+		invertTxn.Fee = 0
+
+		// debit lien to GL
+		if _, err = c.DebitLienToGl(ctx, sourceBalanceId, invertTxn, glSplit); err != nil {
+			return response.ServerError(err)
+		}
+
+		// update transaction
+		if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+			Status:      constants.TransactionStatusSuccess.ToString(),
+			CompletedAt: helpers.PointerTime(time.Now().UTC()),
+		}); err != nil {
+			return response.ServerError(err)
+		}
+
+	} else {
+		account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
+		if err != nil {
+			return response.ServerError(err)
+		}
+		currency = account.Currency
+		sourceBalanceId = account.BalanceId
+
+		// get GL account
+		glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
+			"provider": provider,
+			"currency": currency,
+			"slug":     fmt.Sprintf("%s-main", strings.ToLower(currency)),
+		})
+		if err != nil {
+			return response.ServerError(err)
+		}
+
+		glSplit = []models.GlAccountSplit{
+			{
+				Amount:  amount,
+				Balance: *glAccount.Balance,
+			},
+		}
+		// debit lien to GL
+		if _, err = c.DebitLienToGl(ctx, sourceBalanceId, txn, glSplit); err != nil {
+			return response.ServerError(err)
+		}
+
+		// update transaction
+		if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+			Status:      constants.TransactionStatusSuccess.ToString(),
+			CompletedAt: helpers.PointerTime(time.Now().UTC()),
+		}); err != nil {
+			return response.ServerError(err)
+		}
+
+		// send debit transaction notification
+		if err = c.sendTransactionPayOutNotification(ctx, txn, account); err != nil {
+			c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
+		}
 	}
 
 	return response.Success(constant.Success, nil)
