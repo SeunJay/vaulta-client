@@ -3076,9 +3076,9 @@
                 }
             }
         },
-        "/v1/payments/fiat/crypto": {
+        "/v1/payments/instant-fx": {
             "post": {
-                "description": "Initiates a fiat to crypto transfer",
+                "description": "Initiates an instant fx transfer",
                 "consumes": [
                     "application/json"
                 ],
@@ -3088,15 +3088,15 @@
                 "tags": [
                     "Payments"
                 ],
-                "summary": "Fiat to Crypto Transfer",
+                "summary": "Instant FX Transfer",
                 "parameters": [
                     {
-                        "description": "data to initiate fiat to crypto transfer",
+                        "description": "data to initiate instant fx transfer",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/dtos.InstantFiatToCryptoTransferDto"
+                            "$ref": "#/definitions/dtos.InstantFXDto"
                         }
                     }
                 ],
@@ -3450,15 +3450,15 @@
                 "SourceOfFundsBusiness"
             ]
         },
-        "constant.TransferType": {
+        "constant.TransferFundingSourceType": {
             "type": "string",
             "enum": [
                 "balance",
                 "deposit"
             ],
             "x-enum-varnames": [
-                "TransferTypeBalance",
-                "TransferTypeDeposit"
+                "TransferFundingSourceTypeBalance",
+                "TransferFundingSourceTypeDeposit"
             ]
         },
         "constant.Turnover": {
@@ -3793,12 +3793,16 @@
             "enum": [
                 "crypto-wallet",
                 "card",
-                "account"
+                "account",
+                "beneficiary",
+                "external-wallet"
             ],
             "x-enum-varnames": [
                 "TransactionSourceCryptoWallet",
                 "TransactionSourceCard",
-                "TransactionSourceAccount"
+                "TransactionSourceAccount",
+                "TransactionDestinationBeneficiary",
+                "TransactionDestinationExternalWallet"
             ]
         },
         "constants.TransactionType": {
@@ -4561,32 +4565,35 @@
                 }
             }
         },
-        "dtos.InstantFiatToCryptoTransferDto": {
+        "dtos.InstantFXDto": {
             "type": "object",
             "required": [
-                "amount",
-                "exchange_rate_id",
-                "external_wallet_id",
+                "destination",
+                "destination_id",
+                "from_amount",
                 "from_currency",
                 "narration",
+                "source",
+                "source_id",
                 "to_currency",
-                "to_network",
-                "transfer_type",
+                "transfer_funding_source_type",
                 "two_fa_code"
             ],
             "properties": {
-                "amount": {
-                    "description": "min=5000",
+                "destination": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "destination_id": {
+                    "type": "string"
+                },
+                "from_amount": {
                     "type": "number"
-                },
-                "exchange_rate_id": {
-                    "type": "string"
-                },
-                "external_wallet_id": {
-                    "type": "string"
                 },
                 "from_currency": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "from_network": {
+                    "$ref": "#/definitions/constants.Network"
                 },
                 "narration": {
                     "description": "purpose",
@@ -4594,16 +4601,23 @@
                     "maxLength": 50,
                     "minLength": 3
                 },
+                "source": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "source_id": {
+                    "type": "string"
+                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
                 },
-                "transfer_type": {
-                    "$ref": "#/definitions/constant.TransferType"
+                "transfer_funding_source_type": {
+                    "$ref": "#/definitions/constant.TransferFundingSourceType"
                 },
                 "two_fa_code": {
+                    "description": "ExchangeRateId            *uuid.UUID                         `json:\"exchange_rate_id\" validate:\"omitempty,uuid\"`",
                     "type": "string"
                 }
             }
@@ -5331,6 +5345,7 @@
                 "country_of_incorporation",
                 "country_of_operation",
                 "incorporation_certificate",
+                "incorporation_date",
                 "incorporation_number",
                 "name",
                 "postal_code",
@@ -5356,6 +5371,9 @@
                 },
                 "incorporation_certificate": {
                     "$ref": "#/definitions/multipart.FileHeader"
+                },
+                "incorporation_date": {
+                    "type": "string"
                 },
                 "incorporation_number": {
                     "type": "string",
@@ -5577,6 +5595,9 @@
                 "incorporation_certificate": {
                     "$ref": "#/definitions/multipart.FileHeader"
                 },
+                "incorporation_date": {
+                    "type": "string"
+                },
                 "incorporation_number": {
                     "type": "string",
                     "maxLength": 50,
@@ -5641,6 +5662,9 @@
                 },
                 "destination_id": {
                     "type": "string"
+                },
+                "destination_provider": {
+                    "$ref": "#/definitions/constants.Provider"
                 },
                 "expires_at": {
                     "type": "string"
@@ -5712,6 +5736,9 @@
                 "source_id": {
                     "description": "for all transactions",
                     "type": "string"
+                },
+                "source_provider": {
+                    "$ref": "#/definitions/constants.Provider"
                 },
                 "status": {
                     "description": "pending, success, failure",
