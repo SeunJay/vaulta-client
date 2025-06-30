@@ -1714,8 +1714,6 @@ definitions:
         $ref: '#/definitions/constants.TransactionSource'
       destination_id:
         type: string
-      destination_provider:
-        $ref: '#/definitions/constants.Provider'
       expires_at:
         type: string
       failure_reason:
@@ -1764,8 +1762,6 @@ definitions:
       source_id:
         description: for all transactions
         type: string
-      source_provider:
-        $ref: '#/definitions/constants.Provider'
       status:
         description: pending, success, failure
         type: string

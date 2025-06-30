@@ -5695,9 +5695,6 @@ const docTemplate = `{
                 "destination_id": {
                     "type": "string"
                 },
-                "destination_provider": {
-                    "$ref": "#/definitions/constants.Provider"
-                },
                 "expires_at": {
                     "type": "string"
                 },
@@ -5768,9 +5765,6 @@ const docTemplate = `{
                 "source_id": {
                     "description": "for all transactions",
                     "type": "string"
-                },
-                "source_provider": {
-                    "$ref": "#/definitions/constants.Provider"
                 },
                 "status": {
                     "description": "pending, success, failure",
