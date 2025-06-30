@@ -15,8 +15,8 @@ import (
 	"strings"
 )
 
-// InitiateInstantFXUpdated initiates a new instant fx transfer
-func (c *Core) InitiateInstantFXUpdated(ctx context.Context, data *dtos.InstantFXDto, user *models.User, source *models.AuditSource) *response.Response {
+// InitiateInstantFX initiates a new instant fx transfer
+func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, user *models.User, source *models.AuditSource) *response.Response {
 	// verify 2fa first
 	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
 	if verify2FAResult.Error != nil {
@@ -32,11 +32,6 @@ func (c *Core) InitiateInstantFXUpdated(ctx context.Context, data *dtos.InstantF
 	// confirm that source business has been activated
 	if sourceBusiness.Status != constants.BusinessStatusActive.ToString() {
 		return response.BadRequest(message.ErrBusinessNotActive)
-	}
-
-	// confirm we can post debit transactions to the initiating business
-	if sourceBusiness.Status == constants.AccountStatusPND.ToString() {
-		return response.BadRequest(message.ErrLockedForDebitTransactions)
 	}
 
 	// check that exchange rate has not expired. we will be using this to determine the lifespan of the new transaction
@@ -81,7 +76,7 @@ func (c *Core) InitiateInstantFXUpdated(ctx context.Context, data *dtos.InstantF
 			"network":        data.ToNetwork.String(),
 		})
 		if err != nil {
-			c.log.Debug("get fireblocks business id failed: %v", err)
+			c.log.Debug("get fireblocks crypto wallet failed: %v", err)
 			return response.ServerError(err)
 		}
 		// since the source is from account, it means we're doing wallet-to-external[i.e: from vaulta's fireblocks wallet to business' external wallet]; hence getting fireblocks crypto wallet object as the source here
@@ -94,6 +89,7 @@ func (c *Core) InitiateInstantFXUpdated(ctx context.Context, data *dtos.InstantF
 			"network":        data.FromNetwork.String(),
 		})
 		if err != nil {
+			c.log.Debug("get fireblocks crypto wallet failed: %v", err)
 			return response.ServerError(err)
 		}
 		// since the source is from crypto-wallet, it means we're doing wallet to wallet[i.e: from business wallet to vaulta's fireblocks wallet]; we still need to get fireblocks crypto wallet object here
@@ -406,25 +402,23 @@ func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UU
 		return result
 	}
 	return &models.Transaction{
-		BusinessId:          businessId,
-		SourceId:            instantFXEntity.Source.Id,
-		Source:              instantFXEntity.Source.Source,
-		SourceProvider:      instantFXEntity.Source.Provider,
-		Destination:         &calc.TrxDestination,
-		DestinationProvider: instantFXEntity.Destination.Provider,
-		DestinationId:       &instantFXEntity.Destination.Id,
-		SystemRateId:        &rate.Id,
-		Reference:           externalTrxRef,
-		Channel:             constants.TransactionChannelApp.ToString(),
-		Mode:                constants.TransactionModeDebit.ToString(),
-		TransactionType:     constants.TransactionTypeDepositInstantFX.ToString(),
-		Status:              constants.TransactionStatusPending.ToString(),
-		FromAmount:          calc.AmountBigFloat,
-		FromCurrency:        instantFXEntity.Source.Currency,
-		ToAmount:            calc.TotalEquivalentToAmount,
-		ToCurrency:          instantFXEntity.Destination.Currency,
-		ToNetwork:           instantFXEntity.Destination.Network,
-		Fee:                 bigFloatFloat64(calc.TotalFeeConverted),
+		BusinessId:      businessId,
+		SourceId:        instantFXEntity.Source.Id,
+		Source:          instantFXEntity.Source.Source,
+		Destination:     &calc.TrxDestination,
+		DestinationId:   &instantFXEntity.Destination.Id,
+		SystemRateId:    &rate.Id,
+		Reference:       externalTrxRef,
+		Channel:         constants.TransactionChannelApp.ToString(),
+		Mode:            constants.TransactionModeDebit.ToString(),
+		TransactionType: constants.TransactionTypeDepositInstantFX.ToString(),
+		Status:          constants.TransactionStatusPending.ToString(),
+		FromAmount:      calc.AmountBigFloat,
+		FromCurrency:    instantFXEntity.Source.Currency,
+		ToAmount:        calc.TotalEquivalentToAmount,
+		ToCurrency:      instantFXEntity.Destination.Currency,
+		ToNetwork:       instantFXEntity.Destination.Network,
+		Fee:             bigFloatFloat64(calc.TotalFeeConverted),
 		FeeBreakdown: models.FeeBreakdownData{Data: []models.FeeBreakdown{
 			{
 				Provider: constants.ProviderFireblocks,

@@ -198,9 +198,6 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		}
 		sourceCurrency = account.Currency
 		sourceBalanceId = debitTransaction.SourceId
-		if debitTransaction.SourceProvider != nil {
-			provider = debitTransaction.SourceProvider
-		}
 
 		//TODO: debit lien to gl main for fireblocks
 

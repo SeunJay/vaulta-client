@@ -138,13 +138,6 @@ func (fx *InstantFXDto) ValidateInstantFXDtoDto() error {
 	if fx.SourceId == fx.DestinationId || fx.Source == fx.Destination {
 		return message.ErrSourceAndDestinationCannotBeTheSame
 	}
-	if err := fx.validateSourceAndDestinationCurrencyData(); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (fx *InstantFXDto) validateSourceAndDestinationCurrencyData() error {
 	switch fx.Source {
 	case constants.TransactionSourceCryptoWallet:
 		if fx.FromNetwork == nil {
