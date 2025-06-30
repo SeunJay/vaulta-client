@@ -52,8 +52,6 @@ const useExchangeRates = ({
             amount = rateMinorStatus ? exchangeRate / 100 : exchangeRate;
         }
 
-        console.log(amount);
-
         return amount;
     }, [latestExchangeRatesResponse]);
 
