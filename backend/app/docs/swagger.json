@@ -3439,17 +3439,6 @@
                 "NumOfTransactions76To100"
             ]
         },
-        "constant.SourceOfFunds": {
-            "type": "string",
-            "enum": [
-                "personal",
-                "business"
-            ],
-            "x-enum-varnames": [
-                "SourceOfFundsPersonal",
-                "SourceOfFundsBusiness"
-            ]
-        },
         "constant.TransferFundingSourceType": {
             "type": "string",
             "enum": [
@@ -3736,17 +3725,6 @@
                 "ProviderAnchor"
             ]
         },
-        "constants.SourceOfFunds": {
-            "type": "string",
-            "enum": [
-                "personal",
-                "business"
-            ],
-            "x-enum-varnames": [
-                "SourceOfFundsPersonal",
-                "SourceOfFundsBusiness"
-            ]
-        },
         "constants.Title": {
             "type": "string",
             "enum": [
@@ -3948,8 +3926,9 @@
                 "country_of_residence",
                 "date_of_birth",
                 "email",
-                "full_name",
+                "first_name",
                 "gender",
+                "last_name",
                 "phone_number",
                 "postal_code",
                 "proof_of_address_file",
@@ -3990,7 +3969,7 @@
                 "email": {
                     "type": "string"
                 },
-                "full_name": {
+                "first_name": {
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 2
@@ -4000,6 +3979,11 @@
                 },
                 "is_ubo": {
                     "type": "boolean"
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
                 },
                 "pep": {
                     "type": "boolean"
@@ -4639,6 +4623,10 @@
         },
         "dtos.ReSubmitDirectorDto": {
             "type": "object",
+            "required": [
+                "first_name",
+                "last_name"
+            ],
             "properties": {
                 "address": {
                     "type": "string",
@@ -4669,7 +4657,7 @@
                 "email": {
                     "type": "string"
                 },
-                "full_name": {
+                "first_name": {
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 2
@@ -4679,6 +4667,11 @@
                 },
                 "is_ubo": {
                     "type": "boolean"
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
                 },
                 "pep": {
                     "type": "boolean"
@@ -4719,6 +4712,10 @@
         },
         "dtos.ResendBiometricVerificationDto": {
             "type": "object",
+            "required": [
+                "first_name",
+                "last_name"
+            ],
             "properties": {
                 "city": {
                     "type": "string",
@@ -4728,7 +4725,17 @@
                 "email": {
                     "type": "string"
                 },
-                "name": {
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "middle_name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 2
@@ -4874,7 +4881,8 @@
                     "minLength": 2
                 },
                 "source_of_fund": {
-                    "$ref": "#/definitions/constant.SourceOfFunds"
+                    "type": "string",
+                    "maxLength": 200
                 }
             }
         },
@@ -4883,7 +4891,8 @@
             "required": [
                 "city",
                 "email",
-                "name"
+                "first_name",
+                "last_name"
             ],
             "properties": {
                 "city": {
@@ -4894,7 +4903,17 @@
                 "email": {
                     "type": "string"
                 },
-                "name": {
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "middle_name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 2
@@ -5034,7 +5053,8 @@
                     "minLength": 2
                 },
                 "source_of_fund": {
-                    "$ref": "#/definitions/constants.SourceOfFunds"
+                    "type": "string",
+                    "maxLength": 200
                 }
             }
         },

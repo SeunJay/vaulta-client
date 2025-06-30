@@ -55,14 +55,6 @@ definitions:
     - NumOfTransactions26To50
     - NumOfTransactions51To75
     - NumOfTransactions76To100
-  constant.SourceOfFunds:
-    enum:
-    - personal
-    - business
-    type: string
-    x-enum-varnames:
-    - SourceOfFundsPersonal
-    - SourceOfFundsBusiness
   constant.TransferFundingSourceType:
     enum:
     - balance
@@ -307,14 +299,6 @@ definitions:
     - ProviderFireblocks
     - ProviderVaulta
     - ProviderAnchor
-  constants.SourceOfFunds:
-    enum:
-    - personal
-    - business
-    type: string
-    x-enum-varnames:
-    - SourceOfFundsPersonal
-    - SourceOfFundsBusiness
   constants.Title:
     enum:
     - mr
@@ -488,7 +472,7 @@ definitions:
         type: string
       email:
         type: string
-      full_name:
+      first_name:
         maxLength: 50
         minLength: 2
         type: string
@@ -496,6 +480,10 @@ definitions:
         $ref: '#/definitions/constants.Gender'
       is_ubo:
         type: boolean
+      last_name:
+        maxLength: 50
+        minLength: 2
+        type: string
       pep:
         type: boolean
       phone_number:
@@ -528,8 +516,9 @@ definitions:
     - country_of_residence
     - date_of_birth
     - email
-    - full_name
+    - first_name
     - gender
+    - last_name
     - phone_number
     - postal_code
     - proof_of_address_file
@@ -993,7 +982,7 @@ definitions:
         type: string
       email:
         type: string
-      full_name:
+      first_name:
         maxLength: 50
         minLength: 2
         type: string
@@ -1001,6 +990,10 @@ definitions:
         $ref: '#/definitions/constants.Gender'
       is_ubo:
         type: boolean
+      last_name:
+        maxLength: 50
+        minLength: 2
+        type: string
       pep:
         type: boolean
       phone_number:
@@ -1026,6 +1019,9 @@ definitions:
         type: string
       valid_id_type:
         $ref: '#/definitions/constants.IdentityType'
+    required:
+    - first_name
+    - last_name
     type: object
   dtos.ResendBiometricVerificationDto:
     properties:
@@ -1035,10 +1031,21 @@ definitions:
         type: string
       email:
         type: string
-      name:
+      first_name:
         maxLength: 100
         minLength: 2
         type: string
+      last_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      middle_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+    required:
+    - first_name
+    - last_name
     type: object
   dtos.Reset2FADto:
     properties:
@@ -1140,7 +1147,8 @@ definitions:
         minLength: 2
         type: string
       source_of_fund:
-        $ref: '#/definitions/constant.SourceOfFunds'
+        maxLength: 200
+        type: string
     type: object
   dtos.SendBiometricVerificationDto:
     properties:
@@ -1150,14 +1158,23 @@ definitions:
         type: string
       email:
         type: string
-      name:
+      first_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      last_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      middle_name:
         maxLength: 100
         minLength: 2
         type: string
     required:
     - city
     - email
-    - name
+    - first_name
+    - last_name
     type: object
   dtos.SignInDto:
     properties:
@@ -1250,7 +1267,8 @@ definitions:
         minLength: 2
         type: string
       source_of_fund:
-        $ref: '#/definitions/constants.SourceOfFunds'
+        maxLength: 200
+        type: string
     required:
     - expected_annual_turnover
     - expected_monthly_turnover

@@ -111,8 +111,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		return nil, err
 	}
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
-	// TODO: fee computation for NGN is wrong
-	// TODO: total deductible amount computation for crypto to account is wrong
+	// TODO: check fee computation, total deductible amount for crypto to account
 	var (
 		feesResponse   *response.Response
 		narration      string

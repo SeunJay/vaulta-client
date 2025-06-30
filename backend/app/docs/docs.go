@@ -3451,17 +3451,6 @@ const docTemplate = `{
                 "NumOfTransactions76To100"
             ]
         },
-        "constant.SourceOfFunds": {
-            "type": "string",
-            "enum": [
-                "personal",
-                "business"
-            ],
-            "x-enum-varnames": [
-                "SourceOfFundsPersonal",
-                "SourceOfFundsBusiness"
-            ]
-        },
         "constant.TransferFundingSourceType": {
             "type": "string",
             "enum": [
@@ -3748,17 +3737,6 @@ const docTemplate = `{
                 "ProviderAnchor"
             ]
         },
-        "constants.SourceOfFunds": {
-            "type": "string",
-            "enum": [
-                "personal",
-                "business"
-            ],
-            "x-enum-varnames": [
-                "SourceOfFundsPersonal",
-                "SourceOfFundsBusiness"
-            ]
-        },
         "constants.Title": {
             "type": "string",
             "enum": [
@@ -3960,8 +3938,9 @@ const docTemplate = `{
                 "country_of_residence",
                 "date_of_birth",
                 "email",
-                "full_name",
+                "first_name",
                 "gender",
+                "last_name",
                 "phone_number",
                 "postal_code",
                 "proof_of_address_file",
@@ -4002,7 +3981,7 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "full_name": {
+                "first_name": {
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 2
@@ -4012,6 +3991,11 @@ const docTemplate = `{
                 },
                 "is_ubo": {
                     "type": "boolean"
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
                 },
                 "pep": {
                     "type": "boolean"
@@ -4651,6 +4635,10 @@ const docTemplate = `{
         },
         "dtos.ReSubmitDirectorDto": {
             "type": "object",
+            "required": [
+                "first_name",
+                "last_name"
+            ],
             "properties": {
                 "address": {
                     "type": "string",
@@ -4681,7 +4669,7 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "full_name": {
+                "first_name": {
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 2
@@ -4691,6 +4679,11 @@ const docTemplate = `{
                 },
                 "is_ubo": {
                     "type": "boolean"
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2
                 },
                 "pep": {
                     "type": "boolean"
@@ -4731,6 +4724,10 @@ const docTemplate = `{
         },
         "dtos.ResendBiometricVerificationDto": {
             "type": "object",
+            "required": [
+                "first_name",
+                "last_name"
+            ],
             "properties": {
                 "city": {
                     "type": "string",
@@ -4740,7 +4737,17 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "name": {
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "middle_name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 2
@@ -4886,7 +4893,8 @@ const docTemplate = `{
                     "minLength": 2
                 },
                 "source_of_fund": {
-                    "$ref": "#/definitions/constant.SourceOfFunds"
+                    "type": "string",
+                    "maxLength": 200
                 }
             }
         },
@@ -4895,7 +4903,8 @@ const docTemplate = `{
             "required": [
                 "city",
                 "email",
-                "name"
+                "first_name",
+                "last_name"
             ],
             "properties": {
                 "city": {
@@ -4906,7 +4915,17 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
-                "name": {
+                "first_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "last_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "middle_name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 2
@@ -5046,7 +5065,8 @@ const docTemplate = `{
                     "minLength": 2
                 },
                 "source_of_fund": {
-                    "$ref": "#/definitions/constants.SourceOfFunds"
+                    "type": "string",
+                    "maxLength": 200
                 }
             }
         },
