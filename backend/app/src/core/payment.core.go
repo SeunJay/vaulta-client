@@ -652,25 +652,12 @@ func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount mode
 		return response.BadRequest(message.ErrExternalWalletNotActive)
 	}
 
-	fireblocksBusinessId := c.Config.FireblocksBusinessId
-	// get crypto wallet details for fireblocks
-	fireblocksCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": fireblocksBusinessId, "display_symbol": existingTransaction.ToCurrency, "network": existingTransaction.ToNetwork})
-	if err != nil {
-		return response.ServerError(err)
-	}
+	fireblocksProviderReference := c.Config.FireblocksProviderReference
 
-	// confirm fireblocks internal ledger balance
-	fireblocksSourceBalance, err := c.findAndVerifyBalance(ctx, fireblocksCryptoWallet.BalanceId, 10)
-	if err != nil {
-		return response.ServerError(err)
+	resp := c.validateFireblocksBalance(ctx, fireblocksProviderReference, *externalWallet.AssetId, existingTransaction.ToAmount)
+	if resp != nil && resp.Error != nil {
+		return resp
 	}
-
-	// let's ensure there is sufficient balance
-	if fireblocksSourceBalance.AvailableBalance.Float.Cmp(existingTransaction.ToAmount.Float) == -1 {
-		c.log.Debug("insufficient internal ledger balance: %s", fireblocksSourceBalance.AvailableBalance.String())
-		return response.BadRequest(message.ErrSomethingWentWrong)
-	}
-
 	// set destination
 	destination := models.TransactionDestination{
 		Type:           models.PeerTypeOneTimeAddress,
@@ -682,7 +669,7 @@ func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount mode
 		AssetID: *externalWallet.AssetId,
 		Amount:  existingTransaction.ToAmount.String(),
 		Source: models.TransactionSource{
-			Id:   fireblocksCryptoWallet.ProviderReference,
+			Id:   fireblocksProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		},
 		Destination:  destination,
@@ -705,10 +692,11 @@ func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount mode
 		return response.ServerError(message.ErrSomethingWentWrong)
 	}
 
-	// debit source wallet to lien
-	if _, err = c.DebitBalanceToLien(ctx, fireblocksSourceBalance.Id, existingTransaction, existingTransaction.ToAmount); err != nil {
-		return response.ServerError(err)
-	}
+	// !!! TODO: have conversation with Tunde
+	/*	// debit source wallet to lien
+		if _, err = c.DebitBalanceToLien(ctx, fireblocksSourceBalance.Id, existingTransaction, existingTransaction.ToAmount); err != nil {
+			return response.ServerError(err)
+		}*/
 
 	// TODO: do we need to add log?
 	return response.Success(constant.Success, nil)
