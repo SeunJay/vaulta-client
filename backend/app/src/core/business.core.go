@@ -272,7 +272,6 @@ func (c *Core) registerDirectorBvnVerification(ctx context.Context, director *mo
 	directorUpdate.BvnVerificationStatus = helpers.PointerString(decision.ToString())
 
 	directorHistory := director.DirectorDecisionHistory
-	directorHistory.Status = decision.ToString()
 	decisionData := models.DecisionData{
 		Decision:    decision.ToString(),
 		SubmittedAt: time.Now().UTC(),
