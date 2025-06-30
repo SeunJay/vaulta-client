@@ -25,7 +25,7 @@ const useFetchAllAccounts = () => {
     const isLoading = isFetching || accountsLoading;
 
     return {
-        allAccounts,
+        allAccounts: allAccounts.filter(account => account.currency === "NGN"),
         isLoading,
         isAccounts,
         defaultSourceAcct: allAccounts.find(acct => acct.currency === "NGN"),
