@@ -249,7 +249,7 @@ func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.Met
 		}
 
 		// compare company registration date
-		dateOfBirth := helpers.StringToDateTime(helpers.ExtractDateFromDateTime(event.Data.DateOfBirth), constants.TimeLayout2)
+		dateOfBirth := helpers.StringToDateTime(helpers.ExtractDateFromDateTime(event.Data.DateOfBirth), constants.TimeLayout3)
 		c.log.Debug("%v - %v", dateOfBirth, director.DateOfBirth)
 		if !dateOfBirth.Equal(director.DateOfBirth) {
 			// invalidate director date of birth info
