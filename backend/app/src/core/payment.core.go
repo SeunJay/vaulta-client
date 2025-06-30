@@ -713,18 +713,11 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 			c.log.Debug("get account failed: %v", err)
 			return nil, err
 		}
-		// check if account is active
-		if account.Status != constants.AccountStatusActive.ToString() {
-			return nil, message.ErrAccountNotActive
-		}
-		if account.Status == constants.AccountStatusPND.ToString() {
-			return nil, message.ErrAccountRestricted
+		err = c.validateSourceAccount(account, data.FromCurrency.ToString())
+		if err != nil {
+			return nil, err
 		}
 
-		if account.DefaultAccountDetails == nil {
-			c.log.Debug("account: %v has no default account details", account.Id)
-			return nil, message.ErrSomethingWentWrong
-		}
 		entityDto.Source.Id = account.Id
 		entityDto.Source.Source = constants.TransactionSourceAccount
 		entityDto.Source.Balance = account.Balance

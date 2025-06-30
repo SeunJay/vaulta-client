@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
@@ -64,17 +65,15 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	if err != nil {
 		return response.BadRequest(err)
 	}
+	fireblocksProviderReference := c.Config.FireblocksVaultaProviderReference
 
 	// process transfer based on the source type
 	switch {
 	// TODO: add other transfer source and destination corridors here. We need to expressly define what we're processing
 	case data.Source == constants.TransactionSourceAccount && data.Destination == constants.TransactionDestinationExternalWallet:
-		fireblocksProviderReference := c.Config.FireblocksVaultaProviderReference
-
 		// since the source is from account, it means we're doing wallet-to-external[i.e: from vaulta's fireblocks wallet to business' external wallet]; hence getting fireblocks crypto wallet object as the source here
 		return c.processAccountSourceTransfer(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetDetails.LegacyId, user, source)
 	case data.Source == constants.TransactionSourceCryptoWallet && data.Destination == constants.TransactionDestinationBeneficiary:
-		fireblocksProviderReference := c.Config.FireblocksVaultaProviderReference
 		// since the source is from crypto-wallet, it means we're doing wallet to wallet[i.e: from business wallet to vaulta's fireblocks wallet]; we still need to get fireblocks crypto wallet object here
 		return c.processCryptoWalletSourceTransfer(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetDetails.LegacyId, user, source)
 	default:
@@ -170,9 +169,9 @@ func (c *Core) processAccountSourceTransfer(ctx context.Context, data *dtos.Inst
 	// process based on the funding source type
 	switch data.TransferFundingSourceType {
 	case constant.TransferFundingSourceTypeDeposit:
-		return c.processInstantFXDepositFunding(ctx, data, rate, instantFXEntity, calc, user, source)
+		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source)
 	case constant.TransferFundingSourceTypeBalance:
-		return c.processInstantFXBalanceFunding(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source)
+		return c.processAccountSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source)
 	default:
 		return response.BadRequest(message.ErrInvalidTransferFundingSource(data.TransferFundingSourceType.String()))
 	}
@@ -190,7 +189,7 @@ func (c *Core) processCryptoWalletSourceTransfer(ctx context.Context, data *dtos
 	// process based on the funding source type
 	switch data.TransferFundingSourceType {
 	case constant.TransferFundingSourceTypeDeposit:
-		return c.processInstantFXDepositFunding(ctx, data, rate, instantFXEntity, calc, user, source)
+		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source)
 	case constant.TransferFundingSourceTypeBalance:
 		// validate source balance
 		resp := c.validateCryptoWalletSourceBalance(ctx, instantFXEntity, calc)
@@ -200,7 +199,7 @@ func (c *Core) processCryptoWalletSourceTransfer(ctx context.Context, data *dtos
 		}
 
 		// process crypto wallet transfer when balance funding is passed
-		return c.processInstantFXCryptoWalletBalanceFunding(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source)
+		return c.processCryptoWalletSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source)
 	default:
 		return response.BadRequest(message.ErrInvalidTransferFundingSource(data.TransferFundingSourceType.String()))
 	}
@@ -222,7 +221,7 @@ func (c *Core) validateAccountSourceBalances(ctx context.Context, data *dtos.Ins
 		}
 	}
 
-	// always validate Fireblocks balance for account source transfers
+	// always validate fireblocks balance for account source transfers
 	return c.validateFireblocksBalance(ctx, fireblocksProviderReference, assetId, calc.TotalEquivalentToAmount)
 }
 
@@ -259,8 +258,8 @@ func (c *Core) validateFireblocksBalance(ctx context.Context, fireblocksProvider
 	return nil
 }
 
-// processDepositFunding handles deposit-based funding
-func (c *Core) processInstantFXDepositFunding(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
+// processInstantFXViaDeposit handles deposit-based funding
+func (c *Core) processInstantFXViaDeposit(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
 	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 
 	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef)
@@ -278,8 +277,8 @@ func (c *Core) processInstantFXDepositFunding(ctx context.Context, data *dtos.In
 	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, transaction)
 }
 
-// processInstantFXBalanceFunding handles balance-based funding for the account source
-func (c *Core) processInstantFXBalanceFunding(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
+// processAccountSourceTransferViaBalance handles balance-based funding for the account source
+func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
 	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 
 	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef)
@@ -303,14 +302,14 @@ func (c *Core) processInstantFXBalanceFunding(ctx context.Context, data *dtos.In
 	}
 
 	// create transaction with processor data
-	createdTransaction, err := c.repo.CreateTransactionWithProcessorData(ctx, transaction, processorData)
+	transaction, err = c.repo.CreateTransactionWithProcessorData(ctx, transaction, processorData)
 	if err != nil {
 		c.log.Error("error adding transaction to audit log: %v", err)
 		return response.ServerError(err)
 	}
 
 	// debit account balance to lien
-	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, createdTransaction, calc.TotalDeductibleAmount); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, transaction, calc.TotalDeductibleAmount); err != nil {
 		c.log.Error("error adding transaction to audit log: %v", err)
 		return response.ServerError(err)
 	}
@@ -328,11 +327,11 @@ func (c *Core) processInstantFXBalanceFunding(ctx context.Context, data *dtos.In
 		c.log.Debug("error adding transaction to audit log: %v", err)
 	}
 
-	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, createdTransaction)
+	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, transaction)
 }
 
-// processInstantFXCryptoWalletBalanceFunding handles balance-based funding for the crypto wallet source
-func (c *Core) processInstantFXCryptoWalletBalanceFunding(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
+// processCryptoWalletSourceTransferViaBalance handles balance-based funding for the crypto wallet source
+func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
 	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
 
 	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef)
@@ -355,13 +354,41 @@ func (c *Core) processInstantFXCryptoWalletBalanceFunding(ctx context.Context, d
 	}
 
 	// create transaction with processor data
-	createdTransaction, err := c.repo.CreateTransactionWithProcessorData(ctx, transaction, processorData)
+	transaction, err = c.repo.CreateTransactionWithProcessorData(ctx, transaction, processorData)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// we also initiate sending to beneficiary's account
+	provider := constants.ProviderAnchor.String()
+	beneficiaryProvider, err := c.repo.GetBeneficiaryProvider(ctx, helpers.Map{"beneficiary_id": instantFXEntity.Destination.Id, "provider": provider})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	account := &models.AccountDetail{
+		ProviderReference: c.Config.AnchorVaultaMasterAccount,
+		AccountType:       string(banking.AnchorAccountTypeDepositAccount),
+	}
+	anchorData, err := c.banking.Anchor.BankTransfer(transaction, account, beneficiaryProvider)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// store processor data
+	processorData = &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    transaction.Id,
+		Processor:    provider,
+		ProcessorRef: anchorData.Id,
+	}
+
+	_, err = c.repo.CreateProcessorData(ctx, processorData)
 	if err != nil {
 		return response.ServerError(err)
 	}
 
 	// debit source balance to lien -- crypto
-	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, createdTransaction, calc.TotalDeductibleAmount); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, transaction, calc.TotalDeductibleAmount); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -371,7 +398,10 @@ func (c *Core) processInstantFXCryptoWalletBalanceFunding(ctx context.Context, d
 		return response.ServerError(err)
 	}
 	// debit source balance to lien - account
-	if _, err = c.DebitBalanceToLien(ctx, glAccount.BalanceId, createdTransaction, calc.TotalEquivalentToAmount); err != nil {
+	// let's temporarily invert the from currency for this
+	invertTransaction := transaction
+	invertTransaction.FromCurrency = transaction.ToCurrency
+	if _, err = c.DebitBalanceToLien(ctx, glAccount.BalanceId, transaction, calc.TotalEquivalentToAmount); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -380,7 +410,7 @@ func (c *Core) processInstantFXCryptoWalletBalanceFunding(ctx context.Context, d
 		c.log.Debug("error adding transaction to audit log: %v", err)
 	}
 
-	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, createdTransaction)
+	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, transaction)
 }
 
 // createBaseTransaction creates the base transaction object

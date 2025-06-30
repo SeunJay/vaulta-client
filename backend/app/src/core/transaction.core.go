@@ -187,19 +187,27 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	var (
 		sourceBalanceId uuid.UUID
 		sourceCurrency  string
-		provider        *constants.Provider
+		provider        = constants.ProviderFireblocks
 		sourceWallet    *models.CryptoWallet //TODO: review
 	)
+	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
+	amount := models.BigFloat{Float: amountBigFloat}
+
 	// TODO: check if it is an instant fx transaction
 	if debitTransaction.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
-		account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId)
+		// compare amounts
+		if debitTransaction.ToAmount.Cmp(amount.Float) != 0 {
+			c.log.Debug("received amount: %s does not match expected amount: %s", amount.String(), debitTransaction.ToAmount.String())
+			return response.BadRequest(message.ErrTransactionCannotBeProcessed)
+		}
+
+		account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId, debitTransaction.FromCurrency)
 		if err != nil {
 			return response.ServerError(err)
 		}
 		sourceCurrency = account.Currency
 		sourceBalanceId = debitTransaction.SourceId
-
-		//TODO: debit lien to gl main for fireblocks
+		provider = constants.ProviderAnchor
 
 	} else {
 		// get source wallet
@@ -210,9 +218,6 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		sourceBalanceId = sourceWallet.BalanceId
 		sourceCurrency = sourceWallet.DisplaySymbol
 	}
-
-	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
-	amount := models.BigFloat{Float: amountBigFloat}
 
 	// get gl main account
 	glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": sourceCurrency, "slug": fmt.Sprintf("%s-main", strings.ToLower(sourceCurrency)), "provider": provider})
@@ -269,14 +274,16 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	debitTransaction.TxnHash = &data.TxHash
 
 	// TODO: send notification for instant-fx transaction
-	// send debit transaction notification
-	go func() {
-		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
-			c.log.Debug("unable to send debit transaction notification: ", err)
-			return
-		}
-	}()
 
+	if debitTransaction.TransactionType != constants.TransactionTypeDepositInstantFX.ToString() {
+		// send debit transaction notification
+		go func() {
+			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
+				c.log.Debug("unable to send debit transaction notification: ", err)
+				return
+			}
+		}()
+	}
 	return response.Success(constant.Success, nil)
 }
 
@@ -352,14 +359,17 @@ func (c *Core) getAndValidateWallet(ctx context.Context, assetId string, walletI
 	return wallet, nil
 }
 
-func (c *Core) getAndValidateAccount(ctx context.Context, accountId uuid.UUID) (*models.Account, error) {
-	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountId})
+func (c *Core) getAndValidateAccount(ctx context.Context, accountId uuid.UUID, currency string) (*models.Account, error) {
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountId, "currency": currency})
 	if err != nil {
 		return nil, err
 	}
 
 	if account.Status != constants.AccountStatusActive.ToString() {
 		return nil, message.ErrAccountNotActive
+	}
+	if account.Status != constants.AccountStatusPND.ToString() {
+		return nil, message.ErrAccountRestricted
 	}
 
 	return account, nil
