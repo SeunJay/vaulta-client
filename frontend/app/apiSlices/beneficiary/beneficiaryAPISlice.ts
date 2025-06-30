@@ -64,15 +64,19 @@ export const beneficiaryAPISlice = apiService
                 transformResponse: (response: FetchBeneficiariesResponse) => {
                     const beneficiaries = assignBackgroundColors(
                         response.data.beneficiaries,
-                    ).map(beneficiary => ({
-                        ...beneficiary,
-                        account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
-                        network: "",
-                        country: countryCodeToNameMap[beneficiary.country],
-                        payment_method:
-                            beneficiary.payment_method.toUpperCase(),
-                        created_at: formatDateAsText(beneficiary.created_at),
-                    }));
+                    )
+                        .map(beneficiary => ({
+                            ...beneficiary,
+                            account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
+                            network: "",
+                            country: countryCodeToNameMap[beneficiary.country],
+                            payment_method:
+                                beneficiary.payment_method.toUpperCase(),
+                            created_at: formatDateAsText(
+                                beneficiary.created_at,
+                            ),
+                        }))
+                        .filter(beneficiary => beneficiary.currency === "NGN");
 
                     return {
                         beneficiaries,

@@ -86,7 +86,7 @@ const BalanceCard = ({
                         <MoneyNoteIcon />
                         Fund
                     </Button>
-                    <Button
+                    {/* <Button
                         type="button"
                         className="hidden h-[50px] w-auto cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#fff] p-0 px-[18px] py-[5px] text-right font-normal text-[#414651] hover:bg-[#fff] md:flex md:h-[42px] dark:bg-[#0C0E12] dark:text-[#CECFD2]"
                         onClick={onSwapCurrency}
@@ -101,7 +101,7 @@ const BalanceCard = ({
                     >
                         <TiltedSendIcon />
                         Instant FX
-                    </Button>
+                    </Button> */}
                 </div>
             ) : (
                 <Button

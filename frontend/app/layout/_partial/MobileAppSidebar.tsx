@@ -52,7 +52,7 @@ const MobileAppSidebar = () => {
         { name: "Accounts", path: "/accounts", icon: <BankIcon /> },
         { name: "Transactions", path: "/transactions", icon: <SwitchIcon /> },
         { name: "Payouts", path: "/payouts", icon: <TiltedSendIcon /> },
-        { name: "FX Transfer", path: "/fx-transfers", icon: <SendIcon /> },
+        // { name: "FX Transfer", path: "/fx-transfers", icon: <SendIcon /> },
         { name: "Settings", path: "/settings", icon: <GearIcon /> },
     ];
 
