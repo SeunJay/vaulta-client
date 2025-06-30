@@ -41,13 +41,21 @@ export const settingsAPISlice = apiService
                 }),
                 invalidatesTags: ["Users"],
             }),
+            initiateReset2FA: build.mutation<BaseAPIResponse, null>({
+                query: data => ({
+                    method: "POST",
+                    url: "/settings/reset-2fa/initiate",
+                }),
+                invalidatesTags: ["Users"],
+            }),
+
             reset2FA: build.mutation<
                 BaseAPIResponse,
-                { recovery_code: string }
+                { recovery_codes: string[]; token: string }
             >({
                 query: data => ({
                     method: "POST",
-                    url: "/settings/reset-2fa",
+                    url: "/settings/reset-2fa/complete",
                     data: { ...data },
                 }),
                 invalidatesTags: ["Users"],
@@ -59,5 +67,6 @@ export const {
     useUpdatePasswordMutation,
     useInitiate2FAMutation,
     useComplete2FAMutation,
+    useInitiateReset2FAMutation,
     useReset2FAMutation,
 } = settingsAPISlice;

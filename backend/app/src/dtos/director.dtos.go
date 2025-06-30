@@ -10,7 +10,9 @@ import (
 type AddDirectorDto struct {
 	IsUbo              bool                   `form:"is_ubo"`
 	Title              constants.Title        `form:"title" validate:"required,is_enum"`
-	FullName           string                 `form:"full_name" validate:"required,min=2,max=50"`
+	FirstName          string                 `form:"first_name" validate:"required,min=2,max=50"`
+	LastName           string                 `form:"last_name" validate:"required,min=2,max=50"`
+	MiddleName         *string                `form:"first_name" validate:"omitempty,min=2,max=50"`
 	PhoneNumber        string                 `form:"phone_number" validate:"required,e164"`
 	Gender             constants.Gender       `form:"gender" validate:"required,is_enum"`
 	Email              string                 `form:"email" validate:"required,email"`
@@ -34,7 +36,9 @@ type AddDirectorDto struct {
 type ReSubmitDirectorDto struct {
 	IsUbo              *bool                   `form:"is_ubo"`
 	Title              *constants.Title        `form:"title" validate:"omitempty,is_enum"`
-	FullName           *string                 `form:"full_name" validate:"omitempty,min=2,max=50"`
+	FirstName          *string                 `form:"first_name" validate:"required,min=2,max=50"`
+	LastName           *string                 `form:"last_name" validate:"required,min=2,max=50"`
+	MiddleName         *string                 `form:"first_name" validate:"omitempty,min=2,max=50"`
 	PhoneNumber        *string                 `form:"phone_number" validate:"omitempty,e164"`
 	Gender             *constants.Gender       `form:"gender" validate:"omitempty,is_enum"`
 	DateOfBirth        *string                 `form:"date_of_birth" validate:"omitempty,before_now,is_adult"`

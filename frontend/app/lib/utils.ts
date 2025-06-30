@@ -182,21 +182,22 @@ export const formatNumberShort = (
     return `${sign}${num}`;
 };
 
-export const formatTo24HourTime = (isoString: string): string => {
+export const formatToHumanTime = (isoString: string): string => {
     const date = new Date(isoString);
 
     if (isNaN(date.getTime())) {
         throw new Error(`Invalid date string: ${isoString}`);
     }
 
-    const hours = date.getHours();
+    let hours = date.getHours();
     const minutes = date.getMinutes();
     const period = hours >= 12 ? "pm" : "am";
 
-    const paddedHours = hours.toString().padStart(2, "0");
+    hours = hours % 12 || 12; // Convert to 12-hour format
+
     const paddedMinutes = minutes.toString().padStart(2, "0");
 
-    return `${paddedHours}:${paddedMinutes} ${period}`;
+    return `${hours}:${paddedMinutes} ${period}`;
 };
 
 export const formatToTwoDecimalPlaces = (value: number): number => {

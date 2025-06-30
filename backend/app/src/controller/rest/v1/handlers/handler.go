@@ -122,6 +122,9 @@ type Operations interface {
 	InitiateInstantFXTransfer(c *gin.Context)
 	SwapCurrency(c *gin.Context)
 
+	// script
+	SplitBiometricsAndDirectorsFullNames(c *gin.Context)
+
 	// settings
 	ChangePassword(c *gin.Context)
 	Initiate2FA(c *gin.Context)

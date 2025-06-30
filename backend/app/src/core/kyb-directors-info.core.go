@@ -61,15 +61,16 @@ func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto
 	}
 
 	attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
+	fullName := helpers.GetFullName(data.FirstName, data.LastName, data.MiddleName)
 	// upload valid id file
-	validGovtIdUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(data.FullName), string(constants.DocumentKindValidGovernmentId), uuid.New().String())
+	validGovtIdUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(fullName), string(constants.DocumentKindValidGovernmentId), uuid.New().String())
 	validGovtId, err := c.uploadDocument(int64(constants.MaxFileSize), validGovtIdUrl, data.ValidIdCardFile, attachmentKinds)
 	if err != nil {
 		return response.ServerError(err)
 	}
 
 	// upload proof of address
-	proofOfAddUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(data.FullName), string(constants.DocumentKindProofOfAddress), uuid.New().String())
+	proofOfAddUrl := fmt.Sprintf("businesses/%s/%s-%s-%s", business.Slug, helpers.ToSlug(fullName), string(constants.DocumentKindProofOfAddress), uuid.New().String())
 	proofOfAddress, err := c.uploadDocument(int64(constants.MaxFileSize), proofOfAddUrl, data.ProofOfAddressFile, attachmentKinds)
 	if err != nil {
 		return response.ServerError(err)
@@ -79,7 +80,9 @@ func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto
 	newDirector := models.Director{
 		BusinessId:         business.Id,
 		Title:              data.Title.ToString(),
-		FullName:           data.FullName,
+		FirstName:          data.FirstName,
+		LastName:           data.LastName,
+		MiddleName:         data.MiddleName,
 		PhoneNumber:        data.PhoneNumber,
 		Gender:             string(data.Gender),
 		Email:              data.Email,
@@ -130,7 +133,7 @@ func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto
 	decision := models.DecisionData{
 		Decision:    string(constants.KYBDecisionSubmitted),
 		SubmittedAt: time.Now().UTC(),
-		SubmittedBy: fmt.Sprintf("%s submitted by %s %s", data.FullName, user.FirstName, user.LastName),
+		SubmittedBy: fmt.Sprintf("%s submitted by %s %s", fullName, user.FirstName, user.LastName),
 	}
 
 	directorInformation.History = append(directorInformation.History, decision)
@@ -152,7 +155,7 @@ func (c *Core) SubmitDirectorInfo(ctx context.Context, data *dtos.AddDirectorDto
 		c.log.Debug(">>>>> ERROR ADDING DIRECTOR INFO SUBMITTED ACTION TO AUDIT LOG: %v", err)
 	}
 	// send to slack
-	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("submitted director information of %s (%s)", director.FullName, director.Email)), c.Config.NexusEventChannelId); err != nil {
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("submitted director information of %s (%s)", fullName, director.Email)), c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 
@@ -169,6 +172,11 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 
 	if director.Status == constants.DirectorStatusApproved.String() {
 		return response.BadRequest(message.ErrDirectorAlreadyApproved)
+	}
+
+	// disallow update during bvn number verification
+	if director.BvnVerificationStatus != nil && *director.BvnVerificationStatus == string(constants.KYBDecisionVerificationSubmitted) {
+		return response.BadRequest(message.ErrVerificationAlreadyInProgress)
 	}
 
 	// get business
@@ -203,29 +211,41 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 	}
 
 	var directorUpdate models.Director
-
-	if data.Title != nil {
+	bvnVerified := director.Bvn != nil && director.BvnVerificationStatus != nil && *director.BvnVerificationStatus == string(constants.KYBDecisionApproved)
+	if data.Title != nil && !bvnVerified {
 		directorUpdate.Title = data.Title.ToString()
 	}
-	fullName := director.FullName
-	if data.FullName != nil {
-		fullName = *data.FullName
-		directorUpdate.FullName = fullName
+	firstName := director.FirstName
+	if data.FirstName != nil && !bvnVerified {
+		firstName = *data.FirstName
+		directorUpdate.FirstName = firstName
 	}
 
-	if data.IsUbo != nil {
+	lastName := director.LastName
+	if data.LastName != nil && !bvnVerified {
+		lastName = *data.LastName
+		directorUpdate.LastName = lastName
+	}
+
+	middleName := director.MiddleName
+	if data.MiddleName != nil && !bvnVerified {
+		middleName = data.MiddleName
+		directorUpdate.MiddleName = middleName
+	}
+
+	if data.IsUbo != nil && !bvnVerified {
 		directorUpdate.IsUbo = *data.IsUbo
 	}
 
-	if data.PhoneNumber != nil {
+	if data.PhoneNumber != nil && !bvnVerified {
 		directorUpdate.PhoneNumber = *data.PhoneNumber
 	}
 
-	if data.Gender != nil {
+	if data.Gender != nil && !bvnVerified {
 		directorUpdate.Gender = data.Gender.String()
 	}
 
-	if data.DateOfBirth != nil {
+	if data.DateOfBirth != nil && !bvnVerified {
 		dob := helpers.StringToDate(*data.DateOfBirth, constants.TimeLayout1)
 		directorUpdate.DateOfBirth = dob
 	}
@@ -234,11 +254,11 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		directorUpdate.ValidIdType = data.ValidIdType.ToString()
 	}
 
-	if data.Email != nil {
+	if data.Email != nil && !bvnVerified {
 		directorUpdate.Email = *data.Email
 	}
 
-	if data.City != nil {
+	if data.City != nil && !bvnVerified {
 		directorUpdate.City = *data.City
 	}
 
@@ -246,23 +266,23 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		directorUpdate.ValidIdNumber = *data.ValidIdNumber
 	}
 
-	if data.CountryOfResidence != nil {
+	if data.CountryOfResidence != nil && !bvnVerified {
 		directorUpdate.CountryOfResidence = *data.CountryOfResidence
 	}
 
-	if data.Citizenship != nil {
+	if data.Citizenship != nil && !bvnVerified {
 		directorUpdate.Citizenship = *data.Citizenship
 	}
 
-	if data.State != nil {
+	if data.State != nil && !bvnVerified {
 		directorUpdate.State = *data.State
 	}
 
-	if data.Address != nil {
+	if data.Address != nil && !bvnVerified {
 		directorUpdate.Address = *data.Address
 	}
 
-	if data.SharesHeld != nil {
+	if data.SharesHeld != nil && !bvnVerified {
 		// ensure shares is less than or equal to 100 %
 		numOfShares, err := c.repo.TotalDirector(ctx, business.Id, "shares_held")
 		if err != nil {
@@ -276,14 +296,14 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		directorUpdate.SharesHeld = *data.SharesHeld
 	}
 
-	if data.Bvn != nil {
+	if data.Bvn != nil && !bvnVerified {
 		directorUpdate.Bvn = data.Bvn
 	}
 
-	if data.PostalCode != nil {
+	if data.PostalCode != nil && !bvnVerified {
 		directorUpdate.PostalCode = *data.PostalCode
 	}
-
+	fullName := helpers.GetFullName(firstName, lastName, middleName)
 	attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
 	if data.ValidIdCardFile != nil {
 		// upload valid id file
@@ -305,7 +325,7 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 		directorUpdate.ProofOfAddressUrl = proofOfAddress.Url
 	}
 
-	if data.Pep != nil {
+	if data.Pep != nil && !bvnVerified {
 		directorUpdate.Pep = *data.Pep
 	}
 
@@ -353,7 +373,7 @@ func (c *Core) ResubmitDirectorInfo(ctx context.Context, directorId uuid.UUID, d
 	}
 
 	// send to slack
-	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("re submitted director information of %s (%s)", director.FullName, director.Email)), c.Config.NexusEventChannelId); err != nil {
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("re submitted director information of %s (%s)", fullName, director.Email)), c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 
@@ -382,7 +402,7 @@ func (c *Core) DeleteDirectorInfo(ctx context.Context, directorId uuid.UUID, use
 	}
 
 	// send to slack
-	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("deleted director information of %s (%s)", director.FullName, director.Email)), c.Config.NexusEventChannelId); err != nil {
+	if err = c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("deleted director information of %s (%s)", helpers.GetFullName(director.FirstName, director.LastName, director.MiddleName), director.Email)), c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 
@@ -457,13 +477,14 @@ func (c *Core) SubmitEntityWithShares(ctx context.Context, data *models.CreateEn
 	if err != nil {
 		return response.ServerError(err)
 	}
-
+	incDate := helpers.StringToDate(data.IncorporationDate, constants.TimeLayout1)
 	newEntity := &models.EntityWithShares{
 		Name:                        data.Name,
 		BusinessId:                  user.BusinessId,
 		IncorporationNumber:         data.IncorporationNumber,
 		SharesHeld:                  data.SharesHeld,
 		CountryOfIncorporation:      data.CountryOfIncorporation,
+		IncorporationDate:           incDate,
 		CountryOfOperation:          data.CountryOfOperation,
 		Status:                      constants.DirectorStatusInReview.String(),
 		Address:                     data.Address,
@@ -536,6 +557,12 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 		return response.BadRequest(message.ErrEntityAlreadyApproved)
 	}
 
+	if entity.IncorporationNumberVerificationStatus == string(constants.KYBDecisionVerificationSubmitted) {
+		return response.BadRequest(message.ErrVerificationAlreadyInProgress)
+	}
+
+	incNumberApproved := entity.IncorporationNumberVerificationStatus == string(constants.KYBDecisionApproved)
+
 	// get business
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": entity.BusinessId})
 	if err != nil {
@@ -555,11 +582,14 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 
 	}
 
-	if data.IncorporationNumber != nil {
+	if data.IncorporationNumber != nil && !incNumberApproved {
 		entityUpdate.IncorporationNumber = *data.IncorporationNumber
 	}
-
-	if data.SharesHeld != nil {
+	if data.IncorporationDate != nil && !incNumberApproved {
+		incDate := helpers.StringToDate(*data.IncorporationDate, constants.TimeLayout1)
+		entityUpdate.IncorporationDate = incDate
+	}
+	if data.SharesHeld != nil && !incNumberApproved {
 		if *data.SharesHeld < float64(25) {
 			return response.BadRequest(message.ErrEntityShareMustBeGreaterThan25)
 		}
@@ -582,21 +612,21 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 		entityUpdate.SharesHeld = *data.SharesHeld
 	}
 
-	if data.CountryOfIncorporation != nil {
+	if data.CountryOfIncorporation != nil && !incNumberApproved {
 		entityUpdate.CountryOfIncorporation = *data.CountryOfIncorporation
 	}
 
-	if data.State != nil {
+	if data.State != nil && !incNumberApproved {
 		entityUpdate.State = *data.State
 	}
-	if data.CountryOfOperation != nil {
+	if data.CountryOfOperation != nil && !incNumberApproved {
 		entityUpdate.CountryOfOperation = *data.CountryOfOperation
 	}
-	if data.Address != nil {
+	if data.Address != nil && !incNumberApproved {
 		entityUpdate.Address = *data.Address
 	}
 
-	if data.PostalCode != nil {
+	if data.PostalCode != nil && !incNumberApproved {
 		entityUpdate.PostalCode = *data.PostalCode
 	}
 
@@ -622,7 +652,7 @@ func (c *Core) ResubmitEntityWithShares(ctx context.Context, entityId uuid.UUID,
 		entityUpdate.ShareholdingDetailsUrl = shareHolding.Url
 	}
 
-	if data.Pep != nil {
+	if data.Pep != nil && !incNumberApproved {
 		entityUpdate.Pep = *data.Pep
 	}
 
@@ -734,7 +764,9 @@ func (c *Core) SendBiometricVerification(ctx context.Context, user *models.User,
 	biometricsUser := &models.BiometricsUser{
 		BusinessId: business.Id,
 		Email:      data.Email,
-		Name:       data.Name,
+		FirstName:  data.FirstName,
+		LastName:   data.LastName,
+		MiddleName: data.MiddleName,
 		City:       data.City,
 		Status:     constant.BiometricsUserStatusLinkSent.ToString(),
 	}
@@ -743,9 +775,9 @@ func (c *Core) SendBiometricVerification(ctx context.Context, user *models.User,
 	if err != nil {
 		return response.ServerError(err)
 	}
-
+	fullName := helpers.GetFullName(data.FirstName, data.LastName, data.MiddleName)
 	// send verification link
-	if err = c.sendBiometricsVerificationUrlNotification(ctx, business.Id, newBiometricUser.Email, newBiometricUser.Name, user); err != nil {
+	if err = c.sendBiometricsVerificationUrlNotification(ctx, business.Id, newBiometricUser.Email, fullName, user); err != nil {
 		c.log.Debug(">>>>> sendBiometricsVerificationUrlNotification err :%v", err)
 	}
 
@@ -777,7 +809,7 @@ func (c *Core) SendBiometricVerification(ctx context.Context, user *models.User,
 	c.logSendBiometricsVerification(ctx, user, data, biometricsUser.Id, source)
 
 	// send slack event message
-	if err := c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("sent biometrics verification link to %s", biometricsUser.Name)), c.Config.NexusEventChannelId); err != nil {
+	if err := c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("sent biometrics verification link to %s", fullName)), c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 	return response.Success(constant.BiometricsVerificationLinkSentSuccessfully, nil)
@@ -803,30 +835,47 @@ func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.Use
 	if err != nil {
 		return response.ServerError(err)
 	}
+
+	if biometricsUser.Status == string(constant.KYBDecisionLinkSent) || biometricsUser.Status == string(constant.KYBDecisionVerificationStarted) {
+		return response.BadRequest(message.ErrVerificationAlreadyInProgress)
+	}
+
 	email := biometricsUser.Email
-	name := biometricsUser.Name
+
 	var updateBiometricUser models.BiometricsUser
 
 	if data.Email != nil {
 		email = *data.Email
 		updateBiometricUser.Email = *data.Email
 	}
+	firstName := biometricsUser.FirstName
+	if data.FirstName != nil {
+		firstName = *data.FirstName
+		updateBiometricUser.FirstName = *data.FirstName
+	}
 
-	if data.Name != nil {
-		name = *data.Name
-		updateBiometricUser.Name = *data.Name
+	lastName := biometricsUser.LastName
+	if data.FirstName != nil {
+		lastName = *data.LastName
+		updateBiometricUser.LastName = *data.LastName
+	}
+
+	middleName := biometricsUser.MiddleName
+	if data.MiddleName != nil {
+		middleName = data.MiddleName
+		updateBiometricUser.MiddleName = data.MiddleName
 	}
 
 	if data.City != nil {
 		updateBiometricUser.City = *data.City
 	}
-
+	fullName := helpers.GetFullName(firstName, lastName, middleName)
 	if err := c.repo.UpdateBiometricUserById(ctx, biometricsUser.Id, &updateBiometricUser); err != nil {
 		return response.ServerError(err)
 	}
 
 	// send verification link
-	if err = c.sendBiometricsVerificationUrlNotification(ctx, biometricsUser.Id, email, name, user); err != nil {
+	if err = c.sendBiometricsVerificationUrlNotification(ctx, biometricsUser.Id, email, fullName, user); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -852,7 +901,7 @@ func (c *Core) ReSendBiometricVerification(ctx context.Context, user *models.Use
 	// add to audit log
 	c.logReSendBiometricsVerification(ctx, user, data, biometricsUser.Id, source)
 	// send slack event message
-	if err := c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("resent biometrics verification link to %s", biometricsUser.Name)), c.Config.NexusEventChannelId); err != nil {
+	if err := c.slack.ReportEvent(c.getUserEventDetails(user, business, fmt.Sprintf("resent biometrics verification link to %s", fullName)), c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 	return response.Success(constant.BiometricsVerificationLinkSentSuccessfully, nil)

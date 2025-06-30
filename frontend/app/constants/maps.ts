@@ -29,8 +29,9 @@ export const countryNameToSupportedCurrenciesMap: Record<string, Option[]> = {
 };
 
 export const transactionsTypeMap: Record<string, string> = {
-    "account-payout": "Payout",
-    "account-funding": "Account Fund",
+    payout: "Payout",
+    "account funding": "Account Fund",
+    "wallet funding": "Wallet Fund",
     "crypto-wallet-payout": "Payout",
     "crypto-wallet-funding": "Wallet Fund",
     "currency-swap": "Currency Swap",

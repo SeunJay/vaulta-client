@@ -134,6 +134,9 @@ export interface Director {
     title: string;
     is_ubo: boolean;
     full_name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     phone_number: string;
     gender: string;
     email: string;
@@ -168,6 +171,9 @@ export interface FormattedDirector {
     business_id: string;
     is_ubo: boolean;
     full_name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     phone_number: string;
     gender: string;
     email: string;
@@ -200,6 +206,7 @@ export interface Entity {
     shares_held: number;
     country_of_incorporation: string;
     country_of_operation: string;
+    incorporation_date: string;
     status: string;
     address: string;
     state: string;
@@ -223,6 +230,7 @@ export interface FormattedEntity {
     incorporation_number: string;
     shares_held: number;
     country_of_incorporation: string;
+    incorporation_date: string;
     country_of_operation: string;
     status: string;
     address: string;
@@ -274,6 +282,9 @@ export interface FormattedBusinessDirector {
     business_id: string;
     is_ubo: boolean;
     full_name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     phone_number: string;
     gender: string;
     email: string;
@@ -334,6 +345,7 @@ export interface FormattedSingleEntityWithSharesResponse
         shares_held: number;
         country_of_incorporation: string;
         country_of_operation: string;
+        incorporation_date: string;
         status: string;
         address: string;
         state: string;
@@ -359,6 +371,7 @@ export interface FormattedSingleEntityWithShares {
     shares_held: number;
     country_of_incorporation: string;
     country_of_operation: string;
+    incorporation_date: string;
     status: string;
     address: string;
     state: string;
@@ -382,6 +395,9 @@ export interface BiometricsInfo {
     business_id: string;
     email: string;
     name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     city: string;
     status: string;
     date_of_birth: string;

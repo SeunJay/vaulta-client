@@ -62,7 +62,7 @@ type TransactionProfileDto struct {
 	ExpectedMonthlyTurnover       constant.Turnover          `json:"expected_monthly_turnover" validate:"required,is_enum"`
 	ExpectedAnnualTurnover        constant.Turnover          `json:"expected_annual_turnover" validate:"required,is_enum"`
 	NumberOfMonthlyTransactions   constant.NumOfTransactions `json:"number_of_monthly_transaction" validate:"required,is_enum"`
-	SourceOfFund                  constants.SourceOfFunds    `json:"source_of_fund" validate:"required,is_enum"`
+	SourceOfFund                  string                     `json:"source_of_fund" validate:"required,max=200"`
 }
 
 // ResubmitTransactionProfileDto data object to re-submit transaction profile
@@ -72,7 +72,7 @@ type ResubmitTransactionProfileDto struct {
 	ExpectedMonthlyTurnover       *constant.Turnover          `json:"expected_monthly_turnover" validate:"omitempty,is_enum"`
 	ExpectedAnnualTurnover        *constant.Turnover          `json:"expected_annual _turnover" validate:"omitempty,is_enum"`
 	NumberOfMonthlyTransactions   *constant.NumOfTransactions `json:"number_of_monthly_transaction" validate:"omitempty,is_enum"`
-	SourceOfFund                  *constant.SourceOfFunds     `json:"source_of_fund" validate:"omitempty,is_enum"`
+	SourceOfFund                  *string                     `json:"source_of_fund" validate:"omitempty,max=200"`
 }
 
 // EntityAddressDto the entity address dto

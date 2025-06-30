@@ -30,8 +30,8 @@ export default function DirectorInfoItem({ director }: Props) {
     const directorKybHistories = director?.history.history;
     const historyStatus = director?.history.status ?? "";
 
-    const firstName = director.full_name.split(" ")[0];
-    const lastName = director.full_name.split(" ")[1];
+    const firstName = director.first_name;
+    const lastName = director.last_name;
 
     const handleFeedbackModalVisibility = (status: boolean) =>
         setFeedbackModalOpen(status);

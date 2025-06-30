@@ -18,6 +18,7 @@ import AlertModal from "@/components/modals/confirmation/AlertModal";
 import { updateDirectorsInfoKybEditMode } from "@/redux/kyb/kybSlice";
 import useSingleEntitySharesController from "./useSingleEntitySharesController";
 import FormFieldsLoader from "../FormFieldsLoader";
+import CustomDatepicker from "@/components/form/custom-datepicker/CustomDatepicker";
 
 interface Props {
     title: string;
@@ -360,6 +361,47 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                         }
                                     />
                                 </div>
+
+                                <div className="flex w-full flex-col gap-[7px]">
+                                    <Label className="mb-[px] text-[13px] text-[#414651]">
+                                        Incorporation Date
+                                        <span className="text-red-500">*</span>
+                                    </Label>
+
+                                    <CustomDatepicker
+                                        name={`incorporation_date`}
+                                        value={
+                                            singleEntityWithSharesValues.values
+                                                .incorporation_date
+                                        }
+                                        onChange={date => {
+                                            if (date) {
+                                                singleEntityWithSharesValues.setFieldValue(
+                                                    `incorporation_date`,
+                                                    date.toISOString(),
+                                                );
+                                            } else {
+                                                singleEntityWithSharesValues.setFieldValue(
+                                                    `incorporation_date`,
+                                                    "",
+                                                );
+                                            }
+                                        }}
+                                        error={
+                                            singleEntityWithSharesValues?.errors
+                                                ?.incorporation_date?.length
+                                                ? singleEntityWithSharesValues
+                                                      ?.errors
+                                                      ?.incorporation_date
+                                                      ?.length > 0
+                                                : false
+                                        }
+                                        hint={
+                                            singleEntityWithSharesValues?.errors
+                                                ?.incorporation_date
+                                        }
+                                    />
+                                </div>
                             </div>
 
                             <div className="flex flex-col items-center gap-5 lg:flex-row">
@@ -529,7 +571,8 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                                         }
                                         error={
                                             singleEntityWithSharesValues?.errors
-                                                ?.incorporation_certificate?.length
+                                                ?.incorporation_certificate
+                                                ?.length
                                                 ? singleEntityWithSharesValues
                                                       ?.errors
                                                       ?.incorporation_certificate

@@ -67,6 +67,7 @@ const useSingleEntitySharesController = ({ entityId }: Params) => {
                               singleEntity.country_of_operation
                           ],
                       incorporation_number: singleEntity.incorporation_number,
+                      incorporation_date: singleEntity.incorporation_date,
                       postal_code: singleEntity.postal_code,
                       shares_held: singleEntity.shares_held,
                       status: singleEntity.status,
@@ -96,6 +97,10 @@ const useSingleEntitySharesController = ({ entityId }: Params) => {
 
             formData.append("name", values.name);
             formData.append("address", values.address);
+            formData.append(
+                "incorporation_date",
+                values.incorporation_date.split("T")[0],
+            );
             formData.append(
                 "country_of_incorporation",
                 countryNameToCodeMap[values.country_of_incorporation],

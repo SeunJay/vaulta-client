@@ -14,13 +14,15 @@ import { toast } from "react-toastify";
 import * as Yup from "yup";
 
 const defaultBiometricsInfo = {
-    name: "",
+    first_name: "",
+    last_name: "",
     email: "",
     city: "",
 };
 
 const validationSchema = Yup.object().shape({
-    name: Yup.string().trim().required("Name is required"),
+    first_name: Yup.string().trim().required("First name is required"),
+    last_name: Yup.string().trim().required("Last name is required"),
     email: Yup.string()
         .trim()
         .required("Email is required")
@@ -94,7 +96,9 @@ const useBioVerificationController = () => {
         initialValues:
             biometricsInfo !== undefined
                 ? {
-                      name: biometricsInfo.data.name ?? "",
+                      first_name: biometricsInfo.data.first_name ?? "",
+                      last_name: biometricsInfo.data.last_name ?? "",
+                      middle_name: biometricsInfo.data.middle_name ?? "",
                       email: biometricsInfo.data.email ?? "",
                       city: biometricsInfo.data.city ?? "",
                   }
@@ -104,7 +108,8 @@ const useBioVerificationController = () => {
         onSubmit: async values => {
             let response: BaseAPIResponse;
             const payload = {
-                name: values.name,
+                first_name: values.first_name,
+                last_name: values.first_name,
                 email: values.email.trim(),
                 city: values.city.trim(),
             };

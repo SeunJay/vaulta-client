@@ -128,6 +128,7 @@ const FXCurrencyInput = ({
                                                     )
                                                         return;
                                                     onChange(acct.id);
+                                                    setOpen(false)
                                                 }}
                                             >
                                                 <div className="flex items-center gap-[8px]">

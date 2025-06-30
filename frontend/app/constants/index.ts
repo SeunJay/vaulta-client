@@ -9,7 +9,7 @@ export const businessTypes = [
     },
     {
         label: "Education",
-        value: "eductaion",
+        value: "education",
     },
     {
         label: "Shipping",

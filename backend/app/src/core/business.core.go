@@ -79,7 +79,18 @@ func (c *Core) sendCompanyInfoVerificationNotification(ctx context.Context, stat
 
 // HandleMetaMapIncNumberVerification handle the meta map registration number verification
 func (c *Core) HandleMetaMapIncNumberVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response {
-	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": event.MetaData.BusinessId})
+	if event.MetaData.Entity == "business" {
+		return c.handleMetaMapIncNumberVerification(ctx, event)
+	}
+	if event.MetaData.Entity == "entityWithShares" {
+		return c.handleMetaMapEntityWithSharesVerification(ctx, event)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) handleMetaMapIncNumberVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": event.MetaData.Id})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -92,9 +103,6 @@ func (c *Core) HandleMetaMapIncNumberVerification(ctx context.Context, event *dt
 	}
 
 	if event.Data != nil {
-		// get business with registration number
-		// rcNumber := strings.TrimPrefix(event.Data.CacNumber, event.Data.Type)
-
 		// check company status
 		if strings.ToLower(event.Data.Status) != string(constant.BusinessStatusActive) {
 			// invalidate company info
@@ -122,11 +130,45 @@ func (c *Core) HandleMetaMapIncNumberVerification(ctx context.Context, event *dt
 	return response.Success(constant.Success, nil)
 }
 
+func (c *Core) handleMetaMapEntityWithSharesVerification(ctx context.Context, event *dtos.MetaMapCompanyInfo) *response.Response {
+	entityWithShares, err := c.repo.GetEntityWithShares(ctx, helpers.Map{"id": event.MetaData.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	c.log.Debug(">>>> HandleMetaMapIncNumberVerification body : %v", event)
+	if event.Error != nil && event.Data == nil {
+		c.log.Debug(">>>> HandleMetaMapIncNumberVerification Error : %v", event.Error.Message)
+		reason := fmt.Sprintf("company with incorporation number %s not found", entityWithShares.IncorporationNumber)
+		return c.registerEntityWithSharesVerification(ctx, entityWithShares, constant.KYBDecisionRejected, &reason)
+	}
+
+	if event.Data != nil {
+		// check company status
+		if strings.ToLower(event.Data.Status) != string(constant.BusinessStatusActive) {
+			// invalidate company info
+			reason := constant.CompanyNotActive
+			return c.registerEntityWithSharesVerification(ctx, entityWithShares, constant.KYBDecisionRejected, &reason)
+		}
+		// compare company name
+		if helpers.ToSlug(entityWithShares.Name) != helpers.ToSlug(event.Data.CompanyName) {
+			// invalidate company info
+			reason := constant.CompanyNameDoesNotMatch
+			return c.registerEntityWithSharesVerification(ctx, entityWithShares, constant.KYBDecisionRejected, &reason)
+		}
+
+		// validate company info
+		return c.registerEntityWithSharesVerification(ctx, entityWithShares, constant.KYBDecisionApproved, nil)
+	}
+	return response.Success(constant.Success, nil)
+}
+
 func (c *Core) registerCompanyInfoVerification(ctx context.Context, business *models.Business, decision constant.KYBDecision, reason *string) *response.Response {
 	kybData := business.KYB
 	if decision == constant.KYBDecisionApproved {
 		kybData.IncorporationNumberConfirmed = true
 	}
+	kybData.IncorporationNumberVerificationStatus = decision.ToString()
 	kybData.BusinessInformation.CompanyInformation = &models.KYBDecisionData{
 		Status: string(decision),
 		History: []models.DecisionData{
@@ -155,6 +197,28 @@ func (c *Core) registerCompanyInfoVerification(ctx context.Context, business *mo
 	return response.Success(constant.Success, nil)
 }
 
+func (c *Core) registerEntityWithSharesVerification(ctx context.Context, entity *models.EntityWithShares, decision constant.KYBDecision, reason *string) *response.Response {
+	var update models.EntityWithShares
+	update.IncorporationNumberVerificationStatus = decision.ToString()
+	historyData := entity.EntityDecisionHistory
+	historyData.Status = decision.ToString()
+	decisionData := models.DecisionData{
+		Decision:    decision.ToString(),
+		SubmittedAt: time.Now().UTC(),
+		Reason:      reason,
+		SubmittedBy: "provider",
+	}
+	historyData.History = append(historyData.History, decisionData)
+	update.EntityDecisionHistory = historyData
+
+	// update entity data
+	if err := c.repo.UpdateEntityWithSharesByID(ctx, entity.Id, &update); err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
 func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response {
 	c.log.Debug(">>>> HandleMetaMapBvnVerification body : %v", event)
 	if event.Error != nil {
@@ -170,16 +234,15 @@ func (c *Core) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.Met
 			return response.ServerError(err)
 		}
 		// check company status
-		firstName, lastName := helpers.ExtractFirstNameAndLastName(director.FullName)
-		c.log.Debug("%s - %s", strings.ToLower(data.LastName), strings.ToLower(lastName))
-		c.log.Debug("%s - %s", strings.ToLower(data.FirstName), strings.ToLower(firstName))
+		c.log.Debug("%s - %s", strings.ToLower(data.LastName), strings.ToLower(director.LastName))
+		c.log.Debug("%s - %s", strings.ToLower(data.FirstName), strings.ToLower(director.FirstName))
 
-		if strings.ToLower(data.LastName) != strings.ToLower(lastName) {
+		if strings.ToLower(data.LastName) != strings.ToLower(director.LastName) {
 			// invalidate director last name
 			reason := constant.DirectorLastNameDoesNotMatch
 			return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
 		}
-		if strings.ToLower(data.FirstName) != strings.ToLower(firstName) {
+		if strings.ToLower(data.FirstName) != strings.ToLower(director.FirstName) {
 			// invalidate director first name
 			reason := constant.DirectorFirstNameDoesNotMatch
 			return c.registerDirectorBvnVerification(ctx, director, constant.KYBDecisionRejected, &reason)
@@ -207,7 +270,6 @@ func (c *Core) registerDirectorBvnVerification(ctx context.Context, director *mo
 	}
 
 	directorUpdate.BvnVerificationStatus = helpers.PointerString(decision.ToString())
-	directorUpdate.BvnVerified = true
 
 	directorHistory := director.DirectorDecisionHistory
 	directorHistory.Status = decision.ToString()
