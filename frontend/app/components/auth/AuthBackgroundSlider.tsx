@@ -5,11 +5,13 @@ import Image from "next/image";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import authBackgroundImageTwo from "../../public/images/auth-bg-2.svg";
 import authBackgroundImageThree from "../../public/images/auth-bg-3.svg";
+import backgroundImage from "../../public/images/smart-payout.png";
 import { AnimatePresence, motion } from "framer-motion";
 
 const images = [
-    authBackgroundImageTwo,
-    authBackgroundImageThree,
+    // authBackgroundImageTwo,
+    // authBackgroundImageThree,
+    backgroundImage,
 ] as StaticImport[];
 
 const AUTOPLAY_INTERVAL = 8000; // 3 seconds
@@ -54,7 +56,7 @@ const AuthBackgroundSlider = () => {
                 </AnimatePresence>
             </div>
 
-            <div className="absolute bottom-4 left-[50%] mx-auto mt-10 flex w-auto items-center justify-center gap-2.5">
+            {/* <div className="absolute bottom-4 left-[50%] mx-auto mt-10 flex w-auto items-center justify-center gap-2.5">
                 {images.map((_, index) => (
                     <button
                         key={index}
@@ -66,7 +68,7 @@ const AuthBackgroundSlider = () => {
                         }`}
                     />
                 ))}
-            </div>
+            </div> */}
         </div>
     );
 };
