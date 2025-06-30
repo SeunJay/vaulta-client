@@ -652,7 +652,7 @@ func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount mode
 		return response.BadRequest(message.ErrExternalWalletNotActive)
 	}
 
-	fireblocksProviderReference := c.Config.FireblocksProviderReference
+	fireblocksProviderReference := c.Config.FireblocksVaultaProviderReference
 
 	resp := c.validateFireblocksBalance(ctx, fireblocksProviderReference, *externalWallet.AssetId, existingTransaction.ToAmount)
 	if resp != nil && resp.Error != nil {
