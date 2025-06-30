@@ -84,7 +84,6 @@ const (
 	// crypto wallet
 	AuditActionCryptoWalletCreated            AuditAction = "crypto-wallet.created"
 	AuditActionCryptoWalletTransactionCreated AuditAction = "crypto-wallet-transaction.created"
-	AuditActionFiatToCryptoTransactionCreated AuditAction = "fiat-to-crypto-transaction.created"
 
 	// directors
 	AuditActionDirectorSubmitted   AuditAction = "director.director-info-submitted"
@@ -112,6 +111,9 @@ const (
 	// external wallet
 	AuditActionExternalWalletCreated AuditAction = "external-wallet.created"
 	AuditActionExternalWalletUpdated AuditAction = "external-wallet.updated"
+
+	// instant fx
+	AuditActionInstantFXTransactionCreated AuditAction = "instant-fx-transaction.created"
 
 	// role
 	AuditActionRoleCreated AuditAction = "role.created"

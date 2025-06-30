@@ -271,7 +271,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	debitTransaction.CompletedAt = completedAt
 	debitTransaction.TxnHash = &data.TxHash
 
-	// TODO: send notification for fiat to crypto transaction
+	// TODO: send notification for instant-fx transaction
 	// send debit transaction notification
 	go func() {
 		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {

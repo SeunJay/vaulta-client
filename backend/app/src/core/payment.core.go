@@ -108,7 +108,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 		return result
 	}
 	// there was an error; therefore, we log it, and go ahead to create the transaction for the deposit
-	c.log.Debug("handleDepositForFiatToCrypto failed: %v", result.Error)
+	c.log.Debug("handleAccountDepositForInstantFX failed: %v", result.Error)
 
 	// create new txn object
 	txnType := constants.TransactionTypeAccountFunding

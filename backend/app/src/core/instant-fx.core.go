@@ -289,11 +289,11 @@ func (c *Core) processInstantFXDepositFunding(ctx context.Context, data *dtos.In
 	}
 
 	// add to audit log
-	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, transaction.Id, source); err != nil {
+	if err = c.logInstantFXTransactionCreated(ctx, user, data, transaction.Id, source); err != nil {
 		c.log.Debug("error adding transaction to audit log: %v", err)
 	}
 
-	return response.Success(constants.FiatToCryptoTransactionSuccessfullyCreated, transaction)
+	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, transaction)
 }
 
 // processInstantFXBalanceFunding handles balance-based funding for the account source
@@ -340,11 +340,11 @@ func (c *Core) processInstantFXBalanceFunding(ctx context.Context, data *dtos.In
 	}
 
 	// add to audit log
-	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, instantFXEntity.Source.Id, source); err != nil {
+	if err = c.logInstantFXTransactionCreated(ctx, user, data, instantFXEntity.Source.Id, source); err != nil {
 		c.log.Debug("error adding transaction to audit log: %v", err)
 	}
 
-	return response.Success(constants.FiatToCryptoTransactionSuccessfullyCreated, createdTransaction)
+	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, createdTransaction)
 }
 
 // processInstantFXCryptoWalletBalanceFunding handles balance-based funding for the crypto wallet source
@@ -392,11 +392,11 @@ func (c *Core) processInstantFXCryptoWalletBalanceFunding(ctx context.Context, d
 	}
 
 	// add to audit log
-	if err = c.logFiatToCryptoTransactionCreated(ctx, user, data, instantFXEntity.Source.Id, source); err != nil {
+	if err = c.logInstantFXTransactionCreated(ctx, user, data, instantFXEntity.Source.Id, source); err != nil {
 		c.log.Debug("error adding transaction to audit log: %v", err)
 	}
 
-	return response.Success(constants.FiatToCryptoTransactionSuccessfullyCreated, createdTransaction)
+	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, createdTransaction)
 }
 
 // createBaseTransaction creates the base transaction object

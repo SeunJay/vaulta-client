@@ -24,18 +24,6 @@ type SinglePayOutDto struct {
 	TwoFACode     string             `json:"two_fa_code" validate:"required,len=6"`
 }
 
-type InstantFiatToCryptoTransferDto struct {
-	FromCurrency     constants.Currency                 `json:"from_currency" validate:"required,is_enum"`
-	ToCurrency       constants.Currency                 `json:"to_currency" validate:"required,is_enum"`
-	ToNetwork        constants.Network                  `json:"to_network" validate:"required,is_enum"`
-	Amount           float64                            `json:"amount" validate:"required,numeric"`         // min=5000
-	Narration        string                             `json:"narration" validate:"required,min=3,max=50"` // purpose
-	ExternalWalletId *uuid.UUID                         `json:"external_wallet_id" validate:"required,uuid"`
-	TransferType     constant.TransferFundingSourceType `json:"transfer_type" validate:"required,is_enum"`
-	ExchangeRateId   *uuid.UUID                         `json:"exchange_rate_id" validate:"omitempty,uuid"`
-	TwoFACode        string                             `json:"two_fa_code" validate:"required,len=6"`
-}
-
 type CurrencySwapDto struct {
 	Source       constants.TransactionSource `json:"source" validate:"required,is_enum"`
 	SourceId     uuid.UUID                   `json:"source_id" validate:"required"`
