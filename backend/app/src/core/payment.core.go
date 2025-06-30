@@ -703,17 +703,6 @@ func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount mode
 
 }
 
-func validateTransferPath(fromCurrency, toCurrency constants.Currency) error {
-	// TODO: update when we begin supporting multiple corridors
-	switch {
-	case fromCurrency == constants.CurrencyNGN && (toCurrency == constants.CurrencyUSDC || toCurrency == constants.CurrencyUSDT):
-	case (fromCurrency == constants.CurrencyUSDC || fromCurrency == constants.CurrencyUSDT) && toCurrency == constants.CurrencyNGN:
-	default:
-		return message.ErrInvalidTransferPath
-	}
-	return nil
-}
-
 func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, user *models.User) (*dtos.InstantFXEntityDto, error) {
 	var entityDto dtos.InstantFXEntityDto
 	switch data.Source {

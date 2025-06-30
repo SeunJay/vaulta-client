@@ -52,12 +52,6 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	//	return response.ServerError(message.ErrExchangeRateExpired)
 	//}
 
-	// validate transfer path
-	err = validateTransferPath(data.FromCurrency, data.ToCurrency)
-	if err != nil {
-		return response.BadRequest(err)
-	}
-
 	// get instant FX entity
 	instantFXEntity, err := c.getInstantFXEntity(ctx, data, user)
 	if err != nil {
