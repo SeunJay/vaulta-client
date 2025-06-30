@@ -194,6 +194,21 @@ func ErrInvalidCurrency(currency string) error {
 	return fmt.Errorf("invalid currency: %s", currency)
 }
 
+// ErrInvalidTransferFundingSource when a transfer funding source is not allowed for an operation
+func ErrInvalidTransferFundingSource(source string) error {
+	return fmt.Errorf("unsupported transfer funding source type: %s", source)
+}
+
+// ErrInvalidInstantFXSource when an instant fx source is not allowed for an operation
+func ErrInvalidInstantFXSource(source string) error {
+	return fmt.Errorf("%s: transfer source not allowed", source)
+}
+
+// ErrInvalidInstantFXDestination when an instant fx destination is not allowed for an operation
+func ErrInvalidInstantFXDestination(source string) error {
+	return fmt.Errorf("%s: transfer destination not allowed", source)
+}
+
 // ErrInvalidCountry when a country is invalid for an operation
 func ErrInvalidCountry(country string) error {
 	return fmt.Errorf("invalid country: %s", country)

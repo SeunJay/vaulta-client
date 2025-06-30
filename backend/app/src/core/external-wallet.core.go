@@ -27,7 +27,7 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 	}
 
 	// assert that only supported crypto tokens and networks are allowed
-	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
+	if err = data.Token.IsCryptoAndSupported(&data.Network); err != nil {
 		return response.BadRequest(err)
 	}
 

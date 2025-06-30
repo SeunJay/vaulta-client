@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"backend.app/src/common/constant"
 	"github.com/gin-gonic/gin"
 
 	"backend.app/src/dtos"
@@ -116,17 +115,17 @@ func (h *Handler) SinglePayOut(c *gin.Context) {
 }
 
 // @Tags Payments
-// @Summary Fiat to Crypto Transfer
-// @Description Initiates a fiat to crypto transfer
+// @Summary Instant FX Transfer
+// @Description Initiates an instant fx transfer
 // @Accept  json
 // @Produce  json
-// @Param   request   body    dtos.InstantFiatToCryptoTransferDto   true  "data to initiate fiat to crypto transfer"
+// @Param   request   body    dtos.InstantFXDto   true  "data to initiate instant fx transfer"
 // @Success 201 {object} response.Response{data=models.Transaction} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/payments/fiat/crypto [post]
-func (h *Handler) InitiateFiatToCryptoTransfer(c *gin.Context) {
-	var input dtos.InstantFiatToCryptoTransferDto
+// @Router /v1/payments/instant-fx [post]
+func (h *Handler) InitiateInstantFXTransfer(c *gin.Context) {
+	var input dtos.InstantFXDto
 	// bind input
 	if err := c.BindJSON(&input); err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
@@ -138,16 +137,14 @@ func (h *Handler) InitiateFiatToCryptoTransfer(c *gin.Context) {
 		c.JSON(result.Code, result)
 		return
 	}
+	if inputError := input.ValidateInstantFXDtoDto(); inputError != nil {
+		result := response.BadRequest(inputError, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
 	user := c.MustGet("authUser").(*models.User)
 
-	var result *response.Response
-	if input.TransferType == constant.TransferTypeDeposit {
-		result = h.core.InitiateFiatToCryptoTransferFromBalance(c, &input, user, getSource(c))
-	}
-	if input.TransferType == constant.TransferTypeBalance {
-		result = h.core.InitiateFiatToCryptoTransferViaDeposit(c, &input, user, getSource(c))
-	}
-
+	result := h.core.InitiateInstantFXUpdated(c, &input, user, getSource(c))
 	c.JSON(result.Code, result)
 }
 

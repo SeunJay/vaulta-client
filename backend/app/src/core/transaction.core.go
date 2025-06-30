@@ -187,10 +187,10 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	var (
 		sourceBalanceId uuid.UUID
 		sourceCurrency  string
-		provider        = constants.ProviderFireblocks
+		provider        *constants.Provider
 		sourceWallet    *models.CryptoWallet //TODO: review
 	)
-	// TODO: check it is a instant fx transaction
+	// TODO: check if it is an instant fx transaction
 	if debitTransaction.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
 		account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId)
 		if err != nil {
@@ -198,7 +198,12 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		}
 		sourceCurrency = account.Currency
 		sourceBalanceId = debitTransaction.SourceId
-		provider = constants.ProviderAnchor
+		if debitTransaction.SourceProvider != nil {
+			provider = debitTransaction.SourceProvider
+		}
+
+		//TODO: debit lien to gl main for fireblocks
+
 	} else {
 		// get source wallet
 		sourceWallet, err = c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
@@ -660,9 +665,12 @@ func (c *Core) convertAmountToNGN(ctx context.Context, amount *big.Float, fromCu
 		return nil, err
 	}
 
-	amountFloat, _ := amount.Float64()
-	convertedAmount := calculateConversionAmount(exchangeRate, amountFloat, constants.Currency(fromCurrency), constants.CurrencyNGN)
-	return big.NewFloat(convertedAmount), nil
+	convertedAmount := calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN)
+	if convertedAmount == nil {
+		c.log.Debug("failed to convert amount:", "amount:", amount.String(), "from_currency:", fromCurrency, "to_currency:", constants.CurrencyNGN, "exchange_rate:", exchangeRate.Rate)
+		return nil, message.ErrSomethingWentWrong
+	}
+	return convertedAmount, nil
 }
 
 // convertFeeToNGN converts transaction fee to NGN
@@ -684,7 +692,13 @@ func (c *Core) convertFeeToNGN(ctx context.Context, fee float64, feeCurrency, tr
 		return 0, err
 	}
 
-	return calculateConversionAmount(exchangeRate, fee, constants.Currency(convertFromCurrency), constants.CurrencyNGN), nil
+	convertedFee := calculateConversionAmount(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
+	if convertedFee == nil {
+		c.log.Debug("failed to convert amount:", "amount:", helpers.CreateNewBigFloat(fee).String(), "from_currency:", convertFromCurrency, "to_currency:", constants.CurrencyNGN, "exchange_rate:", exchangeRate.Rate)
+		return 0, message.ErrSomethingWentWrong
+	}
+	convertedFeeFloat, _ := convertedFee.Float64()
+	return convertedFeeFloat, nil
 }
 
 // getCachedExchangeRate gets exchange rate with caching
@@ -749,14 +763,17 @@ func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, networ
 	return &res
 }
 
-func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, fromCurrency, toCurrency constants.Currency) float64 {
-	if rate.RateCurrency == fromCurrency.ToString() {
-		return (fromAmount / rate.Rate) * 100
+func calculateConversionAmount(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
+	var toAmount *big.Float
+	exchangeRate := helpers.CreateNewBigFloat(rate.Rate)
+	// create toAmount based on exchange rate
+	if fromCurrency.ToString() == rate.RateCurrency {
+		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
 	}
-	if rate.RateCurrency == toCurrency.ToString() {
-		return (fromAmount * rate.Rate) * 100
+	if toCurrency.ToString() == rate.RateCurrency {
+		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
 	}
-	return 0
+	return toAmount
 }
 
 func (c *Core) parseToTransactionsDto(transactions []*models.Transaction) []*dtos.TransactionDto {

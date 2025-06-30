@@ -119,7 +119,7 @@ type Operations interface {
 	CryptoWalletToWalletTransfer(c *gin.Context)
 	CryptoWalletToExternalWalletTransfer(c *gin.Context)
 	SinglePayOut(c *gin.Context)
-	InitiateFiatToCryptoTransfer(c *gin.Context)
+	InitiateInstantFXTransfer(c *gin.Context)
 	SwapCurrency(c *gin.Context)
 
 	// settings
