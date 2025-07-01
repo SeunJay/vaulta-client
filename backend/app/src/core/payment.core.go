@@ -107,6 +107,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 		// we want to return since the account funding was for instant-fx transaction
 		return result
 	}
+
 	// there was an error; therefore, we log it, and go ahead to create the transaction for the deposit
 	c.log.Debug("handleAccountDepositForInstantFX failed: %v", result.Error)
 
@@ -273,7 +274,12 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// calculate fees on the fly
-	feesResponse := c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, destCryptoWallet.ProviderReference)
+	internalFees, err := c.getTotalInternalTransactionFees(ctx, data.Token, data.Amount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	feesResponse := c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, destCryptoWallet.ProviderReference)
 	if feesResponse.Error != nil {
 		return response.ServerError(feesResponse.Error)
 	}
@@ -468,9 +474,16 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		destinationId *uuid.UUID
 		txnType       = constants.TransactionTypeCryptoWalletPayout
 	)
+
+	token := data.Token
+	inputAmount := data.Amount
+	internalFees, err := c.getTotalInternalTransactionFees(ctx, token, inputAmount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	if err != nil {
+		return response.ServerError(err)
+	}
 	if !isInternal {
 		// calculate fees on the fly
-		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, externalWallet.WalletAddress)
+		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, externalWallet.WalletAddress)
 		if feesResponse.Error != nil {
 			return response.ServerError(feesResponse.Error)
 		}
@@ -488,7 +501,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		if err != nil {
 			return response.BadRequest(err)
 		}
-		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, destCryptoWallet.ProviderReference)
+
+		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, destCryptoWallet.ProviderReference)
 		if feesResponse.Error != nil {
 			return response.ServerError(feesResponse.Error)
 		}
@@ -623,7 +637,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 }
 
 func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount models.BigFloat) *response.Response {
-	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"to_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString()})
+	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString(), "status": constants.TransactionStatusPending.ToString()})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -632,14 +646,6 @@ func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount mode
 		c.log.Debug("transaction has expired")
 		return response.BadRequest(message.ErrExchangeRateExpired)
 	}*/
-	if existingTransaction.Status != constants.TransactionStatusPending.ToString() { // or, awaiting_deposit
-		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
-	}
-	// compare amounts
-	if existingTransaction.FromAmount.Cmp(amount.Float) != 0 {
-		c.log.Debug("received amount: %s does not match expected amount: %s", amount.String(), existingTransaction.FromAmount.String())
-		return response.BadRequest(message.ErrTransactionCannotBeProcessed)
-	}
 
 	// get external wallet by id
 	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": existingTransaction.DestinationId})
@@ -1066,4 +1072,15 @@ func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, busin
 	}
 
 	return &entityDto, nil
+}
+
+func getProviderForCurrency(currency constants.Currency) constants.Provider {
+	switch currency {
+	case constants.CurrencyNGN:
+		return constants.ProviderAnchor
+	case constants.CurrencyUSDC, constants.CurrencyUSDT:
+		return constants.ProviderFireblocks
+	default:
+		return constants.ProviderVaulta
+	}
 }

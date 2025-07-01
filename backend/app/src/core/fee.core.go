@@ -212,12 +212,7 @@ func (c *Core) getTotalInternalTransactionFees(ctx context.Context, token consta
 }
 
 // lite function to get wallet-to-wallet transfer fee
-func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, token constants.Currency, legacyAssetId string, inputAmount float64, destCryptoWalletProviderReference string) *response.Response {
-	internalFees, err := c.getTotalInternalTransactionFees(ctx, token, inputAmount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
+func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destCryptoWalletProviderReference string) *response.Response {
 	amount := models.BigFloat{Float: big.NewFloat(inputAmount)}
 	// set destination
 	destination := models.TransactionDestination{
@@ -247,12 +242,7 @@ func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCry
 }
 
 // lite function to get wallet to external wallet transfer fee
-func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, token constants.Currency, legacyAssetId string, inputAmount float64, externalWalletAddress string) *response.Response {
-	internalFees, err := c.getTotalInternalTransactionFees(ctx, token, inputAmount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
+func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, externalWalletAddress string) *response.Response {
 	amount := models.BigFloat{Float: big.NewFloat(inputAmount)}
 	// set destination
 	destination := models.TransactionDestination{

@@ -98,8 +98,8 @@ type TransferCalculation struct {
 	TotalEquivalentToAmount models.BigFloat
 	AmountBigFloat          models.BigFloat
 	TotalDeductibleAmount   models.BigFloat
-	FeeConverted            *big.Float
-	NetworkFeeConverted     *big.Float
+	InternalFee             *big.Float
+	NetworkFee              *big.Float
 	TotalFeeConverted       *big.Float
 	Narration               string
 	TrxDestination          constants.TransactionSource

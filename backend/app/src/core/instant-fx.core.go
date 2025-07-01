@@ -87,7 +87,7 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 }
 
 // calculateTransferAmounts calculates all amounts and fees for the transfer
-func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string) (*dtos.TransferCalculation, error) {
+func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, transactionType constants.TransactionType) (*dtos.TransferCalculation, error) {
 	// calculate equivalent amount in destination currency
 	equivalentToAmount := calculateConversionAmount(rate, big.NewFloat(data.FromAmount), data.FromCurrency, data.ToCurrency)
 	if equivalentToAmount == nil {
@@ -98,48 +98,62 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 	// TODO: check fee computation, total deductible amount for crypto to account
 	var (
-		feesResponse   *response.Response
-		narration      string
-		trxDestination constants.TransactionSource
+		feesResponse            *response.Response
+		narration               string
+		trxDestination          constants.TransactionSource
+		internalFee, networkFee *big.Float
+		networkFeeConverted     = big.NewFloat(0)
 	)
+	provider := getProviderForCurrency(data.FromCurrency)
+	totalInternalFees, err := c.getTotalInternalTransactionFees(ctx, data.FromCurrency, data.FromAmount, provider, transactionType)
+	if err != nil {
+		return nil, err
+	}
+
 	switch {
 	case data.Destination == constants.TransactionDestinationExternalWallet:
 		// calculate fees on the fly
-		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, fireblocksProviderReference, data.ToCurrency, assetId, equivalentToAmountFloat, *instantFXEntity.Destination.WalletAddress)
+		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, fireblocksProviderReference, totalInternalFees, assetId, equivalentToAmountFloat, *instantFXEntity.Destination.WalletAddress)
 		if feesResponse.Error != nil {
 			return nil, feesResponse.Error
 		}
+		fee, ok := feesResponse.Data.(dtos.CryptoTransactionFeeResponseDto)
+		if !ok {
+			c.log.Debug("failed to cast feesResponse.Data to *models.Fee")
+			return nil, message.ErrSomethingWentWrong
+		}
+
+		// internal fees is already in NGN/expected currency
+		internalFee = big.NewFloat(fee.Fee)
+		networkFee = big.NewFloat(fee.NetworkFee)
+		networkFeeConverted = calculateConversionAmount(rate, helpers.CreateNewBigFloat(fee.NetworkFee), data.ToCurrency, data.FromCurrency)
+		if networkFeeConverted == nil {
+			c.log.Debug("failed to convert amount:", "amount:", helpers.CreateNewBigFloat(fee.NetworkFee).String(), "from_currency:", data.ToCurrency, "to_currency:", data.FromCurrency, "exchange_rate:", rate.Rate)
+			return nil, message.ErrSomethingWentWrong
+		}
+
 		narration = fmt.Sprintf("Instant Cross Border Payment to %s - %s", *instantFXEntity.Destination.NarrationSlug, data.Narration)
 		trxDestination = constants.TransactionDestinationExternalWallet
 	case data.Source == constants.TransactionSourceCryptoWallet:
-		// calculate fees on the fly
-		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, data.FromCurrency, assetId, equivalentToAmountFloat, fireblocksProviderReference)
+		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, totalInternalFees, assetId, equivalentToAmountFloat, fireblocksProviderReference)
 		if feesResponse.Error != nil {
 			return nil, feesResponse.Error
 		}
+		fee, ok := feesResponse.Data.(dtos.CryptoTransactionFeeResponseDto)
+		if !ok {
+			c.log.Debug("failed to cast feesResponse.Data to *models.Fee")
+			return nil, message.ErrSomethingWentWrong
+		}
+		internalFee = big.NewFloat(fee.Fee)
+		networkFee = big.NewFloat(fee.NetworkFee)
+
 		narration = fmt.Sprintf("Instant Cross Border Payment to %s - %s", *instantFXEntity.Destination.AccountName, data.Narration)
 		trxDestination = constants.TransactionDestinationBeneficiary
 	default:
 		return nil, message.ErrInvalidInstantFXDestination(data.Destination.ToString())
 	}
-	fee, ok := feesResponse.Data.(dtos.CryptoTransactionFeeResponseDto)
-	if !ok {
-		c.log.Debug("failed to cast feesResponse.Data to *models.Fee")
-		return nil, message.ErrSomethingWentWrong
-	}
-	// get equivalent of fee.Fee and fee.NetworkFee
-	feeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(fee.Fee), data.FromCurrency, data.ToCurrency)
-	if feeConverted == nil {
-		c.log.Debug("failed to convert amount:", "amount:", helpers.CreateNewBigFloat(fee.Fee).String(), "from_currency:", data.FromCurrency, "to_currency:", data.ToCurrency, "exchange_rate:", rate.Rate)
-		return nil, message.ErrSomethingWentWrong
-	}
 
-	networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(fee.NetworkFee), data.FromCurrency, data.ToCurrency)
-	if networkFeeConverted == nil {
-		c.log.Debug("failed to convert amount:", "amount:", helpers.CreateNewBigFloat(fee.NetworkFee).String(), "from_currency:", data.FromCurrency, "to_currency:", data.ToCurrency, "exchange_rate:", rate.Rate)
-		return nil, message.ErrSomethingWentWrong
-	}
-	equivalentTotalFeeConverted := helpers.SumBigFloat(feeConverted, networkFeeConverted)
+	equivalentTotalFeeConverted := helpers.SumBigFloat(internalFee, networkFeeConverted)
 
 	// amount to be deducted
 	totalDeductibleAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.FromAmount)}
@@ -149,8 +163,8 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		TotalEquivalentToAmount: models.BigFloat{Float: equivalentToAmount},
 		AmountBigFloat:          models.BigFloat{Float: helpers.CreateNewBigFloat(data.FromAmount)},
 		TotalDeductibleAmount:   totalDeductibleAmount,
-		FeeConverted:            feeConverted,
-		NetworkFeeConverted:     networkFeeConverted,
+		InternalFee:             internalFee,
+		NetworkFee:              networkFee,
 		TotalFeeConverted:       equivalentTotalFeeConverted,
 		Narration:               narration,
 		TrxDestination:          trxDestination,
@@ -161,8 +175,13 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 
 // processAccountSourceTransfer handles transfers from the account source
 func (c *Core) processAccountSourceTransfer(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, user *models.User, source *models.AuditSource) *response.Response {
+	transactionType := constants.TransactionTypeDepositInstantFX
+	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeBalance {
+		transactionType = constants.TransactionTypeBalanceInstantFX
+	}
+
 	// calculate transfer amounts and fees
-	calc, err := c.calculateTransferAmounts(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId)
+	calc, err := c.calculateTransferAmounts(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, transactionType)
 	if err != nil {
 		c.log.Error("failed to calculateTransferAmounts: ", err)
 		return response.ServerError(err)
@@ -177,10 +196,8 @@ func (c *Core) processAccountSourceTransfer(ctx context.Context, data *dtos.Inst
 	// process based on the funding source type
 	switch data.TransferFundingSourceType {
 	case constant.TransferFundingSourceTypeDeposit:
-		transactionType := constants.TransactionTypeDepositInstantFX
 		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source, transactionType)
 	case constant.TransferFundingSourceTypeBalance:
-		transactionType := constants.TransactionTypeBalanceInstantFX
 		return c.processAccountSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source, transactionType)
 	default:
 		return response.BadRequest(message.ErrInvalidTransferFundingSource(data.TransferFundingSourceType.String()))
@@ -189,8 +206,12 @@ func (c *Core) processAccountSourceTransfer(ctx context.Context, data *dtos.Inst
 
 // processCryptoWalletSourceTransfer handles transfers from the crypto wallet source
 func (c *Core) processCryptoWalletSourceTransfer(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, user *models.User, source *models.AuditSource) *response.Response {
+	transactionType := constants.TransactionTypeDepositInstantFX
+	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeBalance {
+		transactionType = constants.TransactionTypeBalanceInstantFX
+	}
 	// calculate transfer amounts and fees
-	calc, err := c.calculateTransferAmounts(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId)
+	calc, err := c.calculateTransferAmounts(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, transactionType)
 	if err != nil {
 		c.log.Error("failed to calculateTransferAmounts: ", err)
 		return response.ServerError(err)
@@ -199,7 +220,6 @@ func (c *Core) processCryptoWalletSourceTransfer(ctx context.Context, data *dtos
 	// process based on the funding source type
 	switch data.TransferFundingSourceType {
 	case constant.TransferFundingSourceTypeDeposit:
-		transactionType := constants.TransactionTypeDepositInstantFX
 		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source, transactionType)
 	case constant.TransferFundingSourceTypeBalance:
 		// validate source balance
@@ -209,7 +229,6 @@ func (c *Core) processCryptoWalletSourceTransfer(ctx context.Context, data *dtos
 			return resp
 		}
 
-		transactionType := constants.TransactionTypeBalanceInstantFX
 		// process crypto wallet transfer when balance funding is passed
 		return c.processCryptoWalletSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, user, source, transactionType)
 	default:
@@ -303,7 +322,7 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 	}
 	transactionResponse, err := c.executeFireblocksTransaction(ctx, instantFXEntity, assetId, calc, externalTrxRef)
 	if err != nil {
-		c.log.Error("error adding transaction to audit log: %v", err)
+		c.log.Error("error executing fireblocks transaction: %v", err)
 		return response.ServerError(err)
 	}
 
@@ -454,11 +473,11 @@ func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UU
 		FeeBreakdown: models.FeeBreakdownData{Data: []models.FeeBreakdown{
 			{
 				Provider: constants.ProviderFireblocks,
-				Fee:      helpers.ConvertBigFloatToFloat64(calc.NetworkFeeConverted),
+				Fee:      helpers.ConvertBigFloatToFloat64(calc.NetworkFee),
 			},
 			{
 				Provider: constants.ProviderVaulta,
-				Fee:      helpers.ConvertBigFloatToFloat64(calc.FeeConverted),
+				Fee:      helpers.ConvertBigFloatToFloat64(calc.InternalFee),
 			},
 		}},
 		FeeCurrency: data.FromCurrency.ToString(),
