@@ -60,20 +60,25 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 		return response.ServerError(err)
 	}
 
-	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := c.findSupportedAsset(ctx, data.FromCurrency.ToString(), data.FromNetwork.String())
-	if err != nil {
-		return response.BadRequest(err)
-	}
 	fireblocksProviderReference := c.Config.FireblocksVaultaProviderReference
 
 	// process transfer based on the source type
 	switch {
 	// TODO: add other transfer source and destination corridors here. We need to expressly define what we're processing
 	case data.Source == constants.TransactionSourceAccount && data.Destination == constants.TransactionDestinationExternalWallet:
+		// find asset details in supported assets, if not available, fail fast
+		assetDetails, err := c.findSupportedAsset(ctx, data.ToCurrency.ToString(), data.ToNetwork.String())
+		if err != nil {
+			return response.BadRequest(err)
+		}
 		// since the source is from account, it means we're doing wallet-to-external[i.e: from vaulta's fireblocks wallet to business' external wallet]; hence getting fireblocks crypto wallet object as the source here
 		return c.processAccountSourceTransfer(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetDetails.LegacyId, user, source)
 	case data.Source == constants.TransactionSourceCryptoWallet && data.Destination == constants.TransactionDestinationBeneficiary:
+		// find asset details in supported assets, if not available, fail fast
+		assetDetails, err := c.findSupportedAsset(ctx, data.FromCurrency.ToString(), data.FromNetwork.String())
+		if err != nil {
+			return response.BadRequest(err)
+		}
 		// since the source is from crypto-wallet, it means we're doing wallet to wallet[i.e: from business wallet to vaulta's fireblocks wallet]; we still need to get fireblocks crypto wallet object here
 		return c.processCryptoWalletSourceTransfer(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetDetails.LegacyId, user, source)
 	default:
