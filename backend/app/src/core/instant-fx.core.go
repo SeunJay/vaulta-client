@@ -71,7 +71,7 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 		if err != nil {
 			return response.BadRequest(err)
 		}
-		// since the source is from account, it means we're doing wallet-to-external[i.e: from vaulta's fireblocks wallet to business' external wallet]; hence getting fireblocks crypto wallet object as the source here
+		// since the source is from account, it means we're doing wallet-to-external[i.e: from vaulta's fireblocks wallet to business' external wallet]; hence passing vaulta's fireblocks provider reference here
 		return c.processAccountSourceTransfer(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetDetails.LegacyId, user, source)
 	case data.Source == constants.TransactionSourceCryptoWallet && data.Destination == constants.TransactionDestinationBeneficiary:
 		// find asset details in supported assets, if not available, fail fast
@@ -79,7 +79,7 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 		if err != nil {
 			return response.BadRequest(err)
 		}
-		// since the source is from crypto-wallet, it means we're doing wallet to wallet[i.e: from business wallet to vaulta's fireblocks wallet]; we still need to get fireblocks crypto wallet object here
+		// since the source is from crypto-wallet, it means we're doing wallet to wallet[i.e: from business wallet to vaulta's fireblocks wallet]; we still need to passing vaulta's fireblocks provider reference here
 		return c.processCryptoWalletSourceTransfer(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetDetails.LegacyId, user, source)
 	default:
 		return response.BadRequest(message.ErrInvalidInstantFXSource(data.Source.ToString()))
@@ -100,10 +100,10 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 	var (
 		feesResponse   *response.Response
 		narration      string
-		trxDestination = constants.TransactionDestinationBeneficiary
+		trxDestination constants.TransactionSource
 	)
-	switch data.Destination {
-	case constants.TransactionDestinationExternalWallet:
+	switch {
+	case data.Destination == constants.TransactionDestinationExternalWallet:
 		// calculate fees on the fly
 		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, fireblocksProviderReference, data.ToCurrency, assetId, equivalentToAmountFloat, *instantFXEntity.Destination.WalletAddress)
 		if feesResponse.Error != nil {
@@ -111,13 +111,16 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		}
 		narration = fmt.Sprintf("Instant Cross Border Payment to %s - %s", *instantFXEntity.Destination.NarrationSlug, data.Narration)
 		trxDestination = constants.TransactionDestinationExternalWallet
-	default: //constants.TransactionDestinationBeneficiary:
+	case data.Source == constants.TransactionSourceCryptoWallet:
 		// calculate fees on the fly
 		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, data.FromCurrency, assetId, equivalentToAmountFloat, fireblocksProviderReference)
 		if feesResponse.Error != nil {
 			return nil, feesResponse.Error
 		}
 		narration = fmt.Sprintf("Instant Cross Border Payment to %s - %s", *instantFXEntity.Destination.AccountName, data.Narration)
+		trxDestination = constants.TransactionDestinationBeneficiary
+	default:
+		return nil, message.ErrInvalidInstantFXDestination(data.Destination.ToString())
 	}
 	fee, ok := feesResponse.Data.(dtos.CryptoTransactionFeeResponseDto)
 	if !ok {
@@ -269,7 +272,8 @@ func (c *Core) validateFireblocksBalance(ctx context.Context, fireblocksProvider
 
 // processInstantFXViaDeposit handles deposit-based funding
 func (c *Core) processInstantFXViaDeposit(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource, transactionType constants.TransactionType) *response.Response {
-	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeDepositInstantFX
+	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
 	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef, transactionType)
 	transaction, err := c.repo.CreateTransaction(ctx, transaction)
@@ -288,7 +292,8 @@ func (c *Core) processInstantFXViaDeposit(ctx context.Context, data *dtos.Instan
 
 // processAccountSourceTransferViaBalance handles balance-based funding for the account source
 func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource, transactionType constants.TransactionType) *response.Response {
-	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeBalanceInstantFX
+	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
 	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef, transactionType)
 	// execute Fireblocks transaction
@@ -341,7 +346,8 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 
 // processCryptoWalletSourceTransferViaBalance handles balance-based funding for the crypto wallet source
 func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource, transactionType constants.TransactionType) *response.Response {
-	externalTrxRef := helpers.GenerateUniqueReferenceId(16)
+	txnType := constants.TransactionTypeBalanceInstantFX
+	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
 	transaction := c.createBaseTransaction(data, user.BusinessId, rate, instantFXEntity, calc, externalTrxRef, transactionType)
 	// execute Fireblocks transaction
