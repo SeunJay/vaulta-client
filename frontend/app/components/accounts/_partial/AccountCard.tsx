@@ -6,6 +6,7 @@ import CrossedEyeIcon from "@/components/svg_components/CrossedEyeIcon";
 import ViewAccountModal from "@/components/modals/accounts/ViewAccountModal";
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
 import { useTheme } from "@/context/ThemeContext";
+import { useRouter } from "next/navigation";
 
 interface Props {
     id: string;
@@ -26,6 +27,7 @@ const AccountCard = ({
     isActive,
     onClick,
 }: Props) => {
+    const router = useRouter();
     const [clickedId, setClickedId] = useState("");
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
@@ -105,7 +107,7 @@ const AccountCard = ({
                     className="flex w-fit cursor-pointer items-center justify-center self-center rounded-[16px] border border-[#E9EAEB] px-[6px] py-[2px] md:w-[90px] md:px-[8px] md:py-[4px] dark:border-[#373A41]"
                     onClick={() => {
                         setClickedId(id);
-                        setModalVisible(true);
+                        router.push(`/accounts/${id}`);
                     }}
                 >
                     <span className="text-[12px] font-normal text-[#717680]">
