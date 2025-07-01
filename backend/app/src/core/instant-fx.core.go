@@ -422,10 +422,6 @@ func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, 
 
 // createBaseTransaction creates the base transaction object
 func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UUID, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, externalTrxRef string, transactionType constants.TransactionType) *models.Transaction {
-	bigFloatFloat64 := func(amount *big.Float) float64 {
-		result, _ := amount.Float64()
-		return result
-	}
 	return &models.Transaction{
 		BusinessId:      businessId,
 		SourceId:        instantFXEntity.Source.Id,
@@ -443,15 +439,15 @@ func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UU
 		ToAmount:        calc.TotalEquivalentToAmount,
 		ToCurrency:      instantFXEntity.Destination.Currency,
 		ToNetwork:       instantFXEntity.Destination.Network,
-		Fee:             bigFloatFloat64(calc.TotalFeeConverted),
+		Fee:             helpers.ConvertBigFloatToFloat64(calc.TotalFeeConverted),
 		FeeBreakdown: models.FeeBreakdownData{Data: []models.FeeBreakdown{
 			{
 				Provider: constants.ProviderFireblocks,
-				Fee:      bigFloatFloat64(calc.NetworkFeeConverted),
+				Fee:      helpers.ConvertBigFloatToFloat64(calc.NetworkFeeConverted),
 			},
 			{
 				Provider: constants.ProviderVaulta,
-				Fee:      bigFloatFloat64(calc.FeeConverted),
+				Fee:      helpers.ConvertBigFloatToFloat64(calc.FeeConverted),
 			},
 		}},
 		FeeCurrency: data.FromCurrency.ToString(),
