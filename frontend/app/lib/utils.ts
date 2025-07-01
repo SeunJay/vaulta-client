@@ -208,3 +208,19 @@ export const getPathPrefix = (pathname: string): string => {
     const match = pathname.match(/^([^\/]+)/);
     return match ? match[1] : "";
 };
+
+export const formFilterQuery = (filter: GenericObject) => {
+    let query = "";
+
+    Object.entries(filter).forEach(([key, value]) => {
+        if (key === "endDate") {
+            query += `created_at|lt|${value}:`;
+        } else if (key === "startDate") {
+            query += `created_at|gt|${value}:`;
+        } else {
+            query += `${key}|eq|${value}:`;
+        }
+    });
+
+    return `filter=${query}&logic=and`.replace(/:(?=&)/, "");
+};
