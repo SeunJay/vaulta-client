@@ -271,14 +271,20 @@ func (r *Repo) GetTransactionsIntervalNumber(ctx context.Context, filter, interv
 	return sum, nil
 }
 
-func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}) ([]*models.Transaction, error) {
+func (r *Repo) GetTransactionsByFilter(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) ([]*models.Transaction, error) {
 	var transactions []*models.Transaction
+
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).
-		Where("transaction_type != ?", constants.TransactionTypeCurrencySwap). // exclude currency_swaps
-		Where(filter).Debug().Find(&transactions)
+		Where("business_id = ?", businessId).
+		Where("transaction_type != ?", constants.TransactionTypeCurrencySwap) // exclude currency_swaps
+
+	filters := getFilterFromQuery(query.Filter)
+	db = buildWhere(db, query.Logic, filters).Find(&transactions)
+
 	if db.Error != nil {
-		log.Err(db.Error).Msgf("Basic::GetTransactionsByFilter error: %v, (%v)", "records not found", db.Error)
+		r.log.Error("Basic::GetTransactionsByFilter error: %v, (%v)", "record not found", db.Error)
 		return nil, errors.New("records not found")
 	}
+
 	return transactions, nil
 }
