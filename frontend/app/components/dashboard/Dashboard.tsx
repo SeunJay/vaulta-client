@@ -170,7 +170,7 @@ const Dashboard = () => {
                 onSwapCurrency={() => setSwapCurrencyModal(true)}
             />
 
-            {/* {isAccounts ? (
+            {isAccounts ? (
                 <div className="flex w-full gap-[16px] lg:hidden">
                     <Button
                         type="button"
@@ -192,13 +192,13 @@ const Dashboard = () => {
                         Instant FX
                     </Button>
                 </div>
-            ) : null} */}
+            ) : null}
 
             <AccountsContainer
                 isLoading={isLoading}
                 allAccounts={allAccounts}
             />
-            {/* <ExchangeRatesContainer /> */}
+            <ExchangeRatesContainer />
             <RecentActivityContainer />
         </div>
     );

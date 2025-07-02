@@ -10,7 +10,7 @@ const BeneficiariesOverview = () => {
                 defaultValue="currencies"
                 className="mt-7 h-auto gap-0 md:mt-0"
             >
-                {/* <TabsList className="!flex h-[44px] w-fit max-w-[201px] justify-start border border-[#E9EAEB] p-1">
+                <TabsList className="!flex h-[44px] w-fit max-w-[201px] justify-start border border-[#E9EAEB] p-1">
                     <TabsTrigger
                         value="currencies"
                         className="flex h-[36px] !w-[108px] flex-1 cursor-pointer gap-1.5 p-[8px] text-[14px] font-normal text-[#717680] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
@@ -23,7 +23,7 @@ const BeneficiariesOverview = () => {
                     >
                         Assets
                     </TabsTrigger>
-                </TabsList> */}
+                </TabsList>
 
                 <TabsContent
                     value="currencies"
