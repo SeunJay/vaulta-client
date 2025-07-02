@@ -12,6 +12,7 @@ import (
 	"gorm.io/datatypes"
 
 	"backend.app/src/common/message"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 )
@@ -273,7 +274,8 @@ func (r *Repo) GetTransactionsIntervalNumber(ctx context.Context, filter, interv
 func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}) ([]*models.Transaction, error) {
 	var transactions []*models.Transaction
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).
-		Where(filter).Find(&transactions)
+		Where("transaction_type != ?", constants.TransactionTypeCurrencySwap). // exclude currency_swaps
+		Where(filter).Debug().Find(&transactions)
 	if db.Error != nil {
 		log.Err(db.Error).Msgf("Basic::GetTransactionsByFilter error: %v, (%v)", "records not found", db.Error)
 		return nil, errors.New("records not found")
