@@ -34,9 +34,9 @@ export default function AuthenticationLayout({
                     <div className="mx-auto mt-auto hidden w-full items-center justify-between text-[14px] leading-[20px] text-[#535862] lg:flex lg:w-[95%] lg:text-[12px] 2xl:text-[14px]">
                         <p className="">© Vaulta Inc {currentYear}</p>
 
-                        <p className="flex items-center gap-[8px]">
+                        <div className="flex items-center gap-[8px]">
                             <EmailIcon /> <span>hello@usevaulta.com</span>
-                        </p>
+                        </div>
                     </div>
                 </div>
             </div>
