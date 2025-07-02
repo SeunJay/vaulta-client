@@ -9,7 +9,7 @@ import { useFetchTransactionsAnalyticsQuery } from "@/apiSlices/transactions/tra
 import { Skeleton } from "../ui/skeleton";
 
 const TransactionsAnalytics = () => {
-    const { data, isFetching } = useFetchTransactionsAnalyticsQuery(null);
+    const { data, isFetching } = useFetchTransactionsAnalyticsQuery({});
     return (
         <>
             {isFetching && data === undefined ? (

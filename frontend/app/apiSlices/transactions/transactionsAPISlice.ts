@@ -18,6 +18,7 @@ import {
 } from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
 import { transactionsTypeMap } from "@/constants/maps";
+import { GenericObject } from "@/types";
 
 export const transactionsAPISlice = apiService
     .enhanceEndpoints({
@@ -232,12 +233,31 @@ export const transactionsAPISlice = apiService
             }),
             fetchTransactionsAnalytics: build.query<
                 FormattedTransactionAnalyticsResponse,
-                null
+                { filter?: GenericObject }
             >({
-                query: () => ({
-                    method: "GET",
-                    url: `/transaction/analytics`,
-                }),
+                query: ({ filter }) => {
+                    let filterQuery = "";
+
+                    const trimmedFilterQuery = filter
+                        ? removeEmptyObjectKeys(filter)
+                        : {};
+
+                    if (
+                        trimmedFilterQuery &&
+                        Object.keys(trimmedFilterQuery).length > 0
+                    ) {
+                        filterQuery = formFilterQuery(trimmedFilterQuery);
+                    }
+
+                    const url =
+                        filterQuery.length > 0
+                            ? `/transaction/analytics?&${filterQuery}`
+                            : `/transaction/analytics`;
+                    return {
+                        method: "GET",
+                        url,
+                    };
+                },
                 providesTags: ["Transactions"],
                 transformResponse: (
                     response: FetchTransactionAnalyticsResponse,

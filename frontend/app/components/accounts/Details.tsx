@@ -18,6 +18,7 @@ import { resetSwapFully } from "@/redux/util";
 import AccountBalance from "./_partial/AccountBalance";
 import DetailsTransactions from "./_partial/DetailsTransactions";
 import ArrowLeftIcon from "../svg_components/ArrowLeftIcon";
+import DetailsAnalytics from "./_partial/DetailsAnalytics";
 
 const Details = () => {
     const [otpModal, setOtpModal] = useState(false);
@@ -143,6 +144,8 @@ const Details = () => {
                     </Button>
                 </div>
             </section>
+
+            <DetailsAnalytics />
 
             <DetailsTransactions account_id={id} />
         </div>
