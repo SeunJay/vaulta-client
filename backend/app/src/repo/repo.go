@@ -167,7 +167,7 @@ type Operations interface {
 	GetTransaction(ctx context.Context, filter map[string]interface{}) (*models.Transaction, error)
 	UpdateTransactionByID(ctx context.Context, id uuid.UUID, txn *models.Transaction) error
 	CreateTransactionWithProcessorData(ctx context.Context, transaction *models.Transaction, processorData *models.ProcessorData) (*models.Transaction, error)
-	GetTransactionsByFilter(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) ([]*models.Transaction, error)
+	GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}, query *models.APIPagingDto) ([]*models.Transaction, error)
 
 	// user repo
 	CreateUser(ctx context.Context, user *models.User) (*models.User, error)

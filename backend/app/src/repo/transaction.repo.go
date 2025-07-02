@@ -271,11 +271,10 @@ func (r *Repo) GetTransactionsIntervalNumber(ctx context.Context, filter, interv
 	return sum, nil
 }
 
-func (r *Repo) GetTransactionsByFilter(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) ([]*models.Transaction, error) {
+func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}, query *models.APIPagingDto) ([]*models.Transaction, error) {
 	var transactions []*models.Transaction
 
-	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).
-		Where("business_id = ?", businessId).
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).Where(filter).
 		Where("transaction_type != ?", constants.TransactionTypeCurrencySwap) // exclude currency_swaps
 
 	filters := getFilterFromQuery(query.Filter)
