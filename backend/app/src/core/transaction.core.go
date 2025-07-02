@@ -555,13 +555,13 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 }
 
 // GetTransactionsAnalytics gets transactions analytics
-func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID) *response.Response {
+func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) *response.Response {
 	filter := map[string]interface{}{
 		"business_id": businessId,
 		"status":      constants.TransactionStatusSuccess.ToString(),
 	}
 
-	transactions, err := c.repo.GetTransactionsByFilter(ctx, filter)
+	transactions, err := c.repo.GetTransactionsByFilter(ctx, filter, query)
 	if err != nil {
 		return response.ServerError(err)
 	}

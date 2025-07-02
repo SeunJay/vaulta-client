@@ -57,7 +57,9 @@ func (h *Handler) GetSingleTransaction(c *gin.Context) {
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/transaction/analytics [get]
 func (h *Handler) GetTransactionsAnalytics(c *gin.Context) {
+	query := getPagingInfo(c)
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.GetTransactionsAnalytics(c, user.BusinessId)
+	result := h.core.GetTransactionsAnalytics(c, user.BusinessId, &query)
+
 	c.JSON(result.Code, result)
 }

@@ -12,6 +12,7 @@ import (
 	"gorm.io/datatypes"
 
 	"backend.app/src/common/message"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 )
@@ -270,13 +271,19 @@ func (r *Repo) GetTransactionsIntervalNumber(ctx context.Context, filter, interv
 	return sum, nil
 }
 
-func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}) ([]*models.Transaction, error) {
+func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}, query *models.APIPagingDto) ([]*models.Transaction, error) {
 	var transactions []*models.Transaction
-	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).
-		Where(filter).Find(&transactions)
+
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).Where(filter).
+		Where("transaction_type != ?", constants.TransactionTypeCurrencySwap) // exclude currency_swaps
+
+	filters := getFilterFromQuery(query.Filter)
+	db = buildWhere(db, query.Logic, filters).Find(&transactions)
+
 	if db.Error != nil {
-		log.Err(db.Error).Msgf("Basic::GetTransactionsByFilter error: %v, (%v)", "records not found", db.Error)
+		r.log.Error("Basic::GetTransactionsByFilter error: %v, (%v)", "record not found", db.Error)
 		return nil, errors.New("records not found")
 	}
+
 	return transactions, nil
 }
