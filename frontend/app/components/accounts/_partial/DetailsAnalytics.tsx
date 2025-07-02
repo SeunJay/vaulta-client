@@ -2,8 +2,10 @@ import React from "react";
 import { Skeleton } from "../../ui/skeleton";
 import { useFetchTransactionsAnalyticsQuery } from "@/apiSlices/transactions/transactionsAPISlice";
 import VerticalSeparator from "@/components/svg_components/VerticalSeparator";
-import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
-import { useAppSelector } from "@/redux/hook";
+
+interface Props {
+    source_id: string;
+}
 
 interface AnalyticsCardProps {
     label: string;
@@ -23,12 +25,10 @@ const AnalyticsCard = ({ label, value }: AnalyticsCardProps) => {
     );
 };
 
-const DetailsAnalytics = () => {
-    const { activeAccount } = useAppSelector(getDashboardData);
-    const { id } = activeAccount;
+const DetailsAnalytics = ({ source_id }: Props) => {
     const { data, isFetching } = useFetchTransactionsAnalyticsQuery({
         filter: {
-            source_id: id,
+            source_id,
         },
     });
 

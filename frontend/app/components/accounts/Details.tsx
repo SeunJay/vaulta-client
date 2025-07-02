@@ -145,7 +145,7 @@ const Details = () => {
                 </div>
             </section>
 
-            <DetailsAnalytics />
+            <DetailsAnalytics source_id={id}/>
 
             <DetailsTransactions account_id={id} />
         </div>
