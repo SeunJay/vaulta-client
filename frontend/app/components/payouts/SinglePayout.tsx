@@ -117,7 +117,7 @@ const SinglePayout = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Beneficiary
-                                <span className="text-red-500">*</span>{" "}
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <BeneficiaryDropdown
@@ -145,7 +145,7 @@ const SinglePayout = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Amount
-                                <span className="text-red-500">*</span>{" "}
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <AmountInputField
@@ -194,6 +194,7 @@ const SinglePayout = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Remark
+                                <span className="text-red-500">*</span>
                             </Label>
 
                             <Input

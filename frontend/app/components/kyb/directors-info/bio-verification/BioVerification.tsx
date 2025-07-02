@@ -24,6 +24,8 @@ const BioVerification = () => {
 
     const { isFetching, biometricsInfo } = useBioVerificationController();
 
+    const fullName = `${biometricsInfo ? capitalizeFirstLetter(biometricsInfo?.data.first_name) : ""} ${biometricsInfo ? capitalizeFirstLetter(biometricsInfo?.data.last_name) : ""}`;
+
     const approvalStatus = useMemo(() => {
         return biometricsInfo?.data.status || "";
     }, [biometricsInfo]);
@@ -69,13 +71,7 @@ const BioVerification = () => {
                                 <>
                                     <KybInfoItem
                                         name="Full Name"
-                                        value={
-                                            biometricsInfo?.data.name
-                                                ? capitalizeFirstLetter(
-                                                      biometricsInfo?.data.name,
-                                                  )
-                                                : "-"
-                                        }
+                                        value={fullName}
                                     />
                                     <KybInfoItem
                                         name="Email"

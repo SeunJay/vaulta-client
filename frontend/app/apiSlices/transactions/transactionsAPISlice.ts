@@ -13,6 +13,8 @@ import {
     formatDateAsText,
     formatNumberShort,
     formatToHumanTime,
+    formFilterQuery,
+    removeEmptyObjectKeys,
 } from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
 import { transactionsTypeMap } from "@/constants/maps";
@@ -34,18 +36,35 @@ export const transactionsAPISlice = apiService
                     filter,
                 }) => {
                     let filterQuery = "";
+
+                    const trimmedFilterQuery = filter
+                        ? removeEmptyObjectKeys(filter)
+                        : {};
+
+                    if (
+                        trimmedFilterQuery &&
+                        Object.keys(trimmedFilterQuery).length > 0
+                    ) {
+                        filterQuery = formFilterQuery(trimmedFilterQuery);
+                    }
+
                     if (searchTerm.length > 0) {
                         filterQuery = `filter=reference|like|${searchTerm}&logic=or`;
                     }
+
+                    const url =
+                        filterQuery.length > 0
+                            ? `/transaction?cursor=${cursor}&limit=${limit}&${filterQuery}`
+                            : `/transaction?cursor=${cursor}&limit=${limit}`;
                     return {
                         method: "GET",
-                        url: `/transaction?cursor=${cursor}&limit=${limit}&${filterQuery}`,
+                        url,
                     };
                 },
                 providesTags: ["Transactions"],
                 transformResponse: (response: fetchTransactionsResponse) => {
                     const formattedTransactions =
-                        response.data.transactions.map(transaction => {
+                        response.data.transactions?.map(transaction => {
                             const isCredit = transaction.mode === "credit";
                             const fromCurrency =
                                 currencyNameToSymbol[transaction.from_currency];
