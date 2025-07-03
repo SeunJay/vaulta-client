@@ -275,7 +275,7 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 }
 
 func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
-	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee).SetPrec(64))
+	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, helpers.CreateNewBigFloat(txn.Fee))
 
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
@@ -291,9 +291,13 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 	if lien.Status != constants.TransactionStatusNew.ToString() {
 		return nil, message.ErrLienAlreadyProcessed
 	}
+	// create tolerance of 1e-10 for comparison
+	tolerance := helpers.CreateNewBigFloat(1e-10)
+	diff := new(big.Float).Sub(lien.LienAmount.Float, totalAmount)
+	diff.Abs(diff)
 
-	// compare the floating point numbers with a tolerance of 1e-10
-	if lien.LienAmount.Cmp(totalAmount) != 0 || balance.LockedAmount.Cmp(totalAmount) < 0 {
+	// compare the floating point numbers with a tolerance
+	if diff.Cmp(tolerance) > 0 || balance.LockedAmount.Cmp(totalAmount) < 0 {
 		return nil, message.ErrInvalidLienAmount
 	}
 	totalAmountWrapped := models.BigFloat{Float: totalAmount}
@@ -350,18 +354,21 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 		totalAmount = debitTxn.FromAmount
 
 		totalFee := helpers.CreateNewBigFloat(0)
-		rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": *debitTxn.SystemRateId})
-		if err != nil {
-			return nil, err
-		}
-		for _, breakdown := range debitTxn.FeeBreakdown.Data {
-			if breakdown.Provider == constants.ProviderFireblocks {
-				networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTxn.ToCurrency), constants.Currency(debitTxn.FromCurrency))
-				totalFee.Add(totalFee, networkFeeConverted)
-				continue
+		if debitTxn.SystemRateId != nil {
+			rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": *debitTxn.SystemRateId})
+			if err != nil {
+				return nil, err
 			}
-			totalFee = helpers.SumBigFloat(totalFee, big.NewFloat(breakdown.Fee))
+			for _, breakdown := range debitTxn.FeeBreakdown.Data {
+				if breakdown.Provider == constants.ProviderFireblocks {
+					networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTxn.ToCurrency), constants.Currency(debitTxn.FromCurrency))
+					totalFee.Add(totalFee, networkFeeConverted)
+					continue
+				}
+				totalFee = helpers.SumBigFloat(totalFee, big.NewFloat(breakdown.Fee))
+			}
 		}
+
 		totalAmount.Add(totalAmount.Float, totalFee)
 	}
 	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {

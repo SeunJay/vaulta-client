@@ -140,7 +140,7 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		sourceWallet    *models.CryptoWallet
 	)
 
-	if debitTransaction.TransactionType != constants.TransactionTypeDepositInstantFX.ToString() {
+	if debitTransaction.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
 		account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId, debitTransaction.FromCurrency)
 		if err != nil {
 			return nil
@@ -255,9 +255,12 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		},
 	}
 	if debitTransaction.Fee > 0 {
-		rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": *debitTransaction.SystemRateId})
-		if err != nil {
-			return response.ServerError(err)
+		var rate *models.SystemRate
+		if debitTransaction.SystemRateId != nil {
+			rate, err = c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": *debitTransaction.SystemRateId})
+			if err != nil {
+				return response.ServerError(err)
+			}
 		}
 		for _, breakdown := range debitTransaction.FeeBreakdown.Data {
 			feeAmountFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(breakdown.Fee)}
