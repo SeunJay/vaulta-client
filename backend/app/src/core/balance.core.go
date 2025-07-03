@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/big"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -344,7 +345,25 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 	for _, split := range glSplit {
 		totalAmount.Float = helpers.SumBigFloat(totalAmount.Float, split.Amount.Float)
 	}
+	// when debit transactions is of type instant-fx
+	if strings.Contains(debitTxn.TransactionType, "instant-fx") {
+		totalAmount = debitTxn.FromAmount
 
+		totalFee := helpers.CreateNewBigFloat(0)
+		rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": *debitTxn.SystemRateId})
+		if err != nil {
+			return nil, err
+		}
+		for _, breakdown := range debitTxn.FeeBreakdown.Data {
+			if breakdown.Provider == constants.ProviderFireblocks {
+				networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTxn.ToCurrency), constants.Currency(debitTxn.FromCurrency))
+				totalFee.Add(totalFee, networkFeeConverted)
+				continue
+			}
+			totalFee = helpers.SumBigFloat(totalFee, big.NewFloat(breakdown.Fee))
+		}
+		totalAmount.Add(totalAmount.Float, totalFee)
+	}
 	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {
 		return nil, message.ErrInvalidLienAmount
 	}

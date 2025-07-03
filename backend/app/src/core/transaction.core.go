@@ -115,6 +115,8 @@ func (c *Core) handleFireblocksFailedTransfer(ctx context.Context, data *dtos.Fi
 }
 
 func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	// check if txn has been initially captured
 	// fetch processor data
 	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
@@ -133,14 +135,28 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
 	}
 
-	// get source wallet
-	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
-	if err != nil {
-		return response.ServerError(err)
+	var (
+		sourceBalanceId uuid.UUID
+		sourceWallet    *models.CryptoWallet
+	)
+
+	if debitTransaction.TransactionType != constants.TransactionTypeDepositInstantFX.ToString() {
+		account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId, debitTransaction.FromCurrency)
+		if err != nil {
+			return nil
+		}
+		sourceBalanceId = account.BalanceId
+	} else {
+		// get source wallet
+		sourceWallet, err = c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		sourceBalanceId = sourceWallet.BalanceId
 	}
 
 	// then we handle the destination wallet funding
-	creditResult := c.handleFireBlocksWalletToWalletFunding(ctx, data, sourceWallet.BalanceId, debitTransaction)
+	creditResult := c.handleFireBlocksWalletToWalletFunding(ctx, data, sourceBalanceId, debitTransaction)
 	if creditResult.Error != nil {
 		return creditResult
 	}
@@ -155,12 +171,14 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	debitTransaction.TxnHash = &data.TxHash
 
 	// send debit transaction notification
-	go func() {
-		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
-			c.log.Debug("unable to send debit transaction notification: ", err)
-			return
-		}
-	}()
+	if sourceWallet != nil {
+		go func() {
+			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
+				c.log.Debug("unable to send debit transaction notification: ", err)
+				return
+			}
+		}()
+	}
 
 	return creditResult
 }
@@ -194,21 +212,20 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	amount := models.BigFloat{Float: amountBigFloat}
 
 	// check if it is an instant fx transaction
-	if debitTransaction.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
+	if strings.Contains(debitTransaction.TransactionType, "instant-fx") {
 		// compare amounts
-		if debitTransaction.ToAmount.Cmp(amount.Float) != 0 {
-			c.log.Debug("received amount: %s does not match expected amount: %s", amount.String(), debitTransaction.ToAmount.String())
-			return response.BadRequest(message.ErrTransactionCannotBeProcessed)
-		}
+		tolerance := helpers.CreateNewBigFloat(0.000001) // 0.0001% tolerance
+		difference := helpers.SubtractBigFloat(debitTransaction.ToAmount.Float, amountBigFloat)
 
-		account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId, debitTransaction.FromCurrency)
-		if err != nil {
-			return response.ServerError(err)
+		if difference.Abs(difference).Cmp(tolerance) < 1 {
+			account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId, debitTransaction.FromCurrency)
+			if err != nil {
+				return response.ServerError(err)
+			}
+			sourceCurrency = account.Currency
+			sourceBalanceId = debitTransaction.SourceId
+			provider = constants.ProviderAnchor
 		}
-		sourceCurrency = account.Currency
-		sourceBalanceId = debitTransaction.SourceId
-		provider = constants.ProviderAnchor
-
 	} else {
 		// get source wallet
 		sourceWallet, err = c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
@@ -238,9 +255,23 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		},
 	}
 	if debitTransaction.Fee > 0 {
+		rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": *debitTransaction.SystemRateId})
+		if err != nil {
+			return response.ServerError(err)
+		}
 		for _, breakdown := range debitTransaction.FeeBreakdown.Data {
+			feeAmountFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(breakdown.Fee)}
+			provider = breakdown.Provider
+
 			// get fees gl account
-			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": debitTransaction.FeeCurrency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(debitTransaction.FeeCurrency)), "provider": breakdown.Provider})
+			if strings.Contains(debitTransaction.TransactionType, "instant-fx") {
+				if breakdown.Provider == constants.ProviderFireblocks {
+					provider = constants.ProviderAnchor // since fee currency is NGN
+					networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
+					feeAmountFloat = models.BigFloat{Float: networkFeeConverted}
+				}
+			}
+			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": debitTransaction.FeeCurrency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(debitTransaction.FeeCurrency)), "provider": provider})
 			if err != nil {
 				return response.ServerError(err)
 			}
@@ -251,7 +282,6 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 			}
 
 			// since no error, we add to the glAccountSplits
-			feeAmountFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(breakdown.Fee)}
 			glAccountSplits = append(glAccountSplits, models.GlAccountSplit{
 				Amount:  feeAmountFloat,
 				Balance: *glFeeBalance,
@@ -368,7 +398,7 @@ func (c *Core) getAndValidateAccount(ctx context.Context, accountId uuid.UUID, c
 	if account.Status != constants.AccountStatusActive.ToString() {
 		return nil, message.ErrAccountNotActive
 	}
-	if account.Status != constants.AccountStatusPND.ToString() {
+	if account.Status == constants.AccountStatusPND.ToString() {
 		return nil, message.ErrAccountRestricted
 	}
 
@@ -377,14 +407,8 @@ func (c *Core) getAndValidateAccount(ctx context.Context, accountId uuid.UUID, c
 
 // handleFireBlocksWalletToWalletFunding handles the wallet-to-wallet funding based on transaction gotten from fireblocks
 func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto, sourceCryptoWalletBalanceId uuid.UUID, debitTxn *models.Transaction) *response.Response {
-	// get source wallet
-	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.SourceAddress})
-	if err != nil {
-		return response.ServerError(err)
-	}
-
 	var (
-		currency          = debitTxn.FromCurrency
+		currency          = debitTxn.ToCurrency
 		newCreditTxn      *models.Transaction
 		destinationWallet *models.CryptoWallet
 	)
@@ -420,7 +444,9 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 		}
 
 		network := data.AssetType
-		reference := helpers.GenerateUniqueReferenceId(16)
+		txnType := constants.TransactionTypeCryptoWalletToWallet
+		reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
+
 		buildNarration := func(narration string) *string {
 			msg := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
 			msg = fmt.Sprintf("%s - %s", msg, narration)
@@ -435,7 +461,7 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 			Id:              uuid.New(),
 			BusinessId:      destinationWallet.BusinessId,
 			Source:          constants.TransactionSourceCryptoWallet,
-			SourceId:        sourceWallet.Id,
+			SourceId:        debitTxn.SourceId,
 			Reference:       reference,
 			Channel:         constants.TransactionChannelApp.ToString(),
 			Mode:            constants.TransactionModeCredit.ToString(),
@@ -486,6 +512,10 @@ func (c *Core) buildGLSplitsOnTransaction(ctx context.Context, debitTxn *models.
 	var glAccountSplits []models.GlAccountSplit
 	if debitTxn.Fee > 0 {
 		for _, breakdown := range debitTxn.FeeBreakdown.Data {
+			currency := currency
+			if breakdown.Provider == constants.ProviderFireblocks {
+				currency = debitTxn.ToCurrency
+			}
 			// get fees gl account
 			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": breakdown.Provider})
 			if err != nil {
@@ -500,7 +530,7 @@ func (c *Core) buildGLSplitsOnTransaction(ctx context.Context, debitTxn *models.
 			}
 
 			// since no error, we add to the glAccountSplits
-			feeAmountFloat := models.BigFloat{Float: big.NewFloat(breakdown.Fee)}
+			feeAmountFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(breakdown.Fee)}
 			glAccountSplits = append(glAccountSplits, models.GlAccountSplit{
 				Amount:  feeAmountFloat,
 				Balance: *glFeeBalance,
@@ -519,7 +549,8 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 	}
 	currency := destinationWallet.DisplaySymbol
 	network := data.AssetType
-	reference := helpers.GenerateUniqueReferenceId(12)
+	txnType := constants.TransactionTypeCryptoWalletFunding
+	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	buildNarration := func(narration string) *string {
 		msg := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
 		msg = fmt.Sprintf("%s - %s", msg, narration)
@@ -642,8 +673,8 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 		return response.ServerError(err)
 	}
 
-	inflows := big.NewFloat(0)
-	outflows := big.NewFloat(0)
+	inflows := helpers.CreateNewBigFloat(0)
+	outflows := helpers.CreateNewBigFloat(0)
 	fees := 0.0
 	totalCount := 0
 
@@ -703,12 +734,7 @@ func (c *Core) convertAmountToNGN(ctx context.Context, amount *big.Float, fromCu
 		return nil, err
 	}
 
-	convertedAmount := calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN)
-	if convertedAmount == nil {
-		c.log.Debug("failed to convert amount:", "amount:", amount.String(), "from_currency:", fromCurrency, "to_currency:", constants.CurrencyNGN, "exchange_rate:", exchangeRate.Rate)
-		return nil, message.ErrSomethingWentWrong
-	}
-	return convertedAmount, nil
+	return calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
 }
 
 // convertFeeToNGN converts transaction fee to NGN
@@ -731,10 +757,6 @@ func (c *Core) convertFeeToNGN(ctx context.Context, fee float64, feeCurrency, tr
 	}
 
 	convertedFee := calculateConversionAmount(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
-	if convertedFee == nil {
-		c.log.Debug("failed to convert amount:", "amount:", helpers.CreateNewBigFloat(fee).String(), "from_currency:", convertFromCurrency, "to_currency:", constants.CurrencyNGN, "exchange_rate:", exchangeRate.Rate)
-		return 0, message.ErrSomethingWentWrong
-	}
 	convertedFeeFloat, _ := convertedFee.Float64()
 	return convertedFeeFloat, nil
 }
@@ -802,13 +824,12 @@ func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, networ
 }
 
 func calculateConversionAmount(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
-	var toAmount *big.Float
+	var toAmount = helpers.CreateNewBigFloat(0)
 	exchangeRate := helpers.CreateNewBigFloat(rate.Rate)
 	// create toAmount based on exchange rate
 	if fromCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
-	}
-	if toCurrency.ToString() == rate.RateCurrency {
+	} else if toCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
 	}
 	return toAmount

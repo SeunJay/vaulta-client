@@ -212,13 +212,9 @@ func (c *Core) getTotalInternalTransactionFees(ctx context.Context, token consta
 }
 
 // lite function to get wallet-to-wallet transfer fee
-func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destCryptoWalletProviderReference string) *response.Response {
-	amount := models.BigFloat{Float: big.NewFloat(inputAmount)}
-	// set destination
-	destination := models.TransactionDestination{
-		Id:   destCryptoWalletProviderReference,
-		Type: models.PeerTypeVaultAccount,
-	}
+func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destination models.TransactionDestination) *response.Response {
+	amount := models.BigFloat{Float: helpers.CreateNewBigFloat(inputAmount)}
+
 	estimatedFee, err := c.fireblocksService.EstimateTransactionFee(ctx, models.CreateVaultTransactionRequest{
 		AssetID: legacyAssetId,
 		Amount:  amount.String(),
@@ -242,13 +238,8 @@ func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCry
 }
 
 // lite function to get wallet to external wallet transfer fee
-func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, externalWalletAddress string) *response.Response {
-	amount := models.BigFloat{Float: big.NewFloat(inputAmount)}
-	// set destination
-	destination := models.TransactionDestination{
-		Type:           models.PeerTypeOneTimeAddress,
-		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWalletAddress},
-	}
+func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destination models.TransactionDestination) *response.Response {
+	amount := models.BigFloat{Float: helpers.CreateNewBigFloat(inputAmount)}
 	estimatedFee, err := c.fireblocksService.EstimateTransactionFee(ctx, models.CreateVaultTransactionRequest{
 		AssetID: legacyAssetId,
 		Amount:  amount.String(),

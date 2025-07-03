@@ -103,6 +103,7 @@ type TransferCalculation struct {
 	TotalFeeConverted       *big.Float
 	Narration               string
 	TrxDestination          constants.TransactionSource
+	TransferDestination     *models.TransactionDestination
 }
 
 func (c CurrencySwapDto) ValidateCurrencySwapDto() error {
