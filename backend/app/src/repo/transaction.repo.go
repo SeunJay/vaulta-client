@@ -271,19 +271,23 @@ func (r *Repo) GetTransactionsIntervalNumber(ctx context.Context, filter, interv
 	return sum, nil
 }
 
-func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}, query *models.APIPagingDto) ([]*models.Transaction, error) {
-	var transactions []*models.Transaction
+func (r *Repo) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}, query *models.APIPagingDto) (transactions []*models.Transaction, totalCount int64, err error) {
+	// get total transactions count based on filter
+	countDb := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).Where(filter)
+	filters := getFilterFromQuery(query.Filter)
+	countDb = buildWhere(countDb, query.Logic, filters).Count(&totalCount)
+	if countDb.Error != nil {
+		r.log.Error("Basic::GetTransactionsByFilter count error: %v", countDb.Error)
+		return nil, 0, errors.New("failed to get count")
+	}
 
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).Where(filter).
 		Where("transaction_type != ?", constants.TransactionTypeCurrencySwap) // exclude currency_swaps
-
-	filters := getFilterFromQuery(query.Filter)
 	db = buildWhere(db, query.Logic, filters).Find(&transactions)
-
 	if db.Error != nil {
 		r.log.Error("Basic::GetTransactionsByFilter error: %v, (%v)", "record not found", db.Error)
-		return nil, errors.New("records not found")
+		return nil, 0, errors.New("records not found")
 	}
 
-	return transactions, nil
+	return transactions, totalCount, nil
 }
