@@ -52,7 +52,8 @@ func (h *Handler) GetSingleTransaction(c *gin.Context) {
 // @Description Gets transaction analytics
 // @Accept  json
 // @Produce  json
-// @Success 200 {string} {object} response.Response{data=models.TransactionsAnalytics} "desc"
+// @Param   request   body     models.APIPagingDto   true  "data to query based on filters"
+// @Success 200 {object} response.Response{data=dtos.TransactionsAnalytics} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/transaction/analytics [get]

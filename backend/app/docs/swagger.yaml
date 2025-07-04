@@ -1219,6 +1219,19 @@ definitions:
     - purpose_of_account
     - source_of_fund
     type: object
+  dtos.TransactionsAnalytics:
+    properties:
+      currency:
+        $ref: '#/definitions/constants.Currency'
+      number_of_transactions:
+        type: integer
+      total_fees:
+        type: number
+      total_inflows:
+        type: number
+      total_outflows:
+        type: number
+    type: object
   dtos.TwoFADetailsResponseDto:
     properties:
       qr_code:
@@ -3962,13 +3975,25 @@ paths:
       consumes:
       - application/json
       description: Gets transaction analytics
+      parameters:
+      - description: data to query based on filters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.APIPagingDto'
       produces:
       - application/json
       responses:
         "200":
           description: desc
           schema:
-            type: string
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.TransactionsAnalytics'
+              type: object
         "400":
           description: Invalid input
           schema:

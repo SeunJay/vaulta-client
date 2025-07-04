@@ -14,7 +14,7 @@ type (
 		TotalInflows         float64            `json:"total_inflows"`
 		TotalOutflows        float64            `json:"total_outflows"`
 		TotalFees            float64            `json:"total_fees"`
-		NumberOfTransactions int                `json:"number_of_transactions"`
+		NumberOfTransactions int64              `json:"number_of_transactions"`
 		Currency             constants.Currency `json:"currency"`
 	}
 
