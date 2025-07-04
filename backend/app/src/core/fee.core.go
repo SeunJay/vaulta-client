@@ -107,7 +107,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 		return response.ServerError(err)
 	}
 
-	var destination models.TransactionDestination
+	var destination models.FireblocksTransactionDestination
 
 	// so we're treating wallet to wallet
 	if data.WalletAddress != nil {
@@ -118,7 +118,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 		}
 
 		// set destination
-		destination = models.TransactionDestination{
+		destination = models.FireblocksTransactionDestination{
 			Id:   destCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		}
@@ -144,7 +144,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 
 		if !isInternal {
 			// set destination
-			destination = models.TransactionDestination{
+			destination = models.FireblocksTransactionDestination{
 				Type:           models.PeerTypeOneTimeAddress,
 				OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
 			}
@@ -155,7 +155,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 				return response.BadRequest(err)
 			}
 			// set destination
-			destination = models.TransactionDestination{
+			destination = models.FireblocksTransactionDestination{
 				Id:   destCryptoWallet.ProviderReference,
 				Type: models.PeerTypeVaultAccount,
 			}
@@ -212,7 +212,7 @@ func (c *Core) getTotalInternalTransactionFees(ctx context.Context, token consta
 }
 
 // lite function to get wallet-to-wallet transfer fee
-func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destination models.TransactionDestination) *response.Response {
+func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destination models.FireblocksTransactionDestination) *response.Response {
 	amount := models.BigFloat{Float: helpers.CreateNewBigFloat(inputAmount)}
 
 	estimatedFee, err := c.fireblocksService.EstimateTransactionFee(ctx, models.CreateVaultTransactionRequest{
@@ -238,7 +238,7 @@ func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCry
 }
 
 // lite function to get wallet to external wallet transfer fee
-func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destination models.TransactionDestination) *response.Response {
+func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destination models.FireblocksTransactionDestination) *response.Response {
 	amount := models.BigFloat{Float: helpers.CreateNewBigFloat(inputAmount)}
 	estimatedFee, err := c.fireblocksService.EstimateTransactionFee(ctx, models.CreateVaultTransactionRequest{
 		AssetID: legacyAssetId,

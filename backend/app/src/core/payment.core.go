@@ -280,7 +280,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// set destination
-	destination := models.TransactionDestination{
+	destination := models.FireblocksTransactionDestination{
 		Id:   destCryptoWallet.ProviderReference,
 		Type: models.PeerTypeVaultAccount,
 	}
@@ -652,7 +652,7 @@ func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount mode
 		return resp
 	}
 	// set destination
-	destination := models.TransactionDestination{
+	destination := models.FireblocksTransactionDestination{
 		Type:           models.PeerTypeOneTimeAddress,
 		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
 	}

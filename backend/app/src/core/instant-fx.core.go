@@ -98,7 +98,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		trxDestination          = data.Destination
 		internalFee, networkFee *big.Float
 		networkFeeConverted     = helpers.CreateNewBigFloat(0)
-		fireblocksDestination   *models.TransactionDestination
+		fireblocksDestination   *models.FireblocksTransactionDestination
 	)
 	provider := getProviderForCurrency(data.FromCurrency)
 	totalInternalFees, err := c.getTotalInternalTransactionFees(ctx, data.FromCurrency, data.FromAmount, provider, transactionType)
@@ -133,7 +133,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 
 		narration = fmt.Sprintf("Instant Cross Border Payment to %s - %s", *instantFXEntity.Destination.NarrationSlug, data.Narration)
 	case data.Source == constants.TransactionSourceCryptoWallet:
-		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, totalInternalFees, assetId, equivalentToAmountFloat, models.TransactionDestination{
+		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, totalInternalFees, assetId, equivalentToAmountFloat, models.FireblocksTransactionDestination{
 			Id:   fireblocksProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		})
@@ -174,10 +174,10 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 	return calc, nil
 }
 
-func (c *Core) determineExternalWalletFireblocksTransferDestination(ctx context.Context, isInternal bool, token constants.Currency, network constants.Network, externalWalletAddress string) (destination *models.TransactionDestination, destinationId *uuid.UUID, err error) {
+func (c *Core) determineExternalWalletFireblocksTransferDestination(ctx context.Context, isInternal bool, token constants.Currency, network constants.Network, externalWalletAddress string) (destination *models.FireblocksTransactionDestination, destinationId *uuid.UUID, err error) {
 	if !isInternal {
 		// set destination
-		destination = &models.TransactionDestination{
+		destination = &models.FireblocksTransactionDestination{
 			Type:           models.PeerTypeOneTimeAddress,
 			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWalletAddress},
 		}
@@ -194,7 +194,7 @@ func (c *Core) determineExternalWalletFireblocksTransferDestination(ctx context.
 
 		// set destination
 		destinationId = &destCryptoWallet.Id
-		destination = &models.TransactionDestination{
+		destination = &models.FireblocksTransactionDestination{
 			Id:   destCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		}
@@ -433,7 +433,7 @@ func (c *Core) processCryptoWalletSourceTransferViaBalance(ctx context.Context, 
 	// let's temporarily invert the from amount and currency for this
 	invertTransaction := transaction
 	invertTransaction.FromCurrency = transaction.ToCurrency
-	invertTransaction.ToAmount = transaction.ToAmount
+	invertTransaction.FromAmount = transaction.ToAmount
 
 	anchorData, err := c.banking.Anchor.BankTransfer(invertTransaction, account, beneficiaryProvider)
 	if err != nil {
@@ -511,14 +511,14 @@ func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UU
 
 // executeFireblocksTransaction executes the Fireblocks transaction
 func (c *Core) executeFireblocksTransaction(ctx context.Context, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, externalTrxRef string) (*models.CreateVaultTransactionResponse, error) {
-	var destination models.TransactionDestination
+	var destination models.FireblocksTransactionDestination
 
 	amountToBeSent := calc.TotalEquivalentToAmount
 
 	switch instantFXEntity.Source.Source {
 	case constants.TransactionSourceAccount:
 		// transfer to external wallet
-		destination = models.TransactionDestination{
+		destination = models.FireblocksTransactionDestination{
 			Type:           models.PeerTypeOneTimeAddress,
 			OneTimeAddress: &models.TransactionOneTimeAddress{Address: *instantFXEntity.Destination.WalletAddress},
 		}
@@ -527,7 +527,7 @@ func (c *Core) executeFireblocksTransaction(ctx context.Context, instantFXEntity
 		}
 	case constants.TransactionSourceCryptoWallet:
 		// wallet-to-wallet transfer to the vault account
-		destination = models.TransactionDestination{
+		destination = models.FireblocksTransactionDestination{
 			Type: models.PeerTypeVaultAccount,
 			Id:   *instantFXEntity.Source.ProviderReference,
 		}
