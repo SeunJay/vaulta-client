@@ -349,7 +349,7 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 	for _, split := range glSplit {
 		totalAmount.Float = helpers.SumBigFloat(totalAmount.Float, split.Amount.Float)
 	}
-	// when debit transactions is of type instant-fx
+	// when debit transaction is of type instant-fx
 	if strings.Contains(debitTxn.TransactionType, "instant-fx") {
 		totalAmount = debitTxn.FromAmount
 

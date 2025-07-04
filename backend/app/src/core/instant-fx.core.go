@@ -106,10 +106,9 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		return nil, err
 	}
 
-	isInternal, _ := c.IsInternalWalletAddress(ctx, *instantFXEntity.Destination.WalletAddress)
-
 	switch {
 	case data.Destination == constants.TransactionDestinationExternalWallet:
+		isInternal, _ := c.IsInternalWalletAddress(ctx, *instantFXEntity.Destination.WalletAddress)
 		network := *instantFXEntity.Destination.Network
 		fireblocksDestination, _, err = c.determineExternalWalletFireblocksTransferDestination(ctx, isInternal, constants.Currency(instantFXEntity.Destination.Currency), constants.Network(network), *instantFXEntity.Destination.WalletAddress)
 		if err != nil {
@@ -514,6 +513,8 @@ func (c *Core) createBaseTransaction(data *dtos.InstantFXDto, businessId uuid.UU
 func (c *Core) executeFireblocksTransaction(ctx context.Context, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, externalTrxRef string) (*models.CreateVaultTransactionResponse, error) {
 	var destination models.TransactionDestination
 
+	amountToBeSent := calc.TotalEquivalentToAmount
+
 	switch instantFXEntity.Source.Source {
 	case constants.TransactionSourceAccount:
 		// transfer to external wallet
@@ -530,13 +531,14 @@ func (c *Core) executeFireblocksTransaction(ctx context.Context, instantFXEntity
 			Type: models.PeerTypeVaultAccount,
 			Id:   *instantFXEntity.Source.ProviderReference,
 		}
+		amountToBeSent = calc.AmountBigFloat
 	default:
 		return nil, message.ErrInvalidInstantFXSource(instantFXEntity.Source.Source.ToString())
 	}
 
 	return c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
 		AssetID: assetId,
-		Amount:  calc.TotalEquivalentToAmount.String(),
+		Amount:  amountToBeSent.String(),
 		Source: models.TransactionSource{
 			Id:   *instantFXEntity.Source.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
