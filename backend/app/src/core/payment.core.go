@@ -91,6 +91,9 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetails.AccountId})
 	if err != nil {
+		if err == message.ErrAccountNotFound {
+			c.sendAccountFundingSlackAlert(ctx, &data, provider)
+		}
 		return response.ServerError(err)
 	}
 	// check transaction
