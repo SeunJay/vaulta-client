@@ -84,19 +84,11 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	// get account
 	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.VirtualNuban.AccountId})
 	if err != nil {
-		if err == message.ErrAccountDetailNotFound {
-			c.log.Debug(">>> it got her ---- 1")
-			c.sendAccountFundingSlackAlert(ctx, &data, provider)
-		}
 		return response.ServerError(err)
 	}
 
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetails.AccountId})
 	if err != nil {
-		if err == message.ErrAccountNotFound {
-			c.log.Debug(">>> it got her ---- 1")
-			c.sendAccountFundingSlackAlert(ctx, &data, provider)
-		}
 		return response.ServerError(err)
 	}
 	// check transaction
@@ -175,8 +167,6 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	if err = c.sendTransactionAccountFundingNotification(ctx, newTxn, account); err != nil {
 		c.log.Debug(">>>>> Account Funding sendAccountTransactionNotification error: %v", err)
 	}
-	c.sendAccountFundingSlackAlert(ctx, &data, provider)
-
 	return response.Success(constant.Success, nil)
 }
 
