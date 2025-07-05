@@ -11,6 +11,7 @@ import (
 )
 
 func (c *Core) sendAccountFundingSlackAlert(ctx context.Context, data *banking.PaymentEventData, provider string) error {
+	c.log.Debug(">>> it got her ---- 2")
 	amountFloat := big.NewFloat(data.Attributes.Payment.Amount)
 	currency := data.Attributes.Payment.Currency
 	amountString := helpers.FormatMoney(currency, amountFloat, constants.Currency(currency).HasMinor())

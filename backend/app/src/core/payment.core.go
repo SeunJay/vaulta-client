@@ -80,10 +80,12 @@ func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.
 
 func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorPaymentEventDto, provider string) *response.Response {
 	data := event.Data
+	c.sendAccountFundingSlackAlert(ctx, &data, provider)
 	// get account
 	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.VirtualNuban.AccountId})
 	if err != nil {
 		if err == message.ErrAccountDetailNotFound {
+			c.log.Debug(">>> it got her ---- 1")
 			c.sendAccountFundingSlackAlert(ctx, &data, provider)
 		}
 		return response.ServerError(err)
@@ -92,6 +94,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetails.AccountId})
 	if err != nil {
 		if err == message.ErrAccountNotFound {
+			c.log.Debug(">>> it got her ---- 1")
 			c.sendAccountFundingSlackAlert(ctx, &data, provider)
 		}
 		return response.ServerError(err)
