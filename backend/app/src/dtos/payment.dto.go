@@ -63,13 +63,13 @@ func (c CurrencySwapDto) ValidateCurrencySwapDto() error {
 	}
 
 	if c.Source.ToString() == string(constants.TransactionSourceCryptoWallet) {
-		if err := c.FromCurrency.IsCryptoAndSupported(*c.FromNetwork); err != nil {
+		if err := c.FromCurrency.IsCryptoAndSupported(c.FromNetwork); err != nil {
 			return err
 		}
 	}
 
 	if c.Destination.ToString() == string(constants.TransactionSourceCryptoWallet) {
-		if err := c.ToCurrency.IsCryptoAndSupported(*c.ToNetwork); err != nil {
+		if err := c.ToCurrency.IsCryptoAndSupported(c.ToNetwork); err != nil {
 			return err
 		}
 	}

@@ -10,7 +10,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 )
 
-func (c *Core) sendAccountFundingSlackAlert(ctx context.Context, data *banking.PaymentEventData, provider string) error {
+func (c *Core) sendAccountFundingSlackAlert(ctx context.Context, data *banking.AnchorPaymentEventData, provider string) error {
 	amountFloat := big.NewFloat(data.Attributes.Payment.Amount)
 	currency := data.Attributes.Payment.Currency
 	amountString := helpers.FormatMoney(currency, amountFloat, constants.Currency(currency).HasMinor())

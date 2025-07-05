@@ -275,7 +275,6 @@ func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.AnchorPay
 	h.log.Debug(">>>>>>>> BODY : %s", buf.String())
 
 	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
-	h.log.Debug(">>>>>>>> SECRET : %s", h.config.AnchorWebhookSecretKey)
 	h.log.Debug(">>>>>>>> HASH : %s", hash)
 	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
 	if hash != signature {

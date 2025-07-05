@@ -235,7 +235,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// assert that only supported crypto tokens are allowed
-	if err = data.Token.IsCryptoAndSupported(constants.Network(destCryptoWallet.Network)); err != nil {
+	n := constants.Network(destCryptoWallet.Network)
+	if err = data.Token.IsCryptoAndSupported(&n); err != nil {
 		return response.BadRequest(err)
 	}
 
@@ -427,7 +428,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	// assert that only supported crypto tokens are allowed
-	if err = data.Token.IsCryptoAndSupported(data.Network); err != nil {
+	if err = data.Token.IsCryptoAndSupported(&data.Network); err != nil {
 		return response.BadRequest(err)
 	}
 
