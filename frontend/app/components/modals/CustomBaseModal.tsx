@@ -49,7 +49,7 @@ const CustomBaseModal = ({
 
     return (
         <div
-            className={`fixed top-0 left-0 z-9999 flex h-screen w-full items-center justify-center bg-black/50 ${modalClassName ?? ""}`}
+            className={`fixed top-0 left-0 z-9998 flex h-screen w-full items-center justify-center bg-black/50 ${modalClassName ?? ""}`}
         >
             <ClickAwayListener
                 onClickAway={() => {

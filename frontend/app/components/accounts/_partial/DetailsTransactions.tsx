@@ -56,6 +56,10 @@ const DetailsTransactions = ({ account_id }: Props) => {
         isDateOpen,
         toggleDatePopover,
         handleDateRangeChange,
+        isStatusOpen,
+        toggleStatus,
+        toggleStatusPopover,
+        checkedStatuses,
     } = useTransactionsFilters();
 
     const columns: ColumnDef<FormattedAllTransaction>[] = [
@@ -247,12 +251,20 @@ const DetailsTransactions = ({ account_id }: Props) => {
                         toggleFilterPopover={toggleFilterPopover}
                     >
                         <AccountFilterSubsection
-                            label="Category"
+                            label="Type"
                             open={isTypeOpen}
                             onOpen={toggleTypePopover}
                             options={["inflow", "outflow"]}
                             checkedStatuses={checkedTypes}
                             onToggle={toggleType}
+                        />
+                        <AccountFilterSubsection
+                            label="Status"
+                            open={isStatusOpen}
+                            onOpen={toggleStatusPopover}
+                            options={["pending", "success"]}
+                            checkedStatuses={checkedStatuses}
+                            onToggle={toggleStatus}
                         />
                         <DateFilterSubsection
                             isDateOpen={isDateOpen}

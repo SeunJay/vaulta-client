@@ -10,6 +10,7 @@ import {
 } from "./transactionsAPI.types";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import {
+    capitalizeFirstLetter,
     formatDateAsText,
     formatNumberShort,
     formatToHumanTime,
@@ -106,10 +107,9 @@ export const transactionsAPISlice = apiService
                             return {
                                 id: transaction.id,
                                 category: isCredit ? "Inflow" : "Outflow",
-                                transactionType:
-                                    transactionsTypeMap[
-                                        transaction.transaction_type
-                                    ],
+                                transactionType: capitalizeFirstLetter(
+                                    transaction.transaction_type,
+                                ),
                                 reference: transaction.reference,
                                 amount: `${isCredit ? "+" : "-"}${currency}${formattedAmount}`,
                                 status: transaction.status,
@@ -211,8 +211,7 @@ export const transactionsAPISlice = apiService
 
                     const formattedTransaction = {
                         ...response.data,
-                        transaction_type:
-                            transactionsTypeMap[response.data.transaction_type],
+                        transaction_type: response.data.transaction_type,
                         payment_method: response.data.payment_method
                             ? response.data.payment_method?.toUpperCase()
                             : "N/A",
