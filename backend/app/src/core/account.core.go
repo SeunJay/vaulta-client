@@ -118,15 +118,15 @@ func (c *Core) CreateAccountRequest(ctx context.Context, data *dtos.CreateAccoun
 	}
 
 	// handle currency
-	switch data.Currency {
-	case constants.CurrencyNGN:
-		err = c.requestNGNAccount(ctx, business)
-	default:
-		return response.ServerError(message.ErrCurrencyNotYetImplemented)
-	}
-	if err != nil {
-		return response.ServerError(err)
-	}
+	// switch data.Currency {
+	// case constants.CurrencyNGN:
+	// 	err = c.requestNGNAccount(ctx, business)
+	// default:
+	// 	return response.ServerError(message.ErrCurrencyNotYetImplemented)
+	// }
+	// if err != nil {
+	// 	return response.ServerError(err)
+	// }
 
 	// create an internal ledger for this account
 	balanceId, err := c.createBalance(ctx, data.Currency, data.Currency.HasMinor(), user, source)
