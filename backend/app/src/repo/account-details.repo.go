@@ -41,7 +41,7 @@ func (r *Repo) GetAccountDetail(ctx context.Context, filter map[string]interface
 
 	// means no record was found
 	if accountDetail.Id == uuid.Nil {
-		return nil, message.ErrAccountNotFound
+		return nil, message.ErrAccountDetailNotFound
 	}
 
 	return &accountDetail, nil

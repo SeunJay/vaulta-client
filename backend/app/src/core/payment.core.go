@@ -80,6 +80,7 @@ func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.
 
 func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorPaymentEventDto, provider string) *response.Response {
 	data := event.Data
+	c.sendAccountFundingSlackAlert(ctx, &data, provider)
 	// get account
 	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.VirtualNuban.AccountId})
 	if err != nil {
@@ -175,7 +176,6 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	if err = c.sendTransactionAccountFundingNotification(ctx, newTxn, account); err != nil {
 		c.log.Debug(">>>>> Account Funding sendAccountTransactionNotification error: %v", err)
 	}
-
 	return response.Success(constant.Success, nil)
 }
 
@@ -244,8 +244,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// assert that only supported crypto tokens are allowed
-	destNetwork := constants.Network(destCryptoWallet.Network)
-	if err = data.Token.IsCryptoAndSupported(&destNetwork); err != nil {
+	n := constants.Network(destCryptoWallet.Network)
+	if err = data.Token.IsCryptoAndSupported(&n); err != nil {
 		return response.BadRequest(err)
 	}
 

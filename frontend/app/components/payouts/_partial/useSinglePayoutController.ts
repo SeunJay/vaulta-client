@@ -20,7 +20,7 @@ const getValidationSchema = (balance: number) =>
             .required("Amount is required")
             .moreThan(0, "Amount must be greater than 0")
             .max(balance, "Insufficient balance"),
-        remarks: Yup.string(),
+        remarks: Yup.string().required("Remark is required"),
         invoice: Yup.mixed()
             .notRequired()
             .nullable()

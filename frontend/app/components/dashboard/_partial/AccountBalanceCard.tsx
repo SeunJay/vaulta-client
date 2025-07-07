@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { useTheme } from "@/context/ThemeContext";
 import { countryNameToFlagMap } from "@/constants/maps";
+import EyeIcon from "@/components/svg_components/EyeIcon";
+import CrossedEyeIcon from "@/components/svg_components/CrossedEyeIcon";
 
 interface Props {
     id: string;
@@ -19,6 +21,8 @@ const AccountBalanceCard = ({
     isActive,
     onClick,
 }: Props) => {
+    const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
+        useState(false);
     const { theme } = useTheme();
     const isDarkMode = theme === "dark";
     const isLightMode = theme === "light";
@@ -38,13 +42,33 @@ const AccountBalanceCard = ({
                 />
 
                 <div className="flex flex-col gap-1">
-                    <h2 className="m-0 text-[12px] font-normal text-[#717680] dark:text-[#fff]">
-                        {currencyCode} Balance
-                    </h2>
+                    <div className="flex items-center gap-1">
+                        <button
+                            className="m-0 flex cursor-pointer items-center gap-[10px] text-[12px] font-normal text-[#717680] dark:text-[#fff]"
+                            onClick={() => {
+                                setIsAccountBalanceVisible(
+                                    !isAccountBalanceVisible,
+                                );
+                            }}
+                        >
+                            {currencyCode} Balance
+                            {isAccountBalanceVisible ? (
+                                <EyeIcon />
+                            ) : (
+                                <CrossedEyeIcon />
+                            )}
+                        </button>
+                    </div>
 
-                    <h2 className="m-0 text-[16px] font-semibold text-[#181D27] dark:text-[#fff]">
-                        {`${symbol}${balance}`}
-                    </h2>
+                    {isAccountBalanceVisible ? (
+                        <h2 className="m-0 text-[16px] font-semibold text-[#181D27] dark:text-[#fff]">
+                            {`${symbol}${balance}`}
+                        </h2>
+                    ) : (
+                        <h2 className="m-0 text-[16px] font-semibold text-[#181D27] dark:text-[#fff]">
+                            ****
+                        </h2>
+                    )}
                 </div>
             </div>
         </div>

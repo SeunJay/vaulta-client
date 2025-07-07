@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
-import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch } from "@/redux/hook";
-import { updateBusinessInfoActiveTab, updateKybEditMode } from "@/redux/kyb/kybSlice";
+import {
+    updateBusinessInfoActiveTab,
+    updateKybEditMode,
+} from "@/redux/kyb/kybSlice";
 import SearchableSelect from "@/components/form/input/SearchableSelect";
 import MultiSelect from "@/components/form/input/MultiSelect";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModal";
 import useTransactionProfileController from "./useTransactionProfileController";
 import {
-    sourceOfFunds,
     transactionCurrencies,
     TransactionNumberOptions,
     TransactionsAmountOptions,
@@ -230,15 +231,14 @@ const TransactionProfileForm = () => {
                                 <span className="text-red-500">*</span>{" "}
                             </Label>
 
-                            <SearchableSelect
+                            <Textarea
                                 name="source_of_fund"
-                                options={sourceOfFunds}
-                                handleSelected={() => {}}
-                                selected={
+                                value={
                                     transactionProfileValues.values
                                         .source_of_fund
                                 }
                                 onChange={transactionProfileValues.handleChange}
+                                onBlur={transactionProfileValues.handleBlur}
                                 error={
                                     transactionProfileValues?.errors
                                         ?.source_of_fund?.length
@@ -250,6 +250,7 @@ const TransactionProfileForm = () => {
                                     transactionProfileValues?.errors
                                         ?.source_of_fund
                                 }
+                                placeholder=""
                             />
                         </div>
                     </div>

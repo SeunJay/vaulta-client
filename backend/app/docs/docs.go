@@ -3317,11 +3317,34 @@ const docTemplate = `{
                     "Transaction"
                 ],
                 "summary": "Gets Transaction Analytics",
+                "parameters": [
+                    {
+                        "description": "data to query based on filters",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.APIPagingDto"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "desc",
                         "schema": {
-                            "type": "string"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.TransactionsAnalytics"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "400": {
@@ -5067,6 +5090,26 @@ const docTemplate = `{
                 "source_of_fund": {
                     "type": "string",
                     "maxLength": 200
+                }
+            }
+        },
+        "dtos.TransactionsAnalytics": {
+            "type": "object",
+            "properties": {
+                "currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "number_of_transactions": {
+                    "type": "integer"
+                },
+                "total_fees": {
+                    "type": "number"
+                },
+                "total_inflows": {
+                    "type": "number"
+                },
+                "total_outflows": {
+                    "type": "number"
                 }
             }
         },

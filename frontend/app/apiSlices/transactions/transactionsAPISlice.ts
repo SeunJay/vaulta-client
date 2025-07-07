@@ -10,12 +10,16 @@ import {
 } from "./transactionsAPI.types";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import {
+    capitalizeFirstLetter,
     formatDateAsText,
     formatNumberShort,
     formatToHumanTime,
+    formFilterQuery,
+    removeEmptyObjectKeys,
 } from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
 import { transactionsTypeMap } from "@/constants/maps";
+import { GenericObject } from "@/types";
 
 export const transactionsAPISlice = apiService
     .enhanceEndpoints({
@@ -34,18 +38,35 @@ export const transactionsAPISlice = apiService
                     filter,
                 }) => {
                     let filterQuery = "";
+
+                    const trimmedFilterQuery = filter
+                        ? removeEmptyObjectKeys(filter)
+                        : {};
+
+                    if (
+                        trimmedFilterQuery &&
+                        Object.keys(trimmedFilterQuery).length > 0
+                    ) {
+                        filterQuery = formFilterQuery(trimmedFilterQuery);
+                    }
+
                     if (searchTerm.length > 0) {
                         filterQuery = `filter=reference|like|${searchTerm}&logic=or`;
                     }
+
+                    const url =
+                        filterQuery.length > 0
+                            ? `/transaction?cursor=${cursor}&limit=${limit}&${filterQuery}`
+                            : `/transaction?cursor=${cursor}&limit=${limit}`;
                     return {
                         method: "GET",
-                        url: `/transaction?cursor=${cursor}&limit=${limit}&${filterQuery}`,
+                        url,
                     };
                 },
                 providesTags: ["Transactions"],
                 transformResponse: (response: fetchTransactionsResponse) => {
                     const formattedTransactions =
-                        response.data.transactions.map(transaction => {
+                        response.data.transactions?.map(transaction => {
                             const isCredit = transaction.mode === "credit";
                             const fromCurrency =
                                 currencyNameToSymbol[transaction.from_currency];
@@ -86,10 +107,9 @@ export const transactionsAPISlice = apiService
                             return {
                                 id: transaction.id,
                                 category: isCredit ? "Inflow" : "Outflow",
-                                transactionType:
-                                    transactionsTypeMap[
-                                        transaction.transaction_type
-                                    ],
+                                transactionType: capitalizeFirstLetter(
+                                    transaction.transaction_type,
+                                ),
                                 reference: transaction.reference,
                                 amount: `${isCredit ? "+" : "-"}${currency}${formattedAmount}`,
                                 status: transaction.status,
@@ -191,8 +211,7 @@ export const transactionsAPISlice = apiService
 
                     const formattedTransaction = {
                         ...response.data,
-                        transaction_type:
-                            transactionsTypeMap[response.data.transaction_type],
+                        transaction_type: response.data.transaction_type,
                         payment_method: response.data.payment_method
                             ? response.data.payment_method?.toUpperCase()
                             : "N/A",
@@ -213,12 +232,31 @@ export const transactionsAPISlice = apiService
             }),
             fetchTransactionsAnalytics: build.query<
                 FormattedTransactionAnalyticsResponse,
-                null
+                { filter?: GenericObject }
             >({
-                query: () => ({
-                    method: "GET",
-                    url: `/transaction/analytics`,
-                }),
+                query: ({ filter }) => {
+                    let filterQuery = "";
+
+                    const trimmedFilterQuery = filter
+                        ? removeEmptyObjectKeys(filter)
+                        : {};
+
+                    if (
+                        trimmedFilterQuery &&
+                        Object.keys(trimmedFilterQuery).length > 0
+                    ) {
+                        filterQuery = formFilterQuery(trimmedFilterQuery);
+                    }
+
+                    const url =
+                        filterQuery.length > 0
+                            ? `/transaction/analytics?&${filterQuery}`
+                            : `/transaction/analytics`;
+                    return {
+                        method: "GET",
+                        url,
+                    };
+                },
                 providesTags: ["Transactions"],
                 transformResponse: (
                     response: FetchTransactionAnalyticsResponse,

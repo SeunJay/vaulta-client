@@ -1075,18 +1075,18 @@ func (mr *MockOperationsMockRecorder) GetTransaction(ctx, filter interface{}) *g
 }
 
 // GetTransactionsByFilter mocks base method.
-func (m *MockOperations) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}) ([]*models.Transaction, error) {
+func (m *MockOperations) GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}, query *models.APIPagingDto) ([]*models.Transaction, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetTransactionsByFilter", ctx, filter)
+	ret := m.ctrl.Call(m, "GetTransactionsByFilter", ctx, filter, query)
 	ret0, _ := ret[0].([]*models.Transaction)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetTransactionsByFilter indicates an expected call of GetTransactionsByFilter.
-func (mr *MockOperationsMockRecorder) GetTransactionsByFilter(ctx, filter interface{}) *gomock.Call {
+func (mr *MockOperationsMockRecorder) GetTransactionsByFilter(ctx, filter, query interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionsByFilter", reflect.TypeOf((*MockOperations)(nil).GetTransactionsByFilter), ctx, filter)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionsByFilter", reflect.TypeOf((*MockOperations)(nil).GetTransactionsByFilter), ctx, filter, query)
 }
 
 // GetUserByEmail mocks base method.
