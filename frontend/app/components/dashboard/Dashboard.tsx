@@ -127,8 +127,8 @@ const Dashboard = () => {
             />
             <ConfirmationModal
                 isOpen={confirmModal}
-                title={`Account Created`}
-                description={`Your virtual account has been successfully created.`}
+                title={`Account Request`}
+                description={`Your account request has been successfully sent.`}
                 iconBgColor="#DCFAE6"
                 Icon={SuccessIcon}
                 handleModalVisibility={handleConfirmModalVisibility}

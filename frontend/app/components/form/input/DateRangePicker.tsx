@@ -102,18 +102,18 @@ export function DateRangePicker({
         : "Pick a date range";
 
     let buttonClass = cn(
-        "h-[45px] w-full justify-start text-left font-normal border-none",
+        "h-[40px] w-full justify-start text-left font-normal border border-[#D5D7DA]",
         !date?.from && "text-muted-foreground",
     );
 
     if (error) {
         buttonClass = cn(
-            "h-[45px] w-full justify-start border border-red-500 text-left font-normal",
+            "h-[40px] w-full justify-start border border-red-500 text-left font-normal",
             !date?.from && "text-muted-foreground",
         );
     } else if (disabled) {
         buttonClass = cn(
-            "h-[45px] w-full justify-start bg-gray-100 cursor-not-allowed text-left font-normal",
+            "h-[40px] w-full justify-start bg-gray-100 cursor-not-allowed text-left font-normal",
             !date?.from && "text-muted-foreground",
         );
     }
@@ -123,7 +123,7 @@ export function DateRangePicker({
             <Popover>
                 <PopoverTrigger asChild>
                     <Button
-                        variant={"outline"}
+                        variant={"ghost"}
                         className={buttonClass}
                         disabled={disabled}
                     >
@@ -131,7 +131,10 @@ export function DateRangePicker({
                         <span className="hidden md:block">{formattedDate}</span>
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto space-y-2 p-2" align="start">
+                <PopoverContent
+                    className="z-9999 w-auto space-y-2 p-2"
+                    align="start"
+                >
                     <div className="flex justify-center space-x-1 p-2">
                         <Select
                             onValueChange={handleYearChange}

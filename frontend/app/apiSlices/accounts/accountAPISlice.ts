@@ -90,11 +90,23 @@ export const accountsAPISlice = apiService
                 }),
                 invalidatesTags: ["Wallets"],
             }),
+            requestAccount: build.mutation<
+                BaseAPIResponse,
+                { currency: string }
+            >({
+                query: data => ({
+                    method: "POST",
+                    url: "/account/request",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Wallets"],
+            }),
         }),
     });
 
 export const {
     useCreateAccountMutation,
+    useRequestAccountMutation,
     useFetchAccountsQuery,
     useFetchOneAccountQuery,
 } = accountsAPISlice;
