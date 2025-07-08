@@ -176,9 +176,8 @@ const EditEntityShares = ({ title, entityId }: Props) => {
                 ))
             ) : (
                 <>
-                    {" "}
                     <form
-                        className="no-scrollbar mt-4 h-auto w-full overflow-y-auto px-4 pt-4 pb-7"
+                        className="no-scrollbar mt-4 h-[calc(100vh-200px)] w-full overflow-y-auto px-4 pt-4 pb-7"
                         onSubmit={singleEntityWithSharesValues.handleSubmit}
                     >
                         <div className="flex flex-col gap-6">

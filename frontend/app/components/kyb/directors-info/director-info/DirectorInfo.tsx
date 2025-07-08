@@ -36,9 +36,9 @@ const DirectorInfo = ({ isFetching, directors }: Props) => {
 
     return (
         <div className="mt-2 h-auto w-full">
-            <section className="no-scrollbar flex h-auto w-full flex-col gap-5 overflow-y-auto">
+            <section className="flex h-auto w-full flex-col gap-5">
                 {!isDirectorsEditMode ? (
-                    <>
+                    <div className="no-scrollbar h-auto w-auto">
                         {isFetching ? (
                             Array.from({ length: 4 }).map((_, i) => (
                                 <SkeletonItem key={i} />
@@ -73,7 +73,7 @@ const DirectorInfo = ({ isFetching, directors }: Props) => {
                                 </Button>
                             </div>
                         )}
-                    </>
+                    </div>
                 ) : (
                     <EditDirector
                         title={
