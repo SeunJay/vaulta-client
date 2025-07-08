@@ -85,12 +85,13 @@ type InstantFXEntityItemDto struct {
 	BankName          *string
 	BankAddress       *string
 	WalletAddress     *string
-	ProviderReference *string
+	ProviderReference *string // used by both NGN and crypto
 	NarrationSlug     *string
 	RoutingNumber     *string
 	SwiftCode         *string
 	BankCode          *string
 	SortCode          *string
+	PaymentMethod     *string
 }
 
 // TransferCalculation holds calculated transfer amounts and fees

@@ -223,7 +223,9 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		glSplit         = []models.GlAccountSplit{}
 	)
 
-	if txn.TransactionType == constants.TransactionTypeBalanceInstantFX.ToString() {
+	// update to use strings.contains
+	if strings.Contains(txn.TransactionType, "instant-fx") {
+		//if txn.TransactionType == constants.TransactionTypeBalanceInstantFX.ToString() {
 		currency = txn.ToCurrency
 
 		// get gl main account

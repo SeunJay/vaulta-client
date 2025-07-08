@@ -144,7 +144,7 @@ func (h *Handler) InitiateInstantFXTransfer(c *gin.Context) {
 	}
 	user := c.MustGet("authUser").(*models.User)
 
-	result := h.core.InitiateInstantFX(c, &input, user, getSource(c))
+	result := h.core.InitiateInstantFXUpdated(c, &input, user, getSource(c))
 	c.JSON(result.Code, result)
 }
 

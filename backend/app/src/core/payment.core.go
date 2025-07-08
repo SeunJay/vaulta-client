@@ -722,6 +722,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Source.AccountNumber = account.DefaultAccountDetails.AccountNumber
 		entityDto.Source.BankName = account.DefaultAccountDetails.BankName
 		entityDto.Source.BankAddress = account.DefaultAccountDetails.BankAddress
+		entityDto.Source.ProviderReference = &account.DefaultAccountDetails.ProviderReference // needed for the new anchor flow
 
 	case constants.TransactionSourceCryptoWallet:
 		cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": data.SourceId, "business_id": user.BusinessId, "display_symbol": data.FromCurrency.ToString(), "network": data.FromNetwork.String()})
@@ -768,6 +769,8 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Destination.SwiftCode = beneficiary.SwiftCode
 		entityDto.Destination.BankCode = beneficiary.BankCode
 		entityDto.Destination.SortCode = beneficiary.SortCode
+		entityDto.Destination.PaymentMethod = &beneficiary.PaymentMethod
+
 		provider := constants.ProviderAnchor // TODO: Update this when we integrate multiple partners based on currency or default provider for business
 		entityDto.Destination.Provider = &provider
 		entityDto.Destination.NarrationSlug = helpers.PointerString(helpers.FromSlug(beneficiary.AccountName))
