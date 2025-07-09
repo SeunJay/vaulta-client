@@ -8,14 +8,15 @@ import (
 	"strings"
 	"time"
 
-	"backend.app/src/common/constant"
-	"backend.app/src/common/message"
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
+
+	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 )
 
 // GetAllTransactions gets multiple transactions with pagination
@@ -718,10 +719,10 @@ func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, networ
 
 func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, fromCurrency, toCurrency constants.Currency) float64 {
 	if rate.RateCurrency == fromCurrency.ToString() {
-		return (fromAmount / rate.Rate) * 100
+		return (fromAmount / rate.MarketRate) * 100
 	}
 	if rate.RateCurrency == toCurrency.ToString() {
-		return (fromAmount * rate.Rate) * 100
+		return (fromAmount * rate.MarketRate) * 100
 	}
 	return 0
 }

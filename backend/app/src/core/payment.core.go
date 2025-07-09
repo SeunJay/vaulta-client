@@ -306,7 +306,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
 	// set destination
-	destination := models.TransactionDestination{
+	destination := models.FireblocksTransactionDestination{
 		Id:   destCryptoWallet.ProviderReference,
 		Type: models.PeerTypeVaultAccount,
 	}
@@ -463,7 +463,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 
 	var (
 		feesResponse  *response.Response
-		destination   models.TransactionDestination
+		destination   models.FireblocksTransactionDestination
 		destinationId *uuid.UUID
 		txnType       = constants.TransactionTypeCryptoWalletPayout
 	)
@@ -476,7 +476,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 
 		// set destination
 		destinationId = &externalWallet.Id
-		destination = models.TransactionDestination{
+		destination = models.FireblocksTransactionDestination{
 			Type:           models.PeerTypeOneTimeAddress,
 			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
 		}
@@ -494,7 +494,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 
 		// set destination
 		destinationId = &destCryptoWallet.Id
-		destination = models.TransactionDestination{
+		destination = models.FireblocksTransactionDestination{
 			Id:   destCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		}
@@ -710,7 +710,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		FeeCurrency:  data.ToCurrency.ToString(), // !!! TODO Cater for fees properly
 		Narration:    &data.Narration,
 
-		AgreedRate: &exchangeRate.Rate,
+		AgreedRate: &exchangeRate.MarketRate,
 	}
 	// create debit transaction
 	txn, err := c.repo.CreateTransaction(ctx, newDebitTxn)
@@ -765,7 +765,7 @@ func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *model
 		"reference":    txn.Reference,
 		"fromCurrency": txn.FromCurrency,
 		"toCurrency":   txn.ToCurrency,
-		"exchangeRate": helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.Rate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
+		"exchangeRate": helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.MarketRate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
 		// "accountName":        txn.FromAccountName,
 		// "accountNumber":      txn.FromAccountNumber,
 		// "bankName":           txn.FromBankName,
@@ -833,7 +833,7 @@ func (c *Core) getToAmountFromRate(ctx context.Context, fromAmount *big.Float, f
 		return nil, nil, err
 	}
 	var toAmount *big.Float
-	exchangeRate := big.NewFloat(currentRate.Rate)
+	exchangeRate := big.NewFloat(currentRate.MarketRate)
 	// create toAmount based on exchange rate
 	if fromCurrency.ToString() == currentRate.RateCurrency {
 		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)

@@ -1,17 +1,18 @@
 package core
 
 import (
-	"backend.app/src/common/message"
 	"context"
-	"github.com/google/uuid"
 	"math/big"
 	"strconv"
 
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/google/uuid"
+
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 )
 
 // GetTransactionFee returns the total transaction fee for a currency based on a transaction type, and an optional amount value
@@ -107,7 +108,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 		return response.ServerError(err)
 	}
 
-	var destination models.TransactionDestination
+	var destination models.FireblocksTransactionDestination
 
 	// so we're treating wallet to wallet
 	if data.WalletAddress != nil {
@@ -118,7 +119,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 		}
 
 		// set destination
-		destination = models.TransactionDestination{
+		destination = models.FireblocksTransactionDestination{
 			Id:   destCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		}
@@ -144,7 +145,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 
 		if !isInternal {
 			// set destination
-			destination = models.TransactionDestination{
+			destination = models.FireblocksTransactionDestination{
 				Type:           models.PeerTypeOneTimeAddress,
 				OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
 			}
@@ -155,7 +156,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 				return response.BadRequest(err)
 			}
 			// set destination
-			destination = models.TransactionDestination{
+			destination = models.FireblocksTransactionDestination{
 				Id:   destCryptoWallet.ProviderReference,
 				Type: models.PeerTypeVaultAccount,
 			}
@@ -220,7 +221,7 @@ func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCry
 
 	amount := models.BigFloat{Float: big.NewFloat(inputAmount)}
 	// set destination
-	destination := models.TransactionDestination{
+	destination := models.FireblocksTransactionDestination{
 		Id:   destCryptoWalletProviderReference,
 		Type: models.PeerTypeVaultAccount,
 	}
@@ -255,7 +256,7 @@ func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, s
 
 	amount := models.BigFloat{Float: big.NewFloat(inputAmount)}
 	// set destination
-	destination := models.TransactionDestination{
+	destination := models.FireblocksTransactionDestination{
 		Type:           models.PeerTypeOneTimeAddress,
 		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWalletAddress},
 	}

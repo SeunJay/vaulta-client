@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"fmt"
-	"strings"
 	"time"
 
 	"backend.app/src/common/constant"
@@ -413,75 +412,4 @@ func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID
 	}
 
 	return nil
-}
-
-func (c *Core) FullNameSplitDirectorsAndBiometricUsers(ctx context.Context, user *models.User) *response.Response {
-	existingDirectors, err := c.repo.GetMultipleDirectors(ctx, nil)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	directorsUpdates := make([]*models.Director, len(existingDirectors))
-	updatedAt := time.Now().UTC()
-
-	for i, director := range existingDirectors {
-		name := splitFullName(director.FullName)
-		directorsUpdates[i] = &models.Director{
-			Id:         director.Id,
-			FirstName:  name.FirstName,
-			LastName:   name.LastName,
-			MiddleName: name.MiddleName,
-			UpdatedAt:  updatedAt,
-		}
-	}
-	err = c.repo.UpdateMultipleDirectors(ctx, directorsUpdates)
-	if err != nil {
-		c.log.Debug("error updating directors - %v", err)
-		return response.ServerError(err)
-	}
-
-	existingBiometricUsers, err := c.repo.GetMultipleBiometricUsers(ctx, nil)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	biometricUsersUpdates := make([]*models.BiometricsUser, len(existingBiometricUsers))
-	for i, biometricUser := range existingBiometricUsers {
-		name := splitFullName(biometricUser.Name)
-		biometricUsersUpdates[i] = &models.BiometricsUser{
-			Id:         biometricUser.Id,
-			FirstName:  name.FirstName,
-			LastName:   name.LastName,
-			MiddleName: name.MiddleName,
-		}
-	}
-	err = c.repo.UpdateMultipleBiometricUsers(ctx, biometricUsersUpdates)
-	if err != nil {
-		c.log.Debug("error updating biometric users - %v", err)
-		return response.ServerError(err)
-	}
-	return response.Success(constant.Success, nil)
-}
-
-type nameUpdate struct {
-	FirstName  string  `json:"first_name"`
-	LastName   string  `json:"last_name"`
-	MiddleName *string `json:"middle_name"`
-}
-
-func splitFullName(name string) (split nameUpdate) {
-	fullName := strings.Split(name, " ")
-	switch len(fullName) {
-	case 1:
-		split.LastName = fullName[0]
-		split.FirstName = fullName[0]
-	case 2:
-		split.LastName = fullName[0]
-		split.FirstName = fullName[1]
-	case 3:
-		split.LastName = fullName[0]
-		split.FirstName = fullName[1]
-		split.MiddleName = &fullName[2]
-	}
-	return
 }

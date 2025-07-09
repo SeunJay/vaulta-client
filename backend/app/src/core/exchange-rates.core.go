@@ -3,11 +3,12 @@ package core
 import (
 	"context"
 
-	"backend.app/src/common/constant"
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/response"
+
+	"backend.app/src/common/constant"
+	"backend.app/src/dtos"
 )
 
 // GetExchangeRatesAnalytics gets rates with weekly analytics
@@ -26,7 +27,7 @@ func (c *Core) GetExchangeRatesAnalytics(ctx context.Context, data *dtos.GetRate
 		// get day from data
 		analytics := &dtos.ExchangeRatesAnalytics{
 			Day:      rate.CreatedAt.Weekday().String(),
-			Amount:   rate.Rate,
+			Amount:   rate.MarketRate,
 			Time:     helpers.FormatTime(rate.CreatedAt, "Africa/Lagos"),
 			HasMinor: constants.Currency(rate.RateCurrency).HasMinor(),
 		}

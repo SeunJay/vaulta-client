@@ -93,6 +93,8 @@ type Operations interface {
 	CreateBusinessProvider(ctx context.Context, businessProvider *models.BusinessProvider) (*models.BusinessProvider, error)
 	GetBusinessProvider(ctx context.Context, filter map[string]any) (*models.BusinessProvider, error)
 
+	// change history
+	CreateChangeHistory(ctx context.Context, changeHistory *models.ChangeHistory) (*models.ChangeHistory, error)
 	// crypto-asset
 	CreateCryptoWallet(ctx context.Context, cryptoAsset *models.CryptoWallet) (*models.CryptoWallet, error)
 	GetCryptoWallet(ctx context.Context, filter map[string]interface{}) (*models.CryptoWallet, error)
