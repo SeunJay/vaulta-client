@@ -1,14 +1,16 @@
 "use client";
 import React, { useCallback, useState } from "react";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
-import { useAppDispatch } from "@/redux/hook";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { motion, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import FXCurrencyInput from "../form/input/FXCurrencyInput";
 import SwitchVerticalIcon from "../svg_components/SwitchVerticalIcon";
-import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { useRouter } from "next/navigation";
 import { updateDestinationAcct, updateSourceAcct } from "@/redux/fx/fxSlice";
+import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
+import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
+import formatCash from "@/lib/formatCash";
 
 interface FXAccount {
     id: string;
@@ -19,6 +21,8 @@ interface FXAccount {
 const TransferDetails = () => {
     const controls = useAnimation();
     const dispatch = useAppDispatch();
+
+    const { activeAccount } = useAppSelector(getDashboardData);
 
     const { allAccounts, defaultSourceAcct, defaultDestinationAcct } =
         useFetchAllAccounts();
@@ -39,6 +43,11 @@ const TransferDetails = () => {
             ? defaultDestinationAcct.currency
             : "",
         balance: defaultDestinationAcct ? defaultDestinationAcct.balance : "",
+    });
+
+    const { latestRate } = useExchangeRates({
+        from_currency: senderAccount.currencyCode,
+        to_currency: receiverAccount.currencyCode,
     });
 
     const handleSenderAmountChange = (amount: string) =>
@@ -143,7 +152,7 @@ const TransferDetails = () => {
                 </p>
 
                 <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
-                    1 {senderAccount.currencyCode} = 1.35
+                    1 {senderAccount.currencyCode} ={formatCash("", latestRate)}
                     {receiverAccount.currencyCode}
                 </p>
             </div>
@@ -153,16 +162,17 @@ const TransferDetails = () => {
                     <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
                         Total Fee
                     </h2>
-                    <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
+                    {/* <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
                         {currencyNameToSymbol[receiverAccount.currencyCode]}10
-                    </h2>
+                    </h2> */}
                 </div>
                 <div className="flex items-center justify-between">
                     <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
                         Total Amount Payable
                     </h2>
                     <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
-                        10 {receiverAccount.currencyCode}
+                        {(Number(senderAmount) * Number(latestRate)).toFixed(2)}
+                        {receiverAccount.currencyCode}
                     </h2>
                 </div>
                 <div className="flex items-center justify-between">

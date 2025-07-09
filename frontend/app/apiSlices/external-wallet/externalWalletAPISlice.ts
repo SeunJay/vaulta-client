@@ -8,6 +8,8 @@ import {
 import {
     assignBackgroundColors,
     formatDateAsText,
+    formFilterQuery,
+    removeEmptyObjectKeys,
     truncateText,
 } from "@/lib/utils";
 import { BeneficiariesParams } from "../beneficiary/beneficiaryAPI.types";
@@ -40,12 +42,29 @@ export const externalWalletAPISlice = apiService
                     filter,
                 }) => {
                     let filterQuery = "";
+
+                    const trimmedFilterQuery = filter
+                        ? removeEmptyObjectKeys(filter)
+                        : {};
+
+                    if (
+                        trimmedFilterQuery &&
+                        Object.keys(trimmedFilterQuery).length > 0
+                    ) {
+                        filterQuery = formFilterQuery(trimmedFilterQuery);
+                    }
+
                     if (searchTerm.length > 0) {
                         filterQuery = `filter=account_name|like|${searchTerm}&logic=or`;
                     }
+
+                    const url =
+                        filterQuery.length > 0
+                            ? `/external-wallet?cursor=${cursor}&limit=${limit}&${filterQuery}`
+                            : `/external-wallet?cursor=${cursor}&limit=${limit}`;
                     return {
                         method: "GET",
-                        url: `/external-wallet?cursor=${cursor}&limit=${limit}&${filterQuery}`,
+                        url,
                     };
                 },
                 providesTags: ["External-Wallets"],

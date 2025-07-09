@@ -18,7 +18,6 @@ import {
     removeEmptyObjectKeys,
 } from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
-import { transactionsTypeMap } from "@/constants/maps";
 import { GenericObject } from "@/types";
 
 export const transactionsAPISlice = apiService

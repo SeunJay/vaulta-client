@@ -73,6 +73,11 @@ const CryptoBeneficiaries = () => {
     const { data, isFetching } = useFetchCryptoBeneficiariesQuery({
         cursor: "",
         searchTerm: "",
+        filter: {
+            currency: checkedTypes.length > 0 ? checkedTypes : "",
+            network:
+                checkedPaymentMethods.length > 0 ? checkedPaymentMethods : "",
+        },
     });
 
     const handleSearch = (query: string) => {};
@@ -309,15 +314,15 @@ const CryptoBeneficiaries = () => {
                         label="Currency"
                         open={isTypeOpen}
                         onOpen={toggleTypePopover}
-                        options={["NGN", "USD"]}
+                        options={["USDC", "USDT"]}
                         checkedStatuses={checkedTypes}
                         onToggle={toggleType}
                     />
                     <AccountFilterSubsection
-                        label="Payment Method"
+                        label="Network"
                         open={isPaymentMethodOpen}
                         onOpen={togglePaymentMethodPopover}
-                        options={["ACH", "SWIFT", "NUBAN"]}
+                        options={["TRC20", "ERC20"]}
                         checkedStatuses={checkedPaymentMethods}
                         onToggle={togglePaymentMethod}
                     />
