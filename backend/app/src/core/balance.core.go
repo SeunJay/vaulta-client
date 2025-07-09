@@ -350,7 +350,7 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 		totalAmount.Float = helpers.SumBigFloat(totalAmount.Float, split.Amount.Float)
 	}
 	// when debit transaction is of type instant-fx
-	if strings.Contains(debitTxn.TransactionType, "instant-fx") {
+	if strings.Contains(debitTxn.TransactionType, string(constant.InstantFXString)) {
 		totalAmount = debitTxn.FromAmount
 
 		totalFee := helpers.CreateNewBigFloat(0)

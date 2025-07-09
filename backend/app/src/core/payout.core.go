@@ -224,7 +224,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	)
 
 	// update to use strings.contains
-	if strings.Contains(txn.TransactionType, "instant-fx") {
+	if strings.Contains(txn.TransactionType, string(constant.InstantFXString)) {
 		//if txn.TransactionType == constants.TransactionTypeBalanceInstantFX.ToString() {
 		currency = txn.ToCurrency
 

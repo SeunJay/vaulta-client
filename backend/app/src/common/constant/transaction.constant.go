@@ -6,9 +6,12 @@ type (
 	TransactionStatus string
 	PaymentInstrument string
 	Currency          string
+
+	InstantFX string
 )
 
 const (
+	InstantFXString       InstantFX       = "instant-fx"
 	TransactionModeCredit TransactionMode = "credit"
 	TransactionModeDebit  TransactionMode = "debit"
 

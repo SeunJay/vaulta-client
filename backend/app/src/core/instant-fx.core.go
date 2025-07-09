@@ -187,10 +187,6 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 	switch provider {
 	case constants.ProviderFireblocks:
 		// execute Fireblocks transaction,
-		// since we're transferring from vaulta's fireblocks' account, we need to specify the providerReference
-		if data.Source == constants.TransactionSourceAccount && data.Destination == constants.TransactionDestinationExternalWallet {
-			instantFXEntity.Source.ProviderReference = &fireblocksProviderReference
-		}
 		transactionResponse, err := c.executeFireblocksTransaction(ctx, instantFXEntity, assetId, calc, transaction.Reference)
 		if err != nil {
 			c.log.Error("error executing fireblocks transaction: %v", err)
@@ -454,6 +450,7 @@ func (c *Core) validateFireblocksBalance(ctx context.Context, fireblocksProvider
 
 // executeFireblocksTransaction executes the Fireblocks transaction
 func (c *Core) executeFireblocksTransaction(ctx context.Context, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, externalTrxRef string) (*models.CreateVaultTransactionResponse, error) {
+	// !!! TODO: review the numbers in this block
 	var destination models.FireblocksTransactionDestination
 
 	amountToBeSent := calc.TotalEquivalentToAmount
