@@ -37,14 +37,6 @@ const DetailsTransactions = ({ account_id }: Props) => {
         setSearchTerm(query);
     };
 
-    const { data, isFetching } = useFetchTransactionsQuery({
-        cursor,
-        searchTerm,
-        filter: {
-            source_id: account_id,
-        },
-    });
-
     const {
         isTypeOpen,
         toggleTypePopover,
@@ -61,6 +53,20 @@ const DetailsTransactions = ({ account_id }: Props) => {
         toggleStatusPopover,
         checkedStatuses,
     } = useTransactionsFilters();
+
+    const mode = checkedTypes.map(type =>
+        type.toLowerCase() === "inflow" ? "credit" : "debit",
+    );
+
+    const { data, isFetching } = useFetchTransactionsQuery({
+        cursor,
+        searchTerm,
+        filter: {
+            source_id: account_id,
+            status: checkedStatuses.length > 0 ? checkedStatuses : "",
+            mode,
+        },
+    });
 
     const columns: ColumnDef<FormattedAllTransaction>[] = [
         {

@@ -222,7 +222,7 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                         <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
                             {(
                                 Number(senderAmount) * Number(latestRate)
-                            ).toFixed(2)}{" "}
+                            ).toFixed(2)}
                             {receiverAccount.currencyCode}
                         </span>
                     )}

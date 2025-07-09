@@ -46,6 +46,7 @@ interface Props {
     amount: number;
     handleCurrencyCodeChange: (currencyCode: string) => void;
     containerRef?: React.RefObject<HTMLElement | null>;
+    disabled?: boolean;
 }
 
 export default function CurrencyDropdown({
@@ -54,6 +55,7 @@ export default function CurrencyDropdown({
     amount,
     handleCurrencyCodeChange,
     containerRef,
+    disabled = false,
 }: Props) {
     const [open, setOpen] = useState(false);
     const [amt, setAmt] = useState("1");
@@ -68,7 +70,7 @@ export default function CurrencyDropdown({
                         <CurrencyInput
                             name={"currency"}
                             placeholder={""}
-                            value={amt}
+                            value={amount}
                             onValueChange={value => {
                                 setAmt(value || "");
                             }}
@@ -78,6 +80,7 @@ export default function CurrencyDropdown({
                                 currencyNameToSymbol[selectedCurrency || ""]
                             }
                             allowNegativeValue={false}
+                            disabled={disabled}
                         />
                     </span>
                     <PopoverTrigger asChild>
