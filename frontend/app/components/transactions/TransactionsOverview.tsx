@@ -41,11 +41,6 @@ const TransactionsOverview = () => {
         setDownloadType(type);
     };
 
-    const { data, isFetching } = useFetchTransactionsQuery({
-        cursor,
-        searchTerm,
-    });
-
     const handleTransactionDetailsModalVisibility = (status: boolean) => {
         setViewTransactionModal(status);
     };
@@ -69,7 +64,29 @@ const TransactionsOverview = () => {
         isDateOpen,
         toggleDatePopover,
         handleDateRangeChange,
+        isStatusOpen,
+        toggleStatus,
+        toggleStatusPopover,
+        checkedStatuses,
     } = useTransactionsFilters();
+
+    const mode = checkedTypes.map(type =>
+        type.toLowerCase() === "inflow" ? "credit" : "debit",
+    );
+
+    const startDate = dateRange ? dateRange?.from?.toISOString() : "";
+    const endDate = dateRange ? dateRange?.to?.toISOString() : "";
+
+    const { data, isFetching } = useFetchTransactionsQuery({
+        cursor,
+        searchTerm,
+        filter: {
+            status: checkedStatuses.length > 0 ? checkedStatuses : "",
+            mode,
+            startDate: startDate || "",
+            endDate: endDate || "",
+        },
+    });
 
     const columns: ColumnDef<FormattedAllTransaction>[] = [
         {
@@ -274,12 +291,20 @@ const TransactionsOverview = () => {
                     toggleFilterPopover={toggleFilterPopover}
                 >
                     <AccountFilterSubsection
-                        label="Category"
+                        label="Type"
                         open={isTypeOpen}
                         onOpen={toggleTypePopover}
                         options={["inflow", "outflow"]}
                         checkedStatuses={checkedTypes}
                         onToggle={toggleType}
+                    />
+                    <AccountFilterSubsection
+                        label="Status"
+                        open={isStatusOpen}
+                        onOpen={toggleStatusPopover}
+                        options={["pending", "success", "failed"]}
+                        checkedStatuses={checkedStatuses}
+                        onToggle={toggleStatus}
                     />
                     <DateFilterSubsection
                         isDateOpen={isDateOpen}

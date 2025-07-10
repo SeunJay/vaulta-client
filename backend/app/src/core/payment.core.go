@@ -889,7 +889,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		FeeCurrency:  data.ToCurrency.ToString(), // !!! TODO Cater for fees properly
 		Narration:    &data.Narration,
 
-		AgreedRate: &exchangeRate.Rate,
+		AgreedRate: &exchangeRate.SystemRate,
 	}
 	// create debit transaction
 	txn, err := c.repo.CreateTransaction(ctx, newDebitTxn)
@@ -944,7 +944,7 @@ func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *model
 		"reference":    txn.Reference,
 		"fromCurrency": txn.FromCurrency,
 		"toCurrency":   txn.ToCurrency,
-		"exchangeRate": helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.Rate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
+		"exchangeRate": helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.SystemRate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
 		// "accountName":        txn.FromAccountName,
 		// "accountNumber":      txn.FromAccountNumber,
 		// "bankName":           txn.FromBankName,
@@ -1012,7 +1012,7 @@ func (c *Core) getToAmountFromRate(ctx context.Context, fromAmount *big.Float, f
 		return nil, nil, err
 	}
 	var toAmount *big.Float
-	exchangeRate := big.NewFloat(currentRate.Rate)
+	exchangeRate := big.NewFloat(currentRate.SystemRate)
 	// create toAmount based on exchange rate
 	if fromCurrency.ToString() == currentRate.RateCurrency {
 		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)

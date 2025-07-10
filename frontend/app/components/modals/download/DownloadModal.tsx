@@ -101,7 +101,7 @@ const DownloadModal = ({
                         className="w-full flex-1 rounded-[5px] border !bg-[#fff] text-[14px] !text-[#414651]"
                         onClick={() => {
                             handleDownloadTypeChange("");
-                            handleModalVisibility(false);
+                            handleDateRangeChange(undefined);
                         }}
                     >
                         Cancel

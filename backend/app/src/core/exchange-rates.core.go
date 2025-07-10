@@ -26,7 +26,7 @@ func (c *Core) GetExchangeRatesAnalytics(ctx context.Context, data *dtos.GetRate
 		// get day from data
 		analytics := &dtos.ExchangeRatesAnalytics{
 			Day:      rate.CreatedAt.Weekday().String(),
-			Amount:   rate.Rate,
+			Amount:   rate.SystemRate,
 			Time:     helpers.FormatTime(rate.CreatedAt, "Africa/Lagos"),
 			HasMinor: constants.Currency(rate.RateCurrency).HasMinor(),
 		}

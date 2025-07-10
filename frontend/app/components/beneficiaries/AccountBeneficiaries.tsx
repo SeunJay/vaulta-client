@@ -40,11 +40,6 @@ const AccountBeneficiaries = () => {
     const [confirmDeleteModal, setConfirmDeleteModal] = useState(false);
     const [confirmAddModal, setConfirmAddModal] = useState(false);
 
-    const { data, isFetching } = useFetchBeneficiariesQuery({
-        cursor,
-        searchTerm,
-    });
-
     const {
         isTypeOpen,
         toggleTypePopover,
@@ -57,6 +52,19 @@ const AccountBeneficiaries = () => {
         isPaymentMethodOpen,
         checkedPaymentMethods,
     } = useBeneficiariesFilters();
+
+    const paymentMethods = checkedPaymentMethods.map(method =>
+        method.toLowerCase(),
+    );
+
+    const { data, isFetching } = useFetchBeneficiariesQuery({
+        cursor,
+        searchTerm,
+        filter: {
+            currency: checkedTypes.length > 0 ? checkedTypes : "",
+            payment_method: paymentMethods,
+        },
+    });
 
     const [deleteBeneficiary, { isLoading, isSuccess }] =
         useDeleteBeneficiaryMutation();

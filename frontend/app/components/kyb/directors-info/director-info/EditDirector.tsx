@@ -33,11 +33,9 @@ const options = [
 ];
 
 const EditDirector = ({ title, directorId }: Props) => {
-    const [selectedCountry, setSelectedCountry] = useState("");
     const [selectedState, setSelectedState] = useState("");
     const [selectedCountryCode, setSelectedCountryCode] = useState("");
     const [selectedStateCode, setSelectedStateCode] = useState("");
-    const [selectedCity, setSelectedCity] = useState("");
     const [alertModal, setAlertModal] = useState(false);
     const [deleteConfirmModal, setDeleteConfirmModal] = useState(false);
 
@@ -179,7 +177,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                 )}
             </div>
             <form
-                className="no-scrollbar mt-4 h-auto w-full overflow-y-auto pt-4 pb-7"
+                className="no-scrollbar mt-4 h-[calc(100vh-200px)] w-full overflow-y-auto pt-4 pb-7"
                 onSubmit={singleDirectorInfoValues.handleSubmit}
             >
                 <div className="flex flex-col gap-6">

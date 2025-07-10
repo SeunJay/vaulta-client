@@ -24,7 +24,7 @@ import (
 // @Router /v1/exchange-rates/analytics/{from_currency}/{to_currency}/{interval} [get]
 func (h *Handler) GetExchangeRatesAnalytics(c *gin.Context) {
 	var input dtos.GetRatesAnalyticsDto
-	interval, err := strconv.Atoi(c.Param("from_currency"))
+	interval, err := strconv.Atoi(c.Param("interval"))
 	if err != nil {
 		interval = 7
 	}
