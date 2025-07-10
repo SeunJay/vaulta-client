@@ -3,10 +3,10 @@ alter table system_rates
     rename column rate to system_rate;
 
 alter table system_rates
-    add column provider varchar,
-    add column transaction_type varchar,
-    add column market_rate double precision,
-    add column fee_type varchar,
+    add column provider varchar default null,
+    add column transaction_type varchar default null,
+    add column market_rate double precision default null,
+    add column fee_type varchar default null,
     add column fee double precision default null,
     add column percentage double precision default null,
     add column fee_cap double precision not null default 0,
