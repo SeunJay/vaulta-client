@@ -27,6 +27,23 @@ func (r *Repo) CreateApproval(ctx context.Context, approval *models.Approval) (*
 	return approval, nil
 }
 
+// GetApproval gets a single approval by the set field(s)
+func (r *Repo) GetApproval(ctx context.Context, filter map[string]any) (*models.Approval, error) {
+	var approval models.Approval
+	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Approval{}).Where(filter)
+	db = db.Find(&approval)
+	if db.Error != nil {
+		r.log.Error("Basic::GetApproval error: %v, (%v)", "record not found", db.Error)
+		return &approval, message.ErrSomethingWentWrong
+	}
+
+	// means no record was found
+	if approval.Id == uuid.Nil {
+		return nil, message.ErrApprovalNotFound
+	}
+	return &approval, nil
+}
+
 // UpdateApprovalById updates a single approval by a given id
 func (r *Repo) UpdateApprovalById(ctx context.Context, id uuid.UUID, data map[string]any) error {
 	if len(data) != 0 {

@@ -17,6 +17,22 @@ func (c *Core) createApproval(ctx context.Context, approvalType constants.Approv
 		ObjectId:    objectId,
 		RequestedBy: requestedBy,
 	}
-	_, err := c.repo.CreateApproval(ctx, newApproval)
-	return err
+	approval, err := c.repo.CreateApproval(ctx, newApproval)
+	if err != nil {
+		return err
+	}
+
+	// create change history
+	historyData := &models.ChangeHistory{
+		BusinessId:  approval.BusinessId,
+		ObjectRef:   "approval",
+		ObjectId:    approval.Id,
+		Status:      constants.HistoryStatusKYBSubmitted.ToString(),
+		SubmittedBy: requestedBy,
+	}
+
+	if _, err = c.repo.CreateChangeHistory(ctx, historyData); err != nil {
+		c.log.Debug(">>>>> ERROR Creating Change History: %v", err)
+	}
+	return nil
 }
