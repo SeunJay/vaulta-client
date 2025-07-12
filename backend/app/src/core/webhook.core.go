@@ -89,3 +89,12 @@ func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.AnchorPa
 
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
+
+func (c *Core) HandleAnchorCustomers(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response {
+	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
+	if event.Data.Type == banking.AnchorEventTypeCustomerIdAwaitingDoc.ToString() {
+		return c.processCustomerIdentificationAwaitingDoc(ctx, event)
+	}
+
+	return response.BadRequest(message.ErrEventTypeNotSupported)
+}

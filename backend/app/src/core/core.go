@@ -161,6 +161,7 @@ type Operations interface {
 	HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response
 	HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response
 	HandleAnchorPayments(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response
+	HandleAnchorCustomers(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response
 }
 
 func New(db *database.Database, config *config.ConfigType, middleware *middleware.Middleware, log *logger.Logger) Operations {
