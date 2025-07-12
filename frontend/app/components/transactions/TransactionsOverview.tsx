@@ -20,9 +20,13 @@ import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactions
 import CustomTable from "../tables/CustomTable";
 import MobileTableRow from "../accounts/_partial/MobileTableRow";
 import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
+import DownloadIcon from "../svg_components/DownloadIcon";
+import DownloadModal from "../modals/download/DownloadModal";
 
 const TransactionsOverview = () => {
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
+    const [downloadModal, setDownloadModal] = useState(false);
+    const [downloadType, setDownloadType] = useState("");
     const [clickedTransactionId, setClickedTransactionId] = useState("");
     const [cursor, setCursor] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
@@ -33,13 +37,16 @@ const TransactionsOverview = () => {
         setCursor(cursor);
     };
 
-    const { data, isFetching } = useFetchTransactionsQuery({
-        cursor,
-        searchTerm,
-    });
+    const handleDownloadTypeChange = (type: string) => {
+        setDownloadType(type);
+    };
 
     const handleTransactionDetailsModalVisibility = (status: boolean) => {
         setViewTransactionModal(status);
+    };
+
+    const handleDownloadModalVisibility = (status: boolean) => {
+        setDownloadModal(status);
     };
 
     const handleSearch = (query: string) => {
@@ -57,7 +64,30 @@ const TransactionsOverview = () => {
         isDateOpen,
         toggleDatePopover,
         handleDateRangeChange,
+        isStatusOpen,
+        toggleStatus,
+        toggleStatusPopover,
+        checkedStatuses,
     } = useTransactionsFilters();
+
+    const mode = checkedTypes.map(type =>
+        type.toLowerCase() === "inflow" ? "credit" : "debit",
+    );
+
+    const startDate = dateRange ? dateRange?.from?.toISOString() : "";
+    const endDate = dateRange ? dateRange?.to?.toISOString() : "";
+
+    const { data, isFetching } = useFetchTransactionsQuery({
+        cursor,
+        searchTerm,
+        filter: {
+            status: checkedStatuses.length > 0 ? checkedStatuses : "",
+            mode,
+            startDate: startDate || "",
+            endDate: endDate || "",
+        },
+    });
+
     const columns: ColumnDef<FormattedAllTransaction>[] = [
         {
             accessorKey: "category",
@@ -245,20 +275,36 @@ const TransactionsOverview = () => {
                 transactionId={clickedTransactionId}
                 handleModalVisibility={handleTransactionDetailsModalVisibility}
             />
+            <DownloadModal
+                isOpen={downloadModal}
+                dateRange={dateRange}
+                handleModalVisibility={handleDownloadModalVisibility}
+                handleDateRangeChange={handleDateRangeChange}
+                downloadType={downloadType}
+                handleDownloadTypeChange={handleDownloadTypeChange}
+            />
             <TransactionsAnalytics />
 
-            <div className="mt-[50px] flex items-center justify-between gap-[16px] md:mt-[24px]">
+            <div className="mt-[50px] flex flex-col justify-between gap-[16px] md:mt-[24px] md:flex-row md:items-center">
                 <FilterPopover
                     isOpen={isFilterOpen}
                     toggleFilterPopover={toggleFilterPopover}
                 >
                     <AccountFilterSubsection
-                        label="Category"
+                        label="Type"
                         open={isTypeOpen}
                         onOpen={toggleTypePopover}
                         options={["inflow", "outflow"]}
                         checkedStatuses={checkedTypes}
                         onToggle={toggleType}
+                    />
+                    <AccountFilterSubsection
+                        label="Status"
+                        open={isStatusOpen}
+                        onOpen={toggleStatusPopover}
+                        options={["pending", "success", "failed"]}
+                        checkedStatuses={checkedStatuses}
+                        onToggle={toggleStatus}
                     />
                     <DateFilterSubsection
                         isDateOpen={isDateOpen}
@@ -268,13 +314,23 @@ const TransactionsOverview = () => {
                     />
                 </FilterPopover>
 
-                <div className="flex w-[488px] items-center">
+                <div className="flex items-center justify-between gap-[10px] md:w-[488px]">
                     {/* md:!w-[320px] */}
                     <SearchBar
                         onSearch={handleSearch}
                         placeholder="Search account name or reference number"
-                        className="!flex-1 md:!w-[488px]"
+                        className="md:!w-[350px]"
                     />
+                    <div
+                        className="flex h-[38px] w-[118px] cursor-pointer items-center gap-[6px] rounded-[8px] border border-[#D5D7DA] p-[8px] dark:border-[#22262F]"
+                        role="button"
+                        onClick={() => setDownloadModal(true)}
+                    >
+                        <DownloadIcon />
+                        <span className="text-[14px] leading-[20px] text-[#414651] dark:text-white">
+                            Download
+                        </span>
+                    </div>
                 </div>
             </div>
             <div className="lg:hidden">

@@ -58,11 +58,12 @@ const ExchangeRatesContainer = () => {
                             selectedCurrency={referenceCurrencyCode}
                             amount={1}
                             handleCurrencyCodeChange={handleReferenceCodeUpdate}
+    
                         />
                         <CurrencyDropdown
                             className="w-full lg:w-[200px]"
                             selectedCurrency={selectedCurrency}
-                            amount={1}
+                            amount={latestRate}
                             handleCurrencyCodeChange={handleCurrencyCodeUpdate}
                         />
                     </div>

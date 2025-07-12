@@ -210,17 +210,19 @@ export const getPathPrefix = (pathname: string): string => {
 };
 
 export const formFilterQuery = (filter: GenericObject) => {
-    let query = "";
+    const query = Object.entries(filter)
+        .flatMap(([key, value]) => {
+            if (key === "endDate") {
+                return [`created_at|lt|${value}`];
+            } else if (key === "startDate") {
+                return [`created_at|gt|${value}`];
+            } else if (Array.isArray(value)) {
+                return value.map(el => `${key}|eq|${el}`);
+            } else {
+                return [`${key}|eq|${value}`];
+            }
+        })
+        .join(":");
 
-    Object.entries(filter).forEach(([key, value]) => {
-        if (key === "endDate") {
-            query += `created_at|lt|${value}:`;
-        } else if (key === "startDate") {
-            query += `created_at|gt|${value}:`;
-        } else {
-            query += `${key}|eq|${value}:`;
-        }
-    });
-
-    return `filter=${query}&logic=and`.replace(/:(?=&)/, "");
+    return `filter=${query}&logic=and`;
 };

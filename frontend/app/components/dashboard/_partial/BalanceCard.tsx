@@ -70,7 +70,7 @@ const BalanceCard = ({
                 </div>
                 <p className="text-[24px] leading-[120%] text-white">
                     {isAccountBalanceVisible
-                        ? `${currencySymbol}${balance}`
+                        ? `${currencySymbol || ""}${balance || "0.00"}`
                         : "****"}
                 </p>
             </div>

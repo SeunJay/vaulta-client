@@ -562,7 +562,7 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 		"status":      constants.TransactionStatusSuccess.ToString(),
 	}
 
-	transactions, err := c.repo.GetTransactionsByFilter(ctx, filter, query)
+	transactions, transactionsCount, err := c.repo.GetTransactionsByFilter(ctx, filter, query)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -570,7 +570,6 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 	inflows := big.NewFloat(0)
 	outflows := big.NewFloat(0)
 	fees := 0.0
-	totalCount := 0
 
 	// create a cache for exchange rates to avoid redundant DB calls
 	exchangeRateCache := make(map[string]*models.SystemRate)
@@ -597,7 +596,6 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 			outflows = helpers.SumBigFloat(outflows, convertedAmount)
 		}
 		fees += convertedFee
-		totalCount++
 	}
 
 	floatAmount := func(amount *big.Float) float64 {
@@ -608,7 +606,7 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 		TotalInflows:         floatAmount(inflows),
 		TotalOutflows:        floatAmount(outflows),
 		TotalFees:            fees,
-		NumberOfTransactions: totalCount,
+		NumberOfTransactions: transactionsCount,
 		Currency:             constants.CurrencyNGN,
 	})
 }
@@ -719,10 +717,10 @@ func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, networ
 
 func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, fromCurrency, toCurrency constants.Currency) float64 {
 	if rate.RateCurrency == fromCurrency.ToString() {
-		return (fromAmount / rate.MarketRate) * 100
+		return (fromAmount / rate.SystemRate) * 100
 	}
 	if rate.RateCurrency == toCurrency.ToString() {
-		return (fromAmount * rate.MarketRate) * 100
+		return (fromAmount * rate.SystemRate) * 100
 	}
 	return 0
 }

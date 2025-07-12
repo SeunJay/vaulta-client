@@ -9,7 +9,12 @@ import {
     FetchFormattedBeneficiaryResponse,
     UpdateBeneficiaryPayload,
 } from "./beneficiaryAPI.types";
-import { assignBackgroundColors, formatDateAsText } from "@/lib/utils";
+import {
+    assignBackgroundColors,
+    formatDateAsText,
+    formFilterQuery,
+    removeEmptyObjectKeys,
+} from "@/lib/utils";
 import { IAddBeneficiaryForm } from "@/components/modals/beneficiaries/_partial/validationSchema";
 import { countryCodeToNameMap } from "@/constants/maps";
 
@@ -52,12 +57,29 @@ export const beneficiaryAPISlice = apiService
                     filter,
                 }) => {
                     let filterQuery = "";
+
+                    const trimmedFilterQuery = filter
+                        ? removeEmptyObjectKeys(filter)
+                        : {};
+
+                    if (
+                        trimmedFilterQuery &&
+                        Object.keys(trimmedFilterQuery).length > 0
+                    ) {
+                        filterQuery = formFilterQuery(trimmedFilterQuery);
+                    }
+
                     if (searchTerm.length > 0) {
                         filterQuery = `filter=account_name|like|${searchTerm}&logic=or`;
                     }
+
+                    const url =
+                        filterQuery.length > 0
+                            ? `/beneficiary?cursor=${cursor}&limit=${limit}&${filterQuery}`
+                            : `/beneficiary?cursor=${cursor}&limit=${limit}`;
                     return {
                         method: "GET",
-                        url: `/beneficiary?cursor=${cursor}&limit=${limit}&${filterQuery}`,
+                        url,
                     };
                 },
                 providesTags: ["Beneficiary"],
