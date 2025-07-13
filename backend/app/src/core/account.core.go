@@ -117,17 +117,6 @@ func (c *Core) CreateAccountRequest(ctx context.Context, data *dtos.CreateAccoun
 		return response.BadRequest(message.ErrAccountForCurrencyAlreadyExists)
 	}
 
-	// handle currency
-	// switch data.Currency {
-	// case constants.CurrencyNGN:
-	// 	err = c.requestNGNAccount(ctx, business)
-	// default:
-	// 	return response.ServerError(message.ErrCurrencyNotYetImplemented)
-	// }
-	// if err != nil {
-	// 	return response.ServerError(err)
-	// }
-
 	// create an internal ledger for this account
 	balanceId, err := c.createBalance(ctx, data.Currency, data.Currency.HasMinor(), user, source)
 	if err != nil {
@@ -359,10 +348,8 @@ func (c *Core) sendAccountActivatedNotification(ctx context.Context, account *mo
 		"currency":      currency,
 		"subject":       fmt.Sprintf("%s Account Activated", currency),
 	}
-
 	user := &models.NotificationUser{
 		Email: business.Email,
 	}
-
 	return c.SendNotification(ctx, user, constant.NotificationTemplateAccountActivated, content)
 }

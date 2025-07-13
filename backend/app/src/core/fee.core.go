@@ -1,17 +1,18 @@
 package core
 
 import (
-	"backend.app/src/common/message"
 	"context"
-	"github.com/google/uuid"
 	"math/big"
 	"strconv"
 
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/google/uuid"
+
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 )
 
 // GetTransactionFee returns the total transaction fee for a currency based on a transaction type, and an optional amount value

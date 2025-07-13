@@ -3,11 +3,12 @@ package core
 import (
 	"context"
 
-	"backend.app/src/common/constant"
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/response"
+
+	"backend.app/src/common/constant"
+	"backend.app/src/dtos"
 )
 
 // GetExchangeRatesAnalytics gets rates with weekly analytics

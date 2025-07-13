@@ -44,6 +44,8 @@ var (
 	ErrRecipientAccountNotFound             = errors.New("recipient account not found")
 	ErrSchoolNotFound                       = errors.New("school not found")
 	ErrBeneficiaryNotFound                  = errors.New("beneficiary not found")
+	ErrApprovalNotFound                     = errors.New("approval not found")
+	ErrProviderDocumentNotFound             = errors.New("provider document not found")
 	ErrBusinessProviderNotFound             = errors.New("business provider not found")
 	ErrBeneficiaryProviderNotFound          = errors.New("beneficiary provider not found")
 	ErrAccountRequestFailed                 = errors.New("account request failed")

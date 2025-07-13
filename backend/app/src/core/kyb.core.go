@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"fmt"
-	"strings"
 	"time"
 
 	"backend.app/src/common/constant"
@@ -11,6 +10,7 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
@@ -415,73 +415,77 @@ func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID
 	return nil
 }
 
-func (c *Core) FullNameSplitDirectorsAndBiometricUsers(ctx context.Context, user *models.User) *response.Response {
-	existingDirectors, err := c.repo.GetMultipleDirectors(ctx, nil)
+func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response {
+	data := event.Data
+
+	// get business provider
+	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Customer.Data.Id})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	directorsUpdates := make([]*models.Director, len(existingDirectors))
-	updatedAt := time.Now().UTC()
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": businessProvider.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// get account
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"currency": constants.CurrencyNGN, "business_id": businessProvider.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// get approval
+	approval, err := c.repo.GetApproval(ctx, helpers.Map{"business_id": business.Id, "type": constants.ApprovalTypeCreateAccount, "object_id": account.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	requiredDocuments := data.Attributes.RequiredDocuments
+	documents := data.Relationships.Documents.Data
 
-	for i, director := range existingDirectors {
-		name := splitFullName(director.FullName)
-		directorsUpdates[i] = &models.Director{
-			Id:         director.Id,
-			FirstName:  name.FirstName,
-			LastName:   name.LastName,
-			MiddleName: name.MiddleName,
-			UpdatedAt:  updatedAt,
+	// create requested docs
+	for i := 0; i < len(documents); i++ {
+		newDocument := &models.ProviderDocument{
+			BusinessId:   business.Id,
+			Provider:     constants.ProviderAnchor.String(),
+			ProviderId:   documents[i].Id,
+			DocumentType: requiredDocuments[i].Type,
+			Description:  requiredDocuments[i].Description,
+			Status:       constants.KYBDecisionNew.ToString(),
+		}
+
+		if _, err = c.repo.CreateProviderDocument(ctx, newDocument); err != nil {
+			return response.ServerError(err)
 		}
 	}
-	err = c.repo.UpdateMultipleDirectors(ctx, directorsUpdates)
-	if err != nil {
-		c.log.Debug("error updating directors - %v", err)
-		return response.ServerError(err)
+
+	// create approval change history
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  business.Id,
+		ObjectRef:   "approval",
+		ObjectId:    approval.Id,
+		Status:      "documents-fetched",
+		Comment:     helpers.PointerString("kyb documents provided"),
+		SubmittedBy: constants.ProviderAnchor.String(),
 	}
 
-	existingBiometricUsers, err := c.repo.GetMultipleBiometricUsers(ctx, nil)
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
 	if err != nil {
-		return response.ServerError(err)
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
 	}
 
-	biometricUsersUpdates := make([]*models.BiometricsUser, len(existingBiometricUsers))
-	for i, biometricUser := range existingBiometricUsers {
-		name := splitFullName(biometricUser.Name)
-		biometricUsersUpdates[i] = &models.BiometricsUser{
-			Id:         biometricUser.Id,
-			FirstName:  name.FirstName,
-			LastName:   name.LastName,
-			MiddleName: name.MiddleName,
-		}
+	//  send to slack
+	message := fmt.Sprintf("anchor has just  requested for the following documents %s to approve KYB for %s with email %s", getDocumentsString(requiredDocuments), business.CompanyName, business.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
-	err = c.repo.UpdateMultipleBiometricUsers(ctx, biometricUsersUpdates)
-	if err != nil {
-		c.log.Debug("error updating biometric users - %v", err)
-		return response.ServerError(err)
-	}
+
 	return response.Success(constant.Success, nil)
 }
 
-type nameUpdate struct {
-	FirstName  string  `json:"first_name"`
-	LastName   string  `json:"last_name"`
-	MiddleName *string `json:"middle_name"`
-}
-
-func splitFullName(name string) (split nameUpdate) {
-	fullName := strings.Split(name, " ")
-	switch len(fullName) {
-	case 1:
-		split.LastName = fullName[0]
-		split.FirstName = fullName[0]
-	case 2:
-		split.LastName = fullName[0]
-		split.FirstName = fullName[1]
-	case 3:
-		split.LastName = fullName[0]
-		split.FirstName = fullName[1]
-		split.MiddleName = &fullName[2]
+func getDocumentsString(documents []banking.AnchorRequiredDocument) string {
+	var docString string
+	for _, doc := range documents {
+		docString += fmt.Sprintf("%s,", helpers.FromSlug(doc.Type))
 	}
-	return
+	return docString
 }

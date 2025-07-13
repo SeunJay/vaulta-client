@@ -709,8 +709,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		ToCurrency:   data.ToCurrency.ToString(),
 		FeeCurrency:  data.ToCurrency.ToString(), // !!! TODO Cater for fees properly
 		Narration:    &data.Narration,
-
-		AgreedRate: &exchangeRate.SystemRate,
+		AgreedRate:   &exchangeRate.SystemRate,
 	}
 	// create debit transaction
 	txn, err := c.repo.CreateTransaction(ctx, newDebitTxn)
