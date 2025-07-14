@@ -242,10 +242,6 @@ func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models
 	return response.Success(constants.AccountsSuccessfullyFetched, results)
 }
 
-func (c *Core) createAnchorDepositAccount(ctx context.Context) error {
-	return nil
-}
-
 // processAnchorVirtualNubanCreated method used to create a virtual account as received from anchor's webhook
 func (c *Core) processAnchorVirtualNubanCreated(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
 	data := event.Data.Relationships
