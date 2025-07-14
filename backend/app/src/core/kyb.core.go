@@ -417,7 +417,6 @@ func (c *Core) approveDirectorsSection(ctx context.Context, businessId uuid.UUID
 
 func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response {
 	data := event.Data
-
 	// get business provider
 	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Customer.Data.Id})
 	if err != nil {
@@ -485,7 +484,112 @@ func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, eve
 func getDocumentsString(documents []banking.AnchorRequiredDocument) string {
 	var docString string
 	for _, doc := range documents {
-		docString += fmt.Sprintf("%s,", helpers.FromSlug(doc.Type))
+		docString += fmt.Sprintf("%s,", helpers.FromUnderscore(doc.Type))
 	}
 	return docString
+}
+
+func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking.AnchorDocumentDto) *response.Response {
+	data := event.Data
+	// get provider document
+	providerDocument, err := c.repo.GetProviderDocument(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Document.Data.Id, "document_type": data.Relationships.Document.Data.Type})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// update provider document
+	if err = c.repo.UpdateProviderDocumentById(ctx, providerDocument.Id, helpers.Map{"status": constants.KYBDecisionApproved}); err != nil {
+		return response.ServerError(err)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": providerDocument.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// get account
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": providerDocument.BusinessId, "currency": constants.CurrencyNGN})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// get approval
+	approval, err := c.repo.GetApproval(ctx, helpers.Map{"object_id": account.Id, "object_ref": "account"})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create approval change history
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  business.Id,
+		ObjectRef:   "approval",
+		ObjectId:    approval.Id,
+		Status:      "document-approved",
+		Comment:     helpers.PointerString(fmt.Sprintf("provider approved %s documents", helpers.FromUnderscore(providerDocument.DocumentType))),
+		SubmittedBy: constants.ProviderAnchor.String(),
+	}
+
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
+	}
+	// send message to slack
+	message := fmt.Sprintf("anchor has approved the %s document for %s - %s", helpers.FromUnderscore(providerDocument.DocumentType), business.CompanyName, business.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) processCustomerIdentificationApproved(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response {
+	data := event.Data
+	// get business provider
+	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Customer.Data.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": businessProvider.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// get account
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"currency": constants.CurrencyNGN, "business_id": businessProvider.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// get approval
+	approval, err := c.repo.GetApproval(ctx, helpers.Map{"business_id": business.Id, "type": constants.ApprovalTypeCreateAccount, "object_id": account.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create approval change history
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  business.Id,
+		ObjectRef:   "approval",
+		ObjectId:    approval.Id,
+		Status:      "kyb-approved",
+		Comment:     helpers.PointerString("provider approved kyb"),
+		SubmittedBy: constants.ProviderAnchor.String(),
+	}
+
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
+	}
+
+	//  send to slack
+	message := fmt.Sprintf("anchor has just approved KYB for %s with email %s", business.CompanyName, business.Email)
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	anchorAcc, err := c.banking.Anchor.CreateDepositAccount(businessProvider.ProviderId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	c.log.Info(">>>>> Anchor Account Created ; %v", anchorAcc)
+	return response.Success(constant.Success, nil)
 }
