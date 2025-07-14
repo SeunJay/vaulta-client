@@ -31,7 +31,7 @@ func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		anchor.POST("/payments", handler.HandleAnchorPaymentsWebhook)
 		anchor.POST("/nip-transfers", handler.HandleAnchorPayoutWebhook)
 		anchor.POST("/customers/awaiting-documents", handler.HandleAnchorCustomerIdentificationWebhook)
-		anchor.POST("/customers/documents", handler.HandleAnchorCustomerIdentificationWebhook)
+		anchor.POST("/customers/documents", handler.HandleAnchorDocumentWebhook)
 		anchor.POST("/customers/identification-approved", handler.HandleAnchorCustomerIdentificationWebhook)
 	}
 }

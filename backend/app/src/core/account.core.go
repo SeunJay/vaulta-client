@@ -147,7 +147,11 @@ func (c *Core) CreateAccountRequest(ctx context.Context, data *dtos.CreateAccoun
 		c.log.Debug(">>>>> ERROR ADDING ACCOUNT CREATED ACTION TO AUDIT LOG: %v", err)
 	}
 
-	// !!! TODO - send notification to slack channel
+	// send notification to slack channel
+	message := fmt.Sprintf("%s with email %s, has just requested for an account (%s)", business.CompanyName, business.Email, data.Currency.ToString())
+	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
 
 	return response.Success(constants.AccountSuccessfullyCreated, account)
 }
@@ -158,34 +162,6 @@ func (c *Core) GetSingleAccount(ctx context.Context, accountId uuid.UUID, user *
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// // !!!! TODO this is to accommodate multiple account providers
-	// provider := constants.ProviderVaulta
-	// var accountDetail *models.AccountDetail
-	// // check if we have a default account details set, if not, we create one,
-	// // else, fetch the details of the default account details
-	// if account.DefaultAccountDetailsId == nil {
-	// 	resp := c.createAccountDetails(ctx, account, provider, user, source)
-	// 	if resp.Error == nil {
-	// 		// extract account detail from the response
-	// 		var ok bool
-	// 		accountDetail, ok = resp.Data.(*models.AccountDetail)
-	// 		if !ok {
-	// 			return response.ServerError(message.ErrSomethingWentWrong)
-	// 		}
-
-	// 		// set the update values to account object - to avoid another db call
-	// 		account.DefaultAccountDetailsId = &accountDetail.Id
-	// 		account.Status = constants.AccountStatusActive.ToString()
-	// 		account.UpdatedAt = helpers.PointerTime(time.Now().UTC())
-
-	// 		// update account on db, since we now have a default account detail
-	// 		err = c.repo.UpdateAccountByID(ctx, account.Id, helpers.Map{"default_account_details_id": accountDetail.Id, "status": constants.AccountStatusActive.ToString()})
-	// 		if err != nil {
-	// 			return response.ServerError(err)
-	// 		}
-	// 	}
-	// }
-
 	return response.Success(constants.AccountSuccessfullyFetched, parseToAccountResponseDto(account))
 }
 
@@ -266,9 +242,13 @@ func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models
 	return response.Success(constants.AccountsSuccessfullyFetched, results)
 }
 
+func (c *Core) createAnchorDepositAccount(ctx context.Context) error {
+	return nil
+}
+
+// processAnchorVirtualNubanCreated method used to create a virtual account as received from anchor's webhook
 func (c *Core) processAnchorVirtualNubanCreated(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
 	data := event.Data.Relationships
-
 	// get business provider
 	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider_id": data.Customer.Data.Id, "provider": constants.ProviderAnchor})
 	if err != nil {
@@ -297,8 +277,8 @@ func (c *Core) processAnchorVirtualNubanCreated(ctx context.Context, event *bank
 	accountDetailObject := models.AccountDetail{
 		AccountId:               account.Id,
 		Provider:                constants.ProviderAnchor.String(),
-		ProviderReference:       data.VirtualAccount.Data.Id,
-		AccountType:             data.VirtualAccount.Data.Type,
+		ProviderReference:       data.SettlementAccount.Data.Id,
+		AccountType:             data.SettlementAccount.Data.Type,
 		Country:                 string(constants.CountryNG),
 		AccountName:             &accountName,
 		AccountNumber:           &accountNumber,
