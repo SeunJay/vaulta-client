@@ -102,6 +102,7 @@ const DownloadModal = ({
                         onClick={() => {
                             handleDownloadTypeChange("");
                             handleDateRangeChange(undefined);
+                            handleModalVisibility(false)
                         }}
                     >
                         Cancel
