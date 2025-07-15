@@ -63,7 +63,7 @@ func (h *Handler) CreateAccountRequest(c *gin.Context) {
 		return
 	}
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.CreateAccount(c, &input, user, getSource(c))
+	result := h.core.CreateAccountRequest(c, &input, user, getSource(c))
 	c.JSON(result.Code, result)
 }
 

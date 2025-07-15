@@ -120,9 +120,6 @@ type Operations interface {
 	HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response
 	SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response
 
-	// internal-script
-	FullNameSplitDirectorsAndBiometricUsers(ctx context.Context, user *models.User) *response.Response
-
 	// kyb
 	SubmitCompanyInformation(ctx context.Context, data *dtos.CompanyInformationDto, user *models.User, source *models.AuditSource) *response.Response
 	ReSubmitCompanyInformation(ctx context.Context, data *dtos.ReSubmitCompanyInformationDto, user *models.User, source *models.AuditSource) *response.Response
@@ -168,6 +165,8 @@ type Operations interface {
 	HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response
 	HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response
 	HandleAnchorPayments(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response
+	HandleAnchorCustomers(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response
+	HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentDto) *response.Response
 }
 
 func New(db *database.Database, config *config.ConfigType, middleware *middleware.Middleware, log *logger.Logger) Operations {

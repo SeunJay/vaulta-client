@@ -56,6 +56,7 @@ type Operations interface {
 	// approval
 	CreateApproval(ctx context.Context, approval *models.Approval) (*models.Approval, error)
 	UpdateApprovalById(ctx context.Context, id uuid.UUID, data map[string]any) error
+	GetApproval(ctx context.Context, filter map[string]any) (*models.Approval, error)
 
 	// audit log
 	CreateAuditLog(ctx context.Context, auditLog *model.AuditLog) (*model.AuditLog, error)
@@ -93,6 +94,8 @@ type Operations interface {
 	CreateBusinessProvider(ctx context.Context, businessProvider *models.BusinessProvider) (*models.BusinessProvider, error)
 	GetBusinessProvider(ctx context.Context, filter map[string]any) (*models.BusinessProvider, error)
 
+	// change history
+	CreateChangeHistory(ctx context.Context, changeHistory *models.ChangeHistory) (*models.ChangeHistory, error)
 	// crypto-asset
 	CreateCryptoWallet(ctx context.Context, cryptoAsset *models.CryptoWallet) (*models.CryptoWallet, error)
 	GetCryptoWallet(ctx context.Context, filter map[string]interface{}) (*models.CryptoWallet, error)
@@ -160,6 +163,11 @@ type Operations interface {
 	CreateProcessorData(ctx context.Context, processorData *models.ProcessorData) (*models.ProcessorData, error)
 	GetProcessorData(ctx context.Context, filter map[string]interface{}) (*models.ProcessorData, error)
 	GetAllProcessorData(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.ProcessorDataResponse, error)
+
+	// provider document
+	CreateProviderDocument(ctx context.Context, providerDocument *models.ProviderDocument) (*models.ProviderDocument, error)
+	GetProviderDocument(ctx context.Context, filter map[string]any) (*models.ProviderDocument, error)
+	UpdateProviderDocumentById(ctx context.Context, id uuid.UUID, data map[string]any) error
 
 	// transaction
 	CreateTransaction(ctx context.Context, transaction *models.Transaction) (*models.Transaction, error)
