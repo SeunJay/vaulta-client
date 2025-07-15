@@ -2,11 +2,13 @@ package core
 
 import (
 	"context"
+	"math/big"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
@@ -47,4 +49,44 @@ func (c *Core) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *respo
 		return response.ServerError(err)
 	}
 	return response.Success(constant.RequestSuccessful, rate.MapSystemRate())
+}
+
+// TODO: total fee == fee on exchange rate
+// fee breakdown: fee.Fee(total fee from rate - converted(NetworkFee)) + fee.NetworkFee
+// factor in fee currency in your conversion
+
+func getTransactionFeesFromExchangeRate(ctx context.Context, amount *big.Float, amountCurrency constants.Currency, rate models.SystemRate) (feeAmount *big.Float) {
+	feeAmount = helpers.CreateNewBigFloat(0)
+
+	if rate.Fee != nil {
+		feeAmount = helpers.SumBigFloat(amount, helpers.CreateNewBigFloat(*rate.Fee))
+	}
+
+	if rate.Percentage != nil {
+		feePercentage := *rate.Percentage
+		feeAmount = helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage/100))
+	}
+	if rate.Range != nil {
+		amountFloat64, _ := amount.Float64()
+		for _, data := range rate.Range.Data {
+			isWithinRange := amountFloat64 >= data.Min && amountFloat64 <= data.Max
+			if isWithinRange {
+				switch data.FeeType {
+				case constants.FeeTypeFlat:
+					feeAmount = helpers.SumBigFloat(amount, helpers.CreateNewBigFloat(data.Amount))
+				case constants.FeeTypePercentage:
+					feePercentage := data.Amount / 100
+					feeAmount = helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage/100))
+				}
+				break // we should not have more than one rangeData for the amount passed in
+			}
+		}
+	}
+
+	if feeAmount.Cmp(helpers.CreateNewBigFloat(rate.FeeCap)) > 0 && rate.FeeCap != 0 {
+		feeAmount = helpers.CreateNewBigFloat(rate.FeeCap)
+	}
+	feeAmount = calculateConversionAmount(&rate, feeAmount, constants.Currency(rate.RateCurrency), amountCurrency)
+
+	return feeAmount
 }

@@ -125,15 +125,10 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		return response.ServerError(err)
 	}
 
-	// get initial debit transaction
-	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	// get initial debit transaction with pending status
+	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef, "status": string(constant.TransactionStatusPending)})
 	if err != nil {
 		return response.ServerError(err)
-	}
-
-	// we only expect pending status
-	if debitTransaction.Status != string(constant.TransactionStatusPending) {
-		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
 	}
 
 	var creditResult *response.Response
@@ -155,7 +150,6 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 				return response.ServerError(message.ErrSomethingWentWrong)
 			}
 
-			//if difference.Abs(difference).Cmp(tolerance) < 1 {
 			resp := c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
 			if resp != nil && resp.Error != nil {
 				c.log.Error("failed to validateProviderBalance: ", resp.Error)
@@ -182,12 +176,9 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 
 		// here, it is another instant-fx transaction whose external wallet address is found in our fireblocks workspace
 		// get destination wallet
-		destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"provider_reference": data.Destination.Id, "asset_id": data.AssetId})
+		destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"provider_reference": data.Destination.Id, "asset_id": data.AssetId, "status": constants.CryptoWalletStatusActive.String()})
 		if err != nil {
 			return response.ServerError(err)
-		}
-		if destinationWallet.Status != constants.CryptoWalletStatusActive.String() {
-			return response.ServerError(message.ErrInactiveCryptoWallet)
 		}
 		if destinationWallet.Status != constants.CryptoWalletStatusPNC.String() {
 			return response.ServerError(message.ErrAccountRestricted)
@@ -943,7 +934,7 @@ func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, networ
 
 func calculateConversionAmount(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
 	var toAmount = helpers.CreateNewBigFloat(0)
-	exchangeRate := helpers.CreateNewBigFloat(rate.Rate)
+	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
 	// create toAmount based on exchange rate
 	if fromCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)

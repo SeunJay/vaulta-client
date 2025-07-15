@@ -237,15 +237,14 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.BadRequest(message.ErrLockedForDebitTransactions)
 	}
 
-	// get destination crypto wallet by wallet address and token
-	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
-	if err != nil {
+	// assert that only supported crypto tokens are allowed
+	if err = data.Token.IsCryptoAndSupported(&data.Network); err != nil {
 		return response.BadRequest(err)
 	}
 
-	// assert that only supported crypto tokens are allowed
-	n := constants.Network(destCryptoWallet.Network)
-	if err = data.Token.IsCryptoAndSupported(&n); err != nil {
+	// get destination crypto wallet by wallet address and token
+	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
 		return response.BadRequest(err)
 	}
 

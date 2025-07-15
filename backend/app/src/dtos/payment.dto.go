@@ -96,15 +96,16 @@ type InstantFXEntityItemDto struct {
 
 // TransferCalculation holds calculated transfer amounts and fees
 type TransferCalculation struct {
-	TotalEquivalentToAmount models.BigFloat
-	AmountBigFloat          models.BigFloat
-	TotalDeductibleAmount   models.BigFloat
-	InternalFee             *big.Float
-	NetworkFee              *big.Float
-	TotalFeeConverted       *big.Float
-	Narration               string
-	TrxDestination          constants.TransactionSource
-	TransferDestination     *models.FireblocksTransactionDestination
+	TotalEquivalentToAmount   models.BigFloat
+	AmountBigFloat            models.BigFloat
+	TotalDeductibleAmount     models.BigFloat
+	InternalFee               *big.Float
+	NetworkFee                *big.Float
+	TotalFeeConverted         *big.Float
+	TotalFeeConvertedCurrency constants.Currency
+	Narration                 string
+	TrxDestination            constants.TransactionSource
+	TransferDestination       *models.FireblocksTransactionDestination
 }
 
 func (c CurrencySwapDto) ValidateCurrencySwapDto() error {
