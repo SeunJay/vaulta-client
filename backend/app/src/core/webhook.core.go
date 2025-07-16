@@ -7,6 +7,7 @@ import (
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -105,50 +106,19 @@ func (c *Core) HandleAnchorCustomers(ctx context.Context, event *banking.AnchorC
 func (c *Core) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentDto) *response.Response {
 	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
 	if event.Data.Type == banking.AnchorEventTypeDocumentApproved.ToString() {
-		return c.processAnchorDocumentApproved(ctx, event)
+		return c.processAnchorDocumentApproved(ctx, event, constants.HistoryStatusApproved.ToString())
 	}
 	if event.Data.Type == banking.AnchorEventTypeDocumentRejected.ToString() {
-		return c.processAnchorDocumentApproved(ctx, event)
+		return c.processAnchorDocumentApproved(ctx, event, constants.HistoryStatusDeclined.ToString())
 	}
 
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
 /*
-{
-  "data": {
-    "id": "012345678901235-anc_et",
-    "type": "customer.identification.approved",
-    "attributes": {
-      "createdAt": "2025-07-12T17:53:36.256835949"
-    },
-    "relationships": {
-      "customer": {
-        "data": {
-          "id": "012345678901234-anc_bus_cst",
-          "type": "BusinessCustomer"
-        }
-      }
-    }
-  },
-  "included": []
-}
 
-{
-  "data": {
-    "id": "012345678901235-anc_et",
-    "type": "document.approved",
-    "relationships": {
-		"document": {
-			"data": {
-			"id": "012345678901234-anc_bus_cst",
-			"type": "CERTIFICATE_OF_INCORPORATION"
-			}
-      }
-    }
-  },
-  "included": []
-}
+
+
 
 {
   "metadata": {
@@ -157,39 +127,6 @@ func (c *Core) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorD
   }
 }
 
-TIN
-CERTIFICATE_OF_INCORPORATION
-CERTIFICATE_OF_BUSINESS_NAME
-RC_NUMBER
-BN_NUMBER
-MEMORANDUM_OF_ASSOCIATION
-FORM_CAC_2
-FORM_CAC_3
-FORM_CAC_7
-FORM_CAC_1_1
-FORM_CAC_BN_1
-CAC_IT_1
-CAC_IT_NUMBER
-CAC_STATUS_REPORT
-DRIVERS_LICENSE_FRONT
-DRIVERS_LICENSE_BACK
-VOTERS_CARD_FRONT
-VOTERS_CARD_BACK
-NATIONAL_ID_BACK
-NATIONAL_ID_FRONT
-NIN_SLIP_DOCUMENT
-PASSPORT_DOCUMENT
-INDIVIDUAL_IDENTIFICATION
-OPERATING_LICENSE
-CTC_OF_NOTICE_OF_SITUATION
-PARTICULARS_OF_DIRECTORS
-CERTIFICATE_OF_REGISTRATION
-STATEMENT_OF_SHARE_CAPITAL
-NEPZA_NUMBER
-PAYMENT_COLLECTION_AUTHORIZATION_LETTER
-OFFICIAL_GAZETTE GOVERNMENT_APPROVAL
-COOPERATIVE_CERTIFICATE
-CERTIFIED_APPLICATION_FORM
-PROOF_OF_ADDRESS
+
 
 */

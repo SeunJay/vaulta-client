@@ -498,7 +498,7 @@ func getDocumentsString(documents []banking.AnchorRequiredDocument) string {
 	return docString
 }
 
-func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking.AnchorDocumentDto) *response.Response {
+func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking.AnchorDocumentDto, status string) *response.Response {
 	data := event.Data
 	// get provider document
 	providerDocument, err := c.repo.GetProviderDocument(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Document.Data.Id, "document_type": data.Relationships.Document.Data.Type})
@@ -532,8 +532,8 @@ func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking
 		BusinessId:  business.Id,
 		ObjectRef:   "approval",
 		ObjectId:    approval.Id,
-		Status:      "document-approved",
-		Comment:     helpers.PointerString(fmt.Sprintf("provider approved %s documents", helpers.FromUnderscore(providerDocument.DocumentType))),
+		Status:      fmt.Sprintf("document-%s", status),
+		Comment:     helpers.PointerString(fmt.Sprintf("provider %s %s documents", status, helpers.FromUnderscore(providerDocument.DocumentType))),
 		SubmittedBy: constants.ProviderAnchor.String(),
 	}
 
@@ -542,7 +542,7 @@ func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking
 		c.log.Debug(">>>>> Error creating change history ; %v", err)
 	}
 	// send message to slack
-	message := fmt.Sprintf("anchor has approved the %s document for %s - %s", helpers.FromUnderscore(providerDocument.DocumentType), business.CompanyName, business.Email)
+	message := fmt.Sprintf("anchor has %s the %s document for %s - %s", status, helpers.FromUnderscore(providerDocument.DocumentType), business.CompanyName, business.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
