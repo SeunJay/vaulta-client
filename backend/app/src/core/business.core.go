@@ -278,6 +278,7 @@ func (c *Core) registerDirectorBvnVerification(ctx context.Context, director *mo
 		SubmittedBy: fmt.Sprintf("provider"),
 		Reason:      reason,
 	}
+
 	directorHistory.History = append(directorHistory.History, decisionData)
 	directorUpdate.DirectorDecisionHistory = directorHistory
 
