@@ -28,6 +28,10 @@ github.com/PuerkitoBio/urlesc v0.0.0-20170810143723-de5bf2ad4578 h1:d+Bc7a5rLufV
 github.com/PuerkitoBio/urlesc v0.0.0-20170810143723-de5bf2ad4578/go.mod h1:uGdkoq3SwY9Y+13GIhn11/XLaGBb4BfwItxLd5jeuXE=
 github.com/Vaulta-Inc/go-internals v0.0.0-20250712213133-a6aff1f6acf7 h1:GId2EZTTS1n47EqLW4BLk6i4SYokQL/EZ+/5DneuG4k=
 github.com/Vaulta-Inc/go-internals v0.0.0-20250712213133-a6aff1f6acf7/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250714141510-e695faab0d7a h1:z94I3o+zwC1lrqm4B4Dul1lqWQnzrazNOZ2rkHJsXLg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250714141510-e695faab0d7a/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250716080726-0ce839ca60bb h1:bUB2ji+Nduwmd9jmRG6HmRKb/SvYKqYwh3MsExLtitU=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250716080726-0ce839ca60bb/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
 github.com/aead/siphash v1.0.1/go.mod h1:Nywa3cDsYNNK3gaciGTWPwHt0wlpNV15vwmswBAUSII=
 github.com/aws/aws-sdk-go v1.51.11 h1:El5VypsMIz7sFwAAj/j06JX9UGs4KAbAIEaZ57bNY4s=
 github.com/aws/aws-sdk-go v1.51.11/go.mod h1:LF8svs817+Nz+DmiMQKTO3ubZ/6IaTpq3TjupRn3Eqk=
