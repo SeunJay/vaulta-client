@@ -327,14 +327,21 @@ func (h *Handler) verifyAnchorPayOutRequest(c *gin.Context) (*banking.AnchorNipE
 
 // ANCHOR CUSTOMER IDENTIFICATION
 func (h *Handler) HandleAnchorCustomerIdentificationWebhook(c *gin.Context) {
-	input, err := h.verifyAnchorCustomerIdentificationRequest(c)
-	if err != nil {
-		h.log.Debug(">>>>>> HandleAnchorCustomerIdentificationWebhook : %v", err)
+	//input, err := h.verifyAnchorCustomerIdentificationRequest(c)
+	var input banking.AnchorCustomerIdentification
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
-	result := h.core.HandleAnchorCustomers(c, input)
+	// if err != nil {
+	// 	h.log.Debug(">>>>>> HandleAnchorCustomerIdentificationWebhook : %v", err)
+	// 	result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+	// 	c.JSON(result.Code, result)
+	// 	return
+	// }
+	result := h.core.HandleAnchorCustomers(c, &input)
 	h.log.Debug(">>>>>>>> CUSTOMER IDENTIFICATION WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
 }
