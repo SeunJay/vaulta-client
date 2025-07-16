@@ -444,18 +444,26 @@ func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, eve
 
 	// create requested docs
 	for i := 0; i < len(documents); i++ {
-		newDocument := &models.ProviderDocument{
-			BusinessId:   business.Id,
-			Provider:     constants.ProviderAnchor.String(),
-			ProviderId:   documents[i].Id,
-			DocumentType: requiredDocuments[i].Type,
-			Description:  requiredDocuments[i].Description,
-			Status:       constants.KYBDecisionNew.ToString(),
+		// ensure document has not been created for business
+		providerDoc, err := c.repo.GetProviderDocument(ctx, helpers.Map{"business_id": business.Id, "provider": constants.ProviderAnchor, "document_type": requiredDocuments[i].Type})
+		if err != nil && err != message.ErrProviderDocumentNotFound {
+			return response.BadRequest(err)
+		}
+		if providerDoc == nil {
+			newDocument := &models.ProviderDocument{
+				BusinessId:   business.Id,
+				Provider:     constants.ProviderAnchor.String(),
+				ProviderId:   documents[i].Id,
+				DocumentType: requiredDocuments[i].Type,
+				Description:  requiredDocuments[i].Description,
+				Status:       constants.KYBDecisionNew.ToString(),
+			}
+
+			if _, err = c.repo.CreateProviderDocument(ctx, newDocument); err != nil {
+				return response.ServerError(err)
+			}
 		}
 
-		if _, err = c.repo.CreateProviderDocument(ctx, newDocument); err != nil {
-			return response.ServerError(err)
-		}
 	}
 
 	// create approval change history

@@ -186,6 +186,7 @@ var (
 	ErrEventTypeNotSupported                = errors.New("event status not supported")
 	ErrCurrencyNotYetImplemented            = errors.New("currency not yet implemented")
 	ErrSourceAndDestinationCannotBeTheSame  = errors.New("source and destination cannot be the same")
+	ErrInvalidRequest                       = errors.New("invalid request")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation
