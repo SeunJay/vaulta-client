@@ -26,8 +26,8 @@ func (c *Core) GetAllTransactions(ctx context.Context, user *models.User, query 
 		return response.ServerError(err)
 	}
 
-	return response.Success(constants.TransactionsSuccessfullyFetched, &dtos.TransactionsDtoResponse{
-		Transactions: c.parseToTransactionsDto(result.Transactions),
+	return response.Success(constants.TransactionsSuccessfullyFetched, &models.TransactionsDtoResponse{
+		Transactions: models.ParseToTransactionsDto(c.Config.AppEnv, result.Transactions),
 		PageInfo:     result.PageInfo,
 	})
 }
@@ -44,7 +44,7 @@ func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, business
 		return response.ServerError(err)
 	}
 
-	return response.Success(constants.TransactionSuccessfullyFetched, c.parseToTransactionDto(transaction))
+	return response.Success(constants.TransactionSuccessfullyFetched, models.ParseToTransactionDto(c.Config.AppEnv, transaction))
 }
 
 // HandleFireBlockTransaction handles the fire blocks transactions
@@ -545,7 +545,7 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 		"subject":        "Transaction Notification",
 		"txnTime":        helpers.FormatTime(*txn.CompletedAt, "Africa/Lagos"),
 	}
-	hashUrl := c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
+	hashUrl := models.BuildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
 	if hashUrl != nil {
 		content["hashUrl"] = *hashUrl
 	}
@@ -675,46 +675,6 @@ func (c *Core) getCachedExchangeRate(ctx context.Context, fromCurrency, toCurren
 	return exchangeRate, nil
 }
 
-type explorerBaseURLs struct {
-	Testnet1 string `json:"testnet1"`
-	Testnet2 string `json:"testnet2"`
-	Mainnet  string `json:"mainnet"`
-}
-
-func getBLockChainExplorerURL() map[constants.Network]explorerBaseURLs {
-	return map[constants.Network]explorerBaseURLs{
-		constants.NetworkERC20: {
-			Testnet1: "https://sepolia.etherscan.io/tx/",
-			Mainnet:  "https://etherscan.io/tx/",
-		},
-		constants.NetworkTRC20: {
-			Testnet1: "https://nile.tronscan.org/?_gl=1*1lk81pj*_ga*MTE1NjY1NzA1LjE3NDg0MjM2NjU.*_ga_TBLE5BZDE8*czE3NDg0MjM2NjUkbzEkZzEkdDE3NDg0MjQwMzIkajE2JGwwJGgw#/transaction/",
-			Testnet2: "https://shasta.tronscan.org/?_gl=1*1lk81pj*_ga*MTE1NjY1NzA1LjE3NDg0MjM2NjU.*_ga_TBLE5BZDE8*czE3NDg0MjM2NjUkbzEkZzEkdDE3NDg0MjQwMzIkajE2JGwwJGgw#/",
-			Mainnet:  "https://tronscan.org/#/transaction/",
-		},
-		constants.NetworkBEP20: {
-			Testnet1: "https://testnet.bscscan.com/tx/",
-			Mainnet:  "https://bscscan.com/tx/",
-		},
-	}
-}
-func (c *Core) buildBlockChainExplorerURL(appMode string, txHash *string, network constants.Network) *string {
-	if txHash == nil {
-		return nil
-	}
-	list := getBLockChainExplorerURL()
-	urlObject, ok := list[network]
-	if !ok {
-		return nil
-	}
-	url := urlObject.Testnet1
-	if appMode == "prod" {
-		url = urlObject.Mainnet
-	}
-	res := fmt.Sprintf("%s%s", url, *txHash)
-	return &res
-}
-
 func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, fromCurrency, toCurrency constants.Currency) float64 {
 	if rate.RateCurrency == fromCurrency.ToString() {
 		return (fromAmount / rate.SystemRate) * 100
@@ -723,76 +683,4 @@ func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, from
 		return (fromAmount * rate.SystemRate) * 100
 	}
 	return 0
-}
-
-func (c *Core) parseToTransactionsDto(transactions []*models.Transaction) []*dtos.TransactionDto {
-	var transactionsDto []*dtos.TransactionDto
-	for _, transaction := range transactions {
-		transactionsDto = append(transactionsDto, c.parseToTransactionDto(transaction))
-	}
-	return transactionsDto
-}
-
-func (c *Core) parseToTransactionDto(txn *models.Transaction) *dtos.TransactionDto {
-	var hashUrl *string
-	if txn.FromNetwork != nil {
-		hashUrl = c.buildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
-	}
-
-	return &dtos.TransactionDto{
-		Id:                        txn.Id,
-		BusinessId:                txn.BusinessId,
-		Source:                    txn.Source,
-		Destination:               txn.Destination,
-		SystemRateId:              txn.SystemRateId,
-		Reference:                 txn.Reference,
-		Channel:                   txn.Channel,
-		Mode:                      txn.Mode,
-		TransactionType:           constants.TransactionType(txn.TransactionType).GetMappedString(),
-		Status:                    txn.Status,
-		FromAmount:                txn.FromAmount,
-		FromCurrency:              txn.FromCurrency,
-		FromCurrencyHasMinor:      constants.Currency(txn.FromCurrency).HasMinor(),
-		FromNetwork:               txn.FromNetwork,
-		ToAmount:                  txn.ToAmount,
-		ToCurrency:                txn.ToCurrency,
-		ToCurrencyHasMinor:        constants.Currency(txn.ToCurrency).HasMinor(),
-		ToNetwork:                 txn.ToNetwork,
-		Fee:                       txn.Fee,
-		FeeCurrency:               txn.FeeCurrency,
-		FeeCurrencyHasMinor:       constants.Currency(txn.FeeCurrency).HasMinor(),
-		Narration:                 txn.Narration,
-		ToAccountType:             txn.ToAccountType,
-		ToAccountName:             txn.ToAccountName,
-		ToAccountNumber:           txn.ToAccountNumber,
-		ToBankName:                txn.ToBankName,
-		ToBankAddress:             txn.ToBankAddress,
-		ToCountryCode:             txn.ToCountryCode,
-		ToCountryAccountType:      txn.ToCountryAccountType,
-		ToCountryTransferCodeType: txn.ToCountryTransferCodeType,
-		ToCountryTransferCode:     txn.ToCountryTransferCode,
-		ToIntlTransferCodeType:    txn.ToIntlTransferCodeType,
-		ToIntlTransferCode:        txn.ToIntlTransferCode,
-		PaymentMethod:             txn.PaymentMethod,
-		RoutingNumber:             txn.RoutingNumber,
-		SwiftCode:                 txn.SwiftCode,
-		BankCode:                  txn.BankCode,
-		SortCode:                  txn.SortCode,
-		FromAccountType:           txn.FromAccountType,
-		FromAccountName:           txn.FromAccountName,
-		FromAccountNumber:         txn.FromAccountNumber,
-		FromBankName:              txn.FromBankName,
-		FromBankAddress:           txn.FromBankAddress,
-		CurrentStage:              txn.CurrentStage,
-		ExpiresAt:                 txn.ExpiresAt,
-		CreatedAt:                 txn.CreatedAt,
-		UpdatedAt:                 txn.UpdatedAt,
-		CompletedAt:               txn.CompletedAt,
-		FailureReason:             txn.FailureReason,
-		FromAddress:               txn.FromAddress,
-		ToAddress:                 txn.ToAddress,
-		HashUrl:                   hashUrl,
-		ExchangeRate:              txn.AgreedRate,
-	}
-
 }
