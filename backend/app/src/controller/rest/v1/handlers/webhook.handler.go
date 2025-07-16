@@ -357,6 +357,6 @@ func (h *Handler) HandleAnchorDocumentWebhook(c *gin.Context) {
 	}
 	var input banking.AnchorDocumentDto
 	result := h.core.HandleAnchorDocuments(c, &input)
-	h.log.Debug(">>>>>>>> CUSTOMER IDENTIFICATION WEBHOOK RESULT : %v", result)
+	h.log.Debug(">>>>>>>> CUSTOMER DOCUMENT WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
 }
