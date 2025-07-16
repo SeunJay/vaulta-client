@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"backend.app/src/common/constant"
@@ -473,7 +474,7 @@ func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, eve
 	}
 
 	//  send to slack
-	message := fmt.Sprintf("anchor has just  requested for the following documents %s to approve KYB for %s with email %s", getDocumentsString(requiredDocuments), business.CompanyName, business.Email)
+	message := fmt.Sprintf("anchor has just requested for the following documents %s to approve KYB for %s with email %s", getDocumentsString(requiredDocuments), business.CompanyName, business.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -484,7 +485,7 @@ func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, eve
 func getDocumentsString(documents []banking.AnchorRequiredDocument) string {
 	var docString string
 	for _, doc := range documents {
-		docString += fmt.Sprintf("%s,", helpers.FromUnderscore(doc.Type))
+		docString += fmt.Sprintf("%s, ", strings.ToUpper(helpers.FromUnderscore(doc.Type)))
 	}
 	return docString
 }
