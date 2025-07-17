@@ -684,6 +684,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		Destination:   &destinationEntity.Source,
 		DestinationId: &destinationEntity.Id,
 		ToNetwork:     destinationEntity.Network,
+		ToAddress:     destinationEntity.WalletAddress,
 
 		// from account details
 		FromAccountName:   sourceEntity.AccountName,
@@ -793,6 +794,7 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 		FromNetwork: txn.FromNetwork,
 		// destination entity
 		ToNetwork: txn.ToNetwork,
+		ToAddress: txn.ToAddress,
 
 		// from account details
 		FromAccountName:   txn.FromAccountName,
@@ -819,6 +821,8 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 		FeeCurrency:  txn.ToCurrency, // !!! TODO Cater for fees properly
 		Narration:    txn.Narration,
 		AgreedRate:   txn.AgreedRate,
+
+		CompletedAt: helpers.ToTimePointer(time.Now().UTC()),
 	}
 	// create debit transaction
 	_, err := c.repo.CreateTransaction(ctx, newCreditTxn)
@@ -876,6 +880,7 @@ func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, busin
 
 		entityDto.Id = wallet.Id
 		entityDto.Source = constants.TransactionSourceCryptoWallet
+		entityDto.WalletAddress = &wallet.WalletAddress
 		entityDto.Balance = wallet.Balance
 		entityDto.Currency = wallet.DisplaySymbol
 		entityDto.Network = &wallet.Network
