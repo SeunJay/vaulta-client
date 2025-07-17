@@ -43,6 +43,7 @@ type SwapEntity struct {
 	Source        constants.TransactionSource
 	Currency      string
 	Network       *string
+	WalletAddress *string
 	Balance       *models.Balance
 	AccountName   *string
 	AccountNumber *string
