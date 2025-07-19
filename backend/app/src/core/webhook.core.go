@@ -103,7 +103,7 @@ func (c *Core) HandleAnchorCustomers(ctx context.Context, event *banking.AnchorC
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
-func (c *Core) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentDto) *response.Response {
+func (c *Core) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentVerificationDto) *response.Response {
 	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
 	if event.Data.Type == banking.AnchorEventTypeDocumentApproved.ToString() {
 		return c.processAnchorDocumentApproved(ctx, event, constants.HistoryStatusApproved.ToString())
@@ -116,17 +116,10 @@ func (c *Core) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorD
 }
 
 /*
-
-
-
-
 {
   "metadata": {
     "customer_id": "05bf605b-a0b3-4fdc-bbd8-aff1ab677793",
     "loan_type": "installment"
   }
 }
-
-
-
 */

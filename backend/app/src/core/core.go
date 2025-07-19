@@ -162,7 +162,7 @@ type Operations interface {
 	HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response
 	HandleAnchorPayments(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response
 	HandleAnchorCustomers(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response
-	HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentDto) *response.Response
+	HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentVerificationDto) *response.Response
 }
 
 func New(db *database.Database, config *config.ConfigType, middleware *middleware.Middleware, log *logger.Logger) Operations {
