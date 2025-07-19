@@ -498,10 +498,10 @@ func getDocumentsString(documents []banking.AnchorRequiredDocument) string {
 	return docString
 }
 
-func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking.AnchorDocumentDto, status string) *response.Response {
+func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking.AnchorDocumentVerificationDto, status string) *response.Response {
 	data := event.Data
 	// get provider document
-	providerDocument, err := c.repo.GetProviderDocument(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Document.Data.Id, "document_type": data.Relationships.Document.Data.Type})
+	providerDocument, err := c.repo.GetProviderDocument(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Documents.Data[0].Id, "document_type": data.Relationships.Documents.Data[0].Type})
 	if err != nil {
 		return response.ServerError(err)
 	}
