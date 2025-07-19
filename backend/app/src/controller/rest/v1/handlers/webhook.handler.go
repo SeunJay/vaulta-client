@@ -356,6 +356,12 @@ func (h *Handler) HandleAnchorDocumentWebhook(c *gin.Context) {
 		return
 	}
 	var input banking.AnchorDocumentVerificationDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
 	result := h.core.HandleAnchorDocuments(c, &input)
 	h.log.Debug(">>>>>>>> CUSTOMER DOCUMENT WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
