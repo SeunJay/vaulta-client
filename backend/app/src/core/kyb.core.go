@@ -548,7 +548,7 @@ func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking
 		c.log.Debug(">>>>> Error creating change history ; %v", err)
 	}
 	// send message to slack
-	message := fmt.Sprintf("anchor has %s the %s document for %s - %s", status, helpers.FromUnderscore(providerDocument.DocumentType), business.CompanyName, business.Email)
+	message := fmt.Sprintf("anchor has %s the %s document for %s - %s", status, strings.ToUpper(helpers.FromUnderscore(providerDocument.DocumentType)), business.CompanyName, business.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -601,7 +601,7 @@ func (c *Core) processCustomerIdentificationApproved(ctx context.Context, event 
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 
-	anchorAcc, err := c.banking.Anchor.CreateDepositAccount(businessProvider.ProviderId)
+	anchorAcc, err := c.banking.Anchor.CreateDepositAccount(businessProvider.ProviderId, banking.AnchorProductNameCurrent.ToString())
 	if err != nil {
 		return response.ServerError(err)
 	}
