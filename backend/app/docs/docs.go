@@ -1330,6 +1330,66 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/crypto": {
+            "patch": {
+                "description": "Gets fees for crypto wallet transfers",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Fee"
+                ],
+                "summary": "Get Crypto Wallet Transfer Fee",
+                "parameters": [
+                    {
+                        "description": "data to transfer between crypto wallets",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.GetCryptoTransferFeeDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.CryptoTransactionFeeResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/crypto-wallet": {
             "get": {
                 "description": "Gets all Crypto Wallets",
@@ -1748,7 +1808,7 @@ const docTemplate = `{
             }
         },
         "/v1/fee": {
-            "get": {
+            "patch": {
                 "description": "Gets a Transaction Fee",
                 "consumes": [
                     "application/json"
@@ -1776,66 +1836,6 @@ const docTemplate = `{
                         "description": "desc",
                         "schema": {
                             "type": "string"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/fees/crypto": {
-            "patch": {
-                "description": "Gets fees for crypto wallet transfers",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Fee"
-                ],
-                "summary": "Get Crypto Wallet Transfer Fee",
-                "parameters": [
-                    {
-                        "description": "data to transfer between crypto wallets",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.GetCryptoTransferFeeDto"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "desc",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/dtos.CryptoTransactionFeeResponseDto"
-                                        }
-                                    }
-                                }
-                            ]
                         }
                     },
                     "400": {
@@ -3681,12 +3681,14 @@ const docTemplate = `{
             "enum": [
                 "fireblocks",
                 "vaulta",
-                "anchor"
+                "anchor",
+                "cbn"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
                 "ProviderVaulta",
-                "ProviderAnchor"
+                "ProviderAnchor",
+                "ProviderCBN"
             ]
         },
         "constants.Title": {
@@ -3735,12 +3737,16 @@ const docTemplate = `{
             "enum": [
                 "crypto-wallet",
                 "card",
-                "account"
+                "account",
+                "beneficiary",
+                "external-wallet"
             ],
             "x-enum-varnames": [
                 "TransactionSourceCryptoWallet",
                 "TransactionSourceCard",
-                "TransactionSourceAccount"
+                "TransactionSourceAccount",
+                "TransactionDestinationBeneficiary",
+                "TransactionDestinationExternalWallet"
             ]
         },
         "constants.TransactionType": {
