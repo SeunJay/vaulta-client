@@ -286,11 +286,13 @@ definitions:
     - fireblocks
     - vaulta
     - anchor
+    - cbn
     type: string
     x-enum-varnames:
     - ProviderFireblocks
     - ProviderVaulta
     - ProviderAnchor
+    - ProviderCBN
   constants.Title:
     enum:
     - mr
@@ -334,11 +336,15 @@ definitions:
     - crypto-wallet
     - card
     - account
+    - beneficiary
+    - external-wallet
     type: string
     x-enum-varnames:
     - TransactionSourceCryptoWallet
     - TransactionSourceCard
     - TransactionSourceAccount
+    - TransactionDestinationBeneficiary
+    - TransactionDestinationExternalWallet
   constants.TransactionType:
     enum:
     - account-funding
@@ -2671,6 +2677,43 @@ paths:
       summary: Gets Single Business
       tags:
       - Business
+  /v1/crypto:
+    patch:
+      consumes:
+      - application/json
+      description: Gets fees for crypto wallet transfers
+      parameters:
+      - description: data to transfer between crypto wallets
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.GetCryptoTransferFeeDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Crypto Wallet Transfer Fee
+      tags:
+      - Fee
   /v1/crypto-wallet:
     get:
       consumes:
@@ -2947,7 +2990,7 @@ paths:
       tags:
       - External Wallet
   /v1/fee:
-    get:
+    patch:
       consumes:
       - application/json
       description: Gets a Transaction Fee
@@ -2976,43 +3019,6 @@ paths:
             additionalProperties: true
             type: object
       summary: Get Transaction Fee
-      tags:
-      - Fee
-  /v1/fees/crypto:
-    patch:
-      consumes:
-      - application/json
-      description: Gets fees for crypto wallet transfers
-      parameters:
-      - description: data to transfer between crypto wallets
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/dtos.GetCryptoTransferFeeDto'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: desc
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
-              type: object
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Crypto Wallet Transfer Fee
       tags:
       - Fee
   /v1/kyb/biometrics-info:
