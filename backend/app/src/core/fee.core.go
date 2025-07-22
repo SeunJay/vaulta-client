@@ -59,7 +59,10 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 		if fee.Status != constants.FeeStatusActive.String() {
 			continue
 		}
-		var feeAmount float64
+		var (
+			feeAmount float64
+			rangeFee  float64
+		)
 
 		if fee.Fee != nil {
 			feeAmount += *fee.Fee
@@ -75,11 +78,14 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 				if isWithinRange {
 					switch data.FeeType {
 					case constants.FeeTypeFlat:
-						feeAmount += data.Amount
+						rangeFee += data.Amount
 					case constants.FeeTypePercentage:
 
 						percent := (data.Amount / 100) * amount
-						feeAmount += percent
+						rangeFee += percent
+					}
+					if rangeFee > data.Cap && data.Cap != 0 {
+						rangeFee = data.Cap
 					}
 					break // we should not have more than one rangeData for the amount passed in
 				}
@@ -89,6 +95,8 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 		if feeAmount > fee.Cap && fee.Cap != 0 {
 			feeAmount = fee.Cap
 		}
+		// cumulative = feeAmount + rangeFee
+		feeAmount += rangeFee
 		feeStructure := models.FeeStructure{
 			FeeAmount: feeAmount,
 			TxnAmount: amount,
