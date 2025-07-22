@@ -82,7 +82,6 @@ const CompanyInfo = () => {
                                 ))
                             ) : (
                                 <>
-                                    {" "}
                                     <KybInfoItem
                                         name="Business Name"
                                         value={
