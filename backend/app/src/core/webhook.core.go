@@ -114,12 +114,3 @@ func (c *Core) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorD
 
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
-
-/*
-{
-  "metadata": {
-    "customer_id": "05bf605b-a0b3-4fdc-bbd8-aff1ab677793",
-    "loan_type": "installment"
-  }
-}
-*/
