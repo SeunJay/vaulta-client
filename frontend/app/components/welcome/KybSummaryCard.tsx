@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
+import BadgeIcon from "../svg_components/BadgeIcon";
+import FlaggedIcon from "../svg_components/FlaggedIcon";
 
 interface Props {
     title: string;
@@ -13,6 +15,8 @@ interface Props {
     tab: string;
     percentage: number;
     icon: React.ReactNode;
+    isSignedOff: boolean;
+    isFlagged: boolean;
 }
 
 const KybSummaryCard = ({
@@ -21,6 +25,8 @@ const KybSummaryCard = ({
     percentage,
     icon,
     tab,
+    isSignedOff,
+    isFlagged,
 }: Props) => {
     const { theme } = useTheme();
 
@@ -50,27 +56,42 @@ const KybSummaryCard = ({
                 </div>
             </section>
 
-            <div className="relative ml-auto h-[58px] w-[58px] rounded-full">
-                <CircularProgressbar
-                    value={percentage}
-                    text={`${percentage}%`}
-                    strokeWidth={10}
-                    className="!dark:text-[#fff]"
-                    styles={buildStyles({
-                        // Whether to use rounded or flat corners on the ends - can use 'butt' or 'round'
-                        strokeLinecap: "round",
+            <div className="relative ml-auto flex h-[58px] w-[58px] items-center rounded-full">
+                {isSignedOff ? (
+                    <div className="ml-auto flex h-[28px] w-[28px] items-center justify-center !self-center rounded-full border border-[#ABEFC6] bg-[#ECFDF3]">
+                        <BadgeIcon />
+                    </div>
+                ) : (
+                    <>
+                        {isFlagged ? (
+                            <div className="ml-auto flex h-[28px] w-[28px] items-center justify-center !self-center rounded-full border border-[#FECDCA] bg-[#FEF3F2]">
+                                <FlaggedIcon />
+                            </div>
+                        ) : (
+                            <CircularProgressbar
+                                value={percentage}
+                                text={`${percentage}%`}
+                                strokeWidth={10}
+                                className="!dark:text-[#fff]"
+                                styles={buildStyles({
+                                    // Whether to use rounded or flat corners on the ends - can use 'butt' or 'round'
+                                    strokeLinecap: "round",
 
-                        // Text size
-                        textSize: "18px",
+                                    // Text size
+                                    textSize: "18px",
 
-                        // How long animation takes to go from one percentage to another, in seconds
-                        pathTransitionDuration: 0.5,
-                        pathColor: "#CA8504",
-                        textColor: theme === "dark" ? "#fff" : "#181D27",
-                        trailColor: "#d6d6d6",
-                        backgroundColor: "#CA8504",
-                    })}
-                />
+                                    // How long animation takes to go from one percentage to another, in seconds
+                                    pathTransitionDuration: 0.5,
+                                    pathColor: "#CA8504",
+                                    textColor:
+                                        theme === "dark" ? "#fff" : "#181D27",
+                                    trailColor: "#d6d6d6",
+                                    backgroundColor: "#CA8504",
+                                })}
+                            />
+                        )}
+                    </>
+                )}
             </div>
         </div>
     );
