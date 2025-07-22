@@ -1,5 +1,5 @@
 import { useFormik } from "formik";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as Yup from "yup";
 
 import {
@@ -75,7 +75,42 @@ const useDirectorInfoController = () => {
         [directors],
     );
 
-    useMemo(async () => await fetchFiles(directors), [directors]);
+    // useMemo(async () => await fetchFiles(directors), [directors]);
+    useEffect(() => {
+        let isMounted = true;
+
+        const runFetch = async () => {
+            try {
+                const docsPromises = await Promise.all(
+                    directors.flatMap(async item => {
+                        const valid_id_file = await fetchFileFromUrl(
+                            item.valid_id_url,
+                        );
+                        const proof_of_address_file = await fetchFileFromUrl(
+                            item.proof_of_address_url,
+                        );
+                        return [valid_id_file, proof_of_address_file].filter(
+                            (file): file is File => file !== null,
+                        );
+                    }),
+                );
+
+                if (isMounted) {
+                    setFiles(docsPromises.filter(Boolean));
+                }
+            } catch (error) {
+                console.log(error);
+            }
+        };
+
+        if (directors.length > 0) {
+            runFetch();
+        }
+
+        return () => {
+            isMounted = false;
+        };
+    }, [directors]);
 
     const directorInfoValues = useFormik({
         initialValues: {

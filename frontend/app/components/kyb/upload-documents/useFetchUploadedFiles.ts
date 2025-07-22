@@ -1,7 +1,7 @@
 import { useFetchBusinessQuery } from "@/apiSlices/business/businessAPISlice";
 import { useFetchAllDocumentsQuery } from "@/apiSlices/kyb/kybAPISlice";
 import { fetchFileFromUrl } from "@/lib/utils";
-import { BusinessDocument } from "@/types/business";
+import { BusinessDocument, KybHistory } from "@/types/business";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { streamLineRequiredKYBDocs } from ".";
@@ -20,6 +20,22 @@ const useFetchUploadedFiles = () => {
         businessInfo?.data?.kyb?.documents_upload?.signed_off || false;
 
     const documentsUpload = businessInfo?.data?.kyb?.documents_upload;
+    const uploadHistory =
+        businessInfo?.data.kyb.documents_upload?.UploadHistory;
+
+    const history: KybHistory = useMemo(() => {
+        if (uploadHistory !== undefined) {
+            const lastItem =
+                uploadHistory.history[uploadHistory.history.length - 1];
+
+            // lastItem.decision.toLowerCase() === "disputed" ||
+            // lastItem.decision.toLowerCase() === "rejected"
+            //     ? lastItem
+            //     : ({} as KybHistory);
+            return lastItem;
+        }
+        return {} as KybHistory;
+    }, [businessInfo]);
 
     const areAllUploaded = useMemo(() => {
         if (!documentsUpload) return false;
@@ -57,6 +73,7 @@ const useFetchUploadedFiles = () => {
         uploadSignoffStatus,
         areAllUploaded,
         isFetching,
+        history,
     };
 };
 

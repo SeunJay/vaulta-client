@@ -10,6 +10,8 @@ const KybSummary = () => {
         businessInfoProgress,
         directorsInfoProgress,
         uploadedDocsProgress,
+        signedOffStatus,
+        isFlagged,
     } = useFetchKybProgress();
 
     return (
@@ -20,6 +22,8 @@ const KybSummary = () => {
                 percentage={businessInfoProgress}
                 icon={<BuildingIcon />}
                 tab="business-info"
+                isSignedOff={signedOffStatus.businessInfo}
+                isFlagged={isFlagged.businessInfo}
             />
             <KybSummaryCard
                 title="Directors Information"
@@ -27,6 +31,8 @@ const KybSummary = () => {
                 percentage={directorsInfoProgress}
                 icon={<UsersIcon />}
                 tab="directors-info"
+                isSignedOff={signedOffStatus.directorInfo}
+                isFlagged={isFlagged.directorInfo}
             />
             <KybSummaryCard
                 title="Upload Documents"
@@ -34,6 +40,8 @@ const KybSummary = () => {
                 percentage={uploadedDocsProgress}
                 icon={<FilePlusIcon />}
                 tab="upload-docs"
+                isSignedOff={signedOffStatus.documentsUpload}
+                isFlagged={isFlagged.documentsUpload}
             />
         </div>
     );

@@ -1,6 +1,8 @@
 import { DocumentsUpload } from "@/apiSlices/business/businessAPI.types";
 import { useFetchBusinessQuery } from "@/apiSlices/business/businessAPISlice";
 import { useEffect, useState } from "react";
+import useDirectorInfoController from "../kyb/directors-info/director-info/useDirectorInfoController";
+import useEntitySharesController from "../kyb/directors-info/entity-shares/useEntitySharesController";
 
 interface RequiredDocs {
     certificate_of_incorporation: boolean;
@@ -58,7 +60,23 @@ const useFetchKybProgress = () => {
         documentsUpload: false,
     });
 
+    const [isFlagged, setIsFlagged] = useState({
+        businessInfo: false,
+        directorInfo: false,
+        documentsUpload: false,
+    });
+
     const { data: businessInfo, isFetching } = useFetchBusinessQuery(null);
+    const {
+        directorInfoValues: {
+            values: { directors },
+        },
+    } = useDirectorInfoController();
+    const {
+        entityWithSharesValues: {
+            values: { entities },
+        },
+    } = useEntitySharesController();
 
     useEffect(() => {
         if (!businessInfo?.data.kyb) return;
@@ -73,12 +91,66 @@ const useFetchKybProgress = () => {
         setDirectorsInfoProgress(calculateProgress(directors_information, 3));
         setUploadedDocsProgress(calculateDocumentsProgress(documents_upload));
 
+        const {
+            UploadHistory: { history },
+        } = documents_upload;
+
         setSignedOffStatus({
             businessInfo: business_information?.signed_off ?? false,
             directorInfo: directors_information?.signed_off ?? false,
             documentsUpload: documents_upload?.signed_off ?? false,
         });
-    }, [businessInfo]);
+
+        const {
+            company_information,
+            transaction_profile,
+            entity_address,
+            contact_person_information,
+        } = business_information;
+
+        const businessInfoKybStatus = {
+            company: company_information.status,
+            transaction: transaction_profile.status,
+            entity: entity_address.status,
+            contact: contact_person_information.status,
+        };
+
+        const { biometric_verification } = directors_information;
+
+        const directorStatus = directors.some(
+            director =>
+                director.history.status.toLowerCase() === "disputed" ||
+                director.history.status.toLowerCase() === "rejected",
+        );
+
+        const entityStatus = entities.some(
+            entity =>
+                entity.history.status.toLowerCase() === "disputed" ||
+                entity.history.status.toLowerCase() === "rejected",
+        );
+
+        const bioStatus =
+            biometric_verification.status.toLowerCase() === "disputed" ||
+            biometric_verification.status.toLowerCase() === "rejected";
+
+        const directorsInfoStatus = directorStatus || entityStatus || bioStatus;
+
+        const documentsUploadStatus = history.some(
+            item =>
+                item.decision.toLowerCase() === "disputed" ||
+                item.decision.toLowerCase() === "rejected",
+        );
+
+        setIsFlagged({
+            businessInfo: Object.values(businessInfoKybStatus).some(
+                val =>
+                    val.toLowerCase() === "disputed" ||
+                    val.toLowerCase() === "rejected",
+            ),
+            directorInfo: directorsInfoStatus,
+            documentsUpload: documentsUploadStatus,
+        });
+    }, [businessInfo, directors]);
 
     return {
         isFetching,
@@ -87,6 +159,7 @@ const useFetchKybProgress = () => {
         uploadedDocsProgress,
         signedOffStatus,
         businessInfo,
+        isFlagged,
     };
 };
 
