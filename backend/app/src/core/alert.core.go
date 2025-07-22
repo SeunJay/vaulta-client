@@ -28,7 +28,6 @@ func (c *Core) sendAccountFundingSlackAlert(ctx context.Context, data *banking.A
 	senderAccountName := sender.AccountName
 	senderAccountNumber := sender.AccountNumber
 	senderBankName := sender.Bank.Name
-
 	receiver := data.Attributes.Payment.VirtualNuban
 
 	receiverAccountName := receiver.AccountName
