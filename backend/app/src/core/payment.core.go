@@ -82,7 +82,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	data := event.Data
 	c.sendAccountFundingSlackAlert(ctx, &data, provider)
 	// get account
-	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.VirtualNuban.AccountId})
+	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.SettlementAccount.AccountId})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -99,12 +99,17 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	if existingProcessorData != nil {
 		return response.BadRequest(message.ErrInvalidTransaction)
 	}
+	txnType := constants.TransactionTypeAccountFunding
+
 	amountFloat := big.NewFloat(data.Attributes.Payment.Amount)
 	amount := models.BigFloat{Float: amountFloat}
 	currency := data.Attributes.Payment.Currency
+	// get fee
+	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Attributes.Payment.Amount, nil)
+	settled := helpers.SubtractBigFloat(amount.Float, big.NewFloat(fees.Fee))
+	settledAmount := models.BigFloat{Float: settled}
 
 	// create new txn object
-	txnType := constants.TransactionTypeAccountFunding
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	// create transaction
 	newTransaction := &models.Transaction{
@@ -119,6 +124,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 		Status:            constants.TransactionStatusSuccess.ToString(),
 		FromAmount:        amount,
 		FromCurrency:      currency,
+		Fee:               fees.Fee,
 		ToAmount:          amount,
 		ToCurrency:        currency,
 		FeeCurrency:       currency,
@@ -147,7 +153,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 
 	glSplit := []models.GlAccountSplit{
 		{
-			Amount:  amount,
+			Amount:  settledAmount,
 			Balance: *glAccount.Balance,
 		},
 	}
@@ -159,7 +165,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	}
 
 	// debit gl account to credit balance
-	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, amount)
+	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, settledAmount)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -176,7 +182,7 @@ func (c *Core) sendTransactionAccountFundingNotification(ctx context.Context, tx
 		return err
 	}
 
-	// !!! TODO Cater for fee
+	// get current balance
 	balance, err := c.repo.GetBalanceById(ctx, account.BalanceId)
 	if err != nil {
 		return err

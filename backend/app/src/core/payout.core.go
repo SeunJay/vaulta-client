@@ -56,9 +56,28 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 
 	// check for insufficient balance
 	numericAmount := models.BigFloat{Float: big.NewFloat(data.Amount)}
+	// get transaction type
+	txnType := constants.TransactionTypeAccountPayout
+	// get fee
+	fees, err := c.calculateTransactionFees(ctx, constants.Currency(data.Currency), txnType, data.Amount, nil)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	var totalFee float64
+	var feeBreakDown []models.FeeBreakdown
+	for _, fee := range fees {
+		totalFee += fee.FeeAmount
+		feeBreakDown = append(feeBreakDown, models.FeeBreakdown{
+			Fee:      fee.FeeAmount,
+			Provider: fee.Provider,
+		})
+	}
+
+	// get total amount to debit
+	totalAmount := numericAmount.Float.Add(numericAmount.Float, big.NewFloat(totalFee))
 
 	// let's ensure there is sufficient balance
-	if accountBalance.AvailableBalance.Float.Cmp(numericAmount.Float) == -1 {
+	if accountBalance.AvailableBalance.Float.Cmp(totalAmount) == -1 {
 		c.log.Debug("insufficient internal ledger balance: %s", accountBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
@@ -72,7 +91,6 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.BadRequest(message.ErrCurrencyMismatch)
 	}
 	accountDetails := account.DefaultAccountDetails
-	txnType := constants.TransactionTypeAccountPayout
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	// create debit transaction object
 	newDebitTxn := &models.Transaction{
@@ -111,7 +129,11 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		ToAmount:     numericAmount,
 		ToCurrency:   data.Currency.ToString(),
 		FeeCurrency:  data.Currency.ToString(),
-		Narration:    &data.Narration,
+		Fee:          totalFee,
+		FeeBreakdown: models.FeeBreakdownData{
+			Data: feeBreakDown,
+		},
+		Narration: &data.Narration,
 	}
 	// create debit transaction
 	txn, err := c.repo.CreateTransaction(ctx, newDebitTxn)
@@ -119,7 +141,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.ServerError(err)
 	}
 	// debit to lien
-	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, txn, numericAmount); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, txn, models.BigFloat{Float: totalAmount}); err != nil {
 		// fail txn
 		c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
 			Status:        string(constants.TransactionStatusFailed),
@@ -149,7 +171,6 @@ func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, a
 		if err != nil {
 			return err
 		}
-		account.ProviderReference = c.Config.AnchorVaultaMasterAccount
 		account.AccountType = string(banking.AnchorAccountTypeDepositAccount)
 		anchorData, err := c.banking.Anchor.BankTransfer(txn, account, beneficiaryProvider)
 		if err != nil {
@@ -201,7 +222,6 @@ func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.Ni
 }
 
 func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEventData, provider string) *response.Response {
-
 	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Relationships.Transfer.Data.Id})
 	if err != nil {
 		return response.ServerError(err)
@@ -233,10 +253,24 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		return response.ServerError(err)
 	}
 
+	// get GL account
+	glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
+		"provider": provider,
+		"currency": currency,
+		"slug":     fmt.Sprintf("%s-fees", strings.ToLower(currency)),
+	})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
 	glSplit := []models.GlAccountSplit{
 		{
 			Amount:  amount,
 			Balance: *glAccount.Balance,
+		},
+		{
+			Amount:  models.BigFloat{Float: big.NewFloat(txn.Fee)},
+			Balance: *glFeeAccount.Balance,
 		},
 	}
 	// debit lien to GL
