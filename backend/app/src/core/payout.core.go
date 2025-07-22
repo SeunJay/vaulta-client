@@ -231,11 +231,13 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	if err != nil {
 		return response.ServerError(err)
 	}
-
+	// send slack alert
+	c.sendAccountPayoutSlackAlert(ctx, txn, provider)
 	// check transaction
 	if txn.Status != constants.TransactionStatusPending.ToString() {
 		return response.BadRequest(message.ErrInvalidTransaction)
 	}
+
 	amount := txn.FromAmount
 
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
