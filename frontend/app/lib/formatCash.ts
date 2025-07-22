@@ -5,16 +5,31 @@ const formatCash = (
     currencyIcon: string,
     numInp = 0,
     showDecimals = true,
+    dp = 2,
 ): string | number => {
+    let decimalPlaces = 2;
     if (Number.isNaN(Number(numInp))) {
         return numInp;
     }
-    const num = showDecimals
-        ? Number(numInp ?? 0).toFixed(2)
-        : Math.floor(Number(numInp ?? 0));
-    const str = num?.toString()?.replace(/,/g, "");
+
+    const num = Number(numInp ?? 0);
+    decimalPlaces = num >= 1 ? decimalPlaces : 5;
     const currency = `${currencyIcon ?? ""}`;
-    return currency + separateNumbers(str, ",");
+
+    let formatted: string;
+
+    if (showDecimals) {
+        const [integer, decimal] = num.toFixed(decimalPlaces).split(".");
+        formatted = `${addCommas(integer)}.${decimal}`;
+    } else {
+        formatted = addCommas(Math.floor(num).toString());
+    }
+
+    return currency + formatted;
+};
+
+const addCommas = (value: string): string => {
+    return value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
 
 export const hiddenCharacter = (
