@@ -12,6 +12,7 @@ const (
 
 	TokenTtlState TokenTTL = "72h"
 	TokenTtlAuth  TokenTTL = "5m"
+	TokenTtl30m   TokenTTL = "30m"
 
 	HttpStatusBadRequest       HttpStatus = "bad-request"
 	HttpStatusTooManyRequest   HttpStatus = "too-many-request"

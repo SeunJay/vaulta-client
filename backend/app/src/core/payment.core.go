@@ -7,16 +7,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
-
-	"backend.app/src/common/constant"
-	"backend.app/src/common/message"
-	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/google/uuid"
+
+	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
 )
 
 func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response {
@@ -25,7 +25,7 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// lock balance
+	// !!! TODO lock balance
 	// debit to gl account
 	amountFloat := big.NewFloat(data.FromAmount)
 	amount := models.BigFloat{Float: amountFloat}

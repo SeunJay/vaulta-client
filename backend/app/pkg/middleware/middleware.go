@@ -6,23 +6,21 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
-
-	"backend.app/config"
-	"backend.app/database"
-
-	"backend.app/src/common/constant"
-	"backend.app/src/common/message"
-	"backend.app/src/dtos"
-	"backend.app/src/repo"
-
-	"backend.app/src/services/tokenservice"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/services/redisservice"
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	"backend.app/config"
+	"backend.app/database"
+	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
+	"backend.app/src/dtos"
+	"backend.app/src/repo"
+	"backend.app/src/services/tokenservice"
 )
 
 const (
@@ -140,8 +138,7 @@ func (m *Middleware) getUserFromToken(ctx context.Context, verified *Payload, re
 	}
 
 	// ensure token is valid on redis too
-	value := m.redis.KeyExists(ctx, fmt.Sprintf("%s:%s:%s", redisKey, verified.UserID, verified.ID))
-	if value < 1 {
+	if !m.redis.KeyExists(ctx, fmt.Sprintf("%s:%s:%s", redisKey, verified.UserID, verified.ID)) {
 		return nil, message.ErrNoActiveSession
 	}
 	return user, nil

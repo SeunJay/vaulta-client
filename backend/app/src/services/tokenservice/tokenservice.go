@@ -60,8 +60,8 @@ func (t *TokenService) SetToken(ctx context.Context, key string, ttl *time.Durat
 	codeHash := helpers.HashString(code)
 
 	// send to redis
-	err := t.redis.Set(ctx, key, codeHash, *ttl)
-	fmt.Println("TOKEN ERR", err)
+	t.redis.Set(ctx, key, codeHash, *ttl)
+	// return code
 	return code
 }
 
@@ -104,8 +104,7 @@ func (t *TokenService) DecodeStateToken(stateToken string) dtos.DecodedStateToke
 
 func (t *TokenService) ValidateStateToken(ctx context.Context, decoded dtos.DecodedStateToken) (*models.User, error) {
 	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeyDataAuthStateTokens, decoded.UserID, helpers.HashString(decoded.Code))
-	value := t.redis.KeyExists(ctx, key)
-	exists := value > 0
+	exists := t.redis.KeyExists(ctx, key)
 	// remove token
 	t.redis.Delete(ctx, key)
 	if !exists {
