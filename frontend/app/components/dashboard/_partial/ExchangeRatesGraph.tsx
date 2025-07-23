@@ -72,9 +72,10 @@ export interface ExchangeRateData {
 interface Props {
     isLoading?: boolean;
     graphData: ExchangeRateData[];
+    ratesRange: number[];
 }
 
-const ExchangeRatesGraph = ({ isLoading, graphData }: Props) => {
+const ExchangeRatesGraph = ({ isLoading, graphData, ratesRange }: Props) => {
     const { theme } = useTheme();
 
     return (
@@ -115,6 +116,7 @@ const ExchangeRatesGraph = ({ isLoading, graphData }: Props) => {
                         <YAxis
                             axisLine={false}
                             tickLine={false}
+                            domain={ratesRange}
                             style={{
                                 fontSize: "12px",
                                 paddingRight: "5px",

@@ -39,6 +39,7 @@ const AccountSwitcher = ({ id, currencyCode, balance, network }: Props) => {
                 currencyCode: acct.currency,
                 balance: acct.balance,
                 network: acct?.network ?? "",
+                wallet_address: acct?.wallet_address ?? "",
             }),
         );
         setOpen(false);
