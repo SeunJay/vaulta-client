@@ -19,6 +19,7 @@ interface Props {
     currencyCode: string;
     balance: string;
     narration: string;
+    fee: string;
     beneficiaryDetails: FormattedBeneficiary | null;
     handlePayoutConfirmation: (status: boolean) => void;
 }
@@ -30,6 +31,7 @@ const PayoutConfirmation = ({
     balance,
     beneficiaryDetails,
     narration,
+    fee,
     handlePayoutConfirmation,
 }: Props) => {
     const [otpModal, setOtpModal] = useState(false);
@@ -119,7 +121,7 @@ const PayoutConfirmation = ({
                         />
                         <InfoSummary
                             heading="Transaction Fee"
-                            value={`${symbol}`}
+                            value={`${symbol}${fee}`}
                         />
                     </>
                 ) : null}
@@ -143,6 +145,10 @@ const PayoutConfirmation = ({
                             value={beneficiaryDetails?.account_number || ""}
                             isCopy
                         />
+                        <InfoSummary
+                            heading="Transaction Fee"
+                            value={`${symbol}${fee}`}
+                        />
                     </>
                 ) : null}
 
@@ -162,7 +168,7 @@ const PayoutConfirmation = ({
                         />
                         <InfoSummary
                             heading="Transaction Fee"
-                            value={`${symbol}5`}
+                            value={`${symbol}${fee}`}
                         />
                     </>
                 ) : null}
@@ -185,7 +191,7 @@ const PayoutConfirmation = ({
 
                         <h2 className="m-0 text-[14px] text-[#414651] dark:text-white">
                             Balance
-                            <span className="ml-1.5 text-[#717680] dark:text-white font-semibold">
+                            <span className="ml-1.5 font-semibold text-[#717680] dark:text-white">
                                 ({`${symbol}${balance}`})
                             </span>
                         </h2>

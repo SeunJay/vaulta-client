@@ -17,11 +17,18 @@ import SuccessIcon from "../svg_components/SuccessIcon";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 import { parseCurrencyString } from "@/lib/utils";
+import {
+    useCalculateCryptoFeesMutation,
+    useCalculateFeesMutation,
+} from "@/apiSlices/fees/feesAPISlice";
+import formatCash from "@/lib/formatCash";
+import { toast } from "react-toastify";
 
 const SinglePayout = () => {
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
         useState(false);
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
+    const [fee, setFee] = useState("");
     const [beneficiary, setBeneficiary] = useState<FormattedBeneficiary | null>(
         null,
     );
@@ -29,12 +36,17 @@ const SinglePayout = () => {
     const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
         useState(false);
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance, id, network } = activeAccount;
+    const { currencyCode, balance, id, network, wallet_address } =
+        activeAccount;
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
     const isCrypto = currencyCode === "USDT" || currencyCode === "USDC";
 
     let { beneficiaries } = useFetchAllBeneficiaries();
+
+    const [calculateFees, { isLoading }] = useCalculateFeesMutation();
+    const [calculateCryptoFees, { isLoading: cryptoFeeLoading }] =
+        useCalculateCryptoFeesMutation();
 
     const handleBeneficiaryConfirmModalVisibility = (status: boolean) =>
         setBeneficiaryConfirmModal(status);
@@ -63,14 +75,48 @@ const SinglePayout = () => {
     const handleBeneficiaryModalVisibility = (status: boolean) =>
         setAddBeneficiaryModalOpen(status);
 
-    const proceedToNextPage = () => {
+    const proceedToNextPage = async () => {
         const beneficiary = beneficiaries.find(
             beneficiary => beneficiary.id === selectedBeneficiary,
         );
         if (!beneficiary) return {};
 
         setBeneficiary(beneficiary);
-        setIsPayoutConfirmation(true);
+
+        try {
+            if (isCrypto) {
+                const response = await calculateCryptoFees({
+                    amount: parseFloat(singlePayoutForm.values.amount),
+                    external_wallet_id: singlePayoutForm.values.beneficiary,
+                    narration: singlePayoutForm.values.remarks,
+                    network,
+                    token: currencyCode,
+                    transfer_type: "wallet",
+                    wallet_address,
+                });
+                const fee = response.data?.data.fee || 0;
+                const formattedFee = formatCash("", fee, true, 2) as string;
+                setFee(formattedFee);
+                setIsPayoutConfirmation(true);
+                return;
+            }
+
+            const response = await calculateFees({
+                amount: parseFloat(singlePayoutForm.values.amount),
+                currency: currencyCode,
+                transaction_type: "account-payout",
+            });
+            const fee = response.data?.data.fee || 0;
+            const formattedFee =
+                currencyCode === "NGN"
+                    ? (formatCash("", fee / 100, true, 2) as string)
+                    : (formatCash("", fee, true, 2) as string);
+
+            setFee(formattedFee);
+            setIsPayoutConfirmation(true);
+        } catch (error: any) {
+            toast.error(error.data.message || "An unexpected error occurred");
+        }
     };
 
     const renderConfirmModal = () => {
@@ -226,12 +272,16 @@ const SinglePayout = () => {
                                 className="flex h-[55px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                                 disabled={
                                     !singlePayoutForm.dirty ||
+                                    isLoading ||
+                                    cryptoFeeLoading ||
                                     Object.values(singlePayoutForm.errors)
                                         .length > 0
                                 }
                                 onClick={proceedToNextPage}
                             >
-                                Continue
+                                {isLoading || cryptoFeeLoading
+                                    ? "loading..."
+                                    : "Continue"}
                             </Button>
                         </div>
                     </div>
@@ -245,6 +295,7 @@ const SinglePayout = () => {
                     currencyCode={currencyCode}
                     beneficiaryDetails={beneficiary}
                     handlePayoutConfirmation={handlePayoutConfirmation}
+                    fee={fee}
                 />
             )}
         </section>

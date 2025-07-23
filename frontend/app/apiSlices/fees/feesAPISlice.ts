@@ -1,6 +1,11 @@
 import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
-import { FeePayload } from "./feesAPI.types";
+import {
+    CryptoFeePayload,
+    FeePayload,
+    FetchCryptoFeeResponse,
+    FetchFeeResponse,
+} from "./feesAPI.types";
 
 export const feesAPISlice = apiService
     .enhanceEndpoints({
@@ -8,10 +13,22 @@ export const feesAPISlice = apiService
     })
     .injectEndpoints({
         endpoints: build => ({
-            calculateFees: build.mutation<BaseAPIResponse, FeePayload>({
+            calculateFees: build.mutation<FetchFeeResponse, FeePayload>({
                 query: data => ({
                     method: "PATCH",
-                    url: "/fees/crypto",
+                    url: "/fee",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Fees"],
+            }),
+
+            calculateCryptoFees: build.mutation<
+                FetchCryptoFeeResponse,
+                CryptoFeePayload
+            >({
+                query: data => ({
+                    method: "PATCH",
+                    url: "/fee/crypto",
                     data: { ...data },
                 }),
                 invalidatesTags: ["Fees"],
@@ -19,4 +36,5 @@ export const feesAPISlice = apiService
         }),
     });
 
-export const { useCalculateFeesMutation } = feesAPISlice;
+export const { useCalculateFeesMutation, useCalculateCryptoFeesMutation } =
+    feesAPISlice;
