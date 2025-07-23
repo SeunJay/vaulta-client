@@ -71,11 +71,19 @@ const useExchangeRates = ({
         return ratesAnalyticsResponse.data;
     }, [ratesAnalyticsResponse]);
 
+    const ratesRange = useMemo(() => {
+        if (!ratesAnalyticsResponse || exchangeRatesFetching) {
+            return [];
+        }
+        return ratesAnalyticsResponse.range;
+    }, [ratesAnalyticsResponse]);
+
     return {
         latestRate,
         exchangeRates,
         isFetching: latestRatesFetching || exchangeRatesFetching,
         relativeTime,
+        ratesRange,
     };
 };
 

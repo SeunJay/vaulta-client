@@ -10,7 +10,7 @@ const ExchangeRatesContainer = () => {
     const [referenceCurrencyCode, setReferenceCurrencyCode] = useState("USDT");
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
 
-    const { isFetching, latestRate, exchangeRates, relativeTime } =
+    const { isFetching, latestRate, exchangeRates, relativeTime, ratesRange } =
         useExchangeRates({
             from_currency: referenceCurrencyCode,
             to_currency: selectedCurrency,
@@ -81,6 +81,7 @@ const ExchangeRatesContainer = () => {
                 <ExchangeRatesGraph
                     graphData={exchangeRates}
                     isLoading={isFetching}
+                    ratesRange={ratesRange}
                 />
             </div>
         </section>

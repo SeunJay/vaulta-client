@@ -32,4 +32,5 @@ export interface ExchangeRateDataPoint {
 
 export interface FetchExchangeRateResponse extends BaseAPIResponse {
     data: ExchangeRateDataPoint[];
+    range: number[];
 }
