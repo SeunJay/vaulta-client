@@ -40,7 +40,7 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	}
 
 	// check that exchange rate has not expired. we will be using this to determine the lifespan of the new transaction
-	filters := helpers.Map{"from_currency": data.FromCurrency, "to_currency": data.ToCurrency, "transaction_type": transactionType.ToString()}
+	filters := helpers.Map{"from_currency": data.FromCurrency, "to_currency": data.ToCurrency}
 	/*// if exchange_rate was passed, use it
 	if data.ExchangeRateId != nil && *data.ExchangeRateId != uuid.Nil {
 		filters["id"] = *data.ExchangeRateId
@@ -95,17 +95,20 @@ func (c *Core) processTransferByCorridor(ctx context.Context, data *dtos.Instant
 }
 
 // processSourceTransfer handles transfers from the account source
-func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, transactionType constants.TransactionType, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, providerId string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, transactionType constants.TransactionType, user *models.User, source *models.AuditSource) *response.Response {
 	// calculate transfer amounts and fees
-	calc, err := c.calculateTransferAmounts(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, transactionType)
+	calc, err := c.calculateTransferAmounts(ctx, data, rate, providerId, instantFXEntity, assetId, transactionType)
 	if err != nil {
-		c.log.Error("failed to calculateTransferAmounts: ", err)
+		c.log.Error("failed to calculateTransferAmounts: %v", err)
 		return response.ServerError(err)
 	}
 
 	// validate internal ledger and provider balances
 	provider := getProviderForCurrency(constants.Currency(instantFXEntity.Source.Currency))
-	resp := c.validateSourceBalances(ctx, data.TransferFundingSourceType, fireblocksProviderReference, instantFXEntity, assetId, calc, provider)
+	if provider == constants.ProviderAnchor {
+		providerId = c.Config.AnchorVaultaMasterAccount
+	}
+	resp := c.validateSourceBalances(ctx, data.TransferFundingSourceType, providerId, instantFXEntity, assetId, calc, provider)
 	if resp != nil && resp.Error != nil {
 		c.log.Debug("validateSourceBalances failed: %v", resp.Error)
 		return resp
@@ -116,14 +119,14 @@ func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDt
 	case constant.TransferFundingSourceTypeDeposit:
 		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source)
 	case constant.TransferFundingSourceTypeBalance:
-		return c.processAccountSourceTransferViaBalance(ctx, data, rate, fireblocksProviderReference, instantFXEntity, assetId, calc, provider, user, source)
+		return c.processAccountSourceTransferViaBalance(ctx, data, rate, providerId, instantFXEntity, assetId, calc, provider, user, source)
 	default:
 		return response.BadRequest(message.ErrInvalidTransferFundingSource(data.TransferFundingSourceType.String()))
 	}
 }
 
 // validateSourceBalances validates required balances for account source transfers
-func (c *Core) validateSourceBalances(ctx context.Context, transferFundingSourceType constant.TransferFundingSourceType, providerReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, provider constants.Provider) *response.Response {
+func (c *Core) validateSourceBalances(ctx context.Context, transferFundingSourceType constant.TransferFundingSourceType, providerId string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, provider constants.Provider) *response.Response {
 	// validate source balance if using balance funding
 	if transferFundingSourceType != constant.TransferFundingSourceTypeBalance {
 		return response.BadRequest(message.ErrInvalidTransferFundingSource(transferFundingSourceType.String()))
@@ -141,7 +144,7 @@ func (c *Core) validateSourceBalances(ctx context.Context, transferFundingSource
 	}
 
 	// always validate fireblocks balance for account source transfers
-	return c.validateProviderBalance(ctx, providerReference, assetId, calc.TotalEquivalentToAmount, provider)
+	return c.validateProviderBalance(ctx, providerId, assetId, calc.TotalDeductibleAmount, provider)
 }
 
 // validateProviderBalance validates provider balance
@@ -178,9 +181,10 @@ func (c *Core) validateProviderBalance(ctx context.Context, providerId, assetId 
 }
 
 // processAccountSourceTransferViaBalance handles balance-based funding source for instant fx
-func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, provider constants.Provider, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, providerId string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, provider constants.Provider, user *models.User, source *models.AuditSource) *response.Response {
 	transaction := c.buildBaseTransactionData(data, user.BusinessId, rate, instantFXEntity, calc)
 
+	c.log.Debug("transaction data built ... %+v\n", *transaction)
 	var processorData *models.ProcessorData
 
 	// decide based on provider/currency type
@@ -188,7 +192,7 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 	case constants.ProviderFireblocks:
 		c.log.Debug("executing fireblocks.TransferFunds ...")
 		// execute fireblocks transaction,
-		transactionResponse, err := c.executeFireblocksTransaction(ctx, instantFXEntity, assetId, calc, transaction.Reference)
+		transactionResponse, err := c.executeFireblocksTransaction(ctx, providerId, instantFXEntity, assetId, calc, transaction.Reference)
 		if err != nil {
 			c.log.Error("error executing fireblocks transaction: %v", err)
 			return response.ServerError(err)
@@ -256,8 +260,10 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 // buildBaseTransactionData builds the base transaction object
 func (c *Core) buildBaseTransactionData(data *dtos.InstantFXDto, businessId uuid.UUID, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation) *models.Transaction {
 	transactionType := constants.TransactionTypeDepositInstantFX
+	status := constants.TransactionStatusNew
 	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeBalance {
 		transactionType = constants.TransactionTypeBalanceInstantFX
+		status = constants.TransactionStatusPending
 	}
 	externalTrxRef := helpers.GenerateTransactionReference(8, transactionType.GetTag())
 
@@ -273,7 +279,7 @@ func (c *Core) buildBaseTransactionData(data *dtos.InstantFXDto, businessId uuid
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: transactionType.ToString(),
-		Status:          constants.TransactionStatusPending.ToString(),
+		Status:          status.ToString(),
 		FromAmount:      calc.AmountBigFloat,
 		FromCurrency:    instantFXEntity.Source.Currency,
 		ToAmount:        calc.TotalEquivalentToAmount,
@@ -290,10 +296,11 @@ func (c *Core) buildBaseTransactionData(data *dtos.InstantFXDto, businessId uuid
 				Fee:      helpers.ConvertBigFloatToFloat64(calc.InternalFee),
 			},
 		}},
-		FeeCurrency: data.FromCurrency.ToString(),
-		Narration:   &calc.Narration,
-		ExpiresAt:   rate.ExpiresAt,
-		ToAddress:   instantFXEntity.Destination.WalletAddress,
+		FeeCurrency:   data.FromCurrency.ToString(),
+		Narration:     &calc.Narration,
+		PaymentMethod: instantFXEntity.Destination.PaymentMethod,
+		ExpiresAt:     rate.ExpiresAt,
+		ToAddress:     instantFXEntity.Destination.WalletAddress,
 	}
 }
 
@@ -327,13 +334,13 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 	var (
-		feesResponse            *response.Response
-		narration               string
-		trxDestination          = data.Destination
-		internalFee, networkFee *big.Float
-		networkFeeConverted     = helpers.CreateNewBigFloat(0)
-		fireblocksDestination   *models.FireblocksTransactionDestination
-		err                     error
+		feesResponse          *response.Response
+		narration             string
+		trxDestination        = data.Destination
+		networkFee            *big.Float
+		networkFeeConverted   = helpers.CreateNewBigFloat(0)
+		fireblocksDestination *models.FireblocksTransactionDestination
+		err                   error
 	)
 
 	switch {
@@ -392,7 +399,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		TotalEquivalentToAmount:   models.BigFloat{Float: equivalentToAmount},
 		AmountBigFloat:            models.BigFloat{Float: helpers.CreateNewBigFloat(data.FromAmount)},
 		TotalDeductibleAmount:     totalDeductibleAmount,
-		InternalFee:               internalFee,
+		InternalFee:               feeAmount,
 		NetworkFee:                networkFee,
 		TotalFeeConverted:         equivalentTotalFeeConverted,
 		TotalFeeConvertedCurrency: data.FromCurrency, // we've converted fees to source fees
@@ -451,27 +458,29 @@ func (c *Core) validateFireblocksBalance(ctx context.Context, fireblocksProvider
 }
 
 // executeFireblocksTransaction executes the Fireblocks transaction
-func (c *Core) executeFireblocksTransaction(ctx context.Context, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, externalTrxRef string) (*models.CreateVaultTransactionResponse, error) {
+func (c *Core) executeFireblocksTransaction(ctx context.Context, providerId string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, externalTrxRef string) (*models.CreateVaultTransactionResponse, error) {
 	// !!! TODO: review the numbers in this block
 	var destination models.FireblocksTransactionDestination
 
 	amountToBeSent := calc.TotalEquivalentToAmount
 
 	switch instantFXEntity.Source.Source {
-	case constants.TransactionSourceAccount:
-		// transfer to external wallet
-		destination = models.FireblocksTransactionDestination{
-			Type:           models.PeerTypeOneTimeAddress,
-			OneTimeAddress: &models.TransactionOneTimeAddress{Address: *instantFXEntity.Destination.WalletAddress},
-		}
-		if calc.TransferDestination != nil {
-			destination = *calc.TransferDestination
-		}
+	// !!! TODO: we don't need this case.
+	//case constants.TransactionSourceAccount:
+	//	// transfer to external wallet
+	//	destination = models.FireblocksTransactionDestination{
+	//		Type:           models.PeerTypeOneTimeAddress,
+	//		OneTimeAddress: &models.TransactionOneTimeAddress{Address: *instantFXEntity.Destination.WalletAddress},
+	//	}
+	//	// to cater for internal wallets registered as external wallets
+	//	if calc.TransferDestination != nil {
+	//		destination = *calc.TransferDestination
+	//	}
 	case constants.TransactionSourceCryptoWallet:
 		// wallet-to-wallet transfer to the vault account
 		destination = models.FireblocksTransactionDestination{
 			Type: models.PeerTypeVaultAccount,
-			Id:   *instantFXEntity.Source.ProviderReference,
+			Id:   providerId,
 		}
 		amountToBeSent = calc.AmountBigFloat
 	default:

@@ -18,11 +18,12 @@ const (
 	TransactionTypeAccountFunding TransactionType = "account-funding"
 	TransactionTypeBankTransfer   TransactionType = "bank-transfer"
 
-	TransactionStatusSuccess  TransactionStatus = "success"
-	TransactionStatusPending  TransactionStatus = "pending"
-	TransactionStatusNew      TransactionStatus = "new"
-	TransactionStatusFailed   TransactionStatus = "failed"
-	TransactionStatusReversed TransactionStatus = "reversed"
+	TransactionStatusSuccess    TransactionStatus = "success"
+	TransactionStatusInProgress TransactionStatus = "in-progress"
+	TransactionStatusPending    TransactionStatus = "pending"
+	TransactionStatusNew        TransactionStatus = "new"
+	TransactionStatusFailed     TransactionStatus = "failed"
+	TransactionStatusReversed   TransactionStatus = "reversed"
 
 	PaymentInstrumentCard    PaymentInstrument = "card"
 	PaymentInstrumentAccount PaymentInstrument = "account"

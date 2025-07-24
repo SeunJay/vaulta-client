@@ -127,9 +127,13 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	}
 
 	// get initial debit transaction with pending status
-	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef, "status": string(constant.TransactionStatusPending)})
+	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
 	if err != nil {
 		return response.ServerError(err)
+	}
+	// check that the status is either pending or awaiting deposit(new)
+	if debitTransaction.Status != string(constant.TransactionStatusPending) && debitTransaction.Status != string(constant.TransactionStatusNew) {
+		return response.BadRequest(message.ErrTransactionNotFound)
 	}
 
 	var creditResult *response.Response
@@ -166,12 +170,22 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 				return response.ServerError(err)
 			}
 			// process transaction based on beneficiary payment method
+			// we need to flip the from_amount and currency with to_amount and currency
+			debitTransaction.FromAmount = debitTransaction.ToAmount
+			debitTransaction.FromCurrency = debitTransaction.ToCurrency
 			if err = c.processSendPayout(ctx, debitTransaction, debitAccount, beneficiary); err != nil {
 				c.log.Error("failed to processSendPayout: ", err)
 				return response.ServerError(err)
 			}
 
 			// TODO: update transaction status to incorporate stages in transaction lifecycle
+			updateTransaction := &models.Transaction{
+				Status: string(constant.TransactionStatusInProgress),
+			}
+			err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, updateTransaction)
+			if err != nil {
+				return response.ServerError(err)
+			}
 			return response.Success(constant.Success, nil)
 		}
 
