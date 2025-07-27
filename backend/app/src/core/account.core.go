@@ -75,6 +75,9 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	if accountDetail != nil {
 		// create account detail
 		accountDetail.AccountId = account.Id
+		accountDetail.BusinessId = user.BusinessId
+		accountDetail.Currency = data.Currency.ToString()
+
 		newAccountDetail, err := c.repo.CreateAccountDetail(ctx, accountDetail)
 		if err != nil {
 			return response.ServerError(err)
@@ -245,6 +248,13 @@ func (c *Core) GetAccounts(ctx context.Context, user *models.User, query *models
 // processAnchorVirtualNubanCreated method used to create a virtual account as received from anchor's webhook
 func (c *Core) processAnchorVirtualNubanCreated(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
 	data := event.Data.Relationships
+	existingAccountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"virtual_account_id": data.VirtualAccount.Data.Id})
+	if err != nil && !errors.Is(err, message.ErrAccountDetailNotFound) {
+		return response.ServerError(err)
+	}
+	if existingAccountDetails != nil {
+		return response.BadRequest(message.ErrVirtualAccountAlreadyExists)
+	}
 	// get business provider
 	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider_id": data.Customer.Data.Id, "provider": constants.ProviderAnchor})
 	if err != nil {
@@ -271,10 +281,14 @@ func (c *Core) processAnchorVirtualNubanCreated(ctx context.Context, event *bank
 	}
 	// create account details
 	accountDetailObject := models.AccountDetail{
+		BusinessId:              account.BusinessId,
+		Currency:                account.Currency,
 		AccountId:               account.Id,
 		Provider:                constants.ProviderAnchor.String(),
-		ProviderReference:       data.SettlementAccount.Data.Id,
-		AccountType:             data.SettlementAccount.Data.Type,
+		SettlementAccountId:     data.SettlementAccount.Data.Id,
+		SettlementAccountType:   data.SettlementAccount.Data.Type,
+		VirtualAccountId:        data.VirtualAccount.Data.Id,
+		AccountType:             constants.AccountTypeDeposit.String(),
 		Country:                 string(constants.CountryNG),
 		AccountName:             &accountName,
 		AccountNumber:           &accountNumber,
@@ -295,6 +309,7 @@ func (c *Core) processAnchorVirtualNubanCreated(ctx context.Context, event *bank
 	return response.Success(constant.Success, nil)
 }
 
+// updateAccountWithNotification updates the account with the new account detail and sends a notification to the user
 func (c *Core) updateAccountWithNotification(ctx context.Context, account *models.Account, accountDetail *models.AccountDetail) error {
 	// update with virtual account info and activate
 	err := c.repo.UpdateAccountByID(ctx, accountDetail.AccountId, helpers.Map{"status": constants.AccountStatusActive, "default_account_details_id": accountDetail.Id})
@@ -310,6 +325,9 @@ func (c *Core) updateAccountWithNotification(ctx context.Context, account *model
 	return nil
 }
 
+// sendAccountActivatedNotification sends a notification to the business when an account is activated
+// it includes the account name, account number, bank name, business name, email, currency
+// and a subject for the email
 func (c *Core) sendAccountActivatedNotification(ctx context.Context, account *models.AccountDetail, businessId uuid.UUID, currency string) error {
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": businessId})
 	if err != nil {

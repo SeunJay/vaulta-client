@@ -20,6 +20,7 @@ var (
 	ErrAccountDetailNotFound                = errors.New("account detail not found")
 	ErrCustomerNotFound                     = errors.New("customer not found")
 	ErrAccountAlreadyActivated              = errors.New("account already activated")
+	ErrVirtualAccountAlreadyExists          = errors.New("virtual account already exists")
 	ErrClientNotFound                       = errors.New("client not found")
 	ErrPaymentNotFound                      = errors.New("payment not found")
 	ErrApiKeyNotFound                       = errors.New("api key not found")
