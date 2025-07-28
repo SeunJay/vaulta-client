@@ -3453,12 +3453,16 @@ const docTemplate = `{
             "enum": [
                 "savings",
                 "checking",
-                "current"
+                "current",
+                "deposit",
+                "virtual"
             ],
             "x-enum-varnames": [
                 "AccountTypeSavings",
                 "AccountTypeChecking",
-                "AccountTypeCurrent"
+                "AccountTypeCurrent",
+                "AccountTypeDeposit",
+                "AccountTypeVirtual"
             ]
         },
         "constants.BusinessRegistrationType": {
@@ -5661,6 +5665,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "payment_method": {
+                    "type": "string"
+                },
+                "rate_currency": {
                     "type": "string"
                 },
                 "reference": {
