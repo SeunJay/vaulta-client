@@ -42,7 +42,7 @@ func (c *Core) sendAccountFundingSlackAlert(ctx context.Context, data *banking.A
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 	// save to redis
-	d := helpers.GetDurationFromTimeString(string(constant.TokenTtl30m))
+	d := helpers.GetDurationFromTimeString(string(constant.TokenTtlState))
 	c.redisService.Set(ctx, redisKey, "1", d)
 	return nil
 }
