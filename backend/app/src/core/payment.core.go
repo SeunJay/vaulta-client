@@ -82,12 +82,12 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	data := event.Data
 	c.sendAccountFundingSlackAlert(ctx, &data, provider)
 	// get account
-	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.SettlementAccount.AccountId})
+	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "virtual_account_id": data.Attributes.Payment.VirtualNuban.AccountId})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetails.AccountId})
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetails.AccountId, "business_id": accountDetails.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
