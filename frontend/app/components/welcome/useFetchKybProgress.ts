@@ -91,9 +91,9 @@ const useFetchKybProgress = () => {
         setDirectorsInfoProgress(calculateProgress(directors_information, 3));
         setUploadedDocsProgress(calculateDocumentsProgress(documents_upload));
 
-        const {
-            UploadHistory: { history },
-        } = documents_upload;
+        // const {
+        //     UploadHistory: { history },
+        // } = documents_upload;
 
         setSignedOffStatus({
             businessInfo: business_information?.signed_off ?? false,
@@ -109,13 +109,11 @@ const useFetchKybProgress = () => {
         } = business_information;
 
         const businessInfoKybStatus = {
-            company: company_information.status,
-            transaction: transaction_profile.status,
-            entity: entity_address.status,
-            contact: contact_person_information.status,
+            company: company_information?.status || "",
+            transaction: transaction_profile?.status || "",
+            entity: entity_address?.status || "",
+            contact: contact_person_information?.status || "",
         };
-
-        const { biometric_verification } = directors_information;
 
         const directorStatus = directors.some(
             director =>
@@ -130,16 +128,19 @@ const useFetchKybProgress = () => {
         );
 
         const bioStatus =
-            biometric_verification.status.toLowerCase() === "disputed" ||
-            biometric_verification.status.toLowerCase() === "rejected";
+            directors_information?.biometric_verification?.status.toLowerCase() ===
+                "disputed" ||
+            directors_information.biometric_verification?.status.toLowerCase() ===
+                "rejected";
 
         const directorsInfoStatus = directorStatus || entityStatus || bioStatus;
 
-        const documentsUploadStatus = history.some(
-            item =>
-                item.decision.toLowerCase() === "disputed" ||
-                item.decision.toLowerCase() === "rejected",
-        );
+        const documentsUploadStatus =
+            documents_upload.UploadHistory?.history?.some(
+                item =>
+                    item.decision.toLowerCase() === "disputed" ||
+                    item.decision.toLowerCase() === "rejected",
+            );
 
         setIsFlagged({
             businessInfo: Object.values(businessInfoKybStatus).some(

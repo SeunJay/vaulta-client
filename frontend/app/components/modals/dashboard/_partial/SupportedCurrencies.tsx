@@ -5,7 +5,7 @@ import Image from "next/image";
 import { countryNameToFlagMap } from "@/constants/maps";
 import CheckIcon from "@/components/svg_components/CheckIcon";
 import { useTheme } from "@/context/ThemeContext";
-import { useRequestAccountMutation } from "@/apiSlices/accounts/accountAPISlice";
+import { useCreateAccountMutation } from "@/apiSlices/accounts/accountAPISlice";
 import { toast } from "react-toastify";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 
@@ -73,13 +73,13 @@ const SupportedCurrencies = ({
 
     const createdAcctCurrencies = allAccounts.map(account => account.currency);
 
-    const [requestAccount, { isLoading }] = useRequestAccountMutation();
+    const [createAccount, { isLoading }] = useCreateAccountMutation();
 
     const handleCreateAccount = async (e: React.FormEvent) => {
         e.preventDefault();
 
         try {
-            await requestAccount({ currency: clickedCurrency }).unwrap();
+            await createAccount({ currency: clickedCurrency }).unwrap();
             handleModalVisibility(false);
             handleConfirmModalVisibility(true);
         } catch (error: any) {

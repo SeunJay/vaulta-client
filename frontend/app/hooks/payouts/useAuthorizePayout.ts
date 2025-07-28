@@ -133,6 +133,7 @@ const useAuthorizePayout = ({
                         narration,
                     };
 
+
                     const response = await singlePayout(payload).unwrap();
                     if (response.status === APIStatus.Success) {
                         setApprovalLoading(false);
