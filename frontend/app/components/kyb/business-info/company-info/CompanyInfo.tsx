@@ -154,7 +154,11 @@ const CompanyInfo = () => {
                                                       ?.country_of_incorporation
                                                 : "-"
                                         }
-                                        isCountry
+                                        isCountry={
+                                            submitCompanyInfoValues.values
+                                                ?.country_of_incorporation !==
+                                            ""
+                                        }
                                     />
                                     <KybInfoItem
                                         name="Client’s Countries"
