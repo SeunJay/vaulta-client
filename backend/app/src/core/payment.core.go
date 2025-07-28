@@ -320,23 +320,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 
 	// amount sent to provider will be - data.Amount
 	amountBigFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
-
-	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
-		AssetID: assetDetails.LegacyId,
-		Amount:  amountBigFloat.String(),
-		Source: models.TransactionSource{
-			Id:   sourceCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		},
-		Destination:  destination,
-		Note:         narration,
-		ExternalTxId: &externalTrxRef,
-	}, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
 	trxDestination := constants.TransactionSourceCryptoWallet
-
 	// add total fees
 	totalFees := fee.Fee + fee.NetworkFee
 
@@ -381,23 +365,36 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.ServerError(err)
 	}
 
-	// let's send it to the background
-	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
-		// send to processor-data table
-		processorData := &models.ProcessorData{
-			Object:       "transaction",
-			ObjectRef:    transactionId,
-			Processor:    constants.ProviderFireblocks.String(),
-			ProcessorRef: processorReference,
-		}
-		processorData, err = c.repo.CreateProcessorData(ctx, processorData)
-		if err != nil {
-			return
-		}
-	}(ctx, transaction.Id, transactionResponse.Id)
-
 	// debit source wallet to lien
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmount); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, transaction, totalAmount); err != nil {
+		return response.ServerError(err)
+	}
+
+	// send to fireblocks
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: assetDetails.LegacyId,
+		Amount:  amountBigFloat.String(),
+		Source: models.TransactionSource{
+			Id:   sourceCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination:  destination,
+		Note:         narration,
+		ExternalTxId: &externalTrxRef,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    transaction.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	if err != nil {
 		return response.ServerError(err)
 	}
 
@@ -542,20 +539,6 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	// add total fees
 	totalFees := fee.Fee + fee.NetworkFee
 
-	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
-		AssetID: assetDetails.LegacyId,
-		Amount:  amountBigFloat.String(),
-		Source: models.TransactionSource{
-			Id:   sourceCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		},
-		Destination:  destination,
-		Note:         narration,
-		ExternalTxId: &externalTrxRef,
-	}, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
 	trxDestination := constants.TransactionSourceCryptoWallet
 
 	// create a transaction record internally - the debit first
@@ -599,23 +582,36 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	// let's send it to the background
-	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
-		// send to processor-data table
-		processorData := &models.ProcessorData{
-			Object:       "transaction",
-			ObjectRef:    transactionId,
-			Processor:    constants.ProviderFireblocks.String(),
-			ProcessorRef: processorReference,
-		}
-		processorData, err = c.repo.CreateProcessorData(ctx, processorData)
-		if err != nil {
-			return
-		}
-	}(ctx, transaction.Id, transactionResponse.Id)
-
 	// debit source wallet to lien
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmount); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, transaction, totalAmount); err != nil {
+		return response.ServerError(err)
+	}
+
+	// send to fireblocks
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: assetDetails.LegacyId,
+		Amount:  amountBigFloat.String(),
+		Source: models.TransactionSource{
+			Id:   sourceCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination:  destination,
+		Note:         narration,
+		ExternalTxId: &externalTrxRef,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    transaction.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	if err != nil {
 		return response.ServerError(err)
 	}
 
