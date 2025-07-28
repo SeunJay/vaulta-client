@@ -251,41 +251,23 @@ func (h *Handler) verifyAnchorVirtualNubanRequest(c *gin.Context) (*banking.Anch
 
 // Anchor Account Funding
 func (h *Handler) HandleAnchorPaymentsWebhook(c *gin.Context) {
-	input, err := h.verifyAnchorPaymentRequest(c)
-	if err != nil {
-		h.log.Debug(">>>>>> PaymentsWebhook : %v", err)
+	if !h.isFromAnchor(c) {
+		result := response.BadRequest(message.ErrInvalidRequest, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	var input banking.AnchorPaymentEventDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
-	result := h.core.HandleAnchorPayments(c, input)
+
+	result := h.core.HandleAnchorPayments(c, &input)
 	h.log.Debug(">>>>>>>> PAYMENT WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
-}
-
-func (h *Handler) verifyAnchorPaymentRequest(c *gin.Context) (*banking.AnchorPaymentEventDto, error) {
-	signature := c.GetHeader("x-anchor-signature")
-	body := c.Copy().Request.Body
-	buf := new(strings.Builder)
-	_, err := io.Copy(buf, body)
-	if err != nil {
-		return nil, err
-	}
-
-	h.log.Debug(">>>>>>>> BODY : %s", buf.String())
-
-	hash := helpers.HmacHashBase64(h.config.AnchorWebhookSecretKey, buf.String(), sha1.New)
-	h.log.Debug(">>>>>>>> HASH : %s", hash)
-	h.log.Debug(">>>>>>>> SIGNATURE : %s", signature)
-	if hash != signature {
-		return nil, message.ErrInvalidSignatureKey
-	}
-	var reqBody banking.AnchorPaymentEventDto
-	err = json.Unmarshal([]byte(buf.String()), &reqBody)
-	if err != nil {
-		return nil, err
-	}
-	return &reqBody, nil
 }
 
 // ANCHOR PAYOUT

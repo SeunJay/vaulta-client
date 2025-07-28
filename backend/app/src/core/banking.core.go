@@ -42,7 +42,7 @@ func (c *Core) createNGNAccount(ctx context.Context, business *models.Business) 
 		SettlementAccountType:   banking.AnchorAccountTypeDepositAccount.ToString(),
 		Provider:                constants.ProviderAnchor.String(),
 		VirtualAccountId:        anchorVirtualAccount.Id,
-		AccountType:             anchorVirtualAccount.Type,
+		AccountType:             string(constants.AccountTypeVirtual),
 		Country:                 string(constants.CountryNG),
 		AccountName:             &anchorVirtualAccount.Attributes.AccountName,
 		AccountNumber:           &anchorVirtualAccount.Attributes.AccountNumber,

@@ -74,13 +74,14 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 
 	// get total amount to debit
-	totalAmount := numericAmount.Float.Add(numericAmount.Float, big.NewFloat(totalFee))
+	totalAmount := helpers.SumBigFloat(numericAmount.Float, big.NewFloat(totalFee))
 
 	// let's ensure there is sufficient balance
 	if accountBalance.AvailableBalance.Float.Cmp(totalAmount) == -1 {
 		c.log.Debug("insufficient internal ledger balance: %s", accountBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
+	// check balance with provider
 	// get beneficiary
 	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId, "business_id": user.BusinessId})
 	if err != nil {
