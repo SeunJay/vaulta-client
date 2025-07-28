@@ -23,10 +23,13 @@ const useFetchUploadedFiles = () => {
     const uploadHistory =
         businessInfo?.data.kyb.documents_upload?.UploadHistory;
 
+    console.log(uploadHistory, " uploadHistory");
+
     const history: KybHistory = useMemo(() => {
         if (uploadHistory !== undefined) {
-            const lastItem =
-                uploadHistory.history[uploadHistory.history.length - 1];
+            const lastItem = uploadHistory
+                ? uploadHistory.history[uploadHistory.history.length - 1]
+                : {} as KybHistory;
 
             // lastItem.decision.toLowerCase() === "disputed" ||
             // lastItem.decision.toLowerCase() === "rejected"
