@@ -96,11 +96,15 @@ definitions:
     - savings
     - checking
     - current
+    - deposit
+    - virtual
     type: string
     x-enum-varnames:
     - AccountTypeSavings
     - AccountTypeChecking
     - AccountTypeCurrent
+    - AccountTypeDeposit
+    - AccountTypeVirtual
   constants.BusinessRegistrationType:
     enum:
     - sole-proprietorship
@@ -294,11 +298,13 @@ definitions:
     - fireblocks
     - vaulta
     - anchor
+    - cbn
     type: string
     x-enum-varnames:
     - ProviderFireblocks
     - ProviderVaulta
     - ProviderAnchor
+    - ProviderCBN
   constants.Title:
     enum:
     - mr
@@ -1763,6 +1769,8 @@ definitions:
       narration:
         type: string
       payment_method:
+        type: string
+      rate_currency:
         type: string
       reference:
         type: string

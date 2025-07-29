@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"math/big"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -275,7 +274,7 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 }
 
 func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
-	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, helpers.CreateNewBigFloat(txn.Fee))
+	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee).SetPrec(64))
 
 	// get balance
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
@@ -291,13 +290,9 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 	if lien.Status != constants.TransactionStatusNew.ToString() {
 		return nil, message.ErrLienAlreadyProcessed
 	}
-	// create tolerance of 1e-10 for comparison
-	tolerance := helpers.CreateNewBigFloat(1e-10)
-	diff := new(big.Float).Sub(lien.LienAmount.Float, totalAmount)
-	diff.Abs(diff)
 
-	// compare the floating point numbers with a tolerance
-	if diff.Cmp(tolerance) > 0 || balance.LockedAmount.Cmp(totalAmount) < 0 {
+	// compare the floating point numbers with a tolerance of 1e-10
+	if lien.LienAmount.Cmp(totalAmount) != 0 || balance.LockedAmount.Cmp(totalAmount) < 0 {
 		return nil, message.ErrInvalidLienAmount
 	}
 	totalAmountWrapped := models.BigFloat{Float: totalAmount}
@@ -349,28 +344,7 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 	for _, split := range glSplit {
 		totalAmount.Float = helpers.SumBigFloat(totalAmount.Float, split.Amount.Float)
 	}
-	// when debit transaction is of type instant-fx
-	if strings.Contains(debitTxn.TransactionType, string(constant.InstantFXString)) {
-		totalAmount = debitTxn.FromAmount
 
-		totalFee := helpers.CreateNewBigFloat(0)
-		if debitTxn.SystemRateId != nil {
-			rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"id": *debitTxn.SystemRateId})
-			if err != nil {
-				return nil, err
-			}
-			for _, breakdown := range debitTxn.FeeBreakdown.Data {
-				if breakdown.Provider == constants.ProviderFireblocks {
-					networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTxn.ToCurrency), constants.Currency(debitTxn.FromCurrency))
-					totalFee.Add(totalFee, networkFeeConverted)
-					continue
-				}
-				totalFee = helpers.SumBigFloat(totalFee, big.NewFloat(breakdown.Fee))
-			}
-		}
-
-		totalAmount.Add(totalAmount.Float, totalFee)
-	}
 	if lien.LienAmount.Cmp(totalAmount.Float) != 0 || balance.LockedAmount.Cmp(totalAmount.Float) == -1 {
 		return nil, message.ErrInvalidLienAmount
 	}
@@ -387,13 +361,12 @@ func (c *Core) DebitLienToBalance(ctx context.Context, balanceId, destinationBal
 		return nil, err
 	}
 
-	//increment destination balance if it's not nil --> cater for special case - instant fx
-	if creditTxn != nil {
-		_, err = c.repo.UpdateBalanceLedger(ctx, destinationBalance.Id, destinationBalance.IncrementBalance(creditTxn.FromAmount, creditTxn.Id))
-		if err != nil {
-			return nil, err
-		}
+	//increment destination balance
+	_, err = c.repo.UpdateBalanceLedger(ctx, destinationBalance.Id, destinationBalance.IncrementBalance(creditTxn.FromAmount, creditTxn.Id))
+	if err != nil {
+		return nil, err
 	}
+
 	// update gls
 	go func() {
 		for _, gl := range glSplit {
