@@ -103,7 +103,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	amount := models.BigFloat{Float: amountFloat}
 	currency := data.Attributes.Payment.Currency
 
-	result := c.handleAccountDepositForInstantFX(ctx, amount)
+	result := c.handleAccountDepositForInstantFXApprovalFlow(ctx, account, amount)
 	if result.Error == nil { // no error -- all completed successfully
 		// we want to return since the account funding was for instant-fx transaction
 		return result
@@ -622,8 +622,81 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	return response.Success(constants.CryptoWalletTransactionSuccessfullyCreated, transaction)
 }
 
-func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount models.BigFloat) *response.Response {
-	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString(), "status": constants.TransactionStatusPending.ToString()})
+//func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount models.BigFloat) *response.Response {
+//	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString(), "status": constants.TransactionStatusPending.ToString()})
+//	if err != nil {
+//		return response.ServerError(err)
+//	}
+//	// !!! TODO: re-enable this when exchange rate lock is decided
+//	/*if existingTransaction.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+//		c.log.Debug("transaction has expired")
+//		return response.BadRequest(message.ErrExchangeRateExpired)
+//	}*/
+//
+//	// get external wallet by id
+//	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": existingTransaction.DestinationId})
+//	if err != nil {
+//		return response.BadRequest(err)
+//	}
+//
+//	// if externalWallet is not active, fail fast
+//	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
+//		return response.BadRequest(message.ErrExternalWalletNotActive)
+//	}
+//
+//	fireblocksProviderReference := c.Config.FireblocksVaultaProviderReference
+//
+//	resp := c.validateFireblocksBalance(ctx, fireblocksProviderReference, *externalWallet.AssetId, existingTransaction.ToAmount)
+//	if resp != nil && resp.Error != nil {
+//		return resp
+//	}
+//	// set destination
+//	destination := models.FireblocksTransactionDestination{
+//		Type:           models.PeerTypeOneTimeAddress,
+//		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
+//	}
+//
+//	// send the credit transaction to fireblocks
+//	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+//		AssetID: *externalWallet.AssetId,
+//		Amount:  existingTransaction.ToAmount.String(),
+//		Source: models.TransactionSource{
+//			Id:   fireblocksProviderReference,
+//			Type: models.PeerTypeVaultAccount,
+//		},
+//		Destination:  destination,
+//		Note:         *existingTransaction.Narration,
+//		ExternalTxId: &existingTransaction.Reference,
+//	}, uuid.NewString())
+//	if err != nil {
+//		return response.ServerError(err)
+//	}
+//
+//	processorData := &models.ProcessorData{
+//		Object:       "transaction",
+//		ObjectRef:    existingTransaction.Id,
+//		Processor:    constants.ProviderFireblocks.String(),
+//		ProcessorRef: transactionResponse.Id,
+//	}
+//
+//	_, err = c.repo.CreateProcessorData(ctx, processorData)
+//	if err != nil {
+//		return response.ServerError(message.ErrSomethingWentWrong)
+//	}
+//
+//	// !!! TODO: have conversation with Tunde
+//	/*	// debit source wallet to lien
+//		if _, err = c.DebitBalanceToLien(ctx, fireblocksSourceBalance.Id, existingTransaction, existingTransaction.ToAmount); err != nil {
+//			return response.ServerError(err)
+//		}*/
+//
+//	// TODO: do we need to add log?
+//	return response.Success(constant.Success, nil)
+//
+//}
+
+func (c *Core) handleAccountDepositForInstantFXApprovalFlow(ctx context.Context, account *models.Account, amount models.BigFloat) *response.Response {
+	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString(), "status": constants.TransactionStatusAwaitingDeposit.ToString()})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -633,64 +706,21 @@ func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount mode
 		return response.BadRequest(message.ErrExchangeRateExpired)
 	}*/
 
-	// get external wallet by id
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": existingTransaction.DestinationId})
-	if err != nil {
-		return response.BadRequest(err)
-	}
-
-	// if externalWallet is not active, fail fast
-	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
-		return response.BadRequest(message.ErrExternalWalletNotActive)
-	}
-
-	fireblocksProviderReference := c.Config.FireblocksVaultaProviderReference
-
-	resp := c.validateFireblocksBalance(ctx, fireblocksProviderReference, *externalWallet.AssetId, existingTransaction.ToAmount)
-	if resp != nil && resp.Error != nil {
-		return resp
-	}
-	// set destination
-	destination := models.FireblocksTransactionDestination{
-		Type:           models.PeerTypeOneTimeAddress,
-		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
-	}
-
-	// send the credit transaction to fireblocks
-	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
-		AssetID: *externalWallet.AssetId,
-		Amount:  existingTransaction.ToAmount.String(),
-		Source: models.TransactionSource{
-			Id:   fireblocksProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		},
-		Destination:  destination,
-		Note:         *existingTransaction.Narration,
-		ExternalTxId: &existingTransaction.Reference,
-	}, uuid.NewString())
-	if err != nil {
+	// debit account balance to lien
+	if _, err = c.DebitBalanceToLien(ctx, account.Balance.Id, existingTransaction, amount); err != nil {
+		c.log.Error("debit balance to lien error: %v", err)
 		return response.ServerError(err)
 	}
 
-	processorData := &models.ProcessorData{
-		Object:       "transaction",
-		ObjectRef:    existingTransaction.Id,
-		Processor:    constants.ProviderFireblocks.String(),
-		ProcessorRef: transactionResponse.Id,
-	}
-
-	_, err = c.repo.CreateProcessorData(ctx, processorData)
+	// update transaction to pending approval
+	existingTransaction.Status = constants.TransactionStatusPendingApproval.ToString()
+	err = c.repo.UpdateTransactionByID(ctx, existingTransaction.Id, existingTransaction)
 	if err != nil {
-		return response.ServerError(message.ErrSomethingWentWrong)
+		c.log.Error("update transaction error: %v", err)
 	}
 
-	// !!! TODO: have conversation with Tunde
-	/*	// debit source wallet to lien
-		if _, err = c.DebitBalanceToLien(ctx, fireblocksSourceBalance.Id, existingTransaction, existingTransaction.ToAmount); err != nil {
-			return response.ServerError(err)
-		}*/
+	// !!! TODO: send slack notification
 
-	// TODO: do we need to add log?
 	return response.Success(constant.Success, nil)
 
 }
@@ -721,7 +751,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Source.AccountNumber = account.DefaultAccountDetails.AccountNumber
 		entityDto.Source.BankName = account.DefaultAccountDetails.BankName
 		entityDto.Source.BankAddress = account.DefaultAccountDetails.BankAddress
-		entityDto.Source.ProviderReference = &account.DefaultAccountDetails.ProviderReference // needed for the new anchor flow
+		entityDto.Source.ProviderReference = &account.DefaultAccountDetails.VirtualAccountId // needed for the new anchor flow
 
 	case constants.TransactionSourceCryptoWallet:
 		cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": data.SourceId, "business_id": user.BusinessId, "display_symbol": data.FromCurrency.ToString(), "network": data.FromNetwork.String()})

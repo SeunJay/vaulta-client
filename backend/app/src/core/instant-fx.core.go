@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
@@ -119,7 +118,7 @@ func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDt
 	case constant.TransferFundingSourceTypeDeposit:
 		return c.processInstantFXViaDeposit(ctx, data, rate, instantFXEntity, calc, user, source)
 	case constant.TransferFundingSourceTypeBalance:
-		return c.processAccountSourceTransferViaBalance(ctx, data, rate, providerId, instantFXEntity, assetId, calc, provider, user, source)
+		return c.processAccountSourceTransferViaBalanceApprovalFlow(ctx, data, rate, instantFXEntity, calc, user, source)
 	default:
 		return response.BadRequest(message.ErrInvalidTransferFundingSource(data.TransferFundingSourceType.String()))
 	}
@@ -143,45 +142,94 @@ func (c *Core) validateSourceBalances(ctx context.Context, transferFundingSource
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
 
-	// always validate fireblocks balance for account source transfers
+	// always validate provider balance for balance source transfers
 	return c.validateProviderBalance(ctx, providerId, assetId, calc.TotalDeductibleAmount, provider)
 }
 
-// validateProviderBalance validates provider balance
-func (c *Core) validateProviderBalance(ctx context.Context, providerId, assetId string, amount models.BigFloat, provider constants.Provider) *response.Response {
-	var numericBalance models.BigFloat
-	switch provider {
-	case constants.ProviderFireblocks:
-		vaultAssetBalance, err := c.fireblocksService.GetVaultAssetBalance(ctx, providerId, assetId, uuid.NewString())
-		if err != nil {
-			return response.ServerError(err)
-		}
+//// processAccountSourceTransferViaBalance handles balance-based funding source for instant fx
+//func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, providerId string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, provider constants.Provider, user *models.User, source *models.AuditSource) *response.Response {
+//	transaction := c.buildBaseTransactionData(data, user.BusinessId, rate, instantFXEntity, calc)
+//
+//	// create transaction
+//	transaction, err := c.repo.CreateTransaction(ctx, transaction)
+//	if err != nil {
+//		c.log.Error("error creating transaction: %v", err)
+//		return response.ServerError(err)
+//	}
+//
+//	// debit account balance to lien
+//	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, transaction, calc.TotalDeductibleAmount); err != nil {
+//		c.log.Error("debit balance to lien error: %v", err)
+//		return response.ServerError(err)
+//	}
+//
+//	var processorData *models.ProcessorData
+//
+//	// decide based on provider/currency type
+//	switch provider {
+//	case constants.ProviderFireblocks:
+//		c.log.Debug("executing fireblocks.TransferFunds ...")
+//		// execute fireblocks transaction,
+//		transactionResponse, err := c.executeFireblocksTransaction(ctx, providerId, instantFXEntity, assetId, calc, transaction.Reference)
+//		if err != nil {
+//			c.log.Error("error executing fireblocks transaction: %v", err)
+//			return response.ServerError(err)
+//		}
+//		// build processor data
+//		processorData = &models.ProcessorData{
+//			Object:       "transaction",
+//			ObjectRef:    transaction.Id,
+//			Processor:    constants.ProviderFireblocks.String(),
+//			ProcessorRef: transactionResponse.Id,
+//		}
+//	case constants.ProviderAnchor:
+//		c.log.Debug("executing Anchor.BankTransfer ...")
+//		if instantFXEntity.Source.ProviderReference == nil {
+//			return response.BadRequest(message.ErrSomethingWentWrong)
+//		}
+//		creditAccount := &models.AccountDetail{
+//			ProviderReference: c.Config.AnchorVaultaMasterAccount,
+//			AccountType:       string(banking.AnchorAccountTypeDepositAccount),
+//		}
+//
+//		debitAccount := &models.AccountDetail{
+//			ProviderReference: *instantFXEntity.Source.ProviderReference,
+//			AccountType:       string(banking.AnchorAccountTypeDepositAccount),
+//		}
+//		// we also initiate sending to the beneficiary's account
+//		anchorData, err := c.banking.Anchor.BookTransfer(transaction, transaction.FromAmount.Float, debitAccount, creditAccount)
+//		if err != nil {
+//			c.log.Debug("error executing Anchor.BankTransfer: %v", err)
+//			return response.ServerError(err)
+//		}
+//		// build processor data
+//		processorData = &models.ProcessorData{
+//			Object:       "transaction",
+//			ObjectRef:    transaction.Id,
+//			Processor:    constants.ProviderAnchor.String(),
+//			ProcessorRef: anchorData.Id,
+//		}
+//	default:
+//		c.log.Error("provider not supported: ", provider)
+//		return response.BadRequest(message.ErrSomethingWentWrong)
+//	}
+//	// create processor data
+//	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+//	if err != nil {
+//		c.log.Error("error creating processor data: %v", err)
+//		return response.ServerError(err)
+//	}
+//
+//	// add to audit log
+//	if err = c.logInstantFXTransactionCreated(ctx, user, data, transaction.Id, source); err != nil {
+//		c.log.Debug("error adding instant fx transaction to audit log: %v", err)
+//	}
+//
+//	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, transaction)
+//}
 
-		// convert to float64
-		numericBalance = models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Available)}
-
-	case constants.ProviderAnchor:
-		anchorBalance, err := c.banking.Anchor.GetBalance(providerId)
-		if err != nil {
-			return response.ServerError(err)
-		}
-		numericBalance = models.BigFloat{Float: helpers.CreateNewBigFloat(float64(anchorBalance.AvailableBalance))}
-	default:
-		c.log.Error("provider not supported: ", provider)
-		return response.BadRequest(message.ErrSomethingWentWrong)
-
-	}
-
-	// let's ensure there is sufficient balance
-	if numericBalance.Float.Cmp(amount.Float) == -1 {
-		c.log.Debug("insufficient balance ==> %s \t requested amount: %s", numericBalance.String(), amount.String())
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-	return nil
-}
-
-// processAccountSourceTransferViaBalance handles balance-based funding source for instant fx
-func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, providerId string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, provider constants.Provider, user *models.User, source *models.AuditSource) *response.Response {
+// processAccountSourceTransferViaBalanceApprovalFlow handles balance-based funding source for instant fx using the approval process on nexus
+func (c *Core) processAccountSourceTransferViaBalanceApprovalFlow(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation, user *models.User, source *models.AuditSource) *response.Response {
 	transaction := c.buildBaseTransactionData(data, user.BusinessId, rate, instantFXEntity, calc)
 
 	// create transaction
@@ -193,64 +241,7 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 
 	// debit account balance to lien
 	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, transaction, calc.TotalDeductibleAmount); err != nil {
-		c.log.Error("error adding transaction to audit log: %v", err)
-		return response.ServerError(err)
-	}
-
-	var processorData *models.ProcessorData
-
-	// decide based on provider/currency type
-	switch provider {
-	case constants.ProviderFireblocks:
-		c.log.Debug("executing fireblocks.TransferFunds ...")
-		// execute fireblocks transaction,
-		transactionResponse, err := c.executeFireblocksTransaction(ctx, providerId, instantFXEntity, assetId, calc, transaction.Reference)
-		if err != nil {
-			c.log.Error("error executing fireblocks transaction: %v", err)
-			return response.ServerError(err)
-		}
-		// build processor data
-		processorData = &models.ProcessorData{
-			Object:       "transaction",
-			ObjectRef:    transaction.Id,
-			Processor:    constants.ProviderFireblocks.String(),
-			ProcessorRef: transactionResponse.Id,
-		}
-	case constants.ProviderAnchor:
-		c.log.Debug("executing Anchor.BankTransfer ...")
-		if instantFXEntity.Source.ProviderReference == nil {
-			return response.BadRequest(message.ErrSomethingWentWrong)
-		}
-		creditAccount := &models.AccountDetail{
-			ProviderReference: c.Config.AnchorVaultaMasterAccount,
-			AccountType:       string(banking.AnchorAccountTypeDepositAccount),
-		}
-
-		debitAccount := &models.AccountDetail{
-			ProviderReference: *instantFXEntity.Source.ProviderReference,
-			AccountType:       string(banking.AnchorAccountTypeDepositAccount),
-		}
-		// we also initiate sending to the beneficiary's account
-		anchorData, err := c.banking.Anchor.BookTransfer(transaction, transaction.FromAmount.Float, debitAccount, creditAccount)
-		if err != nil {
-			c.log.Debug("error executing Anchor.BankTransfer: %v", err)
-			return response.ServerError(err)
-		}
-		// build processor data
-		processorData = &models.ProcessorData{
-			Object:       "transaction",
-			ObjectRef:    transaction.Id,
-			Processor:    constants.ProviderAnchor.String(),
-			ProcessorRef: anchorData.Id,
-		}
-	default:
-		c.log.Error("provider not supported: ", provider)
-		return response.BadRequest(message.ErrSomethingWentWrong)
-	}
-	// create processor data
-	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
-	if err != nil {
-		c.log.Error("error creating processor data: %v", err)
+		c.log.Error("debit balance to lien error: %v", err)
 		return response.ServerError(err)
 	}
 
@@ -265,10 +256,10 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 // buildBaseTransactionData builds the base transaction object
 func (c *Core) buildBaseTransactionData(data *dtos.InstantFXDto, businessId uuid.UUID, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation) *models.Transaction {
 	transactionType := constants.TransactionTypeDepositInstantFX
-	status := constants.TransactionStatusNew
+	status := constants.TransactionStatusAwaitingDeposit
 	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeBalance {
 		transactionType = constants.TransactionTypeBalanceInstantFX
-		status = constants.TransactionStatusPending
+		status = constants.TransactionStatusPendingApproval
 	}
 	externalTrxRef := helpers.GenerateTransactionReference(8, transactionType.GetTag())
 
@@ -442,24 +433,6 @@ func (c *Core) determineExternalWalletFireblocksTransferDestination(ctx context.
 		}
 	}
 	return destination, destinationId, nil
-}
-
-// validateFireblocksBalance validates Fireblocks internal balance
-func (c *Core) validateFireblocksBalance(ctx context.Context, fireblocksProviderReference, assetId string, amount models.BigFloat) *response.Response {
-	vaultAssetBalance, err := c.fireblocksService.GetVaultAssetBalance(ctx, fireblocksProviderReference, assetId, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	// convert to float64
-	numericVaultAssetBalance := models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Available)}
-
-	// let's ensure there is sufficient balance
-	if numericVaultAssetBalance.Float.Cmp(amount.Float) == -1 {
-		c.log.Debug("insufficient vault account asset balance ==> %s \t requested amount: %s", numericVaultAssetBalance.String(), amount.String())
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-	return nil
 }
 
 // executeFireblocksTransaction executes the Fireblocks transaction
