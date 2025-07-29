@@ -93,6 +93,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 	accountDetails := account.DefaultAccountDetails
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
+	destination := constants.TransactionSourceAccount
 	// create debit transaction object
 	newDebitTxn := &models.Transaction{
 		BusinessId: business.Id,
@@ -113,6 +114,8 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		FromBankAddress:   accountDetails.BankAddress,
 
 		// to account details
+		Destination:     &destination,
+		DestinationId:   &beneficiary.Id,
 		ToAccountType:   beneficiary.AccountType,
 		ToAccountName:   &beneficiary.AccountName,
 		ToAccountNumber: &beneficiary.AccountNumber,
@@ -123,7 +126,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: txnType.ToString(),
-		Status:          constants.TransactionStatusPending.ToString(),
+		Status:          constants.TransactionStatusPendingApproval.ToString(),
 
 		FromAmount:   numericAmount,
 		FromCurrency: data.Currency.ToString(),
@@ -151,9 +154,9 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.ServerError(err)
 	}
 	// process transaction based on beneficiary payment method
-	if err = c.processSendPayout(ctx, txn, accountDetails, beneficiary); err != nil {
-		return response.ServerError(err)
-	}
+	// if err = c.processSendPayout(ctx, txn, accountDetails, beneficiary); err != nil {
+	// 	return response.ServerError(err)
+	// }
 
 	// add to audit log
 	if err = c.logAccountPayoutTransactionCreated(ctx, user, data, txn.Id, source); err != nil {
