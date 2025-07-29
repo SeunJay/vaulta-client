@@ -184,7 +184,19 @@ func (c *Core) validateProviderBalance(ctx context.Context, providerId, assetId 
 func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, providerId string, instantFXEntity *dtos.InstantFXEntityDto, assetId string, calc *dtos.TransferCalculation, provider constants.Provider, user *models.User, source *models.AuditSource) *response.Response {
 	transaction := c.buildBaseTransactionData(data, user.BusinessId, rate, instantFXEntity, calc)
 
-	c.log.Debug("transaction data built ... %+v\n", *transaction)
+	// create transaction
+	transaction, err := c.repo.CreateTransaction(ctx, transaction)
+	if err != nil {
+		c.log.Error("error creating transaction: %v", err)
+		return response.ServerError(err)
+	}
+
+	// debit account balance to lien
+	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, transaction, calc.TotalDeductibleAmount); err != nil {
+		c.log.Error("error adding transaction to audit log: %v", err)
+		return response.ServerError(err)
+	}
+
 	var processorData *models.ProcessorData
 
 	// decide based on provider/currency type
@@ -235,17 +247,10 @@ func (c *Core) processAccountSourceTransferViaBalance(ctx context.Context, data 
 		c.log.Error("provider not supported: ", provider)
 		return response.BadRequest(message.ErrSomethingWentWrong)
 	}
-
-	// create transaction with processor data
-	transaction, err := c.repo.CreateTransactionWithProcessorData(ctx, transaction, processorData)
+	// create processor data
+	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
 	if err != nil {
-		c.log.Error("error adding creating transaction with processor data: %v", err)
-		return response.ServerError(err)
-	}
-
-	// debit account balance to lien
-	if _, err = c.DebitBalanceToLien(ctx, instantFXEntity.Source.Balance.Id, transaction, calc.TotalDeductibleAmount); err != nil {
-		c.log.Error("error adding transaction to audit log: %v", err)
+		c.log.Error("error creating processor data: %v", err)
 		return response.ServerError(err)
 	}
 
