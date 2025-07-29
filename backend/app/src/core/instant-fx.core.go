@@ -367,7 +367,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		networkFee = helpers.CreateNewBigFloat(fee.NetworkFee)
 		networkFeeConverted = calculateConversionAmount(rate, helpers.CreateNewBigFloat(fee.NetworkFee), data.ToCurrency, data.FromCurrency)
 
-		narration = fmt.Sprintf("Instant Cross Border Payment to %s - %s", *instantFXEntity.Destination.NarrationSlug, data.Narration)
+		narration = fmt.Sprintf("Disbursement to %s - %s", *instantFXEntity.Destination.NarrationSlug, data.Narration)
 	case data.Source == constants.TransactionSourceCryptoWallet:
 		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, feeAmountFloat, assetId, equivalentToAmountFloat, models.FireblocksTransactionDestination{
 			Id:   fireblocksProviderReference,
@@ -384,7 +384,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		// only need network fee
 		networkFee = helpers.CreateNewBigFloat(fee.NetworkFee)
 
-		narration = fmt.Sprintf("Instant Cross Border Payment to %s - %s", *instantFXEntity.Destination.AccountName, data.Narration)
+		narration = fmt.Sprintf("Disbursement to %s - %s", *instantFXEntity.Destination.AccountName, data.Narration)
 	default:
 		return nil, message.ErrInvalidInstantFXDestination(data.Destination.ToString())
 	}
