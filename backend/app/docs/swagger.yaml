@@ -88,11 +88,15 @@ definitions:
     - savings
     - checking
     - current
+    - deposit
+    - virtual
     type: string
     x-enum-varnames:
     - AccountTypeSavings
     - AccountTypeChecking
     - AccountTypeCurrent
+    - AccountTypeDeposit
+    - AccountTypeVirtual
   constants.BusinessRegistrationType:
     enum:
     - sole-proprietorship
@@ -1712,6 +1716,8 @@ definitions:
         type: string
       payment_method:
         type: string
+      rate_currency:
+        type: string
       reference:
         type: string
       routing_number:
@@ -2677,43 +2683,6 @@ paths:
       summary: Gets Single Business
       tags:
       - Business
-  /v1/crypto:
-    patch:
-      consumes:
-      - application/json
-      description: Gets fees for crypto wallet transfers
-      parameters:
-      - description: data to transfer between crypto wallets
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/dtos.GetCryptoTransferFeeDto'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: desc
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
-              type: object
-        "400":
-          description: Invalid input
-          schema:
-            additionalProperties: true
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Crypto Wallet Transfer Fee
-      tags:
-      - Fee
   /v1/crypto-wallet:
     get:
       consumes:
@@ -3019,6 +2988,43 @@ paths:
             additionalProperties: true
             type: object
       summary: Get Transaction Fee
+      tags:
+      - Fee
+  /v1/fee/crypto:
+    patch:
+      consumes:
+      - application/json
+      description: Gets fees for crypto wallet transfers
+      parameters:
+      - description: data to transfer between crypto wallets
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.GetCryptoTransferFeeDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.CryptoTransactionFeeResponseDto'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Crypto Wallet Transfer Fee
       tags:
       - Fee
   /v1/kyb/biometrics-info:

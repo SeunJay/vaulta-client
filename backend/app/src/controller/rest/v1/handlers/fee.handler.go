@@ -47,7 +47,7 @@ func (h *Handler) GetTransactionFee(c *gin.Context) {
 // @Success 201 {object} response.Response{data=dtos.CryptoTransactionFeeResponseDto} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/crypto [patch]
+// @Router /v1/fee/crypto [patch]
 func (h *Handler) GetCryptoTransferFee(c *gin.Context) {
 	var input dtos.GetCryptoTransferFeeDto
 	// bind input

@@ -2,14 +2,10 @@ import { useFetchBusinessQuery } from "@/apiSlices/business/businessAPISlice";
 import { useFetchAllDocumentsQuery } from "@/apiSlices/kyb/kybAPISlice";
 import { fetchFileFromUrl } from "@/lib/utils";
 import { BusinessDocument, KybHistory } from "@/types/business";
-import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { streamLineRequiredKYBDocs } from ".";
 
 const useFetchUploadedFiles = () => {
-    const params = useParams();
-    const id = params.id as string;
-
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
     const { data, isFetching } = useFetchAllDocumentsQuery(null);
@@ -25,13 +21,10 @@ const useFetchUploadedFiles = () => {
 
     const history: KybHistory = useMemo(() => {
         if (uploadHistory !== undefined) {
-            const lastItem =
-                uploadHistory.history[uploadHistory.history.length - 1];
+            const lastItem = uploadHistory
+                ? uploadHistory.history[uploadHistory.history.length - 1]
+                : ({} as KybHistory);
 
-            // lastItem.decision.toLowerCase() === "disputed" ||
-            // lastItem.decision.toLowerCase() === "rejected"
-            //     ? lastItem
-            //     : ({} as KybHistory);
             return lastItem;
         }
         return {} as KybHistory;
