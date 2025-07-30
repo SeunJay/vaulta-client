@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"backend.app/src/common/constant"
@@ -443,18 +444,26 @@ func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, eve
 
 	// create requested docs
 	for i := 0; i < len(documents); i++ {
-		newDocument := &models.ProviderDocument{
-			BusinessId:   business.Id,
-			Provider:     constants.ProviderAnchor.String(),
-			ProviderId:   documents[i].Id,
-			DocumentType: requiredDocuments[i].Type,
-			Description:  requiredDocuments[i].Description,
-			Status:       constants.KYBDecisionNew.ToString(),
+		// ensure document has not been created for business
+		providerDoc, err := c.repo.GetProviderDocument(ctx, helpers.Map{"business_id": business.Id, "provider": constants.ProviderAnchor, "document_type": requiredDocuments[i].Type})
+		if err != nil && err != message.ErrProviderDocumentNotFound {
+			return response.BadRequest(err)
+		}
+		if providerDoc == nil {
+			newDocument := &models.ProviderDocument{
+				BusinessId:   business.Id,
+				Provider:     constants.ProviderAnchor.String(),
+				ProviderId:   documents[i].Id,
+				DocumentType: requiredDocuments[i].Type,
+				Description:  requiredDocuments[i].Description,
+				Status:       constants.KYBDecisionNew.ToString(),
+			}
+
+			if _, err = c.repo.CreateProviderDocument(ctx, newDocument); err != nil {
+				return response.ServerError(err)
+			}
 		}
 
-		if _, err = c.repo.CreateProviderDocument(ctx, newDocument); err != nil {
-			return response.ServerError(err)
-		}
 	}
 
 	// create approval change history
@@ -473,7 +482,7 @@ func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, eve
 	}
 
 	//  send to slack
-	message := fmt.Sprintf("anchor has just  requested for the following documents %s to approve KYB for %s with email %s", getDocumentsString(requiredDocuments), business.CompanyName, business.Email)
+	message := fmt.Sprintf("anchor has just requested for the following documents %s to approve KYB for %s with email %s", getDocumentsString(requiredDocuments), business.CompanyName, business.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -484,15 +493,21 @@ func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, eve
 func getDocumentsString(documents []banking.AnchorRequiredDocument) string {
 	var docString string
 	for _, doc := range documents {
-		docString += fmt.Sprintf("%s,", helpers.FromUnderscore(doc.Type))
+		docString += fmt.Sprintf("%s, ", strings.ToUpper(helpers.FromUnderscore(doc.Type)))
 	}
 	return docString
 }
 
-func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking.AnchorDocumentDto) *response.Response {
+func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking.AnchorDocumentVerificationDto, status string) *response.Response {
 	data := event.Data
+
+	// get business provider
+	businessProvider, err := c.repo.GetBusinessProvider(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Customer.Data.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
 	// get provider document
-	providerDocument, err := c.repo.GetProviderDocument(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Document.Data.Id, "document_type": data.Relationships.Document.Data.Type})
+	providerDocument, err := c.repo.GetProviderDocument(ctx, helpers.Map{"provider": constants.ProviderAnchor, "provider_id": data.Relationships.Documents.Data[0].Id, "business_id": businessProvider.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -523,8 +538,8 @@ func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking
 		BusinessId:  business.Id,
 		ObjectRef:   "approval",
 		ObjectId:    approval.Id,
-		Status:      "document-approved",
-		Comment:     helpers.PointerString(fmt.Sprintf("provider approved %s documents", helpers.FromUnderscore(providerDocument.DocumentType))),
+		Status:      fmt.Sprintf("document-%s", status),
+		Comment:     helpers.PointerString(fmt.Sprintf("provider %s %s documents", status, helpers.FromUnderscore(providerDocument.DocumentType))),
 		SubmittedBy: constants.ProviderAnchor.String(),
 	}
 
@@ -533,7 +548,7 @@ func (c *Core) processAnchorDocumentApproved(ctx context.Context, event *banking
 		c.log.Debug(">>>>> Error creating change history ; %v", err)
 	}
 	// send message to slack
-	message := fmt.Sprintf("anchor has approved the %s document for %s - %s", helpers.FromUnderscore(providerDocument.DocumentType), business.CompanyName, business.Email)
+	message := fmt.Sprintf("anchor has %s the %s document for %s - %s", status, strings.ToUpper(helpers.FromUnderscore(providerDocument.DocumentType)), business.CompanyName, business.Email)
 	if err = c.slack.ReportEvent(message, c.Config.NexusEventChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
@@ -586,7 +601,7 @@ func (c *Core) processCustomerIdentificationApproved(ctx context.Context, event 
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
 	}
 
-	anchorAcc, err := c.banking.Anchor.CreateDepositAccount(businessProvider.ProviderId)
+	anchorAcc, err := c.banking.Anchor.CreateDepositAccount(businessProvider.ProviderId, banking.AnchorProductNameCurrent.ToString())
 	if err != nil {
 		return response.ServerError(err)
 	}

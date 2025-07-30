@@ -74,6 +74,7 @@ const Dashboard = () => {
                     currencyCode: firstAccount?.currency,
                     balance: firstAccount?.balance,
                     network: firstAccount?.network ?? "",
+                    wallet_address: firstAccount?.wallet_address ?? "",
                 }),
             );
         }

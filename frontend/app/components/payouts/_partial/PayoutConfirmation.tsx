@@ -12,6 +12,7 @@ import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModal";
 import { useRouter } from "next/navigation";
 import formatCash from "@/lib/formatCash";
+import { parseCurrencyString } from "@/lib/utils";
 
 interface Props {
     account_id: string;
@@ -19,6 +20,7 @@ interface Props {
     currencyCode: string;
     balance: string;
     narration: string;
+    fee: string;
     beneficiaryDetails: FormattedBeneficiary | null;
     handlePayoutConfirmation: (status: boolean) => void;
 }
@@ -30,6 +32,7 @@ const PayoutConfirmation = ({
     balance,
     beneficiaryDetails,
     narration,
+    fee,
     handlePayoutConfirmation,
 }: Props) => {
     const [otpModal, setOtpModal] = useState(false);
@@ -42,6 +45,12 @@ const PayoutConfirmation = ({
     const router = useRouter();
 
     const symbol = currencyNameToSymbol[currencyCode];
+
+    const totalTransactionAmount = parseCurrencyString(fee) + Number(amount);
+    const formattedTotalTransactionAmount = formatCash(
+        symbol,
+        totalTransactionAmount,
+    );
 
     const {
         authorizePayout,
@@ -97,7 +106,9 @@ const PayoutConfirmation = ({
                     <h2 className="m-0 text-[14px] font-normal">
                         You are about to make a transfer of
                     </h2>
-                    <h1 className="text-[24px] font-semibold">{`${symbol}${formatCash("", Number(amount))}`}</h1>
+                    <h1 className="text-[24px] font-semibold">
+                        {formattedTotalTransactionAmount}
+                    </h1>
                 </div>
 
                 {currencyCode === "NGN" ? (
@@ -119,7 +130,7 @@ const PayoutConfirmation = ({
                         />
                         <InfoSummary
                             heading="Transaction Fee"
-                            value={`${symbol}`}
+                            value={`${symbol}${fee}`}
                         />
                     </>
                 ) : null}
@@ -143,6 +154,10 @@ const PayoutConfirmation = ({
                             value={beneficiaryDetails?.account_number || ""}
                             isCopy
                         />
+                        <InfoSummary
+                            heading="Transaction Fee"
+                            value={`${symbol}${fee}`}
+                        />
                     </>
                 ) : null}
 
@@ -162,7 +177,7 @@ const PayoutConfirmation = ({
                         />
                         <InfoSummary
                             heading="Transaction Fee"
-                            value={`${symbol}5`}
+                            value={`${symbol}${fee}`}
                         />
                     </>
                 ) : null}
@@ -185,7 +200,7 @@ const PayoutConfirmation = ({
 
                         <h2 className="m-0 text-[14px] text-[#414651] dark:text-white">
                             Balance
-                            <span className="ml-1.5 text-[#717680] dark:text-white font-semibold">
+                            <span className="ml-1.5 font-semibold text-[#717680] dark:text-white">
                                 ({`${symbol}${balance}`})
                             </span>
                         </h2>

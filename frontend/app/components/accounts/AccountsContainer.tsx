@@ -28,7 +28,7 @@ const AccountsContainer = () => {
                 <div className="grid h-auto w-full grid-cols-1 gap-[16px] gap-x-[16px] md:grid-cols-3 2xl:grid-cols-3">
                     {allAccounts.length > 0 &&
                         allAccounts.map(
-                            ({ id, currency, balance, network }, i) => (
+                            ({ id, currency, balance, network, wallet_address }, i) => (
                                 <AccountCard
                                     key={i}
                                     id={id}
@@ -44,6 +44,7 @@ const AccountsContainer = () => {
                                                 currencyCode: currency,
                                                 balance,
                                                 network: network ?? "",
+                                                wallet_address: wallet_address ?? "",
                                             }),
                                         );
                                     }}

@@ -4,7 +4,7 @@ import React from "react";
 const DownExpenseIcon = () => {
     const { theme } = useTheme();
     const isDarkMode = theme === "dark";
-    const iconColor = isDarkMode ? "#535862" : "#535862";
+    const iconColor = isDarkMode ? "#fff" : "#535862";
     return (
         <div>
             <svg

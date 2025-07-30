@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import CurrencyDropdown from "../form/input/CurrencySelect";
 import { Skeleton } from "@/components/ui/skeleton";
 import ExchangeRatesGraph from "./_partial/ExchangeRatesGraph";
@@ -10,7 +10,7 @@ const ExchangeRatesContainer = () => {
     const [referenceCurrencyCode, setReferenceCurrencyCode] = useState("USDT");
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
 
-    const { isFetching, latestRate, exchangeRates, relativeTime } =
+    const { isFetching, latestRate, exchangeRates, relativeTime, ratesRange } =
         useExchangeRates({
             from_currency: referenceCurrencyCode,
             to_currency: selectedCurrency,
@@ -23,6 +23,17 @@ const ExchangeRatesContainer = () => {
     const handleCurrencyCodeUpdate = (currencyCode: string) => {
         setSelectedCurrency(currencyCode);
     };
+
+    const formattedRateText = useMemo(() => {
+        if (!latestRate || latestRate === 0) return "";
+
+        if (latestRate < 1) {
+            const inverse = (1 / latestRate).toFixed(2);
+            return `${inverse} ${referenceCurrencyCode} = 1 ${selectedCurrency}`;
+        }
+
+        return `1 ${referenceCurrencyCode} = ${formatCash("", latestRate, true, 2)} ${selectedCurrency}`;
+    }, [latestRate, referenceCurrencyCode, selectedCurrency]);
 
     return (
         <section className="w-full rounded-[12px] border border-[#E9EAEB] p-[15px] md:p-[18px] dark:border-[#373A41]">
@@ -47,8 +58,7 @@ const ExchangeRatesContainer = () => {
                         <Skeleton className="h-[40px] w-[200px]" />
                     ) : (
                         <h2 className="m-0 text-[20px] font-semibold text-[#181D27] dark:text-[#fff]">
-                            1 {referenceCurrencyCode} =
-                            {formatCash("", latestRate)} {selectedCurrency}
+                            {formattedRateText}
                         </h2>
                     )}
 
@@ -58,7 +68,6 @@ const ExchangeRatesContainer = () => {
                             selectedCurrency={referenceCurrencyCode}
                             amount={1}
                             handleCurrencyCodeChange={handleReferenceCodeUpdate}
-    
                         />
                         <CurrencyDropdown
                             className="w-full lg:w-[200px]"
@@ -72,6 +81,7 @@ const ExchangeRatesContainer = () => {
                 <ExchangeRatesGraph
                     graphData={exchangeRates}
                     isLoading={isFetching}
+                    ratesRange={ratesRange}
                 />
             </div>
         </section>

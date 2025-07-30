@@ -34,7 +34,6 @@ const EntityAddress = () => {
         kybStatus,
     } = useEntityAddressController();
 
-
     return (
         <div className="mt-[0px] h-auto w-full 2xl:max-w-[900px]">
             <FeedbackModal
@@ -92,7 +91,10 @@ const EntityAddress = () => {
                                                   )
                                                 : "-"
                                         }
-                                        isCountry
+                                        isCountry={
+                                            entityAddressValues?.values
+                                                ?.country_of_operation !== ""
+                                        }
                                     />
                                     <KybInfoItem
                                         name="Business Address"

@@ -35,9 +35,17 @@ export const exchangeRatesAPISlice = apiService
                           }))
                         : [];
 
+                    const values = averageAmountsByDay(dataPoints).map(
+                        point => point.amount,
+                    );
+
+                    const max = Math.max(...values);
+                    const min = Math.min(...values);
+
                     return {
                         ...response,
                         data: averageAmountsByDay(dataPoints),
+                        range: [min, max],
                     };
                 },
             }),

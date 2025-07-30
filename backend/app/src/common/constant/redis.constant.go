@@ -5,17 +5,19 @@ type (
 )
 
 const (
-	RedisKeyDataAuthStateTokens RedisKey = "data:auth:state-tokens"
-	RedisKeyAccessToken         RedisKey = "auth:user:access:token"
-	RedisKeyPasswordResetToken  RedisKey = "auth:user:password:reset:token"
-	RedisKeyRefreshToken        RedisKey = "auth:user:refresh:token"
-	RedisKeyConfirmEmail        RedisKey = "auth:user:confirm:email:token"
-	RedisKeyAdminLoginToken     RedisKey = "auth:user:login:token"
-	RedisKeyPasswordRetries     RedisKey = "password:retries"
-	RedisKeyValidateBvn         RedisKey = "bvn:validate"
-	RedisKeyBalanceLock         RedisKey = "balance:lock"
-	RedisKeyBankingAllBanks     RedisKey = "banking:all:banks"
-	RedisKeyReset2FAToken       RedisKey = "settings:user:reset:2fa:token"
+	RedisKeyDataAuthStateTokens      RedisKey = "data:auth:state-tokens"
+	RedisKeyAccessToken              RedisKey = "auth:user:access:token"
+	RedisKeyPasswordResetToken       RedisKey = "auth:user:password:reset:token"
+	RedisKeyRefreshToken             RedisKey = "auth:user:refresh:token"
+	RedisKeyConfirmEmail             RedisKey = "auth:user:confirm:email:token"
+	RedisKeyAdminLoginToken          RedisKey = "auth:user:login:token"
+	RedisKeyPasswordRetries          RedisKey = "password:retries"
+	RedisKeyValidateBvn              RedisKey = "bvn:validate"
+	RedisKeyBalanceLock              RedisKey = "balance:lock"
+	RedisKeyBankingAllBanks          RedisKey = "banking:all:banks"
+	RedisKeyReset2FAToken            RedisKey = "settings:user:reset:2fa:token"
+	RedisKeyAccountFundingSlackAlert RedisKey = "alert:account:funding:slack" // used to prevent duplicate alerts
+	RedisKeyAccountPayoutSlackAlert  RedisKey = "alert:account:payout:slack"  // used to prevent duplicate alerts
 )
 
 func (r RedisKey) ToString() string {

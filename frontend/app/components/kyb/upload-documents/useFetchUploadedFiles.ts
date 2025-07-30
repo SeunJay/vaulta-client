@@ -1,15 +1,11 @@
 import { useFetchBusinessQuery } from "@/apiSlices/business/businessAPISlice";
 import { useFetchAllDocumentsQuery } from "@/apiSlices/kyb/kybAPISlice";
 import { fetchFileFromUrl } from "@/lib/utils";
-import { BusinessDocument } from "@/types/business";
-import { useParams } from "next/navigation";
+import { BusinessDocument, KybHistory } from "@/types/business";
 import { useEffect, useMemo, useState } from "react";
 import { streamLineRequiredKYBDocs } from ".";
 
 const useFetchUploadedFiles = () => {
-    const params = useParams();
-    const id = params.id as string;
-
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
     const { data, isFetching } = useFetchAllDocumentsQuery(null);
@@ -20,6 +16,19 @@ const useFetchUploadedFiles = () => {
         businessInfo?.data?.kyb?.documents_upload?.signed_off || false;
 
     const documentsUpload = businessInfo?.data?.kyb?.documents_upload;
+    const uploadHistory =
+        businessInfo?.data.kyb.documents_upload?.UploadHistory;
+
+    const history: KybHistory = useMemo(() => {
+        if (uploadHistory !== undefined) {
+            const lastItem = uploadHistory
+                ? uploadHistory.history[uploadHistory.history.length - 1]
+                : ({} as KybHistory);
+
+            return lastItem;
+        }
+        return {} as KybHistory;
+    }, [businessInfo]);
 
     const areAllUploaded = useMemo(() => {
         if (!documentsUpload) return false;
@@ -57,6 +66,7 @@ const useFetchUploadedFiles = () => {
         uploadSignoffStatus,
         areAllUploaded,
         isFetching,
+        history,
     };
 };
 

@@ -3013,7 +3013,7 @@ paths:
       tags:
       - External Wallet
   /v1/fee:
-    get:
+    patch:
       consumes:
       - application/json
       description: Gets a Transaction Fee
@@ -3044,7 +3044,7 @@ paths:
       summary: Get Transaction Fee
       tags:
       - Fee
-  /v1/fees/crypto:
+  /v1/fee/crypto:
     patch:
       consumes:
       - application/json

@@ -16,10 +16,10 @@ import (
 )
 
 // GetTransactionFee returns the total transaction fee for a currency based on a transaction type, and an optional amount value
-func (c *Core) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response {
-	transactionFees, err := c.calculateTransactionFees(ctx, data.Currency, data.TransactionType, data.Amount, nil)
+func (c *Core) getTransactionFee(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount float64, provider *constants.Provider) (*models.AmountFeeResponse, error) {
+	transactionFees, err := c.calculateTransactionFees(ctx, currency, transactionType, amount, provider)
 	if err != nil {
-		return response.ServerError(err)
+		return nil, err
 	}
 
 	var totalFees float64
@@ -28,14 +28,21 @@ func (c *Core) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionF
 		totalFees += fee.FeeAmount
 	}
 
-	return response.Success(constants.TransactionFeeSuccessfullyFetched, models.AmountFeeResponse{
-		Amount:   data.Amount,
+	return &models.AmountFeeResponse{
+		Amount:   amount,
 		Fee:      totalFees,
-		ToDebit:  data.Amount + totalFees,
-		ToCredit: data.Amount - totalFees,
-	})
+		ToDebit:  amount + totalFees,
+		ToCredit: amount - totalFees,
+	}, nil
 }
 
+func (c *Core) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response {
+	transactionFees, err := c.getTransactionFee(ctx, data.Currency, data.TransactionType, data.Amount, nil)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	return response.Success(constants.TransactionFeeSuccessfullyFetched, transactionFees)
+}
 func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount float64, provider *constants.Provider) ([]*models.FeeStructure, error) {
 	query := helpers.Map{"currency": currency, "transaction_type": transactionType}
 	if provider != nil {
@@ -63,29 +70,39 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 			feeAmount += (feePercentage / 100) * amount
 		}
 		if fee.Range != nil {
+			var rangeFee float64
 			for _, data := range fee.Range.Data {
-				isWithinRange := amount >= data.Min && amount <= data.Max
+				isWithinRange := amount >= data.Min && (amount <= data.Max || data.Max == -1)
 				if isWithinRange {
 					switch data.FeeType {
 					case constants.FeeTypeFlat:
-						feeAmount += data.Amount
+						rangeFee += data.Amount
 					case constants.FeeTypePercentage:
 
 						percent := (data.Amount / 100) * amount
-						feeAmount += percent
+						rangeFee += percent
 					}
+					if rangeFee > data.Cap && data.Cap != 0 {
+						rangeFee = data.Cap
+					}
+					// add rangeFee to running feeAmount
+					feeAmount += rangeFee
 					break // we should not have more than one rangeData for the amount passed in
 				}
 			}
 		}
+
 		if feeAmount > fee.Cap && fee.Cap != 0 {
 			feeAmount = fee.Cap
 		}
-		feeStructures = append(feeStructures, &models.FeeStructure{
+
+		feeStructure := models.FeeStructure{
 			FeeAmount: feeAmount,
 			TxnAmount: amount,
 			Provider:  fee.Provider,
-		})
+		}
+
+		feeStructures = append(feeStructures, &feeStructure)
 	}
 
 	return feeStructures, nil

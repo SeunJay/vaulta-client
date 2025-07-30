@@ -12,17 +12,44 @@ import USDTIcon from "@/components/svg_components/USDTIcon";
 import USDCIcon from "@/components/svg_components/USDCIcon";
 import useCreateCryptoWalletController from "./useCreateCrypoWalletController";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
+import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
 
 const INITIAL_CRYPTO_ASSETS = [
-    { name: "USDT", icon: <USDTIcon /> },
-    { name: "USDC", icon: <USDCIcon /> },
+    {
+        name: "USDT",
+        icon: <USDTIcon />,
+        networks: {
+            eth: false,
+            trn: false,
+        },
+    },
+    {
+        name: "USDC",
+        icon: <USDCIcon />,
+        networks: {
+            eth: false,
+            trn: false,
+        },
+    },
 ];
+
+interface Group {
+    name: string;
+    networks: {
+        eth: boolean;
+        trn: boolean;
+    };
+}
 
 interface CryptoAssetState {
     name: string;
     icon: React.ReactNode;
     isERC20Selected: boolean;
     isTRC20Selected: boolean;
+    networks: {
+        eth: boolean;
+        trn: boolean;
+    };
 }
 
 interface Props {
@@ -35,12 +62,45 @@ const NETWORKS = [
     { code: "t", label: "TRC20", field: "isTRC20Selected" },
 ];
 
+const groupAssetsByCurrency = (assets: FormattedAccount[]): Group[] => {
+    const grouped = assets.reduce<Record<string, Group>>((acc, asset) => {
+        const currency = asset.currency;
+        const network = asset.network;
+
+        if (!acc[currency]) {
+            acc[currency] = {
+                name: currency,
+                networks: {
+                    eth: false,
+                    trn: false,
+                },
+            };
+        }
+
+        if (network === "ERC20") {
+            acc[currency].networks.eth = true;
+        }
+
+        if (network === "TRC20") {
+            acc[currency].networks.trn = true;
+        }
+
+        return acc;
+    }, {});
+
+    return Object.values(grouped);
+};
+
 const SupportedAssets = ({
     handleModalVisibility,
     handleConfirmModalVisibility,
 }: Props) => {
+    let compressedAsset = [];
     const { allAccounts } = useFetchAllAccounts();
     const createdAssetCurrencies = allAccounts.map(account => account.currency);
+    const assets = allAccounts.filter(account => account.network !== "");
+
+    const groups = groupAssetsByCurrency(assets);
 
     const [searchTerm, setSearchTerm] = useState("");
     const [openItem, setOpenItem] = useState<string | undefined>("");
@@ -52,12 +112,20 @@ const SupportedAssets = ({
         });
 
     const initialAssets = useMemo(() => {
-        return INITIAL_CRYPTO_ASSETS.map(asset => ({
-            ...asset,
-            isERC20Selected: false,
-            isTRC20Selected: false,
-        }));
-    }, []);
+        return INITIAL_CRYPTO_ASSETS.map((asset, i) => {
+            const name = asset.name;
+            const foundGroup = groups.find(group => group.name === name);
+            return {
+                ...asset,
+                networks: {
+                    eth: foundGroup ? foundGroup.networks.eth : false,
+                    trn: foundGroup ? foundGroup.networks.trn : false,
+                },
+                isERC20Selected: false,
+                isTRC20Selected: false,
+            };
+        });
+    }, [allAccounts]);
 
     useEffect(() => {
         if (!searchTerm) {
@@ -114,10 +182,6 @@ const SupportedAssets = ({
                     Assets
                 </h2>
                 {cryptoAssets.map(asset => {
-                    const isAssetCreated = createdAssetCurrencies.includes(
-                        asset.name,
-                    );
-
                     return (
                         <Accordion
                             key={asset.name}
@@ -125,65 +189,48 @@ const SupportedAssets = ({
                             collapsible
                             value={openItem}
                             onValueChange={value => {
-                                if (!isAssetCreated) setOpenItem(value);
+                                setOpenItem(value);
                             }}
                         >
                             <AccordionItem value={asset.name}>
                                 <AccordionTrigger
-                                    className={`flex h-[40px] cursor-pointer rounded-[10px] text-sm font-semibold hover:no-underline ${
-                                        isAssetCreated
-                                            ? "cursor-not-allowed"
-                                            : "bg-white text-[#717680] dark:bg-[#0C0E12] dark:text-[#fff]"
-                                    }`}
+                                    className={`flex h-[40px] cursor-pointer rounded-[10px] text-sm font-semibold hover:no-underline ${"bg-white text-[#717680] dark:bg-[#0C0E12] dark:text-[#fff]"}`}
                                 >
                                     <div className="flex items-center gap-2 dark:text-[#fff]">
-                                        <span
-                                            className={`${isAssetCreated ? "opacity-25" : ""}`}
-                                        >
-                                            {asset.icon}
-                                        </span>
+                                        <span className={``}>{asset.icon}</span>
 
-                                        <span
-                                            className={`${isAssetCreated ? "opacity-25" : ""}`}
-                                        >
-                                            {asset.name}
-                                        </span>
+                                        <span className={``}>{asset.name}</span>
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="mt-2 flex flex-col gap-2 pb-0">
-                                    {NETWORKS.map(({ label, code, field }) => (
-                                        <div
-                                            key={label}
-                                            className={`flex h-10 cursor-pointer items-center justify-between text-sm font-medium text-[#181D27] hover:bg-[#FAFAFA] dark:text-[#fff] dark:hover:bg-[#181D27] ${createdAssetCurrencies.includes(
-                                                asset.name &&
-                                                    "cursor-not-allowed opacity-10",
-                                            )}`}
-                                            onClick={() => {
-                                                if (
-                                                    createdAssetCurrencies.includes(
+                                    {Object.values(asset.networks).map(
+                                        (val, i) => (
+                                            <div
+                                                key={NETWORKS[i].label}
+                                                className={`flex h-10 cursor-pointer items-center justify-between text-sm font-medium text-[#181D27] hover:bg-[#FAFAFA] dark:text-[#fff] dark:hover:bg-[#181D27] ${val && "!cursor-not-allowed opacity-10"}`}
+                                                onClick={() => {
+                                                    if (val) return;
+                                                    handleNetworkClick(
                                                         asset.name,
-                                                    )
-                                                )
-                                                    return;
-                                                handleNetworkClick(
-                                                    asset.name,
-                                                    label,
-                                                    code,
-                                                );
-                                            }}
-                                        >
-                                            {label}
-                                            {asset[
-                                                field as keyof CryptoAssetState
-                                            ] && (
-                                                <CheckIcon
-                                                    strokeColor="#CA8504"
-                                                    width="20"
-                                                    height="20"
-                                                />
-                                            )}
-                                        </div>
-                                    ))}
+                                                        NETWORKS[i].label,
+                                                        NETWORKS[i].code,
+                                                    );
+                                                }}
+                                            >
+                                                {NETWORKS[i].label}
+                                                {asset[
+                                                    NETWORKS[i]
+                                                        .field as keyof CryptoAssetState
+                                                ] && (
+                                                    <CheckIcon
+                                                        strokeColor="#CA8504"
+                                                        width="20"
+                                                        height="20"
+                                                    />
+                                                )}
+                                            </div>
+                                        ),
+                                    )}
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>

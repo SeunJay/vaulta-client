@@ -25,7 +25,7 @@ func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, use
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// lock balance
+	// !!! TODO lock balance
 	// debit to gl account
 	amountFloat := big.NewFloat(data.FromAmount)
 	amount := models.BigFloat{Float: amountFloat}
@@ -82,12 +82,12 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	data := event.Data
 	c.sendAccountFundingSlackAlert(ctx, &data, provider)
 	// get account
-	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "provider_reference": data.Attributes.Payment.VirtualNuban.AccountId})
+	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "virtual_account_id": data.Attributes.Payment.VirtualNuban.AccountId})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetails.AccountId})
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": accountDetails.AccountId, "business_id": accountDetails.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -99,9 +99,15 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	if existingProcessorData != nil {
 		return response.BadRequest(message.ErrInvalidTransaction)
 	}
+	txnType := constants.TransactionTypeAccountFunding
+
 	amountFloat := big.NewFloat(data.Attributes.Payment.Amount)
 	amount := models.BigFloat{Float: amountFloat}
 	currency := data.Attributes.Payment.Currency
+	// get fee
+	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Attributes.Payment.Amount, nil)
+	settled := helpers.SubtractBigFloat(amount.Float, big.NewFloat(fees.Fee))
+	settledAmount := models.BigFloat{Float: settled}
 
 	result := c.handleAccountDepositForInstantFXApprovalFlow(ctx, account, amount)
 	if result.Error == nil { // no error -- all completed successfully
@@ -113,7 +119,6 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	c.log.Debug("handleAccountDepositForInstantFX failed: %v", result.Error)
 
 	// create new txn object
-	txnType := constants.TransactionTypeAccountFunding
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	// create transaction
 	newTransaction := &models.Transaction{
@@ -126,9 +131,10 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 		Mode:              constants.TransactionModeCredit.ToString(),
 		TransactionType:   txnType.ToString(),
 		Status:            constants.TransactionStatusSuccess.ToString(),
-		FromAmount:        amount,
+		FromAmount:        settledAmount,
 		FromCurrency:      currency,
-		ToAmount:          amount,
+		Fee:               fees.Fee,
+		ToAmount:          settledAmount,
 		ToCurrency:        currency,
 		FeeCurrency:       currency,
 		Narration:         &data.Attributes.Payment.Narration,
@@ -156,7 +162,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 
 	glSplit := []models.GlAccountSplit{
 		{
-			Amount:  amount,
+			Amount:  settledAmount,
 			Balance: *glAccount.Balance,
 		},
 	}
@@ -168,7 +174,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	}
 
 	// debit gl account to credit balance
-	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, amount)
+	_, err = c.CreditBalanceFromGl(ctx, account.BalanceId, newTransaction.Id, glSplit, settledAmount)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -185,7 +191,7 @@ func (c *Core) sendTransactionAccountFundingNotification(ctx context.Context, tx
 		return err
 	}
 
-	// !!! TODO Cater for fee
+	// get current balance
 	balance, err := c.repo.GetBalanceById(ctx, account.BalanceId)
 	if err != nil {
 		return err
@@ -320,23 +326,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 
 	// amount sent to provider will be - data.Amount
 	amountBigFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
-
-	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
-		AssetID: assetDetails.LegacyId,
-		Amount:  amountBigFloat.String(),
-		Source: models.TransactionSource{
-			Id:   sourceCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		},
-		Destination:  destination,
-		Note:         narration,
-		ExternalTxId: &externalTrxRef,
-	}, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
 	trxDestination := constants.TransactionSourceCryptoWallet
-
 	// add total fees
 	totalFees := fee.Fee + fee.NetworkFee
 
@@ -381,23 +371,36 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.ServerError(err)
 	}
 
-	// let's send it to the background
-	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
-		// send to processor-data table
-		processorData := &models.ProcessorData{
-			Object:       "transaction",
-			ObjectRef:    transactionId,
-			Processor:    constants.ProviderFireblocks.String(),
-			ProcessorRef: processorReference,
-		}
-		processorData, err = c.repo.CreateProcessorData(ctx, processorData)
-		if err != nil {
-			return
-		}
-	}(ctx, transaction.Id, transactionResponse.Id)
-
 	// debit source wallet to lien
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmount); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, transaction, totalAmount); err != nil {
+		return response.ServerError(err)
+	}
+
+	// send to fireblocks
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: assetDetails.LegacyId,
+		Amount:  amountBigFloat.String(),
+		Source: models.TransactionSource{
+			Id:   sourceCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination:  destination,
+		Note:         narration,
+		ExternalTxId: &externalTrxRef,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    transaction.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	if err != nil {
 		return response.ServerError(err)
 	}
 
@@ -537,20 +540,6 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	// add total fees
 	totalFees := fee.Fee + fee.NetworkFee
 
-	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
-		AssetID: assetDetails.LegacyId,
-		Amount:  amountBigFloat.String(),
-		Source: models.TransactionSource{
-			Id:   sourceCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		},
-		Destination:  *destination,
-		Note:         narration,
-		ExternalTxId: &externalTrxRef,
-	}, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
 	trxDestination := constants.TransactionSourceCryptoWallet
 
 	// create a transaction record internally - the debit first
@@ -594,23 +583,36 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	// let's send it to the background
-	go func(ctx context.Context, transactionId uuid.UUID, processorReference string) {
-		// send to processor-data table
-		processorData := &models.ProcessorData{
-			Object:       "transaction",
-			ObjectRef:    transactionId,
-			Processor:    constants.ProviderFireblocks.String(),
-			ProcessorRef: processorReference,
-		}
-		processorData, err = c.repo.CreateProcessorData(ctx, processorData)
-		if err != nil {
-			return
-		}
-	}(ctx, transaction.Id, transactionResponse.Id)
-
 	// debit source wallet to lien
-	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, &newDebitTxn, totalAmount); err != nil {
+	if _, err = c.DebitBalanceToLien(ctx, sourceCryptoWallet.BalanceId, transaction, totalAmount); err != nil {
+		return response.ServerError(err)
+	}
+
+	// send to fireblocks
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: assetDetails.LegacyId,
+		Amount:  amountBigFloat.String(),
+		Source: models.TransactionSource{
+			Id:   sourceCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination:  destination,
+		Note:         narration,
+		ExternalTxId: &externalTrxRef,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    transaction.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	if err != nil {
 		return response.ServerError(err)
 	}
 
@@ -788,6 +790,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		Destination:   &destinationEntity.Source,
 		DestinationId: &destinationEntity.Id,
 		ToNetwork:     destinationEntity.Network,
+		ToAddress:     destinationEntity.WalletAddress,
 
 		// from account details
 		FromAccountName:   sourceEntity.AccountName,
@@ -814,6 +817,8 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		FeeCurrency:  data.ToCurrency.ToString(), // !!! TODO Cater for fees properly
 		Narration:    &data.Narration,
 		AgreedRate:   &exchangeRate.SystemRate,
+		SystemRateId: &exchangeRate.Id,
+		RateCurrency: &exchangeRate.RateCurrency,
 	}
 	// create debit transaction
 	txn, err := c.repo.CreateTransaction(ctx, newDebitTxn)
@@ -897,6 +902,7 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 		FromNetwork: txn.FromNetwork,
 		// destination entity
 		ToNetwork: txn.ToNetwork,
+		ToAddress: txn.ToAddress,
 
 		// from account details
 		FromAccountName:   txn.FromAccountName,
@@ -923,6 +929,10 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 		FeeCurrency:  txn.ToCurrency, // !!! TODO Cater for fees properly
 		Narration:    txn.Narration,
 		AgreedRate:   txn.AgreedRate,
+		SystemRateId: txn.SystemRateId,
+		RateCurrency: txn.RateCurrency,
+
+		CompletedAt: helpers.ToTimePointer(time.Now().UTC()),
 	}
 	// create debit transaction
 	_, err := c.repo.CreateTransaction(ctx, newCreditTxn)
@@ -980,6 +990,7 @@ func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, busin
 
 		entityDto.Id = wallet.Id
 		entityDto.Source = constants.TransactionSourceCryptoWallet
+		entityDto.WalletAddress = &wallet.WalletAddress
 		entityDto.Balance = wallet.Balance
 		entityDto.Currency = wallet.DisplaySymbol
 		entityDto.Network = &wallet.Network
