@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"errors"
-	"sync"
 	"time"
 
 	"github.com/go-co-op/gocron"
@@ -46,8 +45,6 @@ type Core struct {
 	slack             *slack.Slack
 	banking           banking.Banking
 	metaMap           *metamap.Metamap
-
-	mu sync.Mutex
 }
 
 //go:generate mockgen -source core.go -destination ./mock/mock_core.go -package mock_core Operations
