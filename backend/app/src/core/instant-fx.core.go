@@ -252,7 +252,7 @@ func (c *Core) processAccountSourceTransferApprovalFlow(ctx context.Context, dat
 		c.log.Debug("error adding instant fx transaction to audit log: %v", err)
 	}
 
-	return response.Success(constants.InstantFXTransactionSuccessfullyCreated, transaction)
+	return response.Success(constants.InstantFXTransactionSuccessfullyInitiated, transaction)
 }
 
 // buildBaseTransactionData builds the base transaction object
