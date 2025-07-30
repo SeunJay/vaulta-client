@@ -44,8 +44,8 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.ServerError(err)
 	}
 	// validate account
-	if err = c.validateSourceAccount(account, data.Currency.ToString()); err != nil {
-		return response.BadRequest(err)
+	if err = account.ValidateAccountForPayout(data.Currency.ToString()); err != nil {
+		return response.ServerError(err)
 	}
 
 	// get ledger balance
@@ -196,23 +196,6 @@ func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, a
 
 	_, err := c.repo.CreateProcessorData(ctx, processorData)
 	return err
-}
-
-func (c *Core) validateSourceAccount(account *models.Account, currency string) error {
-	if account.Status == constants.AccountStatusPND.ToString() {
-		return message.ErrAccountRestricted
-	}
-	if account.Status != constants.AccountStatusActive.ToString() {
-		return message.ErrAccountNotActive
-	}
-	if account.DefaultAccountDetails == nil {
-		return message.ErrAccountDetailNotFound
-	}
-	// validate currency with account currency
-	if account.Currency != currency {
-		return message.ErrCurrencyMismatch
-	}
-	return nil
 }
 
 func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {
