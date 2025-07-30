@@ -52,20 +52,18 @@ func (c *Core) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *respo
 	return response.Success(constant.RequestSuccessful, rate.MapSystemRate())
 }
 
-// TODO: total fee == fee on exchange rate
-// fee breakdown: fee.Fee(total fee from rate - converted(NetworkFee)) + fee.NetworkFee
-// factor in fee currency in your conversion
+func getTransactionFeesFromExchangeRate(_ context.Context, amount *big.Float, amountCurrency constants.Currency, rate models.SystemRate) (feeAmount *big.Float) {
 
-func getTransactionFeesFromExchangeRate(ctx context.Context, amount *big.Float, amountCurrency constants.Currency, rate models.SystemRate) (feeAmount *big.Float) {
 	feeAmount = helpers.CreateNewBigFloat(0)
 
 	if rate.Fee != nil {
-		feeAmount = helpers.SumBigFloat(amount, helpers.CreateNewBigFloat(*rate.Fee))
+		feeAmount = helpers.SumBigFloat(feeAmount, helpers.CreateNewBigFloat(*rate.Fee))
 	}
 
 	if rate.Percentage != nil {
 		feePercentage := *rate.Percentage
-		feeAmount = helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage/100))
+		percentageAmount := helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage/100))
+		feeAmount = helpers.SumBigFloat(feeAmount, percentageAmount)
 	}
 	if rate.Range != nil {
 		amountFloat64, _ := amount.Float64()
@@ -74,10 +72,12 @@ func getTransactionFeesFromExchangeRate(ctx context.Context, amount *big.Float, 
 			if isWithinRange {
 				switch data.FeeType {
 				case constants.FeeTypeFlat:
-					feeAmount = helpers.SumBigFloat(amount, helpers.CreateNewBigFloat(data.Amount))
+					rangeFlatAmount := helpers.SumBigFloat(feeAmount, helpers.CreateNewBigFloat(data.Amount))
+					feeAmount = helpers.SumBigFloat(feeAmount, rangeFlatAmount)
 				case constants.FeeTypePercentage:
 					feePercentage := data.Amount / 100
-					feeAmount = helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage/100))
+					percentageAmount := helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage))
+					feeAmount = helpers.SumBigFloat(feeAmount, percentageAmount)
 				}
 				break // we should not have more than one rangeData for the amount passed in
 			}

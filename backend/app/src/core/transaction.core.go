@@ -431,8 +431,8 @@ func (c *Core) handleProcessPayout(ctx context.Context, existingTransaction *mod
 		return resp
 	}
 	debitAccount := &models.AccountDetail{
-		ProviderReference: anchorMasterAccount,
-		AccountType:       string(banking.AnchorAccountTypeDepositAccount),
+		VirtualAccountId: anchorMasterAccount,
+		AccountType:      string(banking.AnchorAccountTypeDepositAccount),
 	}
 
 	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *existingTransaction.DestinationId, "business_id": existingTransaction.BusinessId, "currency": existingTransaction.ToCurrency})
