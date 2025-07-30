@@ -67,6 +67,10 @@ export const transactionsAPISlice = apiService
                     const formattedTransactions =
                         response.data.transactions?.map(transaction => {
                             const isCredit = transaction.mode === "credit";
+                            let fee = transaction.fee ? transaction.fee : 0;
+                            fee = transaction.fee_currency_has_minor
+                                ? fee / 100
+                                : fee;
                             const fromCurrency =
                                 currencyNameToSymbol[transaction.from_currency];
                             const toCurrency =
@@ -74,7 +78,7 @@ export const transactionsAPISlice = apiService
                             const feeCurrency = transaction.fee_currency;
                             const formattedFee = formatCash(
                                 currencyNameToSymbol[feeCurrency],
-                                transaction.fee,
+                                fee,
                             ) as string;
 
                             const fromAmount =
@@ -143,6 +147,9 @@ export const transactionsAPISlice = apiService
                 }),
                 transformResponse: (response: fetchTransactionResponse) => {
                     const isCredit = response.data.mode === "credit";
+                    const fee = response.data.fee_currency_has_minor
+                        ? response.data.fee / 100
+                        : response.data.fee;
                     const feeCurrency =
                         response.data.fee_currency ||
                         response.data.from_currency;
@@ -152,7 +159,7 @@ export const transactionsAPISlice = apiService
                     const currency = isCredit ? toCurrency : fromCurrency;
                     const formattedFee = formatCash(
                         currencyNameToSymbol[feeCurrency],
-                        response.data.fee,
+                        fee,
                     ) as string;
                     const totalAmount =
                         Number(response.data.from_amount) +
@@ -268,11 +275,15 @@ export const transactionsAPISlice = apiService
                     const outflows = isNaira
                         ? response.data.total_outflows / 100
                         : response.data.total_outflows;
+
+                    const fees = isNaira
+                        ? response.data.total_fees / 100
+                        : response.data.total_fees;
                     return {
                         data: {
                             total_inflows: `${formatCash(currencyNameToSymbol[response.data.currency], inflows)}`,
                             total_outflows: `${formatCash(currencyNameToSymbol[response.data.currency], outflows)}`,
-                            total_fees: `${formatCash(currencyNameToSymbol[response.data.currency], response.data.total_fees)}`,
+                            total_fees: `${formatCash(currencyNameToSymbol[response.data.currency], fees)}`,
                             number_of_transactions:
                                 response.data.number_of_transactions.toString(),
                             currency: response.data.currency,
