@@ -13,6 +13,8 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+// CreateLien creates a new lien in the database
+// It returns the created lien or an error if the creation fails.
 func (r *Repo) CreateLien(ctx context.Context, lien *models.Lien) (*models.Lien, error) {
 	db := r.Repo.BusinessDb.WithContext(ctx).Create(lien)
 	if db.Error != nil {
@@ -25,6 +27,8 @@ func (r *Repo) CreateLien(ctx context.Context, lien *models.Lien) (*models.Lien,
 	return lien, nil
 }
 
+// GetLien retrieves a lien from the database based on the provided filter.
+// It returns the lien if found, or an error if not found or if there is a
 func (r *Repo) GetLien(ctx context.Context, filter map[string]any) (*models.Lien, error) {
 	var lien models.Lien
 	db := r.Repo.BusinessDb.WithContext(ctx).Where(filter).Find(&lien)
@@ -38,6 +42,8 @@ func (r *Repo) GetLien(ctx context.Context, filter map[string]any) (*models.Lien
 	return &lien, nil
 }
 
+// UpdateLienStatus updates the status of a lien in the database.
+// It returns an error if the update fails.
 func (r *Repo) UpdateLienStatus(ctx context.Context, lienId uuid.UUID, status string) error {
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Lien{
 		Id: lienId,

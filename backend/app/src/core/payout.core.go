@@ -44,8 +44,8 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.ServerError(err)
 	}
 	// validate account
-	if err = c.validateSourceAccount(account, data.Currency.ToString()); err != nil {
-		return response.BadRequest(err)
+	if err = account.ValidateAccountForPayout(data.Currency.ToString()); err != nil {
+		return response.ServerError(err)
 	}
 
 	// get ledger balance
@@ -93,6 +93,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 	accountDetails := account.DefaultAccountDetails
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
+	destination := constants.TransactionSourceAccount
 	// create debit transaction object
 	newDebitTxn := &models.Transaction{
 		BusinessId: business.Id,
@@ -113,6 +114,8 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		FromBankAddress:   accountDetails.BankAddress,
 
 		// to account details
+		Destination:     &destination,
+		DestinationId:   &beneficiary.Id,
 		ToAccountType:   beneficiary.AccountType,
 		ToAccountName:   &beneficiary.AccountName,
 		ToAccountNumber: &beneficiary.AccountNumber,
@@ -123,7 +126,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: txnType.ToString(),
-		Status:          constants.TransactionStatusPending.ToString(),
+		Status:          constants.TransactionStatusPendingApproval.ToString(),
 
 		FromAmount:   numericAmount,
 		FromCurrency: data.Currency.ToString(),
@@ -151,9 +154,9 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.ServerError(err)
 	}
 	// process transaction based on beneficiary payment method
-	if err = c.processSendPayout(ctx, txn, accountDetails, beneficiary); err != nil {
-		return response.ServerError(err)
-	}
+	// if err = c.processSendPayout(ctx, txn, accountDetails, beneficiary); err != nil {
+	// 	return response.ServerError(err)
+	// }
 
 	// add to audit log
 	if err = c.logAccountPayoutTransactionCreated(ctx, user, data, txn.Id, source); err != nil {
@@ -193,23 +196,6 @@ func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, a
 
 	_, err := c.repo.CreateProcessorData(ctx, processorData)
 	return err
-}
-
-func (c *Core) validateSourceAccount(account *models.Account, currency string) error {
-	if account.Status == constants.AccountStatusPND.ToString() {
-		return message.ErrAccountRestricted
-	}
-	if account.Status != constants.AccountStatusActive.ToString() {
-		return message.ErrAccountNotActive
-	}
-	if account.DefaultAccountDetails == nil {
-		return message.ErrAccountDetailNotFound
-	}
-	// validate currency with account currency
-	if account.Currency != currency {
-		return message.ErrCurrencyMismatch
-	}
-	return nil
 }
 
 func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {

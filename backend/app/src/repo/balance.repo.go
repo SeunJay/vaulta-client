@@ -6,12 +6,13 @@ import (
 	"fmt"
 	"strings"
 
-	"backend.app/src/common/message"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"gorm.io/gorm/clause"
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
+
+	"backend.app/src/common/message"
 )
 
 // GetBalanceById Gets a Balance by its Id
@@ -136,11 +137,6 @@ func (r *Repo) UpdateBalanceLedger(ctx context.Context, balanceId uuid.UUID, bal
 		r.log.Debug("UPDATE LEDGER ERROR 3 : %v", err)
 		return nil, err
 	}
-
-	// if balance.Mode == string(constants.TransactionModeCredit) {
-	// 	balanceResponse.CreditTransactionId = *balance.TransactionId
-	// 	//balanceResponse.CreditWalletHistoryId = balanceHistory.Id
-	// }
 
 	return balanceResponse, tx.Commit().Error
 }

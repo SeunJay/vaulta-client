@@ -6,13 +6,13 @@ import (
 	"math/big"
 	"time"
 
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/google/uuid"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/models"
 )
 
 // createBalance creates a new balance
@@ -23,9 +23,7 @@ func (c *Core) createBalance(ctx context.Context, currency constants.Currency, h
 	if err != nil {
 		return nil, err
 	}
-
 	id := newBalance.Id
-
 	// add to audit log
 	if err = c.logBalanceCreated(ctx, user, currency, id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING BALANCE CREATED ACTION TO AUDIT LOG: %v", err)

@@ -508,7 +508,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		c.log.Debug("failed to cast feesResponse.Data to *models.Fee")
 		return response.ServerError(message.ErrSomethingWentWrong)
 	}
-
+	c.log.Info(">>> destination %v", destination)
 	sourceBalance, err := c.findAndVerifyBalance(ctx, sourceCryptoWallet.BalanceId, 10)
 	if err != nil {
 		return response.ServerError(err)
@@ -587,33 +587,33 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	// send to fireblocks
-	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
-		AssetID: assetDetails.LegacyId,
-		Amount:  amountBigFloat.String(),
-		Source: models.TransactionSource{
-			Id:   sourceCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		},
-		Destination:  destination,
-		Note:         narration,
-		ExternalTxId: &externalTrxRef,
-	}, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
+	// // send to fireblocks
+	// transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+	// 	AssetID: assetDetails.LegacyId,
+	// 	Amount:  amountBigFloat.String(),
+	// 	Source: models.TransactionSource{
+	// 		Id:   sourceCryptoWallet.ProviderReference,
+	// 		Type: models.PeerTypeVaultAccount,
+	// 	},
+	// 	Destination:  destination,
+	// 	Note:         narration,
+	// 	ExternalTxId: &externalTrxRef,
+	// }, uuid.NewString())
+	// if err != nil {
+	// 	return response.ServerError(err)
+	// }
 
-	// create processor data
-	processorData := &models.ProcessorData{
-		Object:       "transaction",
-		ObjectRef:    transaction.Id,
-		Processor:    constants.ProviderFireblocks.String(),
-		ProcessorRef: transactionResponse.Id,
-	}
-	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
-	if err != nil {
-		return response.ServerError(err)
-	}
+	// // create processor data
+	// processorData := &models.ProcessorData{
+	// 	Object:       "transaction",
+	// 	ObjectRef:    transaction.Id,
+	// 	Processor:    constants.ProviderFireblocks.String(),
+	// 	ProcessorRef: transactionResponse.Id,
+	// }
+	// processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	// if err != nil {
+	// 	return response.ServerError(err)
+	// }
 
 	// add to audit log
 	if err = c.logCryptoWalletTransactionCreated(ctx, user, data, sourceCryptoWallet.Id, source); err != nil {
