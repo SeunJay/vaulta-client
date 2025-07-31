@@ -18,6 +18,7 @@ const (
 	RedisKeyReset2FAToken            RedisKey = "settings:user:reset:2fa:token"
 	RedisKeyAccountFundingSlackAlert RedisKey = "alert:account:funding:slack" // used to prevent duplicate alerts
 	RedisKeyAccountPayoutSlackAlert  RedisKey = "alert:account:payout:slack"  // used to prevent duplicate alerts
+	RedisKeySupportedCryptoAssetIds  RedisKey = "crypto:asset:ids"
 )
 
 func (r RedisKey) ToString() string {

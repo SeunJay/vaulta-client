@@ -70,8 +70,16 @@ type InstantFXDto struct {
 }
 
 type InstantFXEntityDto struct {
-	Source      InstantFXEntityItemDto
-	Destination InstantFXEntityItemDto
+	FromAmount     *big.Float
+	FromCurrency   constants.Currency
+	ToCurrency     constants.Currency
+	TrxDestination constants.TransactionSource
+	Narration      string
+	Source         InstantFXEntityItemDto
+	Destination    InstantFXEntityItemDto
+
+	FireblocksProviderReference string
+	FireblocksAssetId           string
 }
 
 type InstantFXEntityItemDto struct {
@@ -87,7 +95,6 @@ type InstantFXEntityItemDto struct {
 	BankAddress       *string
 	WalletAddress     *string
 	ProviderReference *string // used by both NGN and crypto
-	NarrationSlug     *string
 	RoutingNumber     *string
 	SwiftCode         *string
 	BankCode          *string
@@ -97,16 +104,16 @@ type InstantFXEntityItemDto struct {
 
 // TransferCalculation holds calculated transfer amounts and fees
 type TransferCalculation struct {
-	TotalEquivalentToAmount   models.BigFloat
-	AmountBigFloat            models.BigFloat
-	TotalDeductibleAmount     models.BigFloat
-	InternalFee               *big.Float
-	NetworkFee                *big.Float
-	TotalFeeConverted         *big.Float
-	TotalFeeConvertedCurrency constants.Currency
-	Narration                 string
-	TrxDestination            constants.TransactionSource
-	TransferDestination       *models.FireblocksTransactionDestination
+	TotalEquivalentToAmount       models.BigFloat
+	AmountBigFloat                models.BigFloat
+	TotalDeductibleAmount         models.BigFloat
+	InternalFee                   *big.Float
+	NetworkFee                    *big.Float
+	TotalFeeConverted             *big.Float
+	TotalFeeConvertedCurrency     constants.Currency
+	Narration                     string
+	TrxDestination                constants.TransactionSource
+	FireblocksTransferDestination *models.FireblocksTransactionDestination
 }
 
 func (c CurrencySwapDto) ValidateCurrencySwapDto() error {
