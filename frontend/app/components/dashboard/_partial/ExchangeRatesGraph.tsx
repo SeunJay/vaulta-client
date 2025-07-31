@@ -117,12 +117,13 @@ const ExchangeRatesGraph = ({ isLoading, graphData, ratesRange }: Props) => {
                             axisLine={false}
                             tickLine={false}
                             domain={ratesRange}
+                            tickCount={11}
                             style={{
                                 fontSize: "12px",
                                 paddingRight: "5px",
                                 marginLeft: "10px",
                                 border: "1px solid gray",
-                                color: theme === "dark" ? "#fff" : "#535862",
+                                color: theme === "dark" ? "#fff" : "#181D27",
                             }}
                         />
                         <Tooltip content={<CustomTooltip />} />

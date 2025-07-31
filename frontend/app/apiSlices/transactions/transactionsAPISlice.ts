@@ -92,10 +92,7 @@ export const transactionsAPISlice = apiService
 
                             const amount = isCredit ? toAmount : fromAmount;
 
-                            const formattedAmount = formatNumberShort(
-                                Number(amount.toFixed(4)),
-                                2,
-                            );
+                            const formattedAmount = formatCash("", amount);
 
                             const currency = isCredit
                                 ? toCurrency
@@ -147,9 +144,10 @@ export const transactionsAPISlice = apiService
                 }),
                 transformResponse: (response: fetchTransactionResponse) => {
                     const isCredit = response.data.mode === "credit";
-                    const fee = response.data.fee_currency_has_minor
-                        ? response.data.fee / 100
-                        : response.data.fee;
+                    let fee = response.data.fee || 0;
+                    fee = response.data.fee_currency_has_minor
+                        ? fee / 100
+                        : fee;
                     const feeCurrency =
                         response.data.fee_currency ||
                         response.data.from_currency;
@@ -161,6 +159,7 @@ export const transactionsAPISlice = apiService
                         currencyNameToSymbol[feeCurrency],
                         fee,
                     ) as string;
+
                     const totalAmount =
                         Number(response.data.from_amount) +
                         (response.data.fee || 0);
