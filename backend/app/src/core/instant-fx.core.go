@@ -319,7 +319,7 @@ func (c *Core) buildBaseTransactionData(data *dtos.InstantFXDto, businessId uuid
 func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, fireblocksProviderReference string, instantFXEntity *dtos.InstantFXEntityDto, assetId string) (*dtos.TransferCalculation, error) {
 	// calculate equivalent amount in destination currency
 	fromAmountBigFloat := helpers.CreateNewBigFloat(data.FromAmount)
-	equivalentToAmount := calculateConversionAmount(rate, fromAmountBigFloat, data.FromCurrency, data.ToCurrency)
+	equivalentToAmount := calculateConversionAmountInstantFX(rate, fromAmountBigFloat, data.FromCurrency, data.ToCurrency)
 
 	// get total fees from exchange rate - already converted to from currency though
 	feeAmount := getTransactionFeesFromExchangeRate(ctx, fromAmountBigFloat, data.FromCurrency, *rate)
@@ -357,7 +357,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, data *dtos.InstantF
 		}
 
 		networkFee = helpers.CreateNewBigFloat(fee.NetworkFee)
-		networkFeeConverted = calculateConversionAmount(rate, helpers.CreateNewBigFloat(fee.NetworkFee), data.ToCurrency, data.FromCurrency)
+		networkFeeConverted = calculateConversionAmountInstantFX(rate, helpers.CreateNewBigFloat(fee.NetworkFee), data.ToCurrency, data.FromCurrency)
 
 		narration = fmt.Sprintf("Disbursement to %s - %s", *instantFXEntity.Destination.NarrationSlug, data.Narration)
 	case data.Source == constants.TransactionSourceCryptoWallet:
@@ -485,7 +485,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 			c.log.Debug("get account failed: %v", err)
 			return nil, err
 		}
-		err = c.validateSourceAccount(account, data.FromCurrency.ToString())
+		err = c.validateSourceAccountInstantFX(account, data.FromCurrency.ToString())
 		if err != nil {
 			return nil, err
 		}

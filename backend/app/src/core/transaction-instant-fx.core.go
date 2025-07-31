@@ -131,8 +131,8 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 				return resp
 			}
 			debitAccount := &models.AccountDetail{
-				ProviderReference: c.Config.AnchorVaultaMasterAccount,
-				AccountType:       string(banking.AnchorAccountTypeDepositAccount),
+				VirtualAccountId: c.Config.AnchorVaultaMasterAccount,
+				AccountType:      string(banking.AnchorAccountTypeDepositAccount),
 			}
 
 			beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *debitTransaction.DestinationId, "business_id": debitTransaction.BusinessId, "currency": debitTransaction.ToCurrency})
@@ -261,7 +261,7 @@ func (c *Core) handleFireblocksWalletToExternalCompletedInstantFX(ctx context.Co
 		difference := helpers.SubtractBigFloat(debitTransaction.ToAmount.Float, amountBigFloat)
 
 		if difference.Abs(difference).Cmp(tolerance) < 1 {
-			account, err := c.getAndValidateAccount(ctx, debitTransaction.SourceId, debitTransaction.FromCurrency)
+			account, err := c.getAndValidateAccountInstantFX(ctx, debitTransaction.SourceId, debitTransaction.FromCurrency)
 			if err != nil {
 				return response.ServerError(err)
 			}
@@ -313,7 +313,7 @@ func (c *Core) handleFireblocksWalletToExternalCompletedInstantFX(ctx context.Co
 			if strings.Contains(debitTransaction.TransactionType, string(constant.InstantFXString)) {
 				if breakdown.Provider == constants.ProviderFireblocks {
 					provider = constants.ProviderAnchor // since fee currency is NGN
-					networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
+					networkFeeConverted := calculateConversionAmountInstantFX(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
 					feeAmountFloat = models.BigFloat{Float: networkFeeConverted}
 				}
 			}
@@ -379,7 +379,7 @@ func (c *Core) handleFireblocksExternalToWalletCompletedInstantFX(ctx context.Co
 	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
 	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": models.BigFloat{Float: amountBigFloat}, "from_currency": data.AssetType, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString(), "status": constant.TransactionStatusPending})
 	if err == nil {
-		resp := c.handleProcessPayout(ctx, existingTransaction)
+		resp := c.handleProcessPayoutInstantFX(ctx, existingTransaction)
 		if resp.Error == nil {
 			return resp
 		}
@@ -737,7 +737,7 @@ func (c *Core) convertAmountToNGNInstantFX(ctx context.Context, amount *big.Floa
 		return nil, err
 	}
 
-	return calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
+	return calculateConversionAmountInstantFX(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
 }
 
 // convertFeeToNGN converts transaction fee to NGN
@@ -759,7 +759,19 @@ func (c *Core) convertFeeToNGNInstantFX(ctx context.Context, fee float64, feeCur
 		return 0, err
 	}
 
-	convertedFee := calculateConversionAmount(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
+	convertedFee := calculateConversionAmountInstantFX(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
 	convertedFeeFloat, _ := convertedFee.Float64()
 	return convertedFeeFloat, nil
+}
+
+func calculateConversionAmountInstantFX(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
+	var toAmount = helpers.CreateNewBigFloat(0)
+	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
+	// create toAmount based on exchange rate
+	if fromCurrency.ToString() == rate.RateCurrency {
+		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
+	} else if toCurrency.ToString() == rate.RateCurrency {
+		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
+	}
+	return toAmount
 }

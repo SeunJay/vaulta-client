@@ -596,7 +596,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 			Id:   sourceCryptoWallet.ProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		},
-		Destination:  destination,
+		Destination:  *destination,
 		Note:         narration,
 		ExternalTxId: &externalTrxRef,
 	}, uuid.NewString())
