@@ -3244,7 +3244,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/v1/transaction/analytics/{currency}": {
+        "/v1/transaction/analytics": {
             "get": {
                 "description": "Gets transaction analytics",
                 "consumes": [
@@ -3258,13 +3258,6 @@ const docTemplate = `{
                 ],
                 "summary": "Gets Transaction Analytics",
                 "parameters": [
-                    {
-                        "type": "string",
-                        "description": "base currency",
-                        "name": "currency",
-                        "in": "path",
-                        "required": true
-                    },
                     {
                         "description": "data to query based on filters",
                         "name": "request",

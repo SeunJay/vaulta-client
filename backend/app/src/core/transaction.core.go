@@ -581,14 +581,14 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 	for _, transaction := range transactions {
 		convertedAmount, err := c.convertAmountToBaseCurrency(ctx, transaction.FromAmount.Float, transaction.FromCurrency, exchangeRateCache, baseCurrency)
 		if err != nil {
-			c.log.Debug("failed to convert transaction amount", "transaction_id", transaction.Id, "error", err)
+			c.log.Debug("failed to convert transaction amount - transaction_id: %v:::>> error: %v", transaction.Id, err)
 			return response.ServerError(err)
 		}
 
 		// process fee conversion
 		convertedFee, err := c.convertAmountToBaseCurrency(ctx, helpers.CreateNewBigFloat(transaction.Fee), transaction.FeeCurrency, exchangeRateCache, baseCurrency)
 		if err != nil {
-			c.log.Debug("failed to convert transaction fee", "transaction_id", transaction.Id, "error", err)
+			c.log.Debug("failed to convert transaction amount - transaction_id: %v:::>> error: %v", transaction.Id, err)
 			return response.ServerError(err)
 		}
 

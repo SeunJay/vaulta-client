@@ -11,7 +11,7 @@ import (
 
 type (
 	GetTransactionsAnalyticsDto struct {
-		Currency constants.Currency `json:"currency" validate:"required,is_enum"`
+		Currency constants.Currency `json:"currency" validate:"omitempty,is_enum"`
 	}
 
 	TransactionsAnalytics struct {

@@ -55,23 +55,27 @@ func (h *Handler) GetSingleTransaction(c *gin.Context) {
 // @Description Gets transaction analytics
 // @Accept  json
 // @Produce  json
-// @Param   currency   path     string   true  "base currency"
+// @Query   currency   query     string   true  "base currency"
 // @Param   request   body     models.APIPagingDto   true  "data to query based on filters"
 // @Success 200 {object} response.Response{data=dtos.TransactionsAnalytics} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/transaction/analytics/{currency} [get]
+// @Router /v1/transaction/analytics [get]
 func (h *Handler) GetTransactionsAnalytics(c *gin.Context) {
-	input := dtos.GetTransactionsAnalyticsDto{Currency: constants.Currency(c.Param("currency"))}
-	if err := helpers.ValidateInput(input); err != nil {
-		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
-		c.JSON(result.Code, result)
-		return
+	var (
+		input = dtos.GetTransactionsAnalyticsDto{
+			Currency: constants.Currency(c.Query("currency")),
+		}
+		currency = constants.CurrencyNGN
+	)
+
+	if err := helpers.ValidateInput(input); err == nil && input.Currency != "" {
+		currency = input.Currency
 	}
 
 	query := getPagingInfo(c)
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.GetTransactionsAnalytics(c, user.BusinessId, input.Currency, &query)
+	result := h.core.GetTransactionsAnalytics(c, user.BusinessId, currency, &query)
 
 	c.JSON(result.Code, result)
 }
