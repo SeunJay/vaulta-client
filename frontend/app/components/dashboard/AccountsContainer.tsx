@@ -75,6 +75,7 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
                                     key={i}
                                     id={acct.id}
                                     currencyCode={acct.currency}
+                                    network={acct.network || ""}
                                     symbol={currencyNameToSymbol[acct.currency]}
                                     balance={acct.balance}
                                     isActive={activeAccount.id === acct.id}

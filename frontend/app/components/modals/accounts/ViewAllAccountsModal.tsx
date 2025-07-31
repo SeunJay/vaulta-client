@@ -43,6 +43,7 @@ const ViewAllAccountsModal = ({
                                 key={i}
                                 id={acct.id}
                                 currencyCode={acct.currency}
+                                network={acct.network || ""}
                                 symbol={currencyNameToSymbol[acct.currency]}
                                 balance={acct.balance}
                                 onClick={() => {}}

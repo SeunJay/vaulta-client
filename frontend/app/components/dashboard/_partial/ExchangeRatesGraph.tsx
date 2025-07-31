@@ -123,7 +123,7 @@ const ExchangeRatesGraph = ({ isLoading, graphData, ratesRange }: Props) => {
                                 paddingRight: "5px",
                                 marginLeft: "10px",
                                 border: "1px solid gray",
-                                color: theme === "dark" ? "#fff" : "#535862",
+                                color: theme === "dark" ? "#fff" : "#181D27",
                             }}
                         />
                         <Tooltip content={<CustomTooltip />} />
