@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 	"math/big"
-	"net/http"
-	"strconv"
 
 	"github.com/google/uuid"
 
@@ -115,10 +113,10 @@ func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDt
 	if provider == constants.ProviderAnchor {
 		providerId = c.Config.AnchorVaultaMasterAccount
 	}
-	resp := c.validateSourceBalances(ctx, data.TransferFundingSourceType, instantFXEntity, calc.TotalDeductibleAmount)
-	if resp != nil && resp.Error != nil {
-		c.log.Debug("validateSourceBalances failed: %v", resp.Error)
-		return resp
+	err = c.validateSourceBalances(ctx, data.TransferFundingSourceType, instantFXEntity, calc.TotalDeductibleAmount)
+	if err != nil {
+		c.log.Debug("validateSourceBalances failed: %v", err)
+		return response.ServerError(err)
 	}
 
 	// process account source transfer through the approval flow
@@ -126,24 +124,24 @@ func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDt
 }
 
 // validateSourceBalances validates required balances for account source transfers
-func (c *Core) validateSourceBalances(ctx context.Context, transferFundingSourceType constant.TransferFundingSourceType, instantFXEntity *dtos.InstantFXEntityDto, amount models.BigFloat) *response.Response {
+func (c *Core) validateSourceBalances(ctx context.Context, transferFundingSourceType constant.TransferFundingSourceType, instantFXEntity *dtos.InstantFXEntityDto, amount models.BigFloat) error {
 	// validate source balance if using balance funding
 	if transferFundingSourceType != constant.TransferFundingSourceTypeBalance {
-		return response.BadRequest(message.ErrInvalidTransferFundingSource(transferFundingSourceType.String()))
+		return message.ErrInvalidTransferFundingSource(transferFundingSourceType.String())
 	}
 
 	sourceBalance, err := c.findAndVerifyBalance(ctx, instantFXEntity.Source.Balance.Id, 10)
 	if err != nil {
 		c.log.Error("failed to find and verify balance: ", err)
-		return response.ServerError(err)
+		return err
 	}
 
 	if sourceBalance.AvailableBalance.Float.Cmp(amount.Float) == -1 {
 		c.log.Debug("insufficient source account balance ==> %s \t requested amount: %s", sourceBalance.AvailableBalance.String(), amount.String())
-		return response.BadRequest(message.ErrInsufficientBalance)
+		return message.ErrInsufficientBalance
 	}
 
-	return response.Success(strconv.Itoa(http.StatusOK), nil)
+	return nil
 }
 
 //// processAccountSourceTransferViaBalance handles balance-based funding source for instant fx
@@ -494,8 +492,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Source.Source = constants.TransactionSourceAccount
 		entityDto.Source.Balance = account.Balance
 		entityDto.Source.Currency = account.Currency
-		provider := constants.Provider(account.DefaultAccountDetails.Provider)
-		entityDto.Source.Provider = &provider
+		entityDto.Source.Provider = constants.Provider(account.DefaultAccountDetails.Provider)
 
 		entityDto.Source.AccountName = account.DefaultAccountDetails.AccountName
 		entityDto.Source.AccountNumber = account.DefaultAccountDetails.AccountNumber
@@ -523,8 +520,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Source.Currency = cryptoWallet.DisplaySymbol
 		entityDto.Source.Network = &cryptoWallet.Network
 		entityDto.Source.ProviderReference = &cryptoWallet.ProviderReference
-		provider := constants.Provider(cryptoWallet.Provider)
-		entityDto.Source.Provider = &provider
+		entityDto.Source.Provider = constants.Provider(cryptoWallet.Provider)
 	default:
 		return nil, message.ErrInvalidInstantFXSource(data.Source.ToString())
 	}
@@ -550,8 +546,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Destination.SortCode = beneficiary.SortCode
 		entityDto.Destination.PaymentMethod = &beneficiary.PaymentMethod
 
-		provider := constants.ProviderAnchor // TODO: Update this when we integrate multiple partners based on currency or default provider for business
-		entityDto.Destination.Provider = &provider
+		entityDto.Destination.Provider = constants.ProviderAnchor // TODO: Update this when we integrate multiple partners based on currency or default provider for business
 		entityDto.Destination.NarrationSlug = helpers.PointerString(helpers.FromSlug(beneficiary.AccountName))
 
 	case constants.TransactionDestinationExternalWallet:
@@ -571,8 +566,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Destination.Network = &externalWallet.Network
 		entityDto.Destination.WalletAddress = &externalWallet.WalletAddress
 		entityDto.Destination.NarrationSlug = &externalWallet.Slug
-		provider := constants.Provider(externalWallet.Provider)
-		entityDto.Destination.Provider = &provider
+		entityDto.Destination.Provider = constants.Provider(externalWallet.Provider)
 	default:
 		return nil, message.ErrInvalidInstantFXDestination(data.Destination.ToString())
 	}

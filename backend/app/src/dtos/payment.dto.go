@@ -80,7 +80,7 @@ type InstantFXEntityItemDto struct {
 	Currency          string
 	Network           *string
 	Balance           *models.Balance
-	Provider          *constants.Provider
+	Provider          constants.Provider
 	AccountName       *string
 	AccountNumber     *string
 	BankName          *string
