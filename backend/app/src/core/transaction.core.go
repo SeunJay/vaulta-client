@@ -556,7 +556,7 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 }
 
 // GetTransactionsAnalytics gets transactions analytics
-func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) *response.Response {
+func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, baseCurrency constants.Currency, query *models.APIPagingDto) *response.Response {
 	filter := map[string]interface{}{
 		"business_id": businessId,
 		"status":      constants.TransactionStatusSuccess.ToString(),
@@ -573,16 +573,20 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 
 	// create a cache for exchange rates to avoid redundant DB calls
 	exchangeRateCache := make(map[string]*models.SystemRate)
+	floatAmount := func(amount *big.Float) float64 {
+		amt, _ := amount.Float64()
+		return amt
+	}
 
 	for _, transaction := range transactions {
-		convertedAmount, err := c.convertAmountToNGN(ctx, transaction.FromAmount.Float, transaction.FromCurrency, exchangeRateCache)
+		convertedAmount, err := c.convertAmountToBaseCurrency(ctx, transaction.FromAmount.Float, transaction.FromCurrency, exchangeRateCache, baseCurrency)
 		if err != nil {
 			c.log.Debug("failed to convert transaction amount", "transaction_id", transaction.Id, "error", err)
 			return response.ServerError(err)
 		}
 
-		// Process fee conversion
-		convertedFee, err := c.convertFeeToNGN(ctx, transaction.Fee, transaction.FeeCurrency, transaction.FromCurrency, exchangeRateCache)
+		// process fee conversion
+		convertedFee, err := c.convertAmountToBaseCurrency(ctx, helpers.CreateNewBigFloat(transaction.Fee), transaction.FeeCurrency, exchangeRateCache, baseCurrency)
 		if err != nil {
 			c.log.Debug("failed to convert transaction fee", "transaction_id", transaction.Id, "error", err)
 			return response.ServerError(err)
@@ -595,13 +599,9 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 		case constants.TransactionModeDebit.ToString():
 			outflows = helpers.SumBigFloat(outflows, convertedAmount)
 		}
-		fees += convertedFee
+		fees += floatAmount(convertedFee)
 	}
 
-	floatAmount := func(amount *big.Float) float64 {
-		amt, _ := amount.Float64()
-		return amt
-	}
 	return response.Success(constants.TransactionAnalyticsSuccessfullyFetched, dtos.TransactionsAnalytics{
 		TotalInflows:         floatAmount(inflows),
 		TotalOutflows:        floatAmount(outflows),
@@ -611,46 +611,22 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 	})
 }
 
-// convertAmountToNGN converts transaction amount to NGN
-func (c *Core) convertAmountToNGN(ctx context.Context, amount *big.Float, fromCurrency string, cache map[string]*models.SystemRate) (*big.Float, error) {
-	ngnCurrency := constants.CurrencyNGN.ToString()
-
-	// if NGN, return as-is
-	if fromCurrency == ngnCurrency {
+// convertAmountToBaseCurrency converts transaction amount to base currency
+func (c *Core) convertAmountToBaseCurrency(ctx context.Context, amount *big.Float, fromCurrency string, cache map[string]*models.SystemRate, baseCurrency constants.Currency) (*big.Float, error) {
+	// if it's the same as the fromCurrency, return as-is
+	if fromCurrency == baseCurrency.ToString() {
 		return amount, nil
 	}
 
 	// get cached exchange rate
-	exchangeRate, err := c.getCachedExchangeRate(ctx, fromCurrency, ngnCurrency, cache)
+	exchangeRate, err := c.getCachedExchangeRate(ctx, fromCurrency, baseCurrency.ToString(), cache)
 	if err != nil {
 		return nil, err
 	}
 
 	amountFloat, _ := amount.Float64()
-	convertedAmount := calculateConversionAmount(exchangeRate, amountFloat, constants.Currency(fromCurrency), constants.CurrencyNGN)
+	convertedAmount := calculateConversionAmount(exchangeRate, amountFloat, constants.Currency(fromCurrency), baseCurrency)
 	return big.NewFloat(convertedAmount), nil
-}
-
-// convertFeeToNGN converts transaction fee to NGN
-func (c *Core) convertFeeToNGN(ctx context.Context, fee float64, feeCurrency, transactionCurrency string, cache map[string]*models.SystemRate) (float64, error) {
-	ngnCurrency := constants.CurrencyNGN.ToString()
-
-	// if ngn, return as-is
-	if feeCurrency == ngnCurrency {
-		return fee, nil
-	}
-	// get exchange rate for fee
-	convertFromCurrency := feeCurrency
-	if feeCurrency == transactionCurrency {
-		convertFromCurrency = transactionCurrency
-	}
-
-	exchangeRate, err := c.getCachedExchangeRate(ctx, convertFromCurrency, ngnCurrency, cache)
-	if err != nil {
-		return 0, err
-	}
-
-	return calculateConversionAmount(exchangeRate, fee, constants.Currency(convertFromCurrency), constants.CurrencyNGN), nil
 }
 
 // getCachedExchangeRate gets exchange rate with caching

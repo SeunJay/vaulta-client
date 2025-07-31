@@ -1,11 +1,14 @@
 package handlers
 
 import (
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/models"
-	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+
+	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/response"
 )
 
 // @Tags Transaction
@@ -52,15 +55,23 @@ func (h *Handler) GetSingleTransaction(c *gin.Context) {
 // @Description Gets transaction analytics
 // @Accept  json
 // @Produce  json
+// @Param   currency   path     string   true  "base currency"
 // @Param   request   body     models.APIPagingDto   true  "data to query based on filters"
 // @Success 200 {object} response.Response{data=dtos.TransactionsAnalytics} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/transaction/analytics [get]
+// @Router /v1/transaction/analytics/{currency} [get]
 func (h *Handler) GetTransactionsAnalytics(c *gin.Context) {
+	input := dtos.GetTransactionsAnalyticsDto{Currency: constants.Currency(c.Param("currency"))}
+	if err := helpers.ValidateInput(input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
 	query := getPagingInfo(c)
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.GetTransactionsAnalytics(c, user.BusinessId, &query)
+	result := h.core.GetTransactionsAnalytics(c, user.BusinessId, input.Currency, &query)
 
 	c.JSON(result.Code, result)
 }

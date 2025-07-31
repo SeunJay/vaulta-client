@@ -3982,12 +3982,17 @@ paths:
       summary: Gets Single Transaction
       tags:
       - Transaction
-  /v1/transaction/analytics:
+  /v1/transaction/analytics/{currency}:
     get:
       consumes:
       - application/json
       description: Gets transaction analytics
       parameters:
+      - description: base currency
+        in: path
+        name: currency
+        required: true
+        type: string
       - description: data to query based on filters
         in: body
         name: request
