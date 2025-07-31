@@ -112,7 +112,6 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                             transaction.data.from_currency,
                                         ) ? (
                                             <>
-                                                {" "}
                                                 <InfoSummary
                                                     heading="Asset"
                                                     value={
@@ -357,6 +356,15 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                                                 ""
                                                             }
                                                             isCopy
+                                                        />
+                                                        <InfoSummary
+                                                            heading="Hash URL"
+                                                            value={
+                                                                transaction.data
+                                                                    ?.hash_url ||
+                                                                ""
+                                                            }
+                                                            isLengthy={false}
                                                         />
                                                     </>
                                                 ) : (
