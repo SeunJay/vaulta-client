@@ -117,6 +117,7 @@ const ExchangeRatesGraph = ({ isLoading, graphData, ratesRange }: Props) => {
                             axisLine={false}
                             tickLine={false}
                             domain={ratesRange}
+                            tickCount={11}
                             style={{
                                 fontSize: "12px",
                                 paddingRight: "5px",
