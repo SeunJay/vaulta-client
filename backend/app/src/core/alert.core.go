@@ -81,3 +81,45 @@ func (c *Core) sendAccountPayoutSlackAlert(ctx context.Context, txn *models.Tran
 	c.redisService.Set(ctx, redisKey, "1", d)
 	return nil
 }
+
+// sendAccountFundingSlackAlert sends a slack alert for account funding events
+func (c *Core) sendAccountPayoutRequestSlackAlert(user *models.User, txn *models.Transaction, businessName string) error {
+	amountFloat := txn.FromAmount.Float
+	currency := txn.FromCurrency
+	amountString := helpers.FormatMoney(currency, amountFloat, constants.Currency(currency).HasMinor())
+
+	// sender details
+	senderAccountName := txn.FromAccountName
+	senderAccountNumber := txn.FromAccountNumber
+	senderBankName := txn.FromBankName
+
+	// receiver details
+	receiverAccountName := txn.ToAccountName
+	receiverAccountNumber := txn.ToAccountNumber
+	receiverBankName := txn.ToBankName
+
+	// Ajayi Wasiu (ajayi@abclimited.com) of ABC Limited has just requested for payment of N200.00 from account (Ibrahim Dada - 017873645 - GTB) to account (Jamiu Micheal - 09378732 - Stanbic IBTC)
+	message := fmt.Sprintf("%s %s (%s) of %s  has just requested for payment of %s from account (%s - %s - %s) to account (%s - %s - %s)", user.FirstName, user.LastName, user.Email, businessName, amountString, *senderAccountName, *senderAccountNumber, *senderBankName, *receiverAccountName, *receiverAccountNumber, *receiverBankName)
+
+	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	return nil
+}
+
+// sendAccountFundingSlackAlert sends a slack alert for account funding events
+func (c *Core) sendCryptoPayoutRequestSlackAlert(user *models.User, txn *models.Transaction, businessName string) error {
+	amountFloat := txn.FromAmount.Float
+	currency := txn.FromCurrency
+	amountString := helpers.FormatMoney(currency, amountFloat, constants.Currency(currency).HasMinor())
+
+	// Ajayi Wasiu (ajayi@abclimited.com) of ABC Limited has just requested for payment of N200.00 from account (Ibrahim Dada - 017873645 - GTB) to account (Jamiu Micheal - 09378732 - Stanbic IBTC)
+	message := fmt.Sprintf("%s %s (%s) of %s  has just requested for payment of %s from a %s wallet with address %s to an external %s wallet with address %s ", user.FirstName, user.LastName, user.Email, businessName, amountString, *txn.FromNetwork, *txn.FromAddress, *txn.ToNetwork, *txn.ToAddress)
+
+	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	return nil
+}
