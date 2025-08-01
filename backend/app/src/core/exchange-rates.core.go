@@ -2,9 +2,11 @@ package core
 
 import (
 	"context"
+	"math/big"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 
 	"backend.app/src/common/constant"
@@ -48,4 +50,44 @@ func (c *Core) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *respo
 		return response.ServerError(err)
 	}
 	return response.Success(constant.RequestSuccessful, rate.MapSystemRate())
+}
+
+func getTransactionFeesFromExchangeRate(_ context.Context, amount *big.Float, amountCurrency constants.Currency, rate models.SystemRate) (feeAmount *big.Float) {
+
+	feeAmount = helpers.CreateNewBigFloat(0)
+
+	if rate.Fee != nil {
+		feeAmount = helpers.SumBigFloat(feeAmount, helpers.CreateNewBigFloat(*rate.Fee))
+	}
+
+	if rate.Percentage != nil {
+		feePercentage := *rate.Percentage
+		percentageAmount := helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage/100))
+		feeAmount = helpers.SumBigFloat(feeAmount, percentageAmount)
+	}
+	if rate.Range != nil {
+		amountFloat64, _ := amount.Float64()
+		for _, data := range rate.Range.Data {
+			isWithinRange := amountFloat64 >= data.Min && amountFloat64 <= data.Max
+			if isWithinRange {
+				switch data.FeeType {
+				case constants.FeeTypeFlat:
+					rangeFlatAmount := helpers.SumBigFloat(feeAmount, helpers.CreateNewBigFloat(data.Amount))
+					feeAmount = helpers.SumBigFloat(feeAmount, rangeFlatAmount)
+				case constants.FeeTypePercentage:
+					feePercentage := data.Amount / 100
+					percentageAmount := helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage))
+					feeAmount = helpers.SumBigFloat(feeAmount, percentageAmount)
+				}
+				break // we should not have more than one rangeData for the amount passed in
+			}
+		}
+	}
+
+	if feeAmount.Cmp(helpers.CreateNewBigFloat(rate.FeeCap)) > 0 && rate.FeeCap != 0 {
+		feeAmount = helpers.CreateNewBigFloat(rate.FeeCap)
+	}
+	feeAmount = calculateConversionAmountInstantFX(&rate, feeAmount, constants.Currency(rate.RateCurrency), amountCurrency)
+
+	return feeAmount
 }

@@ -18,6 +18,7 @@ type (
 	CryptoWalletToWalletTransferDto struct {
 		WalletAddress string             `json:"wallet_address" validate:"required"`
 		Token         constants.Currency `json:"token" validate:"required,is_enum"`
+		Network       constants.Network  `json:"network" validate:"required,is_enum"`
 		Amount        float64            `json:"amount" validate:"required"`
 		Narration     string             `json:"narration" validate:"required"`
 		TwoFACode     string             `json:"two_fa_code" validate:"required,len=6"`

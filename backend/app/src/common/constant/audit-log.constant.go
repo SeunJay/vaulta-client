@@ -112,6 +112,9 @@ const (
 	AuditActionExternalWalletCreated AuditAction = "external-wallet.created"
 	AuditActionExternalWalletUpdated AuditAction = "external-wallet.updated"
 
+	// instant fx
+	AuditActionInstantFXTransactionCreated AuditAction = "instant-fx-transaction.created"
+
 	// role
 	AuditActionRoleCreated AuditAction = "role.created"
 	AuditActionRoleUpdated AuditAction = "role.updated"

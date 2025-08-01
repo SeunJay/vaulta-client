@@ -115,6 +115,40 @@ func (h *Handler) SinglePayOut(c *gin.Context) {
 }
 
 // @Tags Payments
+// @Summary Instant FX Transfer
+// @Description Initiates an instant fx transfer
+// @Accept  json
+// @Produce  json
+// @Param   request   body    dtos.InstantFXDto   true  "data to initiate instant fx transfer"
+// @Success 201 {object} response.Response{data=models.Transaction} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/payments/instant-fx [post]
+func (h *Handler) InitiateInstantFXTransfer(c *gin.Context) {
+	var input dtos.InstantFXDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputError := input.ValidateInstantFXDtoDto(); inputError != nil {
+		result := response.BadRequest(inputError, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+
+	result := h.core.InitiateInstantFX(c, &input, user, getSource(c))
+	c.JSON(result.Code, result)
+}
+
+// @Tags Payments
 // @Summary Swap Currency
 // @Description Transfers funds to an external bank account
 // @Accept  json

@@ -3088,6 +3088,66 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/payments/instant-fx": {
+            "post": {
+                "description": "Initiates an instant fx transfer",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Instant FX Transfer",
+                "parameters": [
+                    {
+                        "description": "data to initiate instant fx transfer",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.InstantFXDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.Transaction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/payments/swap-currency": {
             "post": {
                 "description": "Transfers funds to an external bank account",
@@ -3412,6 +3472,17 @@ const docTemplate = `{
                 "NumOfTransactions26To50",
                 "NumOfTransactions51To75",
                 "NumOfTransactions76To100"
+            ]
+        },
+        "constant.TransferFundingSourceType": {
+            "type": "string",
+            "enum": [
+                "balance",
+                "deposit"
+            ],
+            "x-enum-varnames": [
+                "TransferFundingSourceTypeBalance",
+                "TransferFundingSourceTypeDeposit"
             ]
         },
         "constant.Turnover": {
@@ -4319,6 +4390,7 @@ const docTemplate = `{
             "required": [
                 "amount",
                 "narration",
+                "network",
                 "token",
                 "two_fa_code",
                 "wallet_address"
@@ -4329,6 +4401,9 @@ const docTemplate = `{
                 },
                 "narration": {
                     "type": "string"
+                },
+                "network": {
+                    "$ref": "#/definitions/constants.Network"
                 },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
@@ -4512,6 +4587,63 @@ const docTemplate = `{
                 },
                 "transaction_type": {
                     "$ref": "#/definitions/constants.TransactionType"
+                }
+            }
+        },
+        "dtos.InstantFXDto": {
+            "type": "object",
+            "required": [
+                "destination",
+                "destination_id",
+                "from_amount",
+                "from_currency",
+                "narration",
+                "source",
+                "source_id",
+                "to_currency",
+                "transfer_funding_source_type",
+                "two_fa_code"
+            ],
+            "properties": {
+                "destination": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "destination_id": {
+                    "type": "string"
+                },
+                "from_amount": {
+                    "type": "number"
+                },
+                "from_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "from_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "narration": {
+                    "description": "purpose",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "source": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "source_id": {
+                    "type": "string"
+                },
+                "to_currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "to_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "transfer_funding_source_type": {
+                    "$ref": "#/definitions/constant.TransferFundingSourceType"
+                },
+                "two_fa_code": {
+                    "description": "ExchangeRateId            *uuid.UUID                         ` + "`" + `json:\"exchange_rate_id\" validate:\"omitempty,uuid\"` + "`" + `",
+                    "type": "string"
                 }
             }
         },

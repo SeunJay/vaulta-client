@@ -55,6 +55,14 @@ definitions:
     - NumOfTransactions26To50
     - NumOfTransactions51To75
     - NumOfTransactions76To100
+  constant.TransferFundingSourceType:
+    enum:
+    - balance
+    - deposit
+    type: string
+    x-enum-varnames:
+    - TransferFundingSourceTypeBalance
+    - TransferFundingSourceTypeDeposit
   constant.Turnover:
     enum:
     - 0-$49k
@@ -763,6 +771,8 @@ definitions:
         type: number
       narration:
         type: string
+      network:
+        $ref: '#/definitions/constants.Network'
       token:
         $ref: '#/definitions/constants.Currency'
       two_fa_code:
@@ -772,6 +782,7 @@ definitions:
     required:
     - amount
     - narration
+    - network
     - token
     - two_fa_code
     - wallet_address
@@ -899,6 +910,49 @@ definitions:
     - amount
     - currency
     - transaction_type
+    type: object
+  dtos.InstantFXDto:
+    properties:
+      destination:
+        $ref: '#/definitions/constants.TransactionSource'
+      destination_id:
+        type: string
+      from_amount:
+        type: number
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      from_network:
+        $ref: '#/definitions/constants.Network'
+      narration:
+        description: purpose
+        maxLength: 50
+        minLength: 3
+        type: string
+      source:
+        $ref: '#/definitions/constants.TransactionSource'
+      source_id:
+        type: string
+      to_currency:
+        $ref: '#/definitions/constants.Currency'
+      to_network:
+        $ref: '#/definitions/constants.Network'
+      transfer_funding_source_type:
+        $ref: '#/definitions/constant.TransferFundingSourceType'
+      two_fa_code:
+        description: ExchangeRateId            *uuid.UUID                         `json:"exchange_rate_id"
+          validate:"omitempty,uuid"`
+        type: string
+    required:
+    - destination
+    - destination_id
+    - from_amount
+    - from_currency
+    - narration
+    - source
+    - source_id
+    - to_currency
+    - transfer_funding_source_type
+    - two_fa_code
     type: object
   dtos.InviteUserDto:
     properties:
@@ -3848,6 +3902,43 @@ paths:
             additionalProperties: true
             type: object
       summary: Crypto Internal Wallet To External Wallet Transfer
+      tags:
+      - Payments
+  /v1/payments/instant-fx:
+    post:
+      consumes:
+      - application/json
+      description: Initiates an instant fx transfer
+      parameters:
+      - description: data to initiate instant fx transfer
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.InstantFXDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Transaction'
+              type: object
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Instant FX Transfer
       tags:
       - Payments
   /v1/payments/swap-currency:

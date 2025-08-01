@@ -7,16 +7,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/integrations/banking"
-	"github.com/Vaulta-Inc/go-internals/models"
-	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/response"
 )
 
 func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response {
@@ -108,6 +108,15 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Attributes.Payment.Amount, nil)
 	settled := helpers.SubtractBigFloat(amount.Float, big.NewFloat(fees.Fee))
 	settledAmount := models.BigFloat{Float: settled}
+
+	result := c.handleAccountDepositForInstantFXApprovalFlow(ctx, account, amount)
+	if result.Error == nil { // no error -- all completed successfully
+		// we want to return since the account funding was for instant-fx transaction
+		return result
+	}
+
+	// there was an error; therefore, we log it, and go ahead to create the transaction for the deposit
+	c.log.Debug("handleAccountDepositForInstantFX failed: %v", result.Error)
 
 	// create new txn object
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
@@ -234,15 +243,14 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		return response.BadRequest(message.ErrLockedForDebitTransactions)
 	}
 
-	// get destination crypto wallet by wallet address and token
-	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString()})
-	if err != nil {
+	// assert that only supported crypto tokens are allowed
+	if err = data.Token.IsCryptoAndSupported(&data.Network); err != nil {
 		return response.BadRequest(err)
 	}
 
-	// assert that only supported crypto tokens are allowed
-	n := constants.Network(destCryptoWallet.Network)
-	if err = data.Token.IsCryptoAndSupported(&n); err != nil {
+	// get destination crypto wallet by wallet address and token
+	destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": data.WalletAddress, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
+	if err != nil {
 		return response.BadRequest(err)
 	}
 
@@ -259,15 +267,9 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// using the token and network, search if we have the crypto wallet already created for business
-	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString()})
+	sourceCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": sourceBusiness.Id, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil {
 		return response.ServerError(err)
-	}
-
-	// check also that source and destination networks are the same
-	if sourceCryptoWallet.Network != destCryptoWallet.Network {
-		c.log.Debug("source and destination networks are not the same")
-		return response.BadRequest(message.ErrNetworkMismatch)
 	}
 
 	// find asset details in supported assets, if not available, fail fast
@@ -277,7 +279,17 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// calculate fees on the fly
-	feesResponse := c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, destCryptoWallet.ProviderReference)
+	internalFees, err := c.getTotalInternalTransactionFees(ctx, data.Token, data.Amount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// set destination
+	destination := models.FireblocksTransactionDestination{
+		Id:   destCryptoWallet.ProviderReference,
+		Type: models.PeerTypeVaultAccount,
+	}
+	feesResponse := c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, destination)
 	if feesResponse.Error != nil {
 		return response.ServerError(feesResponse.Error)
 	}
@@ -293,7 +305,6 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// add amount + internal fee + network fee
-	//totalAmount := models.BigFloat{Float: big.NewFloat(data.Amount + fee.Fee + fee.NetworkFee)}
 	totalAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
 	feeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.Fee)}
 	NetworkFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.NetworkFee)}
@@ -311,11 +322,6 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	txnType := constants.TransactionTypeCryptoWalletToWallet
 	externalTrxRef := helpers.GenerateTransactionReference(8, txnType.GetTag())
 
-	// set destination
-	destination := models.FireblocksTransactionDestination{
-		Id:   destCryptoWallet.ProviderReference,
-		Type: models.PeerTypeVaultAccount,
-	}
 	narration := fmt.Sprintf("Wallet Transfer to %s - %s", destBusiness.Slug, data.Narration)
 
 	// amount sent to provider will be - data.Amount
@@ -448,7 +454,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	// get matching external wallet by id
-	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "currency": data.Token.ToString(), "network": data.Network.String()})
+	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "business_id": user.BusinessId, "currency": data.Token.ToString(), "network": data.Network.String()})
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -461,45 +467,40 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	// confirm also that one of the internal wallet addresses in our fireblocks workspace is not being used.
 	// if used, set a flag on this external account to treat its transactions as wallet to wallet(internal)
 	//TODO: we will remove this when all existing external wallets are updated to use the new wallet to wallet(internal) flow
-	// change to: if externalWallet.IsInternalWallet == nil || (externalWallet.IsInternalWallet != nil && *externalWallet.IsInternalWallet){}
+	// change to: if externalWallet.IsInternalWallet != nil && *externalWallet.IsInternalWallet {}
 	isInternal, _ := c.IsInternalWalletAddress(ctx, externalWallet.WalletAddress)
 
+	destination, destinationId, err := c.determineExternalWalletFireblocksTransferDestination(ctx, isInternal, data.Token, data.Network, externalWallet.WalletAddress)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
 	var (
-		feesResponse  *response.Response
-		destination   models.FireblocksTransactionDestination
-		destinationId *uuid.UUID
-		txnType       = constants.TransactionTypeCryptoWalletPayout
+		feesResponse *response.Response
+		txnType      = constants.TransactionTypeCryptoWalletPayout
 	)
+
+	token := data.Token
+	inputAmount := data.Amount
+	internalFees, err := c.getTotalInternalTransactionFees(ctx, token, inputAmount, constants.ProviderFireblocks, constants.TransactionTypeCryptoWalletToWallet)
+	if err != nil {
+		return response.ServerError(err)
+	}
 	if !isInternal {
 		// calculate fees on the fly
-		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, externalWallet.WalletAddress)
+		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, *destination)
 		if feesResponse.Error != nil {
 			return response.ServerError(feesResponse.Error)
 		}
 
 		// set destination
 		destinationId = &externalWallet.Id
-		destination = models.FireblocksTransactionDestination{
-			Type:           models.PeerTypeOneTimeAddress,
-			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
-		}
 	} else {
 		// calculate fees on the fly - the destination has been identified as internal
 		// get destination crypto wallet by wallet address and token
-		destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": externalWallet.WalletAddress, "display_symbol": data.Token.ToString(), "network": data.Network.String()})
-		if err != nil {
-			return response.BadRequest(err)
-		}
-		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, data.Token, assetDetails.LegacyId, data.Amount, destCryptoWallet.ProviderReference)
+		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, *destination)
 		if feesResponse.Error != nil {
 			return response.ServerError(feesResponse.Error)
-		}
-
-		// set destination
-		destinationId = &destCryptoWallet.Id
-		destination = models.FireblocksTransactionDestination{
-			Id:   destCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
 		}
 		txnType = constants.TransactionTypeCryptoWalletToWallet
 	}
@@ -508,7 +509,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		c.log.Debug("failed to cast feesResponse.Data to *models.Fee")
 		return response.ServerError(message.ErrSomethingWentWrong)
 	}
-	c.log.Info(">>> destination %v", destination)
+
 	sourceBalance, err := c.findAndVerifyBalance(ctx, sourceCryptoWallet.BalanceId, 10)
 	if err != nil {
 		return response.ServerError(err)
@@ -587,33 +588,33 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	// // send to fireblocks
-	// transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
-	// 	AssetID: assetDetails.LegacyId,
-	// 	Amount:  amountBigFloat.String(),
-	// 	Source: models.TransactionSource{
-	// 		Id:   sourceCryptoWallet.ProviderReference,
-	// 		Type: models.PeerTypeVaultAccount,
-	// 	},
-	// 	Destination:  destination,
-	// 	Note:         narration,
-	// 	ExternalTxId: &externalTrxRef,
-	// }, uuid.NewString())
-	// if err != nil {
-	// 	return response.ServerError(err)
-	// }
+	// send to fireblocks
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: assetDetails.LegacyId,
+		Amount:  amountBigFloat.String(),
+		Source: models.TransactionSource{
+			Id:   sourceCryptoWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination:  *destination,
+		Note:         narration,
+		ExternalTxId: &externalTrxRef,
+	}, uuid.NewString())
+	if err != nil {
+		return response.ServerError(err)
+	}
 
-	// // create processor data
-	// processorData := &models.ProcessorData{
-	// 	Object:       "transaction",
-	// 	ObjectRef:    transaction.Id,
-	// 	Processor:    constants.ProviderFireblocks.String(),
-	// 	ProcessorRef: transactionResponse.Id,
-	// }
-	// processorData, err = c.repo.CreateProcessorData(ctx, processorData)
-	// if err != nil {
-	// 	return response.ServerError(err)
-	// }
+	// create processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    transaction.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	if err != nil {
+		return response.ServerError(err)
+	}
 
 	// add to audit log
 	if err = c.logCryptoWalletTransactionCreated(ctx, user, data, sourceCryptoWallet.Id, source); err != nil {
@@ -621,6 +622,109 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	return response.Success(constants.CryptoWalletTransactionSuccessfullyCreated, transaction)
+}
+
+//func (c *Core) handleAccountDepositForInstantFX(ctx context.Context, amount models.BigFloat) *response.Response {
+//	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString(), "status": constants.TransactionStatusPending.ToString()})
+//	if err != nil {
+//		return response.ServerError(err)
+//	}
+//	// !!! TODO: re-enable this when exchange rate lock is decided
+//	/*if existingTransaction.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+//		c.log.Debug("transaction has expired")
+//		return response.BadRequest(message.ErrExchangeRateExpired)
+//	}*/
+//
+//	// get external wallet by id
+//	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": existingTransaction.DestinationId})
+//	if err != nil {
+//		return response.BadRequest(err)
+//	}
+//
+//	// if externalWallet is not active, fail fast
+//	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
+//		return response.BadRequest(message.ErrExternalWalletNotActive)
+//	}
+//
+//	fireblocksProviderReference := c.Config.FireblocksVaultaProviderReference
+//
+//	resp := c.validateFireblocksBalance(ctx, fireblocksProviderReference, *externalWallet.AssetId, existingTransaction.ToAmount)
+//	if resp != nil && resp.Error != nil {
+//		return resp
+//	}
+//	// set destination
+//	destination := models.FireblocksTransactionDestination{
+//		Type:           models.PeerTypeOneTimeAddress,
+//		OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWallet.WalletAddress},
+//	}
+//
+//	// send the credit transaction to fireblocks
+//	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+//		AssetID: *externalWallet.AssetId,
+//		Amount:  existingTransaction.ToAmount.String(),
+//		Source: models.TransactionSource{
+//			Id:   fireblocksProviderReference,
+//			Type: models.PeerTypeVaultAccount,
+//		},
+//		Destination:  destination,
+//		Note:         *existingTransaction.Narration,
+//		ExternalTxId: &existingTransaction.Reference,
+//	}, uuid.NewString())
+//	if err != nil {
+//		return response.ServerError(err)
+//	}
+//
+//	processorData := &models.ProcessorData{
+//		Object:       "transaction",
+//		ObjectRef:    existingTransaction.Id,
+//		Processor:    constants.ProviderFireblocks.String(),
+//		ProcessorRef: transactionResponse.Id,
+//	}
+//
+//	_, err = c.repo.CreateProcessorData(ctx, processorData)
+//	if err != nil {
+//		return response.ServerError(message.ErrSomethingWentWrong)
+//	}
+//
+//	// !!! TODO: have conversation with Tunde
+//	/*	// debit source wallet to lien
+//		if _, err = c.DebitBalanceToLien(ctx, fireblocksSourceBalance.Id, existingTransaction, existingTransaction.ToAmount); err != nil {
+//			return response.ServerError(err)
+//		}*/
+//
+//	// TODO: do we need to add log?
+//	return response.Success(constant.Success, nil)
+//
+//}
+
+func (c *Core) handleAccountDepositForInstantFXApprovalFlow(ctx context.Context, account *models.Account, amount models.BigFloat) *response.Response {
+	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString(), "status": constants.TransactionStatusAwaitingDeposit.ToString()})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// !!! TODO: re-enable this when exchange rate lock is decided
+	/*if existingTransaction.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+		c.log.Debug("transaction has expired")
+		return response.BadRequest(message.ErrExchangeRateExpired)
+	}*/
+
+	// debit account balance to lien
+	if _, err = c.DebitBalanceToLien(ctx, account.Balance.Id, existingTransaction, amount); err != nil {
+		c.log.Error("debit balance to lien error: %v", err)
+		return response.ServerError(err)
+	}
+
+	// update transaction to pending approval
+	existingTransaction.Status = constants.TransactionStatusPendingApproval.ToString()
+	err = c.repo.UpdateTransactionByID(ctx, existingTransaction.Id, existingTransaction)
+	if err != nil {
+		c.log.Error("update transaction error: %v", err)
+	}
+
+	// !!! TODO: send slack notification
+
+	return response.Success(constant.Success, nil)
+
 }
 
 func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, user *models.User, source *models.AuditSource) *response.Response {
@@ -893,4 +997,15 @@ func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, busin
 	}
 
 	return &entityDto, nil
+}
+
+func getProviderForCurrency(currency constants.Currency) constants.Provider {
+	switch currency {
+	case constants.CurrencyNGN:
+		return constants.ProviderAnchor
+	case constants.CurrencyUSDC, constants.CurrencyUSDT:
+		return constants.ProviderFireblocks
+	default:
+		return constants.ProviderVaulta
+	}
 }

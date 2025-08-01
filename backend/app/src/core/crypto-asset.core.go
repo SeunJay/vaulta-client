@@ -2,11 +2,15 @@ package core
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"math/big"
+	"strings"
 
 	"github.com/google/uuid"
 
+	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -170,6 +174,15 @@ func (c *Core) findSupportedAsset(ctx context.Context, token, network string) (*
 			DisplaySymbol: token,
 		}, nil
 	}
+
+	// attempt getting from redis
+	assetDetails, err := c.getSupportedCryptoAssetIdsFromRedis(ctx, token, network)
+	if err == nil {
+		return assetDetails, nil
+	}
+	c.log.Debug("error getting asset details from redis: %v", err)
+
+	// if all else failed, call fireblocks
 	deprecated := false
 	supportedAssetsPaginated, err := c.fireblocksService.GetSupportedAssetsPaginated(ctx, &models.GetPagedSupportedAssetsRequest{
 		Symbol:     &token,
@@ -180,20 +193,59 @@ func (c *Core) findSupportedAsset(ctx context.Context, token, network string) (*
 	}
 
 	// let's build a map for a faster lookup
-	assetByStandard := make(map[string]models.AssetDetails)
+	assetByStandards := make(map[string]interface{})
 	for _, asset := range supportedAssetsPaginated.Data {
 		for _, standard := range asset.Onchain.Standards {
-			assetByStandard[standard] = asset
+			assetByStandards[standard] = asset
 		}
 	}
 
 	// get the record that matches the token and network type from supported assets list
-	assetDetails, found := assetByStandard[network]
+	details, found := assetByStandards[network]
 	if !found {
 		// we don't want to continue when the asset is not supported
 		return nil, message.ErrCryptoAssetNotSupported
 	}
 
+	// cast to models.AssetDetails
+	asstDetails, ok := details.(models.AssetDetails)
+	if !ok {
+		return nil, message.ErrCryptoAssetNotSupported
+	}
+
+	// set value on redis
+	err = c.redisService.JsonSet(ctx, fmt.Sprintf("%s:%s", constant.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(token)), assetByStandards)
+	if err != nil {
+		c.log.Debug("error setting asset details on redis: %v", err)
+	}
+
+	return &asstDetails, nil
+}
+
+func (c *Core) getSupportedCryptoAssetIdsFromRedis(ctx context.Context, token string, network string) (*models.AssetDetails, error) {
+	// attempt to get from redis
+	jsonGet, err := c.redisService.JsonGet(ctx, fmt.Sprintf("%s:%s", constant.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(token)))
+	if err != nil {
+		c.log.Debug("json get failed: %v", err)
+		return nil, err
+	}
+	if jsonGet == nil {
+		return nil, message.ErrCryptoAssetNotSupported
+	}
+	s := []byte(jsonGet.(string))
+	assetByStandards := make(map[string]models.AssetDetails)
+	err = json.Unmarshal(s, &assetByStandards)
+	if err != nil {
+		return nil, err
+	}
+
+	// get the record that matches the token and network type from supported assets list
+	assetDetails, found := assetByStandards[network]
+	if !found {
+		// we don't want to continue when the asset is not supported
+		c.log.Debug("asset not found: %v", err)
+		return nil, message.ErrCryptoAssetNotSupported
+	}
 	return &assetDetails, nil
 }
 

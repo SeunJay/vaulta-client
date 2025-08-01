@@ -165,6 +165,11 @@ func (c *Core) logCryptoWalletTransactionCreated(ctx context.Context, actor *mod
 	return c.createLog(ctx, constant.AuditActionCryptoWalletTransactionCreated, "crypto-wallet", data, actor, objectId, source)
 }
 
+// logInstantFXTransactionCreated logs all instant fx transaction created actions
+func (c *Core) logInstantFXTransactionCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionInstantFXTransactionCreated, "instant-fx", data, actor, objectId, source)
+}
+
 // logAccountPayoutTransactionCreated logs all crypto wallet transaction created actions
 func (c *Core) logAccountPayoutTransactionCreated(ctx context.Context, actor *models.User, data any, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditActionPayoutCreated, "account-payout", data, actor, objectId, source)

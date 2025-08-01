@@ -146,12 +146,16 @@ var (
 	ErrCryptoAssetNotSupported              = errors.New("asset is not supported. please contact support")
 	ErrCryptoWalletExists                   = errors.New("crypto wallet with this details already exists")
 	ErrCryptoWalletNotFound                 = errors.New("crypto wallet not found")
+	ErrCryptoWalletNotActive                = errors.New("crypto wallet is not active")
 	ErrAssetWalletAlreadyExists             = errors.New("api error code - 1026: Asset wallet already exists in the vault account")
 	ErrTransferToSelfNotAllowed             = errors.New("transfer to self not allowed")
 	ErrNetworkMismatch                      = errors.New("network mismatch")
 	ErrCurrencyMismatch                     = errors.New("currency mismatch")
+	ErrInvalidTransferPath                  = errors.New("invalid transfer path")
 	ErrProcessorDataNotFound                = errors.New("processor data not found")
 	ErrTransactionAlreadyProcessed          = errors.New("transaction already processed")
+	ErrTransactionCannotBeProcessed         = errors.New("transaction cannot be processed. amount mismatch")
+	ErrTransactionWithAmountNotFound        = errors.New("transaction with amount not found")
 	ErrExternalWalletNotFound               = errors.New("external wallet not found")
 	ErrExternalWalletAlreadyExists          = errors.New("external wallet already exists")
 	ErrExternalWalletSlugAlreadyExists      = errors.New("external wallet with slug already exists")
@@ -186,6 +190,7 @@ var (
 	ErrOperationNotSupported                = errors.New("operation not supported")
 	ErrEventTypeNotSupported                = errors.New("event status not supported")
 	ErrCurrencyNotYetImplemented            = errors.New("currency not yet implemented")
+	ErrExchangeRateExpired                  = errors.New("rate expired. please fetch a new rate")
 	ErrSourceAndDestinationCannotBeTheSame  = errors.New("source and destination cannot be the same")
 	ErrInvalidRequest                       = errors.New("invalid request")
 )
@@ -193,6 +198,21 @@ var (
 // ErrInvalidCurrency when a currency is invalid for an operation
 func ErrInvalidCurrency(currency string) error {
 	return fmt.Errorf("invalid currency: %s", currency)
+}
+
+// ErrInvalidTransferFundingSource when a transfer funding source is not allowed for an operation
+func ErrInvalidTransferFundingSource(source string) error {
+	return fmt.Errorf("unsupported transfer funding source type: %s", source)
+}
+
+// ErrInvalidInstantFXSource when an instant fx source is not allowed for an operation
+func ErrInvalidInstantFXSource(source string) error {
+	return fmt.Errorf("%s: transfer source not allowed", source)
+}
+
+// ErrInvalidInstantFXDestination when an instant fx destination is not allowed for an operation
+func ErrInvalidInstantFXDestination(source string) error {
+	return fmt.Errorf("%s: transfer destination not allowed", source)
 }
 
 // ErrInvalidCountry when a country is invalid for an operation

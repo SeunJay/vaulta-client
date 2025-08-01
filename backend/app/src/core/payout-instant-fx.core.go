@@ -1,0 +1,290 @@
+package core
+
+import (
+	"backend.app/src/common/message"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/models"
+)
+
+/*// SendSinglePayoutInstantFX method used to complete single payout to an account of same currency
+func (c *Core) SendSinglePayoutInstantFX(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response {
+	// verify 2fa first
+	verify2FAResult := c.Verify2FA(ctx, user, &dtos.Confirm2FADto{Code: data.TwoFACode}, source)
+	if verify2FAResult.Error != nil {
+		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
+		return verify2FAResult
+	}
+
+	// get business
+	// check if business id exists on record
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that business has been activated
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// get account
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": data.AccountId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// validate account
+	if err = account.ValidateAccountForPayout(data.Currency.ToString()); err != nil {
+		return response.ServerError(err)
+	}
+
+	// get ledger balance
+	accountBalance, err := c.findAndVerifyBalance(ctx, account.BalanceId, 10)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// check for insufficient balance
+	numericAmount := models.BigFloat{Float: big.NewFloat(data.Amount)}
+	// get transaction type
+	txnType := constants.TransactionTypeAccountPayout
+	// get fee
+	fees, err := c.calculateTransactionFees(ctx, constants.Currency(data.Currency), txnType, data.Amount, nil)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	var totalFee float64
+	var feeBreakDown []models.FeeBreakdown
+	for _, fee := range fees {
+		totalFee += fee.FeeAmount
+		feeBreakDown = append(feeBreakDown, models.FeeBreakdown{
+			Fee:      fee.FeeAmount,
+			Provider: fee.Provider,
+		})
+	}
+
+	// get total amount to debit
+	totalAmount := helpers.SumBigFloat(numericAmount.Float, big.NewFloat(totalFee))
+
+	// let's ensure there is sufficient balance
+	if accountBalance.AvailableBalance.Float.Cmp(totalAmount) == -1 {
+		c.log.Debug("insufficient internal ledger balance: %s", accountBalance.AvailableBalance.String())
+		return response.BadRequest(message.ErrInsufficientBalance)
+	}
+	// check balance with provider
+	// get beneficiary
+	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// validate beneficiary currency
+	if beneficiary.Currency != data.Currency.ToString() {
+		return response.BadRequest(message.ErrCurrencyMismatch)
+	}
+	accountDetails := account.DefaultAccountDetails
+	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
+	destination := constants.TransactionSourceAccount
+	// create debit transaction object
+	newDebitTxn := &models.Transaction{
+		BusinessId: business.Id,
+		Source:     constants.TransactionSourceAccount,
+		SourceId:   account.Id,
+		// payment method details
+		PaymentMethod: &beneficiary.PaymentMethod,
+		RoutingNumber: beneficiary.RoutingNumber,
+		SwiftCode:     beneficiary.SwiftCode,
+		BankCode:      beneficiary.BankCode,
+		SortCode:      beneficiary.SortCode,
+
+		// from account details
+		FromAccountType:   &accountDetails.AccountType,
+		FromAccountName:   accountDetails.AccountName,
+		FromAccountNumber: accountDetails.AccountNumber,
+		FromBankName:      accountDetails.BankName,
+		FromBankAddress:   accountDetails.BankAddress,
+
+		// to account details
+		Destination:     &destination,
+		DestinationId:   &beneficiary.Id,
+		ToAccountType:   beneficiary.AccountType,
+		ToAccountName:   &beneficiary.AccountName,
+		ToAccountNumber: &beneficiary.AccountNumber,
+		ToBankName:      &beneficiary.BankName,
+		ToBankAddress:   beneficiary.BankAddress,
+
+		Reference:       reference,
+		Channel:         constants.TransactionChannelApp.ToString(),
+		Mode:            constants.TransactionModeDebit.ToString(),
+		TransactionType: txnType.ToString(),
+		Status:          constants.TransactionStatusPendingApproval.ToString(),
+
+		FromAmount:   numericAmount,
+		FromCurrency: data.Currency.ToString(),
+		ToAmount:     numericAmount,
+		ToCurrency:   data.Currency.ToString(),
+		FeeCurrency:  data.Currency.ToString(),
+		Fee:          totalFee,
+		FeeBreakdown: models.FeeBreakdownData{
+			Data: feeBreakDown,
+		},
+		Narration: &data.Narration,
+	}
+	// create debit transaction
+	txn, err := c.repo.CreateTransaction(ctx, newDebitTxn)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// debit to lien
+	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, txn, models.BigFloat{Float: totalAmount}); err != nil {
+		// fail txn
+		c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+			Status:        string(constants.TransactionStatusFailed),
+			FailureReason: helpers.PointerString(err.Error()),
+		})
+		return response.ServerError(err)
+	}
+	// process transaction based on beneficiary payment method
+	// if err = c.processSendPayout(ctx, txn, accountDetails, beneficiary); err != nil {
+	// 	return response.ServerError(err)
+	// }
+
+	// add to audit log
+	if err = c.logAccountPayoutTransactionCreated(ctx, user, data, txn.Id, source); err != nil {
+		c.log.Debug(">>>>> ERROR ADDING PAYOUT TRANSACTION CREATED ACTION TO AUDIT LOG: %v", err)
+	}
+
+	return response.Success(constant.PayoutSuccessfullyCreated, txn)
+}
+
+func (c *Core) processSendPayoutSendSinglePayoutInstantFX(ctx context.Context, txn *models.Transaction, account *models.AccountDetail, beneficiary *models.Beneficiary) error {
+	var provider, providerTxnId string
+	switch *txn.PaymentMethod {
+	case constants.PaymentMethodNUBAN.IsString():
+		provider = constants.ProviderAnchor.String()
+		beneficiaryProvider, err := c.repo.GetBeneficiaryProvider(ctx, helpers.Map{"beneficiary_id": beneficiary.Id, "provider": provider})
+		if err != nil {
+			return err
+		}
+		account.AccountType = string(banking.AnchorAccountTypeDepositAccount)
+		anchorData, err := c.banking.Anchor.BankTransfer(txn, account, beneficiaryProvider)
+		if err != nil {
+			return err
+		}
+		providerTxnId = anchorData.Id
+
+	default:
+		return message.ErrPaymentMethodNotYetImplemented
+	}
+
+	// store processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    txn.Id,
+		Processor:    provider,
+		ProcessorRef: providerTxnId,
+	}
+
+	_, err := c.repo.CreateProcessorData(ctx, processorData)
+	return err
+}
+
+func (c *Core) HandleAnchorPayoutCompletedSendSinglePayoutInstantFX(ctx context.Context, data *banking.NipEventData) *response.Response {
+	if data.Type == banking.AnchorEventTypeNipTransferSuccessful.ToString() {
+		return c.processPayoutSuccessful(ctx, data, constants.ProviderAnchor.String())
+	}
+	if data.Type == banking.AnchorEventTypeNipTransferFailed.ToString() {
+		return c.processPayoutFailed(ctx, data, constants.ProviderAnchor.String())
+	}
+	return response.BadRequest(message.ErrEventTypeNotSupported)
+}
+
+func (c *Core) processPayoutSuccessfulSendSinglePayoutInstantFX(ctx context.Context, data *banking.NipEventData, provider string) *response.Response {
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Relationships.Transfer.Data.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// send slack alert
+	c.sendAccountPayoutSlackAlert(ctx, txn, provider)
+	// check transaction
+	if txn.Status != constants.TransactionStatusPending.ToString() {
+		return response.BadRequest(message.ErrInvalidTransaction)
+	}
+
+	amount := txn.FromAmount
+
+	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	currency := account.Currency
+	// get GL account
+	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
+		"provider": provider,
+		"currency": currency,
+		"slug":     fmt.Sprintf("%s-main", strings.ToLower(currency)),
+	})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// get GL account
+	glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
+		"provider": provider,
+		"currency": currency,
+		"slug":     fmt.Sprintf("%s-fees", strings.ToLower(currency)),
+	})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	glSplit := []models.GlAccountSplit{
+		{
+			Amount:  amount,
+			Balance: *glAccount.Balance,
+		},
+		{
+			Amount:  models.BigFloat{Float: big.NewFloat(txn.Fee)},
+			Balance: *glFeeAccount.Balance,
+		},
+	}
+	// debit lien to GL
+	if _, err := c.DebitLienToGl(ctx, account.BalanceId, txn, glSplit); err != nil {
+		return response.ServerError(err)
+	}
+
+	// update transaction
+	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+		Status:      constants.TransactionStatusSuccess.ToString(),
+		CompletedAt: helpers.PointerTime(time.Now().UTC()),
+	}); err != nil {
+		return response.ServerError(err)
+	}
+
+	// send debit transaction notification
+	if err = c.sendTransactionPayOutNotification(ctx, txn, account); err != nil {
+		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
+	}
+
+	return response.Success(constant.Success, nil)
+}
+*/
+
+func (c *Core) validateSourceAccountInstantFX(account *models.Account, currency string) error {
+	if account.Status == constants.AccountStatusPND.ToString() {
+		return message.ErrAccountRestricted
+	}
+	if account.Status != constants.AccountStatusActive.ToString() {
+		return message.ErrAccountNotActive
+	}
+	if account.DefaultAccountDetails == nil {
+		return message.ErrAccountDetailNotFound
+	}
+	// validate currency with account currency
+	if account.Currency != currency {
+		return message.ErrCurrencyMismatch
+	}
+	return nil
+}

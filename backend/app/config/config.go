@@ -61,6 +61,7 @@ type ConfigType struct {
 	AnchorVaultaMasterAccount         string `validate:"required"`
 	AnchorIpAddress                   string `validate:"required"`
 	FinanceChannelId                  string `validate:"required"`
+	FireblocksVaultaProviderReference string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -121,6 +122,7 @@ func GetConfig() *ConfigType {
 		AnchorVaultaMasterAccount:         os.Getenv("ANCHOR_VAULTA_MASTER_ACC"),
 		AnchorIpAddress:                   os.Getenv("ANCHOR_IP_ADDRESS"),
 		FinanceChannelId:                  os.Getenv("FINANCE_CHANNEL_ID"),
+		FireblocksVaultaProviderReference: os.Getenv("FIREBLOCKS_VAULTA_PROVIDER_REFERENCE"),
 	}
 
 	validate := validator.New()

@@ -6,20 +6,25 @@ type (
 	TransactionStatus string
 	PaymentInstrument string
 	Currency          string
+
+	InstantFX string
 )
 
 const (
+	InstantFXString       InstantFX       = "instant-fx"
 	TransactionModeCredit TransactionMode = "credit"
 	TransactionModeDebit  TransactionMode = "debit"
 
 	TransactionTypeAccountFunding TransactionType = "account-funding"
 	TransactionTypeBankTransfer   TransactionType = "bank-transfer"
 
-	TransactionStatusSuccess  TransactionStatus = "success"
-	TransactionStatusPending  TransactionStatus = "pending"
-	TransactionStatusNew      TransactionStatus = "new"
-	TransactionStatusFailed   TransactionStatus = "failed"
-	TransactionStatusReversed TransactionStatus = "reversed"
+	TransactionStatusSuccess         TransactionStatus = "success"
+	TransactionStatusPendingReview   TransactionStatus = "pending-review"
+	TransactionStatusAwaitingDeposit TransactionStatus = "awaiting-deposit"
+	TransactionStatusPending         TransactionStatus = "pending"
+	TransactionStatusNew             TransactionStatus = "new"
+	TransactionStatusFailed          TransactionStatus = "failed"
+	TransactionStatusReversed        TransactionStatus = "reversed"
 
 	PaymentInstrumentCard    PaymentInstrument = "card"
 	PaymentInstrumentAccount PaymentInstrument = "account"

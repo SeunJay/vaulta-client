@@ -101,7 +101,8 @@ func (c *Core) createBeneficiaryWithProvider(beneficiary *models.Beneficiary) (*
 	if beneficiary.PaymentMethod == constants.PaymentMethodNUBAN.IsString() {
 		counterParty, err := c.banking.Anchor.CreateCounterParty(beneficiary.AccountNumber, beneficiary.AccountName, *beneficiary.BankCode)
 		if err != nil {
-
+			c.log.Debug("error creating counter party: %v", err)
+			return nil, nil, err
 		}
 		provider = constants.ProviderAnchor.String()
 		providerId = counterParty.Id
