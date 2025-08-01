@@ -93,7 +93,7 @@ const AccountSwitcher = ({ id, currencyCode, balance, network }: Props) => {
                                         handleAccountSelection(acct);
                                     }}
                                 >
-                                    <div className="flex items-center gap-[8px]">
+                                    <div className="relative flex items-center gap-[8px]">
                                         <Image
                                             src={`data:image/png;base64,${countryNameToFlagMap[acct.currency]}`}
                                             alt="country flag"
@@ -101,6 +101,15 @@ const AccountSwitcher = ({ id, currencyCode, balance, network }: Props) => {
                                             height={24}
                                             className="h-[24px] w-[24px] rounded-full"
                                         />
+                                        {acct.network !== "" && (
+                                            <Image
+                                                src={`data:image/png;base64,${countryNameToFlagMap[acct.network || ""]}`}
+                                                alt="crypto network"
+                                                width={10}
+                                                height={10}
+                                                className="absolute top-3 left-3.5 h-[10px] w-[10px] rounded-full"
+                                            />
+                                        )}
 
                                         <span className="text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                                             {acct.currency}
