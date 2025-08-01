@@ -268,6 +268,7 @@ func (c *Core) buildBaseTransactionData(businessId uuid.UUID, transactionType co
 		Status:          constants.TransactionStatusPendingApproval.ToString(),
 		FromAmount:      calc.AmountBigFloat,
 		FromCurrency:    instantFXEntity.Source.Currency,
+		FromNetwork:     instantFXEntity.Source.Network,
 		ToAmount:        calc.TotalEquivalentToAmount,
 		ToCurrency:      instantFXEntity.Destination.Currency,
 		ToNetwork:       instantFXEntity.Destination.Network,
@@ -282,12 +283,34 @@ func (c *Core) buildBaseTransactionData(businessId uuid.UUID, transactionType co
 				Fee:      helpers.ConvertBigFloatToFloat64(calc.InternalFee),
 			},
 		}},
-		FeeCurrency:   instantFXEntity.FromCurrency.ToString(),
-		Narration:     &calc.Narration,
-		PaymentMethod: instantFXEntity.Destination.PaymentMethod,
-		ExpiresAt:     rate.ExpiresAt,
-		ToAddress:     instantFXEntity.Destination.WalletAddress,
-		AgreedRate:    &rate.SystemRate,
+		FeeCurrency:               instantFXEntity.FromCurrency.ToString(),
+		Narration:                 &calc.Narration,
+		ToAccountType:             instantFXEntity.Destination.AccountType,
+		ToAccountName:             instantFXEntity.Destination.AccountName,
+		ToAccountNumber:           instantFXEntity.Destination.AccountNumber,
+		ToBankName:                instantFXEntity.Destination.BankName,
+		ToBankAddress:             instantFXEntity.Destination.BankAddress,
+		ToCountryCode:             instantFXEntity.Destination.CountryCode,
+		ToCountryAccountType:      instantFXEntity.Destination.CountryAccountType,
+		ToCountryTransferCodeType: instantFXEntity.Destination.CountryTransferCodeType,
+		ToCountryTransferCode:     instantFXEntity.Destination.CountryTransferCode,
+		ToIntlTransferCodeType:    instantFXEntity.Destination.IntlTransferCodeType,
+		ToIntlTransferCode:        instantFXEntity.Destination.IntlTransferCode,
+		PaymentMethod:             instantFXEntity.Destination.PaymentMethod,
+		RoutingNumber:             instantFXEntity.Destination.RoutingNumber,
+		SwiftCode:                 instantFXEntity.Destination.SwiftCode,
+		BankCode:                  instantFXEntity.Destination.BankCode,
+		SortCode:                  instantFXEntity.Destination.SortCode,
+		FromAccountType:           instantFXEntity.Source.AccountType,
+		FromAccountName:           instantFXEntity.Source.AccountName,
+		FromAccountNumber:         instantFXEntity.Source.AccountNumber,
+		FromBankName:              instantFXEntity.Source.BankName,
+		FromBankAddress:           instantFXEntity.Source.BankAddress,
+		AgreedRate:                &rate.SystemRate,
+		RateCurrency:              &rate.RateCurrency,
+		ExpiresAt:                 rate.ExpiresAt,
+		FromAddress:               instantFXEntity.Source.WalletAddress,
+		ToAddress:                 instantFXEntity.Destination.WalletAddress,
 	}
 }
 
@@ -523,6 +546,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Source.Network = &cryptoWallet.Network
 		entityDto.Source.ProviderReference = &cryptoWallet.ProviderReference
 		entityDto.Source.Provider = constants.Provider(cryptoWallet.Provider)
+		entityDto.Source.WalletAddress = &cryptoWallet.WalletAddress
 	default:
 		return nil, message.ErrInvalidInstantFXSource(data.Source.ToString())
 	}
@@ -534,10 +558,15 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 			c.log.Debug("get beneficiary failed: %v", err)
 			return nil, err
 		}
+		// validate beneficiary currency
+		if beneficiary.Currency != data.ToCurrency.ToString() {
+			return nil, message.ErrCurrencyMismatch
+		}
 
 		entityDto.Destination.Id = beneficiary.Id
-		entityDto.Destination.Source = constants.TransactionDestinationBeneficiary
+		entityDto.Destination.Source = data.Destination
 		entityDto.Destination.Currency = beneficiary.Currency
+		entityDto.Destination.AccountType = beneficiary.AccountType
 		entityDto.Destination.AccountName = &beneficiary.AccountName
 		entityDto.Destination.AccountNumber = &beneficiary.AccountNumber
 		entityDto.Destination.BankName = &beneficiary.BankName
@@ -570,6 +599,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		entityDto.Destination.Network = &externalWallet.Network
 		entityDto.Destination.WalletAddress = &externalWallet.WalletAddress
 		entityDto.Destination.Provider = constants.Provider(externalWallet.Provider)
+		entityDto.Destination.WalletAddress = &externalWallet.WalletAddress
 		entityDto.Narration = fmt.Sprintf("Disbursement to %s - %s", externalWallet.Slug, data.Narration)
 	default:
 		return nil, message.ErrInvalidInstantFXDestination(data.Destination.ToString())
