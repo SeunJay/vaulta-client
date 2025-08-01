@@ -144,7 +144,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 
 	if data.ExternalWalletId != nil {
 		// get matching external wallet by id
-		externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "business": user.BusinessId, "currency": data.Token.ToString(), "network": data.Network.String()})
+		externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"id": data.ExternalWalletId, "business_id": user.BusinessId, "currency": data.Token.ToString(), "network": data.Network.String()})
 		if err != nil {
 			return response.BadRequest(err)
 		}
