@@ -588,39 +588,42 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	// send to fireblocks
-	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
-		AssetID: assetDetails.LegacyId,
-		Amount:  amountBigFloat.String(),
-		Source: models.TransactionSource{
-			Id:   sourceCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		},
-		Destination:  *destination,
-		Note:         narration,
-		ExternalTxId: &externalTrxRef,
-	}, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
+	// // send to fireblocks
+	// transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+	// 	AssetID: assetDetails.LegacyId,
+	// 	Amount:  amountBigFloat.String(),
+	// 	Source: models.TransactionSource{
+	// 		Id:   sourceCryptoWallet.ProviderReference,
+	// 		Type: models.PeerTypeVaultAccount,
+	// 	},
+	// 	Destination:  *destination,
+	// 	Note:         narration,
+	// 	ExternalTxId: &externalTrxRef,
+	// }, uuid.NewString())
+	// if err != nil {
+	// 	return response.ServerError(err)
+	// }
 
-	// create processor data
-	processorData := &models.ProcessorData{
-		Object:       "transaction",
-		ObjectRef:    transaction.Id,
-		Processor:    constants.ProviderFireblocks.String(),
-		ProcessorRef: transactionResponse.Id,
-	}
-	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
-	if err != nil {
-		return response.ServerError(err)
+	// // create processor data
+	// processorData := &models.ProcessorData{
+	// 	Object:       "transaction",
+	// 	ObjectRef:    transaction.Id,
+	// 	Processor:    constants.ProviderFireblocks.String(),
+	// 	ProcessorRef: transactionResponse.Id,
+	// }
+	// processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	// if err != nil {
+	// 	return response.ServerError(err)
+	// }
+
+	if err = c.sendCryptoPayoutRequestSlackAlert(user, transaction, sourceBusiness.CompanyName); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING ACCOUNT REQUEST ALERT: %v", err)
 	}
 
 	// add to audit log
 	if err = c.logCryptoWalletTransactionCreated(ctx, user, data, sourceCryptoWallet.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING CRYPTO WALLET TRANSACTION CREATED ACTION TO AUDIT LOG: %v", err)
 	}
-
 	return response.Success(constants.CryptoWalletTransactionSuccessfullyCreated, transaction)
 }
 
