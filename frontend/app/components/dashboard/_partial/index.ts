@@ -189,6 +189,8 @@ export const transactionStatusClassMap: Record<string, string> = {
     failed: "border-[#FECDCA] bg-[#FEF3F2] dark:bg-[#55160C] text-[#B42318] dark:text-[#FDA29B] dark:border-[#912018]",
     pending:
         "border-[#FEEE95] bg-[#FEFBE8] dark:bg-[#4E1D09] text-[#A15C07] dark:text-[#FEC84B] dark:border-[#93370D]",
+    "pending-approval":
+        "border-[#FEEE95] bg-[#FEFBE8] dark:bg-[#4E1D09] text-[#A15C07] dark:text-[#FEC84B] dark:border-[#93370D]",
 };
 
 export const transactionDotClassMap: Record<string, string> = {
@@ -196,4 +198,5 @@ export const transactionDotClassMap: Record<string, string> = {
     completed: "bg-[#17B26A]",
     failed: "bg-[#F04438]",
     pending: "bg-[#EAAA08]",
+    "pending-approval": "bg-[#EAAA08]",
 };

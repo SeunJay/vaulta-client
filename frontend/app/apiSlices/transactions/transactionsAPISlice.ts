@@ -76,6 +76,7 @@ export const transactionsAPISlice = apiService
                             const toCurrency =
                                 currencyNameToSymbol[transaction.to_currency];
                             const feeCurrency = transaction.fee_currency;
+
                             const formattedFee = formatCash(
                                 currencyNameToSymbol[feeCurrency],
                                 fee,
