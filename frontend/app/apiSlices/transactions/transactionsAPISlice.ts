@@ -12,7 +12,9 @@ import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import {
     capitalizeFirstLetter,
     formatDateAsText,
+    formatNumber,
     formatNumberShort,
+    formatNumberWithCommas,
     formatToHumanTime,
     formFilterQuery,
     removeEmptyObjectKeys,
@@ -71,6 +73,7 @@ export const transactionsAPISlice = apiService
                             fee = transaction.fee_currency_has_minor
                                 ? fee / 100
                                 : fee;
+
                             const fromCurrency =
                                 currencyNameToSymbol[transaction.from_currency];
                             const toCurrency =
