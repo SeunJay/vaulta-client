@@ -9,6 +9,8 @@ import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import InfoSummary from "@/components/ui/info-summary/InfoSummary";
 import ArrowDownLeftIcon from "@/components/svg_components/ArrowDownLeftIcon";
 import ArrowUpRightIcon from "@/components/svg_components/ArrowUpRightIcon";
+import Link from "next/link";
+import { truncateText } from "@/lib/utils";
 
 interface Props {
     isFetching: boolean;
@@ -19,7 +21,9 @@ const cryptoCurrencies = ["USDT", "USDC"];
 
 const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
     const transactionType = transaction?.data.transaction_type || "";
-    const isFunding = transactionType.toLowerCase().includes("funding");
+    const transactionMode = transaction?.data.mode || "";
+    const transactionStatus = transaction?.data.status || "";
+    const isCredit = transactionMode.toLowerCase() === "credit";
 
     return (
         <section className="flex w-full flex-col gap-[24px]">
@@ -30,12 +34,18 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                     <div className="flex h-full flex-col gap-[0px]">
                         <div className="flex justify-between">
                             <div className="flex gap-2.5">
-                                <div className="flex h-[42px] w-[42px] items-center justify-center rounded-full border-2 border-[#bfead6]">
-                                    <div className="flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-[#49ce92]">
-                                        {isFunding ? (
+                                <div
+                                    className={`flex h-[42px] w-[42px] items-center justify-center rounded-full border-2 ${isCredit ? "border-[#bfead6]" : "border-[#f0a9a5]"}`}
+                                >
+                                    <div
+                                        className={`flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 ${isCredit ? "border-[#49ce92]" : "border-[#ec4138]"}`}
+                                    >
+                                        {isCredit ? (
                                             <ArrowDownLeftIcon />
                                         ) : (
-                                            <ArrowUpRightIcon />
+                                            <ArrowUpRightIcon
+                                                strokeColor={`${isCredit ? "#079455" : "#ec4138"}`}
+                                            />
                                         )}
                                     </div>
                                 </div>
@@ -57,12 +67,12 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                             </div>
 
                             <div
-                                className={`flex h-[24px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-0.5 text-center text-[13px] capitalize ${transactionStatusClassMap[transaction.status]}`}
+                                className={`flex h-[20px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-0.5 text-center text-[13px] capitalize ${transactionStatusClassMap[transactionStatus]}`}
                             >
                                 <span
-                                    className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transaction.status]}`}
+                                    className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transactionStatus]}`}
                                 ></span>
-                                {transaction.status}
+                                {transactionStatus}
                             </div>
                         </div>
                     </div>
@@ -114,6 +124,26 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                 value={transaction.data.narration}
                                 isLengthy={false}
                             />
+
+                            {cryptoCurrencies.includes(
+                                transaction.data.to_currency,
+                            ) && (
+                                <div className="flex w-full items-center justify-between">
+                                    <h2 className="m-0 text-[14px] font-normal text-[#535862]">
+                                        Hash URL
+                                    </h2>
+                                    <Link
+                                        href={transaction.data?.hash_url || ""}
+                                        className="m-0 line-clamp-2 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] underline md:gap-[7px] dark:text-[#fff]"
+                                        target="_blank"
+                                    >
+                                        {truncateText(
+                                            transaction.data?.hash_url,
+                                            30,
+                                        ) || ""}
+                                    </Link>
+                                </div>
+                            )}
                         </InfoSummaryCard>
                     )}
                 </div>
@@ -374,15 +404,6 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                                                 ""
                                                             }
                                                             isCopy
-                                                        />
-                                                        <InfoSummary
-                                                            heading="Hash URL"
-                                                            value={
-                                                                transaction.data
-                                                                    ?.hash_url ||
-                                                                ""
-                                                            }
-                                                            isLengthy={false}
                                                         />
                                                     </>
                                                 ) : (

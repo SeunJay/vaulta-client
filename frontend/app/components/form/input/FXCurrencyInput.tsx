@@ -17,6 +17,7 @@ interface FXAccount {
     id: string;
     currencyCode: string;
     balance: string;
+    network: string;
 }
 
 interface Props {
@@ -88,7 +89,7 @@ const FXCurrencyInput = ({
                 </div>
 
                 <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                    <div className="relative flex items-center gap-2">
                         <Image
                             src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
                             alt="country flag"
@@ -96,6 +97,16 @@ const FXCurrencyInput = ({
                             height={16}
                             className="h-[16px] w-[16px] rounded-full"
                         />
+
+                        {account.network !== "" && (
+                            <Image
+                                src={`data:image/png;base64,${countryNameToFlagMap[account.network]}`}
+                                alt="crypto network"
+                                width={8}
+                                height={8}
+                                className="absolute top-2.5 left-2 h-[8px] w-[8px] rounded-full"
+                            />
+                        )}
 
                         <div className="flex flex-col gap-[6px]">
                             <Popover open={open} onOpenChange={setOpen}>
@@ -131,7 +142,7 @@ const FXCurrencyInput = ({
                                                     setOpen(false);
                                                 }}
                                             >
-                                                <div className="flex items-center gap-[8px]">
+                                                <div className="relative flex items-center gap-[8px]">
                                                     <Image
                                                         src={`data:image/png;base64,${countryNameToFlagMap[acct.currency]}`}
                                                         alt="country flag"
@@ -139,6 +150,15 @@ const FXCurrencyInput = ({
                                                         height={24}
                                                         className="h-[24px] w-[24px] rounded-full"
                                                     />
+                                                    {acct.network !== "" && (
+                                                        <Image
+                                                            src={`data:image/png;base64,${countryNameToFlagMap[acct.network || ""]}`}
+                                                            alt="crypto network"
+                                                            width={10}
+                                                            height={10}
+                                                            className="absolute top-3 left-3.5 h-[10px] w-[10px] rounded-full"
+                                                        />
+                                                    )}
 
                                                     <span className="text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                                                         {acct.currency}
