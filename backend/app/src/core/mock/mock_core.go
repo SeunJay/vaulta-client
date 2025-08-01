@@ -705,6 +705,20 @@ func (mr *MockOperationsMockRecorder) Initiate2FA(ctx, user, source any) *gomock
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Initiate2FA", reflect.TypeOf((*MockOperations)(nil).Initiate2FA), ctx, user, source)
 }
 
+// InitiateInstantFX mocks base method.
+func (m *MockOperations) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "InitiateInstantFX", ctx, data, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// InitiateInstantFX indicates an expected call of InitiateInstantFX.
+func (mr *MockOperationsMockRecorder) InitiateInstantFX(ctx, data, user, source any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InitiateInstantFX", reflect.TypeOf((*MockOperations)(nil).InitiateInstantFX), ctx, data, user, source)
+}
+
 // InitiateReset2FA mocks base method.
 func (m *MockOperations) InitiateReset2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
