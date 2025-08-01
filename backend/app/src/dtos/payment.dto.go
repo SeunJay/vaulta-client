@@ -83,23 +83,30 @@ type InstantFXEntityDto struct {
 }
 
 type InstantFXEntityItemDto struct {
-	Id                uuid.UUID
-	Source            constants.TransactionSource
-	Currency          string
-	Network           *string
-	Balance           *models.Balance
-	Provider          constants.Provider
-	AccountName       *string
-	AccountNumber     *string
-	BankName          *string
-	BankAddress       *string
-	WalletAddress     *string
-	ProviderReference *string // used by both NGN and crypto
-	RoutingNumber     *string
-	SwiftCode         *string
-	BankCode          *string
-	SortCode          *string
-	PaymentMethod     *string
+	Id                      uuid.UUID
+	Source                  constants.TransactionSource
+	Currency                string
+	Network                 *string
+	Balance                 *models.Balance
+	Provider                constants.Provider
+	AccountType             *string
+	AccountName             *string
+	AccountNumber           *string
+	BankName                *string
+	BankAddress             *string
+	CountryCode             *string
+	CountryAccountType      *string
+	CountryTransferCodeType *string
+	CountryTransferCode     *string
+	IntlTransferCodeType    *string
+	IntlTransferCode        *string
+	WalletAddress           *string
+	ProviderReference       *string // used by both NGN and crypto
+	RoutingNumber           *string
+	SwiftCode               *string
+	BankCode                *string
+	SortCode                *string
+	PaymentMethod           *string
 }
 
 // TransferCalculation holds calculated transfer amounts and fees
