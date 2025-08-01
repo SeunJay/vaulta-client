@@ -19,6 +19,7 @@ import (
 	"backend.app/src/services/tokenservice"
 	"backend.app/src/services/twofaservice"
 	"backend.app/src/services/upload"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	api "github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
 	"github.com/Vaulta-Inc/go-internals/integrations/metamap"
@@ -153,7 +154,7 @@ type Operations interface {
 	// transactions
 	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 	GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response
-	GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) *response.Response
+	GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, baseCurrency constants.Currency, query *models.APIPagingDto) *response.Response
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response

@@ -10,6 +10,7 @@ interface Props {
     currencyCode: string;
     symbol: string;
     balance: string;
+    network: string;
     isActive?: boolean;
     onClick: () => void;
 }
@@ -20,6 +21,7 @@ const AccountBalanceCard = ({
     balance,
     isActive,
     onClick,
+    network,
 }: Props) => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
@@ -32,7 +34,7 @@ const AccountBalanceCard = ({
             className={`h-[96px] min-w-[270px] cursor-pointer rounded-[12px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41] ${isActive && isLightMode ? "bg-[#FAFAFA]" : isActive && isDarkMode ? "bg-[#13161B]" : ""}`}
             onClick={onClick}
         >
-            <div className="flex flex-col gap-[12px]">
+            <div className="relative flex flex-col gap-[12px]">
                 <Image
                     src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
                     alt="country flag"
@@ -40,6 +42,15 @@ const AccountBalanceCard = ({
                     height={16}
                     className="h-[16px] w-[16px] rounded-full"
                 />
+                {network !== "" && (
+                    <Image
+                        src={`data:image/png;base64,${countryNameToFlagMap[network]}`}
+                        alt="crypto network"
+                        width={8}
+                        height={8}
+                        className="absolute top-2 left-2 h-[8px] w-[8px] rounded-full"
+                    />
+                )}
 
                 <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-1">

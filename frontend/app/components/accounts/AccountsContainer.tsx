@@ -33,6 +33,7 @@ const AccountsContainer = () => {
                                     key={i}
                                     id={id}
                                     currencyCode={currency}
+                                    network={network || ""}
                                     symbol={currencyNameToSymbol[currency]}
                                     balance={balance}
                                     allAccounts={allAccounts}

@@ -10,6 +10,10 @@ import (
 )
 
 type (
+	GetTransactionsAnalyticsDto struct {
+		Currency constants.Currency `json:"currency" validate:"omitempty,is_enum"`
+	}
+
 	TransactionsAnalytics struct {
 		TotalInflows         float64            `json:"total_inflows"`
 		TotalOutflows        float64            `json:"total_outflows"`

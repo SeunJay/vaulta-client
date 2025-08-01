@@ -15,6 +15,7 @@ import (
 
 	middleware "backend.app/pkg/middleware"
 	dtos "backend.app/src/dtos"
+	constants "github.com/Vaulta-Inc/go-internals/common/constants"
 	banking "github.com/Vaulta-Inc/go-internals/integrations/banking"
 	models "github.com/Vaulta-Inc/go-internals/models"
 	response "github.com/Vaulta-Inc/go-internals/response"
@@ -226,20 +227,6 @@ func (m *MockOperations) DeleteEntityWithShares(ctx context.Context, entityId uu
 func (mr *MockOperationsMockRecorder) DeleteEntityWithShares(ctx, entityId, user, source any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteEntityWithShares", reflect.TypeOf((*MockOperations)(nil).DeleteEntityWithShares), ctx, entityId, user, source)
-}
-
-// FullNameSplitDirectorsAndBiometricUsers mocks base method.
-func (m *MockOperations) FullNameSplitDirectorsAndBiometricUsers(ctx context.Context, user *models.User) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "FullNameSplitDirectorsAndBiometricUsers", ctx, user)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// FullNameSplitDirectorsAndBiometricUsers indicates an expected call of FullNameSplitDirectorsAndBiometricUsers.
-func (mr *MockOperationsMockRecorder) FullNameSplitDirectorsAndBiometricUsers(ctx, user any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FullNameSplitDirectorsAndBiometricUsers", reflect.TypeOf((*MockOperations)(nil).FullNameSplitDirectorsAndBiometricUsers), ctx, user)
 }
 
 // GetAccounts mocks base method.
@@ -565,17 +552,45 @@ func (mr *MockOperationsMockRecorder) GetTransactionFee(ctx, data any) *gomock.C
 }
 
 // GetTransactionsAnalytics mocks base method.
-func (m *MockOperations) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) *response.Response {
+func (m *MockOperations) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, baseCurrency constants.Currency, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetTransactionsAnalytics", ctx, businessId, query)
+	ret := m.ctrl.Call(m, "GetTransactionsAnalytics", ctx, businessId, baseCurrency, query)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
 // GetTransactionsAnalytics indicates an expected call of GetTransactionsAnalytics.
-func (mr *MockOperationsMockRecorder) GetTransactionsAnalytics(ctx, businessId, query any) *gomock.Call {
+func (mr *MockOperationsMockRecorder) GetTransactionsAnalytics(ctx, businessId, baseCurrency, query any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionsAnalytics", reflect.TypeOf((*MockOperations)(nil).GetTransactionsAnalytics), ctx, businessId, query)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionsAnalytics", reflect.TypeOf((*MockOperations)(nil).GetTransactionsAnalytics), ctx, businessId, baseCurrency, query)
+}
+
+// HandleAnchorCustomers mocks base method.
+func (m *MockOperations) HandleAnchorCustomers(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleAnchorCustomers", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleAnchorCustomers indicates an expected call of HandleAnchorCustomers.
+func (mr *MockOperationsMockRecorder) HandleAnchorCustomers(ctx, event any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleAnchorCustomers", reflect.TypeOf((*MockOperations)(nil).HandleAnchorCustomers), ctx, event)
+}
+
+// HandleAnchorDocuments mocks base method.
+func (m *MockOperations) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentVerificationDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleAnchorDocuments", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleAnchorDocuments indicates an expected call of HandleAnchorDocuments.
+func (mr *MockOperationsMockRecorder) HandleAnchorDocuments(ctx, event any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleAnchorDocuments", reflect.TypeOf((*MockOperations)(nil).HandleAnchorDocuments), ctx, event)
 }
 
 // HandleAnchorPayments mocks base method.
@@ -688,20 +703,6 @@ func (m *MockOperations) Initiate2FA(ctx context.Context, user *models.User, sou
 func (mr *MockOperationsMockRecorder) Initiate2FA(ctx, user, source any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Initiate2FA", reflect.TypeOf((*MockOperations)(nil).Initiate2FA), ctx, user, source)
-}
-
-// InitiateInstantFX mocks base method.
-func (m *MockOperations) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, user *models.User, source *models.AuditSource) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "InitiateInstantFX", ctx, data, user, source)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// InitiateInstantFX indicates an expected call of InitiateInstantFX.
-func (mr *MockOperationsMockRecorder) InitiateInstantFX(ctx, data, user, source any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InitiateInstantFX", reflect.TypeOf((*MockOperations)(nil).InitiateInstantFX), ctx, data, user, source)
 }
 
 // InitiateReset2FA mocks base method.
