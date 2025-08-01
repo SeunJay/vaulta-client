@@ -5,6 +5,7 @@ import VerticalSeparator from "@/components/svg_components/VerticalSeparator";
 
 interface Props {
     source_id: string;
+    currency: string;
 }
 
 interface AnalyticsCardProps {
@@ -25,8 +26,9 @@ const AnalyticsCard = ({ label, value }: AnalyticsCardProps) => {
     );
 };
 
-const DetailsAnalytics = ({ source_id }: Props) => {
+const DetailsAnalytics = ({ currency, source_id }: Props) => {
     const { data, isFetching } = useFetchTransactionsAnalyticsQuery({
+        currency,
         filter: {
             source_id,
         },

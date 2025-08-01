@@ -13,7 +13,8 @@ const formatCash = (
     }
 
     const num = Number(numInp ?? 0);
-    decimalPlaces = num >= 1 ? decimalPlaces : 5;
+
+    decimalPlaces = num >= 1 ? decimalPlaces : 4;
     const currency = `${currencyIcon ?? ""}`;
 
     let formatted: string;

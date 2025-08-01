@@ -16,6 +16,7 @@ interface FXAccount {
     id: string;
     currencyCode: string;
     balance: string;
+    network: string;
 }
 
 const TransferDetails = () => {
@@ -35,6 +36,7 @@ const TransferDetails = () => {
         id: defaultSourceAcct ? defaultSourceAcct.id : "",
         currencyCode: defaultSourceAcct ? defaultSourceAcct.currency : "",
         balance: defaultSourceAcct ? defaultSourceAcct.balance : "",
+        network: defaultSourceAcct ? defaultSourceAcct.network : "",
     });
 
     const [receiverAccount, setReceiverAccount] = useState<FXAccount>({
@@ -43,6 +45,7 @@ const TransferDetails = () => {
             ? defaultDestinationAcct.currency
             : "",
         balance: defaultDestinationAcct ? defaultDestinationAcct.balance : "",
+        network: defaultDestinationAcct ? defaultDestinationAcct.network : "",
     });
 
     const { latestRate } = useExchangeRates({
@@ -77,6 +80,7 @@ const TransferDetails = () => {
             id: updatedAccount.id,
             currencyCode: updatedAccount.currency,
             balance: updatedAccount.balance,
+            network: updatedAccount.network || "",
         };
         setSenderAccount(senderAcct);
     };
@@ -88,6 +92,7 @@ const TransferDetails = () => {
             id: updatedAccount.id,
             currencyCode: updatedAccount.currency,
             balance: updatedAccount.balance,
+            network: updatedAccount.network || "",
         };
         setReceiverAccount(senderAcct);
     };
@@ -98,6 +103,7 @@ const TransferDetails = () => {
                 currencyCode: senderAccount.currencyCode,
                 amount: senderAmount,
                 balance: senderAccount.balance,
+                // network: senderAccount.network || "",
             }),
         );
 
@@ -105,6 +111,7 @@ const TransferDetails = () => {
             updateDestinationAcct({
                 currencyCode: receiverAccount.currencyCode,
                 amount: receiverAmount,
+                // network: updatedAccount.network || "",
             }),
         );
         router.push("fx-transfers/beneficiary-details");

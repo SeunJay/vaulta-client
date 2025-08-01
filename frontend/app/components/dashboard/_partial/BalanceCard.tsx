@@ -34,7 +34,7 @@ const BalanceCard = ({
     onSwapCurrency: () => void;
 }) => {
     const {
-        activeAccount: { currencyCode, balance },
+        activeAccount: { currencyCode, balance, network },
     } = useAppSelector(getDashboardData);
     const currencySymbol = currencyNameToSymbol[currencyCode];
     const router = useRouter();
@@ -46,15 +46,27 @@ const BalanceCard = ({
     return (
         <section className="dark-wavy-bg flex h-[146px] w-full items-center justify-between rounded-[12px] border bg-[#535151] p-[15px] lg:p-[20px] dark:border-[#000]">
             <div className="flex h-[59px] flex-col gap-[12px]">
-                <div className="flex gap-[7px]">
+                <div className="relative flex gap-[7px]">
                     {isAccounts ? (
-                        <Image
-                            src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
-                            alt="country flag"
-                            width={24}
-                            height={24}
-                            className="h-[24px] w-[24px] rounded-full"
-                        />
+                        <>
+                            <Image
+                                src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
+                                alt="country flag"
+                                width={24}
+                                height={24}
+                                className="h-[24px] w-[24px] rounded-full"
+                            />
+
+                            {network !== "" && (
+                                <Image
+                                    src={`data:image/png;base64,${countryNameToFlagMap[network]}`}
+                                    alt="crypto network"
+                                    width={10}
+                                    height={10}
+                                    className="absolute top-3 left-3.5 h-[10px] w-[10px] rounded-full"
+                                />
+                            )}
+                        </>
                     ) : null}
                     <button
                         onClick={toggleBalanceVisibility}

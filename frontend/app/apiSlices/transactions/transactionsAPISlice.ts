@@ -76,6 +76,7 @@ export const transactionsAPISlice = apiService
                             const toCurrency =
                                 currencyNameToSymbol[transaction.to_currency];
                             const feeCurrency = transaction.fee_currency;
+
                             const formattedFee = formatCash(
                                 currencyNameToSymbol[feeCurrency],
                                 fee,
@@ -216,6 +217,7 @@ export const transactionsAPISlice = apiService
 
                     const formattedTransaction = {
                         ...response.data,
+                        status: response.data.status,
                         transaction_type: response.data.transaction_type,
                         payment_method: response.data.payment_method
                             ? response.data.payment_method?.toUpperCase()
@@ -237,9 +239,9 @@ export const transactionsAPISlice = apiService
             }),
             fetchTransactionsAnalytics: build.query<
                 FormattedTransactionAnalyticsResponse,
-                { filter?: GenericObject }
+                { currency?: string; filter?: GenericObject }
             >({
-                query: ({ filter }) => {
+                query: ({ filter, currency = "" }) => {
                     let filterQuery = "";
 
                     const trimmedFilterQuery = filter
@@ -255,7 +257,7 @@ export const transactionsAPISlice = apiService
 
                     const url =
                         filterQuery.length > 0
-                            ? `/transaction/analytics?&${filterQuery}`
+                            ? `/transaction/analytics?currency=${currency}&${filterQuery}`
                             : `/transaction/analytics`;
                     return {
                         method: "GET",
