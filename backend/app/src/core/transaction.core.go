@@ -607,7 +607,7 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 		TotalOutflows:        floatAmount(outflows),
 		TotalFees:            fees,
 		NumberOfTransactions: transactionsCount,
-		Currency:             constants.CurrencyNGN,
+		Currency:             baseCurrency,
 	})
 }
 
