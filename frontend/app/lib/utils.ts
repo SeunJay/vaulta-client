@@ -18,6 +18,19 @@ export const truncateText = (text: string, limit = 10) => {
     return text.length > 15 ? `${text.slice(0, limit)}...` : text;
 };
 
+export const formatNumber = (value: number): number => {
+    if (value > 0 && Number.isInteger(value)) {
+        // Condition 1: Positive integer
+        return parseFloat(value.toFixed(2));
+    } else if (value > 0 && value < 1) {
+        // Condition 2: Positive number < 1
+        return parseFloat(value.toFixed(5));
+    } else {
+        // Condition 3: All other cases
+        return parseFloat(value.toFixed(2));
+    }
+};
+
 export const formatNumberWithCommas = (num: number | string): string => {
     return num.toLocaleString("en-US");
 };

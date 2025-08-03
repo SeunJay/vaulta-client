@@ -157,7 +157,9 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	// if err = c.processSendPayout(ctx, txn, accountDetails, beneficiary); err != nil {
 	// 	return response.ServerError(err)
 	// }
-
+	if err = c.sendAccountPayoutRequestSlackAlert(user, txn, business.CompanyName); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING ACCOUNT REQUEST ALERT: %v", err)
+	}
 	// add to audit log
 	if err = c.logAccountPayoutTransactionCreated(ctx, user, data, txn.Id, source); err != nil {
 		c.log.Debug(">>>>> ERROR ADDING PAYOUT TRANSACTION CREATED ACTION TO AUDIT LOG: %v", err)

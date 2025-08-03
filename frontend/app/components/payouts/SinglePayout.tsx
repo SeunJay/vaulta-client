@@ -101,8 +101,13 @@ const SinglePayout = () => {
                 return;
             }
 
+            const amount =
+                currencyCode === "NGN"
+                    ? parseFloat(singlePayoutForm.values.amount) * 100
+                    : parseFloat(singlePayoutForm.values.amount);
+
             const response = await calculateFees({
-                amount: parseFloat(singlePayoutForm.values.amount),
+                amount,
                 currency: currencyCode,
                 transaction_type: "account-payout",
             });

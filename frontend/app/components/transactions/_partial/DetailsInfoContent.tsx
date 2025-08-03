@@ -127,23 +127,26 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
 
                             {cryptoCurrencies.includes(
                                 transaction.data.to_currency,
-                            ) && (
-                                <div className="flex w-full items-center justify-between">
-                                    <h2 className="m-0 text-[14px] font-normal text-[#535862]">
-                                        Hash URL
-                                    </h2>
-                                    <Link
-                                        href={transaction.data?.hash_url || ""}
-                                        className="m-0 line-clamp-2 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] underline md:gap-[7px] dark:text-[#fff]"
-                                        target="_blank"
-                                    >
-                                        {truncateText(
-                                            transaction.data?.hash_url,
-                                            30,
-                                        ) || ""}
-                                    </Link>
-                                </div>
-                            )}
+                            ) &&
+                                transaction.data?.hash_url && (
+                                    <div className="flex w-full items-center justify-between">
+                                        <h2 className="m-0 text-[14px] font-normal text-[#535862]">
+                                            Hash URL
+                                        </h2>
+                                        <Link
+                                            href={
+                                                transaction.data?.hash_url || ""
+                                            }
+                                            className="m-0 line-clamp-2 flex items-center gap-[5px] text-[14px] font-medium text-wrap text-[#181D27] underline md:gap-[7px] dark:text-[#fff]"
+                                            target="_blank"
+                                        >
+                                            {truncateText(
+                                                transaction.data?.hash_url,
+                                                30,
+                                            ) || ""}
+                                        </Link>
+                                    </div>
+                                )}
                         </InfoSummaryCard>
                     )}
                 </div>
