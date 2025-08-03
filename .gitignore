@@ -5,3 +5,4 @@ backend/*/tmp
 *.conf
 *DS_Store
 /.idea/*
+/backend/app/.env_previous
