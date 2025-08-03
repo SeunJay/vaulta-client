@@ -144,7 +144,7 @@ func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDt
 	}
 
 	// send slack alert
-	if err = c.sendInstantFXInitiatedSlackAlert(ctx, user, business, transaction); err != nil {
+	if err = c.sendInstantFXRequestedSlackAlert(ctx, user, business, transaction); err != nil {
 		c.log.Debug("error sending slack alert for instant fx transaction request: %v", err)
 	}
 

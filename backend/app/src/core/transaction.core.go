@@ -213,8 +213,8 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 			return response.ServerError(err)
 		}
 		debitAccount := &models.AccountDetail{
-			VirtualAccountId: c.Config.AnchorVaultaMasterAccount,
-			AccountType:      string(banking.AnchorAccountTypeDepositAccount),
+			SettlementAccountId: c.Config.AnchorVaultaMasterAccount,
+			AccountType:         string(banking.AnchorAccountTypeDepositAccount),
 		}
 
 		// process transaction based on beneficiary payment method
