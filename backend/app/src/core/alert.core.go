@@ -81,3 +81,47 @@ func (c *Core) sendAccountPayoutSlackAlert(ctx context.Context, txn *models.Tran
 	c.redisService.Set(ctx, redisKey, "1", d)
 	return nil
 }
+
+// sendInstantFXInitiatedSlackAlert sends a slack alert for instant fx request events
+func (c *Core) sendInstantFXInitiatedSlackAlert(_ context.Context, user *models.User, business *models.Business, txn *models.Transaction) error {
+	fromAmountFloat := txn.FromAmount.Float
+	toAmountFloat := txn.ToAmount.Float
+	fromCurrency := txn.FromCurrency
+	toCurrency := txn.ToCurrency
+	fromAmountString := helpers.FormatMoney(fromCurrency, fromAmountFloat, constants.Currency(fromCurrency).HasMinor())
+	toAmountString := helpers.FormatMoney(toCurrency, toAmountFloat, constants.Currency(toCurrency).HasMinor())
+
+	var message string
+	// construct the message
+	if txn.Source == constants.TransactionSourceAccount && *txn.Destination == constants.TransactionDestinationExternalWallet {
+		// Olawale OLADAPO has initiated an instant fx transaction from NGN 5,000 NGN 5,000 (AccountName: Tunde Dada,  AccountNumber: 001893238938, BankAccount: GTBank) to USDC 10 (Wallet Adddress; 0xu8wjw9d9... - Network: TRC20)
+		senderAccountName := *txn.FromAccountName
+		senderAccountNumber := *txn.FromAccountNumber
+		senderBankName := *txn.FromBankName
+		receiverWalletAddress := *txn.ToAddress
+		receiverNetwork := *txn.ToNetwork
+
+		// Olawale OLADAPO (olawale@usevaulta.com) with super-admin role has just initiated an instant fx transaction from NGN 5,000 NGN 5,000 (AccountName: Tunde Dada,  AccountNumber: 001893238938, BankAccount: GTBank) to USDC 10 (Wallet Adddress; 0xu8wjw9d9... - Network: TRC20) for business (Olawale Global & Sons) with email - olawale@usevaulta.com
+		action := fmt.Sprintf("initiated an instant fx transaction from %s (%s - %s - %s)  to %s (Wallet Addresss:%s - Network: %s)", fromAmountString, senderAccountName, senderAccountNumber, senderBankName, toAmountString, receiverWalletAddress, receiverNetwork)
+		message = fmt.Sprintf("%s", c.getUserEventDetails(user, business, action))
+	}
+	if txn.Source == constants.TransactionSourceCryptoWallet && *txn.Destination == constants.TransactionDestinationBeneficiary {
+		// sender wallet details
+		senderWalletAddress := *txn.FromAddress
+		sendderNetwork := *txn.FromNetwork
+
+		// receiver details
+		receiverAccountName := *txn.ToAccountName
+		receiverAccountNumber := *txn.ToAccountNumber
+		receiverBankName := *txn.ToBankName
+		// Olawale OLADAPO (olawale@usevaulta.com) with super-admin role has just initiated an instant fx transaction from USDC 10 (Wallet Adddress; 0xu8wjw9d9... - Network: TRC20) to NGN 5,000 (AccountName: Tunde Dada,  AccountNumber: 001893238938, BankAccount: GTBank) for business (Olawale Global & Sons) with email - olawale@usevaulta.com
+		action := fmt.Sprintf("initiated an instant fx transaction from %s(Wallet Addresss:%s - Network: %s) to %s (%s - %s - %s)", fromAmountString, senderWalletAddress, sendderNetwork, toAmountString, receiverAccountName, receiverAccountNumber, receiverBankName)
+		message = fmt.Sprintf("%s", c.getUserEventDetails(user, business, action))
+	}
+
+	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	return nil
+}
