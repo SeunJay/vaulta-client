@@ -11,13 +11,13 @@ import (
 )
 
 // validateProviderBalance validates provider balance
-func (c *Core) validateProviderBalance(ctx context.Context, providerId, assetId string, amount models.BigFloat, provider constants.Provider) *response.Response {
+func (c *Core) validateProviderBalance(ctx context.Context, providerId, assetId string, amount models.BigFloat, provider constants.Provider) error {
 	var numericBalance models.BigFloat
 	switch provider {
 	case constants.ProviderFireblocks:
 		vaultAssetBalance, err := c.fireblocksService.GetVaultAssetBalance(ctx, providerId, assetId, uuid.NewString())
 		if err != nil {
-			return response.ServerError(err)
+			return err
 		}
 
 		// convert to float64
@@ -26,19 +26,19 @@ func (c *Core) validateProviderBalance(ctx context.Context, providerId, assetId 
 	case constants.ProviderAnchor:
 		anchorBalance, err := c.banking.Anchor.GetBalance(providerId)
 		if err != nil {
-			return response.ServerError(err)
+			return err
 		}
 		numericBalance = models.BigFloat{Float: helpers.CreateNewBigFloat(float64(anchorBalance.AvailableBalance))}
 	default:
 		c.log.Error("provider not supported: ", provider)
-		return response.BadRequest(message.ErrSomethingWentWrong)
+		return message.ErrSomethingWentWrong
 
 	}
 
 	// let's ensure there is sufficient balance
 	if numericBalance.Float.Cmp(amount.Float) == -1 {
 		c.log.Debug("insufficient balance ==> %s \t requested amount: %s", numericBalance.String(), amount.String())
-		return response.ServerError(message.ErrSomethingWentWrong)
+		return message.ErrSomethingWentWrong
 	}
 	return nil
 }
