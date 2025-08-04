@@ -407,8 +407,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	equivalentTotalFeeConverted := helpers.SumBigFloat(feeAmount, networkFeeConverted)
 
 	// amount to be deducted
-	totalDeductibleAmount := models.BigFloat{Float: fromAmountBigFloat}
-	totalDeductibleAmount.Add(totalDeductibleAmount.Float, equivalentTotalFeeConverted)
+	totalDeductibleAmount := models.BigFloat{Float: helpers.SumBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)}
 
 	calc := &dtos.TransferCalculation{
 		TotalEquivalentToAmount:       models.BigFloat{Float: equivalentToAmount},
