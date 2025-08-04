@@ -89,7 +89,6 @@ interface Props {
 
 const ExchangeRatesGraph = ({ isLoading, graphData, ratesRange }: Props) => {
     const { theme } = useTheme();
-    console.log(ratesRange);
 
     return (
         <div className="w-full">
@@ -111,7 +110,7 @@ const ExchangeRatesGraph = ({ isLoading, graphData, ratesRange }: Props) => {
                             fill={
                                 theme === "dark"
                                     ? ""
-                                    : "rgba(244, 238, 235, 0.28)"
+                                    : "rgba(244, 238, 235, 0.88)"
                             }
                         />
                         <XAxis
