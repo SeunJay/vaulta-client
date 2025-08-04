@@ -1,8 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
 import FilterPopover from "../ui/filters/FilterPopover";
 import SearchBar from "../form/input/SearchBar";
 import useBeneficiariesFilters from "@/hooks/beneficiaries/useBeneficiariesFilters";
@@ -10,9 +8,6 @@ import AccountFilterSubsection from "../accounts/_partial/AccountFilterSubsectio
 import { useDeleteBeneficiaryMutation } from "@/apiSlices/beneficiary/beneficiaryAPISlice";
 import CustomTable from "../tables/CustomTable";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
-import { getNameInitials } from "@/lib/utils";
-import { countryNameToFlagMap } from "@/constants/maps";
-import TrashIcon from "../svg_components/TrashIcon";
 import AlertIcon from "../svg_components/AlertIcon";
 import AlertModal from "../modals/confirmation/AlertModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
@@ -21,6 +16,7 @@ import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
 import UpdateBeneficiaryModal from "../modals/beneficiaries/UpdateBeneficiaryModal";
 import ViewBeneficiaryDetailsModal from "../modals/beneficiaries/ViewBeneficiaryDetailsModal";
 import { useFetchCryptoBeneficiariesQuery } from "@/apiSlices/external-wallet/externalWalletAPISlice";
+import { getCryptoBeneficiariesColumns } from "./_partials/CryptoBeneficiariesColumns";
 
 const CryptoBeneficiaries = () => {
     const [beneficiaryId, setBeneficiaryId] = useState("");
@@ -28,12 +24,22 @@ const CryptoBeneficiaries = () => {
         null,
     );
     const [currencyCode, setCurrencyCode] = useState("");
-    const [detailsModal, setDetailsModal] = useState(false);
-    const [addModal, setAddModal] = useState(false);
-    const [updateModal, setUpdateModal] = useState(false);
-    const [deleteModal, setDeleteModal] = useState(false);
-    const [confirmDeleteModal, setConfirmDeleteModal] = useState(false);
-    const [confirmAddModal, setConfirmAddModal] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [cursor, setCursor] = useState("");
+
+    const [modals, setModals] = useState({
+        add: false,
+        details: false,
+        update: false,
+        delete: false,
+        confirmAdd: false,
+        confirmUpdate: false,
+        confirmDelete: false,
+    });
+
+    const toggleModal = (key: keyof typeof modals, value: boolean) =>
+        setModals(prev => ({ ...prev, [key]: value }));
+
     const {
         isTypeOpen,
         toggleTypePopover,
@@ -50,29 +56,13 @@ const CryptoBeneficiaries = () => {
     const [deleteBeneficiary, { isLoading, isSuccess }] =
         useDeleteBeneficiaryMutation();
 
-    const handleCursorChange = (cursor: string) => {};
-
-    const handleAddModalVisibility = (status: boolean) => setAddModal(status);
-
-    const handleUpdateModalVisibility = (status: boolean) =>
-        setUpdateModal(status);
-
-    const handleDeleteModalVisibility = (status: boolean) =>
-        setDeleteModal(status);
-
-    const handleConfirmDeleteModalVisibility = (status: boolean) =>
-        setConfirmDeleteModal(status);
-
-    const handleConfirmAddModalVisibility = (status: boolean) =>
-        setConfirmAddModal(status);
-
-    const handleDetailsModalVisibility = (status: boolean) => {
-        setDetailsModal(status);
+    const handleCursorChange = (cursor: string) => {
+        setCursor(cursor);
     };
 
     const { data, isFetching } = useFetchCryptoBeneficiariesQuery({
-        cursor: "",
-        searchTerm: "",
+        cursor,
+        searchTerm,
         filter: {
             currency: checkedTypes.length > 0 ? checkedTypes : "",
             network:
@@ -80,175 +70,22 @@ const CryptoBeneficiaries = () => {
         },
     });
 
-    const handleSearch = (query: string) => {};
+    const handleSearch = (query: string) => {
+        setSearchTerm(query);
+    };
 
-    const columns: ColumnDef<FormattedBeneficiary>[] = [
-        {
-            accessorKey: "account_name",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        className="p-0 text-[12px] font-semibold text-[#717680] dark:text-[#fff]"
-                    >
-                        Account Name
-                    </Button>
-                );
-            },
-            cell: ({ row }) => {
-                const data = row.getValue("account_name") as string;
-                const accountName = data.split("*")[0];
-                const currency = data.split("*")[1].trim();
-                const backgroundColor = data.split("*")[2];
-                const initials = getNameInitials(data.split("*")[0]);
-
-                return (
-                    <div className="flex items-center gap-[12px] text-[14px] text-[#fff] dark:text-[#fff]">
-                        <span
-                            className="relative flex h-[32px] w-[32px] items-center justify-center rounded-full border border-[#E9EAEB] text-[12px] font-semibold text-white"
-                            style={{
-                                backgroundColor,
-                            }}
-                        >
-                            {initials}
-                            {currency && (
-                                <Image
-                                    src={`data:image/png;base64,${countryNameToFlagMap[currency]}`}
-                                    alt="country flag"
-                                    width={10}
-                                    height={10}
-                                    className="absolute right-[-2] bottom-0 z-20 flex h-[10px] w-[10px] items-center justify-center rounded-full border border-[#fff]"
-                                />
-                            )}
-                        </span>
-
-                        <span className="font-medium text-[#181D27] dark:text-white">
-                            {accountName}
-                        </span>
-                    </div>
-                );
-            },
-        },
-
-        {
-            accessorKey: "account_number",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        className="p-0 text-[12px] font-semibold text-[#717680] dark:text-[#fff]"
-                    >
-                        Wallet Address
-                    </Button>
-                );
-            },
-            cell: ({ row }) => (
-                <div className="line-clamp-2 text-[14px] text-[#535862] dark:text-[#fff]">
-                    {row.getValue("account_number")}
-                </div>
-            ),
-        },
-        {
-            accessorKey: "currency",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        className="p-0 text-[12px] font-semibold text-[#717680] dark:text-[#fff]"
-                    >
-                        Asset
-                    </Button>
-                );
-            },
-            cell: ({ row }) => {
-                const currency = row.getValue("currency") as string;
-                return (
-                    <div className="flex items-center gap-[10px] text-[14px] font-normal text-[#535862] uppercase dark:text-[#fff]">
-                        <Image
-                            src={`data:image/png;base64,${countryNameToFlagMap[currency]}`}
-                            alt="country flag"
-                            width={18}
-                            height={18}
-                            className="z-20 flex h-[18px] w-[18px] items-center justify-center rounded-full border border-[#fff]"
-                        />
-                        <span>{currency}</span>
-                    </div>
-                );
-            },
-        },
-        {
-            accessorKey: "network",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        className="p-0 text-[12px] font-semibold text-[#717680] dark:text-[#fff]"
-                    >
-                        Network
-                    </Button>
-                );
-            },
-            cell: ({ row }) => (
-                <div className="text-[14px] font-normal text-[#535862] uppercase dark:text-[#fff]">
-                    {row.getValue("network")}
-                </div>
-            ),
-        },
-        {
-            accessorKey: "created_at",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        className="p-0 text-[12px] font-semibold text-[#717680] dark:text-[#fff]"
-                    >
-                        Date Added
-                    </Button>
-                );
-            },
-            cell: ({ row }) => (
-                <div className="text-[14px] font-normal text-[#535862] dark:text-[#fff]">
-                    {row.getValue("created_at")}
-                </div>
-            ),
-        },
-        {
-            accessorKey: "id",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        className="p-0 text-[12px] font-semibold text-[#717680] dark:text-[#fff]"
-                    ></Button>
-                );
-            },
-            cell: ({ row }) => (
-                <div
-                    className={`flex items-center gap-[12px] text-[14px] font-normal text-[#535862] dark:text-[#fff]`}
-                >
-                    <div
-                        className="cursor-pointer"
-                        role="button"
-                        onClick={e => {
-                            e.stopPropagation();
-                            setBeneficiaryId(row.original.id);
-                            setDeleteModal(true);
-                        }}
-                    >
-                        <TrashIcon />
-                    </div>
-                </div>
-            ),
-        },
-    ];
+    const columns = getCryptoBeneficiariesColumns({
+        setBeneficiaryId,
+        toggleDeleteModal: toggleModal,
+    });
 
     const renderDetailsModal = () => {
         const modal = (
             <ViewBeneficiaryDetailsModal
-                isOpen={detailsModal}
+                isOpen={modals.details}
                 beneficiary={beneficiary}
                 currencyCode={currencyCode}
-                handleModalVisibility={handleDetailsModalVisibility}
+                handleModalVisibility={val => toggleModal("details", val)}
             />
         );
 
@@ -259,51 +96,55 @@ const CryptoBeneficiaries = () => {
         <div className="w-full">
             {renderDetailsModal()}
             <BeneficiaryModal
-                isOpen={addModal}
+                isOpen={modals.add}
                 currencyCode={"USDT"}
-                handleModalVisibility={handleAddModalVisibility}
-                handleConfirmModalVisibility={handleConfirmAddModalVisibility}
+                handleModalVisibility={val => toggleModal("add", val)}
+                handleConfirmModalVisibility={val =>
+                    toggleModal("confirmAdd", val)
+                }
                 isDisabled={false}
             />
             <UpdateBeneficiaryModal
-                isOpen={updateModal}
+                isOpen={modals.update}
                 currencyCode={currencyCode}
-                handleModalVisibility={handleUpdateModalVisibility}
-                handleConfirmModalVisibility={handleConfirmAddModalVisibility}
+                handleModalVisibility={val => toggleModal("update", val)}
+                handleConfirmModalVisibility={val =>
+                    toggleModal("confirmUpdate", val)
+                }
                 isDisabled={false}
                 beneficiaryId={beneficiaryId}
             />
             <AlertModal
-                isOpen={deleteModal}
+                isOpen={modals.delete}
                 title={`Delete Beneficiary?`}
                 description={`Are you sure you want to delete this beneficiary?`}
                 iconBgColor="#FEE4E2"
                 Icon={AlertIcon}
-                handleModalVisibility={handleDeleteModalVisibility}
+                handleModalVisibility={val => toggleModal("delete", val)}
                 loading={isLoading}
                 isSuccessful={isSuccess}
                 handler={async () => {
                     await deleteBeneficiary({ id: beneficiaryId });
                 }}
                 onSuccessCallback={() => {
-                    handleConfirmDeleteModalVisibility(true);
+                    toggleModal("confirmDelete", true);
                 }}
             />
             <ConfirmationModal
-                isOpen={confirmAddModal}
+                isOpen={modals.confirmAdd}
                 title={`Beneficiary Added`}
                 description={`New beneficiary successfully added`}
                 iconBgColor="#DCFAE6"
                 Icon={SuccessIcon}
-                handleModalVisibility={handleConfirmAddModalVisibility}
+                handleModalVisibility={val => toggleModal("confirmAdd", val)}
             />
             <ConfirmationModal
-                isOpen={confirmDeleteModal}
+                isOpen={modals.confirmDelete}
                 title={`Beneficiary Deleted`}
                 description={`Beneficiary successfully deleted`}
                 iconBgColor="#DCFAE6"
                 Icon={SuccessIcon}
-                handleModalVisibility={handleConfirmDeleteModalVisibility}
+                handleModalVisibility={val => toggleModal("confirmDelete", val)}
             />
             <div className="flex flex-col justify-start gap-[16px] md:flex-row md:items-center md:justify-between">
                 <FilterPopover
@@ -339,7 +180,7 @@ const CryptoBeneficiaries = () => {
                         type="button"
                         variant={"primary"}
                         className="flex h-[34px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px] md:w-[160px]"
-                        onClick={() => setAddModal(true)}
+                        onClick={() => toggleModal("add", true)}
                     >
                         Add Beneficiary
                     </Button>
@@ -367,7 +208,7 @@ const CryptoBeneficiaries = () => {
                 onSelectItem={item => {
                     setBeneficiaryId(item.id);
                     setCurrencyCode(item.currency);
-                    setDetailsModal(true);
+                    toggleModal("details", true);
                     setBeneficiary(item);
                 }}
                 resource="Beneficiaries"

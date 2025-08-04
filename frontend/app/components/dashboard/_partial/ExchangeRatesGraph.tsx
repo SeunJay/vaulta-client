@@ -48,6 +48,18 @@ export const graphData = [
     },
 ];
 
+function generateTicks(min: number, max: number, count: number): number[] {
+    const step = (max - min) / count;
+    const ticks = [];
+
+    for (let i = 0; i <= count; i++) {
+        const tick = +(min + i * step).toFixed(2); // keep 2 decimal places
+        ticks.push(tick);
+    }
+
+    return ticks;
+}
+
 const CustomTooltip = ({ active, payload }: any) => {
     if (active) {
         return (
@@ -98,7 +110,7 @@ const ExchangeRatesGraph = ({ isLoading, graphData, ratesRange }: Props) => {
                             fill={
                                 theme === "dark"
                                     ? ""
-                                    : "rgba(244, 238, 235, 0.28)"
+                                    : "rgba(244, 238, 235, 0.88)"
                             }
                         />
                         <XAxis
@@ -117,8 +129,12 @@ const ExchangeRatesGraph = ({ isLoading, graphData, ratesRange }: Props) => {
                             axisLine={false}
                             tickLine={false}
                             domain={ratesRange}
-                            tickCount={13}
-                            tickFormatter={(value) => `${Math.round(value)}`}
+                            ticks={generateTicks(
+                                ratesRange[0],
+                                ratesRange[1],
+                                4,
+                            )}
+                            tickFormatter={value => `${Math.round(value)}`}
                             style={{
                                 fontSize: "12px",
                                 paddingRight: "5px",

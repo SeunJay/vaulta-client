@@ -1,23 +1,15 @@
 "use client";
-import React, { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
+import React, { useState } from "react";
 import SearchBar from "../form/input/SearchBar";
-import { ColumnDef } from "@tanstack/react-table";
-import { FormattedAllTransaction } from "@/apiSlices/transactions/transactionsAPI.types";
-import {
-    transactionDotClassMap,
-    transactions,
-    transactionStatusClassMap,
-} from "../dashboard/_partial";
+import { transactions } from "../dashboard/_partial";
 import CustomTable from "../tables/CustomTable";
-import InflowIcon from "../svg_components/InflowIcon";
-import OutFlowIcon from "../svg_components/OutFlowIcon";
 import MobileTableRow from "./_partial/MobileTableRow";
 import useTransactionsFilters from "@/hooks/transactions/useTransactionsFilters";
 import FilterPopover from "../ui/filters/FilterPopover";
 import AccountFilterSubsection from "./_partial/AccountFilterSubsection";
 import DateFilterSubsection from "../ui/filters/DateFilterSubsection";
 import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
+import { getTransactionsColumns } from "../transactions/_partial/TransactionsColumns";
 
 const TransactionHistory = () => {
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
@@ -46,169 +38,7 @@ const TransactionHistory = () => {
         setViewTransactionModal(status);
     };
 
-    const columns = useMemo<ColumnDef<FormattedAllTransaction>[]>(
-        () => [
-            {
-                accessorKey: "category",
-                header: ({ column }) => {
-                    return (
-                        <Button
-                            variant="ghost"
-                            onClick={() =>
-                                column.toggleSorting(
-                                    column.getIsSorted() === "asc",
-                                )
-                            }
-                            className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
-                        >
-                            Category
-                        </Button>
-                    );
-                },
-                cell: ({ row }) => {
-                    const category = row.getValue("category") as string;
-                    const isInflow = category.toLowerCase() === "inflow";
-                    return (
-                        <div className="flex items-center gap-[12px] text-[13px] text-[#535862] dark:text-[#fff]">
-                            <span
-                                className={`flex h-[24px] w-[24px] items-center justify-center rounded-[4.8px] border ${isInflow ? "border-[#ABEFC6] bg-[#ECFDF3] dark:border-[#085D3A] dark:bg-[#053321]" : "border-[#FECDCA] bg-[#FEF3F2] dark:border-[#912018] dark:bg-[#55160C]"}`}
-                            >
-                                {isInflow ? <InflowIcon /> : <OutFlowIcon />}
-                            </span>
-                            <span className="">{row.getValue("category")}</span>
-                        </div>
-                    );
-                },
-            },
-            {
-                accessorKey: "transactionType",
-                header: ({ column }) => {
-                    return (
-                        <Button
-                            variant="ghost"
-                            onClick={() =>
-                                column.toggleSorting(
-                                    column.getIsSorted() === "asc",
-                                )
-                            }
-                            className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
-                        >
-                            Transaction Type
-                        </Button>
-                    );
-                },
-                cell: ({ row }) => (
-                    <div className="text-[13px] text-[#535862] dark:text-[#fff]">
-                        {row.getValue("transactionType")}
-                    </div>
-                ),
-            },
-            {
-                accessorKey: "amount",
-                header: ({ column }) => {
-                    return (
-                        <Button
-                            variant="ghost"
-                            onClick={() =>
-                                column.toggleSorting(
-                                    column.getIsSorted() === "asc",
-                                )
-                            }
-                            className="text-[12px] text-[#717680] dark:text-[#fff]"
-                        >
-                            Amount
-                        </Button>
-                    );
-                },
-                cell: ({ row }) => (
-                    <div className="pl-4 text-[13px] text-[#535862] dark:text-[#fff]">
-                        {row.getValue("amount")}
-                    </div>
-                ),
-            },
-            {
-                accessorKey: "status",
-                header: ({ column }) => {
-                    return (
-                        <Button
-                            variant="ghost"
-                            onClick={() =>
-                                column.toggleSorting(
-                                    column.getIsSorted() === "asc",
-                                )
-                            }
-                            className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
-                        >
-                            Status
-                        </Button>
-                    );
-                },
-                cell: ({ row }) => {
-                    const status = row.getValue("status") as string;
-                    const transactionStatus = status.toLowerCase();
-                    return (
-                        <div className="flex w-[100px]">
-                            <div
-                                className={`flex h-[28px] w-fit items-center justify-center gap-1.5 rounded-[30px] border px-2 py-1 text-center text-[13px] ${transactionStatusClassMap[transactionStatus]}`}
-                            >
-                                <span
-                                    className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transactionStatus]}`}
-                                ></span>
-                                {row.getValue("status")}
-                            </div>
-                        </div>
-                    );
-                },
-            },
-            {
-                accessorKey: "dateCreated",
-                header: ({ column }) => {
-                    return (
-                        <Button
-                            variant="ghost"
-                            onClick={() =>
-                                column.toggleSorting(
-                                    column.getIsSorted() === "asc",
-                                )
-                            }
-                            className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
-                        >
-                            Date Created
-                        </Button>
-                    );
-                },
-                cell: ({ row }) => (
-                    <div className="w-fit pl-3 text-[13px] font-normal text-[#535862] dark:text-[#fff]">
-                        {row.getValue("dateCreated")}
-                    </div>
-                ),
-            },
-            {
-                accessorKey: "dateCompleted",
-                header: ({ column }) => {
-                    return (
-                        <Button
-                            variant="ghost"
-                            onClick={() =>
-                                column.toggleSorting(
-                                    column.getIsSorted() === "asc",
-                                )
-                            }
-                            className="p-0 text-[12px] text-[#717680] dark:text-[#fff]"
-                        >
-                            Date Completed
-                        </Button>
-                    );
-                },
-                cell: ({ row }) => (
-                    <div className="w-fit pl-3 text-[13px] font-normal text-[#535862] dark:text-[#fff]">
-                        {row.getValue("dateCompleted")}
-                    </div>
-                ),
-            },
-        ],
-        [],
-    );
+    const columns = getTransactionsColumns();
 
     return (
         <section className="mt-[24px]">
