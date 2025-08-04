@@ -70,6 +70,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		feeBreakDown = append(feeBreakDown, models.FeeBreakdown{
 			Fee:      fee.FeeAmount,
 			Provider: fee.Provider,
+			Currency: data.Currency,
 		})
 	}
 

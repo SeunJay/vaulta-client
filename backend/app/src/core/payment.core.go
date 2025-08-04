@@ -358,10 +358,12 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 			{
 				Provider: constants.ProviderFireblocks,
 				Fee:      fee.NetworkFee,
+				Currency: data.Token,
 			},
 			{
 				Provider: constants.ProviderVaulta,
 				Fee:      fee.Fee,
+				Currency: constants.CurrencyNGN, // assuming NGN for now
 			},
 		}},
 	}
@@ -570,10 +572,12 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 			{
 				Provider: constants.ProviderFireblocks,
 				Fee:      fee.NetworkFee,
+				Currency: data.Token,
 			},
 			{
 				Provider: constants.ProviderVaulta,
 				Fee:      fee.Fee,
+				Currency: constants.CurrencyNGN, // assuming NGN for now
 			},
 		}},
 	}

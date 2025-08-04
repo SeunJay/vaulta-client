@@ -120,7 +120,11 @@ func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDt
 	}
 
 	// process account source transfer through the approval flow
-	transaction := c.buildBaseTransactionData(user.BusinessId, transactionType, rate, instantFXEntity, calc)
+	transaction, err := c.buildBaseTransactionData(user.BusinessId, transactionType, rate, instantFXEntity, calc)
+	if err != nil {
+		c.log.Error("failed to buildBaseTransactionData: %v", err)
+		return response.ServerError(err)
+	}
 
 	// create transaction
 	transaction, err = c.repo.CreateTransaction(ctx, transaction)
@@ -255,8 +259,20 @@ func (c *Core) validateSourceBalances(ctx context.Context, transferFundingSource
 //}
 
 // buildBaseTransactionData builds the base transaction object
-func (c *Core) buildBaseTransactionData(businessId uuid.UUID, transactionType constants.TransactionType, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation) *models.Transaction {
+func (c *Core) buildBaseTransactionData(businessId uuid.UUID, transactionType constants.TransactionType, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation) (*models.Transaction, error) {
 	externalTrxRef := helpers.GenerateTransactionReference(8, transactionType.GetTag())
+
+	var cryptoFeeBreakDownCurrency, accountFeeBreakDownCurrency constants.Currency
+	switch {
+	case instantFXEntity.Source.Source == constants.TransactionSourceAccount && instantFXEntity.Destination.Source == constants.TransactionDestinationExternalWallet:
+		cryptoFeeBreakDownCurrency = constants.Currency(instantFXEntity.Destination.Currency)
+		accountFeeBreakDownCurrency = constants.Currency(instantFXEntity.Source.Currency)
+	case instantFXEntity.Source.Source == constants.TransactionSourceCryptoWallet && instantFXEntity.Destination.Source == constants.TransactionDestinationBeneficiary:
+		accountFeeBreakDownCurrency = constants.Currency(instantFXEntity.Destination.Currency)
+		cryptoFeeBreakDownCurrency = constants.Currency(instantFXEntity.Source.Currency)
+	default:
+		return nil, message.ErrInvalidTransferFundingSource(instantFXEntity.Source.Source.ToString())
+	}
 
 	return &models.Transaction{
 		Id:              uuid.New(),
@@ -282,10 +298,12 @@ func (c *Core) buildBaseTransactionData(businessId uuid.UUID, transactionType co
 			{
 				Provider: constants.ProviderFireblocks,
 				Fee:      helpers.ConvertBigFloatToFloat64(calc.NetworkFee),
+				Currency: cryptoFeeBreakDownCurrency,
 			},
 			{
 				Provider: constants.ProviderVaulta,
 				Fee:      helpers.ConvertBigFloatToFloat64(calc.InternalFee),
+				Currency: accountFeeBreakDownCurrency,
 			},
 		}},
 		FeeCurrency:               instantFXEntity.FromCurrency.ToString(),
@@ -316,7 +334,7 @@ func (c *Core) buildBaseTransactionData(businessId uuid.UUID, transactionType co
 		ExpiresAt:                 rate.ExpiresAt,
 		FromAddress:               instantFXEntity.Source.WalletAddress,
 		ToAddress:                 instantFXEntity.Destination.WalletAddress,
-	}
+	}, nil
 }
 
 //// processInstantFXViaDeposit handles deposit-based funding
