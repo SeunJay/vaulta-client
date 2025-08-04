@@ -66,10 +66,10 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	}
 
 	// process transfer based on the source type
-	return c.processTransferByCorridor(ctx, data, rate, instantFXEntity, transactionType, user, source)
+	return c.processTransferByCorridor(ctx, data, rate, instantFXEntity, transactionType, sourceBusiness, user, source)
 }
 
-func (c *Core) processTransferByCorridor(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, transactionType constants.TransactionType, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) processTransferByCorridor(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, transactionType constants.TransactionType, business *models.Business, user *models.User, source *models.AuditSource) *response.Response {
 	instantFXEntity.FireblocksProviderReference = c.Config.FireblocksVaultaProviderReference
 
 	var (
@@ -101,11 +101,11 @@ func (c *Core) processTransferByCorridor(ctx context.Context, data *dtos.Instant
 		return response.BadRequest(message.ErrInvalidInstantFXSource(instantFXEntity.Source.Source.ToString()))
 	}
 
-	return c.processSourceTransfer(ctx, data, rate, instantFXEntity, transactionType, user, source)
+	return c.processSourceTransfer(ctx, data, rate, instantFXEntity, transactionType, business, user, source)
 }
 
 // processSourceTransfer handles transfers from the account source
-func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, transactionType constants.TransactionType, user *models.User, source *models.AuditSource) *response.Response {
+func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDto, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, transactionType constants.TransactionType, business *models.Business, user *models.User, source *models.AuditSource) *response.Response {
 	// calculate transfer amounts and fees
 	calc, err := c.calculateTransferAmounts(ctx, rate, instantFXEntity)
 	if err != nil {
@@ -141,6 +141,11 @@ func (c *Core) processSourceTransfer(ctx context.Context, data *dtos.InstantFXDt
 	// add to audit log
 	if err = c.logInstantFXTransactionCreated(ctx, user, data, transaction.Id, source); err != nil {
 		c.log.Debug("error adding instant fx transaction to audit log: %v", err)
+	}
+
+	// send slack alert
+	if err = c.sendInstantFXRequestedSlackAlert(ctx, user, business, transaction); err != nil {
+		c.log.Debug("error sending slack alert for instant fx transaction request: %v", err)
 	}
 
 	return response.Success(constants.InstantFXTransactionSuccessfullyInitiated, transaction)

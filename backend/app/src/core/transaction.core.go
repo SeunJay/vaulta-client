@@ -8,15 +8,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/models"
-	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/integrations/banking"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/response"
 )
 
 // GetAllTransactions gets multiple transactions with pagination
@@ -115,6 +116,57 @@ func (c *Core) handleFireblocksFailedTransfer(ctx context.Context, data *dtos.Fi
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
+//func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
+//	// check if txn has been initially captured
+//	// fetch processor data
+//	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"object": "transaction", "processor_ref": data.Id})
+//	if err != nil { // if no record found, then we need not proceed with this request
+//		return response.ServerError(err)
+//	}
+//
+//	// get initial debit transaction
+//	debitTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"id": processorData.ObjectRef})
+//	if err != nil {
+//		return response.ServerError(err)
+//	}
+//
+//	// we only expect pending status
+//	if debitTransaction.Status != string(constant.TransactionStatusPending) {
+//		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
+//	}
+//
+//	// get source wallet
+//	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
+//	if err != nil {
+//		return response.ServerError(err)
+//	}
+//
+//	// then we handle the destination wallet funding
+//	creditResult := c.handleFireBlocksWalletToWalletFunding(ctx, data, sourceWallet.BalanceId, debitTransaction)
+//	if creditResult.Error != nil {
+//		return creditResult
+//	}
+//
+//	// we update transaction to success then
+//	completedAt := helpers.PointerTime(time.Now().UTC())
+//	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
+//	if err != nil {
+//		return response.ServerError(err)
+//	}
+//	debitTransaction.CompletedAt = completedAt
+//	debitTransaction.TxnHash = &data.TxHash
+//
+//	// send debit transaction notification
+//	go func() {
+//		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet.BalanceId, data.Source.Name); err != nil {
+//			c.log.Debug("unable to send debit transaction notification: ", err)
+//			return
+//		}
+//	}()
+//
+//	return creditResult
+//}
+
 func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
 	// check if txn has been initially captured
 	// fetch processor data
@@ -134,34 +186,96 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
 	}
 
-	// get source wallet
-	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
-	if err != nil {
-		return response.ServerError(err)
-	}
+	var creditResult *response.Response
 
-	// then we handle the destination wallet funding
-	creditResult := c.handleFireBlocksWalletToWalletFunding(ctx, data, sourceWallet.BalanceId, debitTransaction)
-	if creditResult.Error != nil {
-		return creditResult
-	}
+	// it is crypto to account instant-fx type
+	if strings.Contains(debitTransaction.TransactionType, string(constant.InstantFXString)) && data.Destination.Id == c.Config.FireblocksVaultaProviderReference {
+		amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
 
-	// we update transaction to success then
-	completedAt := helpers.PointerTime(time.Now().UTC())
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
-	if err != nil {
-		return response.ServerError(err)
-	}
-	debitTransaction.CompletedAt = completedAt
-	debitTransaction.TxnHash = &data.TxHash
+		// compare amounts
+		tolerance := helpers.CreateNewBigFloat(0.000001) // 0.0001% tolerance
+		difference := helpers.SubtractBigFloat(debitTransaction.FromAmount.Float, amountBigFloat)
 
-	// send debit transaction notification
-	go func() {
-		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
-			c.log.Debug("unable to send debit transaction notification: ", err)
-			return
+		if difference.Abs(difference).Cmp(tolerance) > 0 {
+			c.log.Debug("difference between debit and amount is greater than tolerance: ", difference.String())
+			return response.ServerError(message.ErrSomethingWentWrong)
 		}
-	}()
+
+		beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *debitTransaction.DestinationId, "business_id": debitTransaction.BusinessId, "currency": debitTransaction.ToCurrency})
+		if err != nil {
+			return response.ServerError(err)
+		}
+		//if difference.Abs(difference).Cmp(tolerance) < 1 {
+		// ON SUCCESS - if it does, check that we have sufficient balance on anchor for the TO_AMOUNT on transactions object
+		err = c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
+		if err != nil {
+			c.log.Error("failed to validateProviderBalance: %v", err)
+			return response.ServerError(err)
+		}
+		debitAccount := &models.AccountDetail{
+			SettlementAccountId: c.Config.AnchorVaultaMasterAccount,
+			AccountType:         string(banking.AnchorAccountTypeDepositAccount),
+		}
+
+		// process transaction based on beneficiary payment method
+		// ON SUCCESS - if it is, initiate anchor payout transaction - from main to beneficiary account
+		if err = c.processSendPayout(ctx, debitTransaction, debitAccount, beneficiary); err != nil {
+			c.log.Error("failed to processSendPayout: %v", err)
+			return response.ServerError(err)
+		}
+
+		// TODO: update transaction status to incorporate stages in transaction lifecycle
+		return response.Success(constant.Success, nil)
+	} else {
+		var sourceBalanceId uuid.UUID
+		// get source wallet if it's not vaulta's fireblocks account
+		// !!!: TODO: if the source wallet is vaulta fireblocks vault id, we need not validate the source wallet
+		if data.Source.Id != c.Config.FireblocksVaultaProviderReference {
+			sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
+			if err != nil {
+				return response.ServerError(err)
+			}
+			sourceBalanceId = sourceWallet.BalanceId
+		} else {
+			// get vaulta's main GL account for source currency
+			glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
+				"provider": constants.ProviderFireblocks,
+				"currency": debitTransaction.FromCurrency,
+				"slug":     fmt.Sprintf("%s-main", strings.ToLower(debitTransaction.FromCurrency)),
+			})
+			if err != nil {
+				return response.ServerError(err)
+			}
+			sourceBalanceId = glAccount.BalanceId
+		}
+
+		// then we handle the destination wallet funding
+		// TODO: this will also change, so as to factor in that the source wallet which is vaulta's fireblocks vault id does not have balance id
+		// needs thorough testing
+		creditResult = c.handleFireBlocksWalletToWalletFunding(ctx, data, sourceBalanceId, debitTransaction)
+		if creditResult.Error != nil {
+			return creditResult
+		}
+
+		// we update transaction to success then
+		completedAt := helpers.PointerTime(time.Now().UTC())
+		err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
+		if err != nil {
+			return response.ServerError(err)
+		}
+		debitTransaction.CompletedAt = completedAt
+		debitTransaction.TxnHash = &data.TxHash
+
+		// send debit transaction notification if source is not vaulta's fireblocks account
+		if data.Source.Id != c.Config.FireblocksVaultaProviderReference {
+			go func() {
+				if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceBalanceId, data.Source.Name); err != nil {
+					c.log.Debug("unable to send debit transaction notification: ", err)
+					return
+				}
+			}()
+		}
+	}
 
 	return creditResult
 }
@@ -250,7 +364,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 
 	// send debit transaction notification
 	go func() {
-		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
+		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet.BalanceId, data.Source.Name); err != nil {
 			c.log.Debug("unable to send debit transaction notification: ", err)
 			return
 		}
@@ -332,11 +446,15 @@ func (c *Core) getAndValidateWallet(ctx context.Context, assetId string, walletI
 }
 
 // handleFireBlocksWalletToWalletFunding handles the wallet-to-wallet funding based on transaction gotten from fireblocks
-func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto, sourceCryptoWalletBalanceId uuid.UUID, debitTxn *models.Transaction) *response.Response {
-	// get source wallet
-	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.SourceAddress})
-	if err != nil {
-		return response.ServerError(err)
+func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *dtos.FireBlocksTransactionDataDto, sourceBalanceId uuid.UUID, debitTxn *models.Transaction) *response.Response {
+	sourceId := debitTxn.SourceId
+	if data.Source.Id != c.Config.FireblocksVaultaProviderReference {
+		// get source wallet
+		sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.SourceAddress})
+		if err != nil {
+			return response.ServerError(err)
+		}
+		sourceId = sourceWallet.Id
 	}
 
 	// get destination wallet
@@ -346,7 +464,8 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 	}
 	currency := destinationWallet.DisplaySymbol
 	network := data.AssetType
-	reference := helpers.GenerateUniqueReferenceId(16)
+	transactionType := constants.TransactionTypeCryptoWalletToWallet
+	reference := helpers.GenerateTransactionReference(8, transactionType.ToString())
 	buildNarration := func(narration string) *string {
 		msg := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
 		msg = fmt.Sprintf("%s - %s", msg, narration)
@@ -360,11 +479,11 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 	creditTransaction := &models.Transaction{
 		BusinessId:      destinationWallet.BusinessId,
 		Source:          constants.TransactionSourceCryptoWallet,
-		SourceId:        sourceWallet.Id,
+		SourceId:        sourceId,
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeCredit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletToWallet.ToString(),
+		TransactionType: transactionType.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
 		Destination:     &destination,
 		DestinationId:   &destinationWallet.Id,
@@ -422,13 +541,13 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 		}
 	}
 
-	if _, err = c.DebitLienToBalance(ctx, sourceCryptoWalletBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, glAccountSplits); err != nil {
+	if _, err = c.DebitLienToBalance(ctx, sourceBalanceId, destinationWallet.BalanceId, debitTxn, newCreditTxn, glAccountSplits); err != nil {
 		c.log.Debug("unable to debit lien to balance: %+v", err)
 		return response.ServerError(err)
 	}
 
 	// send crypto wallet funding notification
-	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
+	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet.BalanceId, data.Source.Name); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -513,7 +632,7 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 	}
 
 	// send crypto wallet funding notification
-	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
+	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet.BalanceId, data.Source.Name); err != nil {
 		return err
 	}
 
@@ -521,14 +640,14 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 }
 
 // send transaction notification
-func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *models.Transaction, wallet *models.CryptoWallet, senderName string) error {
+func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *models.Transaction, sourceBalanceId uuid.UUID, senderName string) error {
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": txn.BusinessId})
 	if err != nil {
 		return err
 	}
 
 	// get wallet balance
-	balance, err := c.repo.GetBalanceById(ctx, wallet.BalanceId)
+	balance, err := c.repo.GetBalanceById(ctx, sourceBalanceId)
 	if err != nil {
 		return err
 	}

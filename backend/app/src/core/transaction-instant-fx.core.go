@@ -125,10 +125,10 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 				return response.ServerError(message.ErrSomethingWentWrong)
 			}
 
-			resp := c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
-			if resp != nil && resp.Error != nil {
-				c.log.Error("failed to validateProviderBalance: ", resp.Error)
-				return resp
+			err = c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
+			if err != nil {
+				c.log.Error("failed to validateProviderBalance: %v", err)
+				return response.ServerError(err)
 			}
 			debitAccount := &models.AccountDetail{
 				VirtualAccountId: c.Config.AnchorVaultaMasterAccount,
@@ -216,7 +216,7 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 
 		// send debit transaction notification
 		go func() {
-			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
+			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet.BalanceId, data.Source.Name); err != nil {
 				c.log.Debug("unable to send debit transaction notification: ", err)
 				return
 			}
@@ -354,7 +354,7 @@ func (c *Core) handleFireblocksWalletToExternalCompletedInstantFX(ctx context.Co
 	if debitTransaction.TransactionType != constants.TransactionTypeDepositInstantFX.ToString() {
 		// send debit transaction notification
 		go func() {
-			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet, data.Source.Name); err != nil {
+			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet.BalanceId, data.Source.Name); err != nil {
 				c.log.Debug("unable to send debit transaction notification: ", err)
 				return
 			}
@@ -395,10 +395,10 @@ func (c *Core) handleFireblocksExternalToWalletCompletedInstantFX(ctx context.Co
 
 func (c *Core) handleProcessPayoutInstantFX(ctx context.Context, existingTransaction *models.Transaction) *response.Response {
 	anchorMasterAccount := c.Config.AnchorVaultaMasterAccount
-	resp := c.validateProviderBalance(ctx, anchorMasterAccount, "", existingTransaction.ToAmount, constants.ProviderAnchor)
-	if resp != nil && resp.Error != nil {
-		c.log.Error("validateProviderBalance failed: %v", resp.Error)
-		return resp
+	err := c.validateProviderBalance(ctx, anchorMasterAccount, "", existingTransaction.ToAmount, constants.ProviderAnchor)
+	if err != nil {
+		c.log.Error("validateProviderBalance failed: %v", err)
+		return response.ServerError(err)
 	}
 	debitAccount := &models.AccountDetail{
 		VirtualAccountId: anchorMasterAccount,
@@ -596,7 +596,7 @@ func (c *Core) handleFireBlocksWalletToWalletFundingInstantFX(ctx context.Contex
 	}
 
 	// send crypto wallet funding notification
-	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
+	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet.BalanceId, data.Source.Name); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -715,7 +715,7 @@ func (c *Core) handleFireBlocksExternalToWalletFundingInstantFX(ctx context.Cont
 	}
 
 	// send crypto wallet funding notification
-	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet, data.Source.Name); err != nil {
+	if err = c.sendCryptoTransactionNotification(ctx, creditTransaction, destinationWallet.BalanceId, data.Source.Name); err != nil {
 		return err
 	}
 
