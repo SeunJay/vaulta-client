@@ -238,6 +238,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		if err = c.sendCryptoToAccountSlackAlert(ctx, txn, business.CompanyName, provider); err != nil {
 			c.log.Debug(">>>> sendCryptoToAccountSlackAlert error : %v", err)
 		}
+		provider = constants.ProviderFireblocks.String()
 	}
 
 	// check transaction
