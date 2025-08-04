@@ -19,7 +19,7 @@ const renderHeader = (
         className="text-[12px] text-[#717680]"
     >
         {label}
-        <ArrowUpDown />
+        {/* <ArrowUpDown /> */}
     </Button>
 );
 
@@ -76,7 +76,7 @@ export const getTransactionsColumns =
             accessorKey: "transactionType",
             header: ({ column }) => renderHeader("Transaction Type", column),
             cell: ({ row }) => (
-                <div className="text-[14px] text-[#535862] dark:text-[#fff]">
+                <div className="pl-6 text-[14px] text-[#535862] dark:text-[#fff]">
                     {row.getValue("transactionType")}
                 </div>
             ),

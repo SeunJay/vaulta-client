@@ -116,7 +116,11 @@ export const transactionsAPISlice = apiService
                                 ),
                                 reference: transaction.reference,
                                 amount: `${isCredit ? "+" : "-"}${currency}${formattedAmount}`,
-                                status: transaction.status,
+                                status: transaction.status
+                                    .toLowerCase()
+                                    .includes("pending")
+                                    ? "processing"
+                                    : transaction.status,
                                 fee: formattedFee,
                                 dateCreated: `${formattedDate}*${formattedTime}`,
                                 dateCompleted: formatDateAsText(
