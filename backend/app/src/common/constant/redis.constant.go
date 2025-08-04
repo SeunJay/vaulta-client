@@ -19,6 +19,7 @@ const (
 	RedisKeyAccountFundingSlackAlert RedisKey = "alert:account:funding:slack" // used to prevent duplicate alerts
 	RedisKeyAccountPayoutSlackAlert  RedisKey = "alert:account:payout:slack"  // used to prevent duplicate alerts
 	RedisKeySupportedCryptoAssetIds  RedisKey = "crypto:asset:ids"
+	RedisKeyInstantFxSlackAlert      RedisKey = "alert:instant:fx:slack" // used to prevent duplicate alerts
 )
 
 func (r RedisKey) ToString() string {
