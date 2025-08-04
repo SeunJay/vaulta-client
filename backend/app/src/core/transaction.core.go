@@ -84,6 +84,7 @@ func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos
 	}
 
 	// when it is wallet to external wallet transfer
+	// !!! TODO: test when the destination is internal to our fireblocks workspace
 	if data.Source.Type == "VAULT_ACCOUNT" && (data.Destination.Type == "INTERNAL_WALLET" || data.Destination.Type == "ONE_TIME_ADDRESS") {
 		resp := c.handleFireblocksWalletToExternalCompleted(ctx, data)
 		if resp.Error != nil {
@@ -302,20 +303,24 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	var (
 		sourceBalanceId uuid.UUID
 		currency        string
+		provider        = constants.ProviderFireblocks
 	)
+	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
+	amount := models.BigFloat{Float: amountBigFloat}
+
 	// it is account to external wallet instant-fx type
 	if strings.Contains(debitTransaction.TransactionType, string(constant.InstantFXString)) && data.Source.Id == c.Config.FireblocksVaultaProviderReference {
-		// get vaulta's main GL account for source currency
-		glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
-			"provider": constants.ProviderFireblocks,
-			"currency": debitTransaction.ToCurrency,
-			"slug":     fmt.Sprintf("%s-main", strings.ToLower(debitTransaction.FromCurrency)),
-		})
+		currency = debitTransaction.FromCurrency
+		// get business' ngn account for source currency
+		// it was NGN balance that was debited to lien
+		account, err := c.repo.GetAccount(ctx, helpers.Map{"id": debitTransaction.SourceId, "business_id": debitTransaction.BusinessId, "currency": currency})
 		if err != nil {
+			c.log.Debug("get account failed: %v", err)
 			return response.ServerError(err)
 		}
-		sourceBalanceId = glAccount.BalanceId
-		currency = debitTransaction.ToCurrency
+		provider = constants.ProviderAnchor // we're assuming Anchor for now since the fromCurrency is NGN
+		amount = debitTransaction.FromAmount
+		sourceBalanceId = account.BalanceId
 	} else {
 		// get source wallet
 		sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
@@ -325,11 +330,9 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		currency = sourceWallet.DisplaySymbol
 		sourceBalanceId = sourceWallet.BalanceId
 	}
-	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
-	amount := models.BigFloat{Float: amountBigFloat}
 
 	// get gl main account
-	glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": constants.ProviderFireblocks})
+	glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": provider})
 	if err != nil {
 		return response.ServerError(err)
 	}
