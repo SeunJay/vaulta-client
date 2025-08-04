@@ -299,12 +299,32 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
 	}
 
-	// get source wallet
-	sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
-	if err != nil {
-		return response.ServerError(err)
+	var (
+		sourceBalanceId uuid.UUID
+		currency        string
+	)
+	// it is account to external wallet instant-fx type
+	if strings.Contains(debitTransaction.TransactionType, string(constant.InstantFXString)) && data.Source.Id == c.Config.FireblocksVaultaProviderReference {
+		// get vaulta's main GL account for source currency
+		glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
+			"provider": constants.ProviderFireblocks,
+			"currency": debitTransaction.ToCurrency,
+			"slug":     fmt.Sprintf("%s-main", strings.ToLower(debitTransaction.FromCurrency)),
+		})
+		if err != nil {
+			return response.ServerError(err)
+		}
+		sourceBalanceId = glAccount.BalanceId
+		currency = debitTransaction.ToCurrency
+	} else {
+		// get source wallet
+		sourceWallet, err := c.getAndValidateWallet(ctx, data.AssetId, debitTransaction.SourceId)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		currency = sourceWallet.DisplaySymbol
+		sourceBalanceId = sourceWallet.BalanceId
 	}
-	currency := sourceWallet.DisplaySymbol
 	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
 
@@ -349,7 +369,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	}
 
 	// credit GL account from lien
-	if _, err = c.DebitLienToGl(ctx, sourceWallet.BalanceId, debitTransaction, glAccountSplits); err != nil {
+	if _, err = c.DebitLienToGl(ctx, sourceBalanceId, debitTransaction, glAccountSplits); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -362,13 +382,15 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	debitTransaction.CompletedAt = completedAt
 	debitTransaction.TxnHash = &data.TxHash
 
-	// send debit transaction notification
-	go func() {
-		if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet.BalanceId, data.Source.Name); err != nil {
-			c.log.Debug("unable to send debit transaction notification: ", err)
-			return
-		}
-	}()
+	// send debit transaction notification if source is not vaulta's fireblocks account
+	if data.Source.Id != c.Config.FireblocksVaultaProviderReference {
+		go func() {
+			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceBalanceId, data.Source.Name); err != nil {
+				c.log.Debug("unable to send debit transaction notification: ", err)
+				return
+			}
+		}()
+	}
 
 	return response.Success(constant.Success, nil)
 }
@@ -419,7 +441,8 @@ func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *d
 	}
 
 	// update transaction to failed
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed), TxnHash: &data.TxHash})
+	failureReason := fmt.Sprintf("fireblocks: %s", data.SubStatus)
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed), TxnHash: &data.TxHash, FailureReason: &failureReason})
 	if err != nil {
 		return response.ServerError(err)
 	}
