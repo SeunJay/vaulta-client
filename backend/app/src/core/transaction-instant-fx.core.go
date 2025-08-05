@@ -770,7 +770,8 @@ func calculateConversionAmountInstantFX(rate *models.SystemRate, fromAmount *big
 	// create toAmount based on exchange rate
 	if fromCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
-	} else if toCurrency.ToString() == rate.RateCurrency {
+	}
+	if toCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
 	}
 	return toAmount

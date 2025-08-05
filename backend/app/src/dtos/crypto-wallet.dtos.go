@@ -57,7 +57,8 @@ type (
 	}
 
 	CryptoTransactionFeeResponseDto struct {
-		Fee        float64 `json:"fee"`
-		NetworkFee float64 `json:"network_fee"`
+		Fee        float64            `json:"fee"`
+		NetworkFee float64            `json:"network_fee"`
+		Currency   constants.Currency `json:"currency"`
 	}
 )

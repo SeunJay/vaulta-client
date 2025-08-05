@@ -70,16 +70,16 @@ type InstantFXDto struct {
 }
 
 type InstantFXEntityDto struct {
-	FromAmount     *big.Float
-	FromCurrency   constants.Currency
-	ToCurrency     constants.Currency
-	TrxDestination constants.TransactionSource
-	Narration      string
-	Source         InstantFXEntityItemDto
-	Destination    InstantFXEntityItemDto
-
-	FireblocksProviderReference string
-	FireblocksAssetId           string
+	BusinessId      uuid.UUID
+	FromAmount      *big.Float
+	FromCurrency    constants.Currency
+	ToCurrency      constants.Currency
+	TransactionType constants.TransactionType
+	CryptoAssetId   *string // crypto assetId - crypto assets
+	TrxDestination  constants.TransactionSource
+	Narration       string
+	Source          InstantFXEntityItemDto
+	Destination     InstantFXEntityItemDto
 }
 
 type InstantFXEntityItemDto struct {
@@ -114,13 +114,12 @@ type TransferCalculation struct {
 	TotalEquivalentToAmount       models.BigFloat
 	AmountBigFloat                models.BigFloat
 	TotalDeductibleAmount         models.BigFloat
-	InternalFee                   *big.Float
-	NetworkFee                    *big.Float
 	TotalFeeConverted             *big.Float
 	TotalFeeConvertedCurrency     constants.Currency
 	Narration                     string
 	TrxDestination                constants.TransactionSource
 	FireblocksTransferDestination *models.FireblocksTransactionDestination
+	FeeBreakdown                  []models.FeeBreakdown
 }
 
 func (c CurrencySwapDto) ValidateCurrencySwapDto() error {
