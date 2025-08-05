@@ -11,7 +11,12 @@ import {
     paymentMethodToIconMap,
 } from "@/constants/currencyMaps";
 import { useAppSelector } from "@/redux/hook";
-import { getDestinationAcct, getSourceAcct } from "@/redux/fx/fxSlice";
+import {
+    getDestinationAcct,
+    getExchangeRateText,
+    getFXNarration,
+    getSourceAcct,
+} from "@/redux/fx/fxSlice";
 import formatCash from "@/lib/formatCash";
 import useApproveInstantFXTransfer from "@/hooks/fx-transfers/useApproveInstantFXTransfer";
 import OTPModal from "../modals/auth/OTPModal";
@@ -22,6 +27,7 @@ import { parseCurrencyString } from "@/lib/utils";
 
 interface Props {
     paymentMethod: string;
+    fundingType: string;
     isWalletFunding: boolean;
     isModalOpen: boolean;
     handleModalVisibility: (status: boolean) => void;
@@ -31,14 +37,26 @@ const ConfirmWalletFXTransfer = ({
     paymentMethod,
     isWalletFunding,
     isModalOpen,
+    fundingType,
     handleModalVisibility,
 }: Props) => {
     const router = useRouter();
-    const { currencyCode, amount, balance } = useAppSelector(getSourceAcct);
+    const narration = useAppSelector(getFXNarration);
+    const exchangeRate = useAppSelector(getExchangeRateText);
+    const {
+        currencyCode,
+        amount,
+        balance,
+        id: source_id,
+        network: from_network,
+    } = useAppSelector(getSourceAcct);
     const [confirmModal, setConfirmModal] = useState(false);
 
-    const { currencyCode: receiverCurrency, amount: receiverAmount } =
-        useAppSelector(getDestinationAcct);
+    const {
+        currencyCode: receiverCurrency,
+        amount: receiverAmount,
+        id: destination_id,
+    } = useAppSelector(getDestinationAcct);
 
     const senderCurrencySign = currencyNameToSymbol[currencyCode];
     const receiverCurrencySign = currencyNameToSymbol[receiverCurrency];
@@ -55,7 +73,17 @@ const ConfirmWalletFXTransfer = ({
         isApprovalSuccessful,
         approvalLoading,
         handleSuccessUpdate,
-    } = useApproveInstantFXTransfer();
+    } = useApproveInstantFXTransfer({
+        source_id,
+        destination_id,
+        paymentMethod,
+        from_network,
+        from_currency: currencyCode,
+        to_currency: receiverCurrency,
+        narration,
+        from_amount: parseFloat(amount),
+        transfer_funding_source_type: fundingType,
+    });
 
     useEffect(() => {
         if (isApprovalSuccessful) {
@@ -126,8 +154,9 @@ const ConfirmWalletFXTransfer = ({
             <section className="flex h-auto w-full flex-col items-center gap-[16px] rounded-[8px] border p-[12px]">
                 <InfoSummaryCard heading="Transaction Information">
                     <InfoSummary
-                        heading="Exchange Rate (guaranteed for 12 hrs)"
-                        value={`1 ${receiverCurrency} = 1600 ${currencyCode}`}
+                        heading="Exchange Rate"
+                        value={exchangeRate}
+                        isLengthy={false}
                     />
                     <InfoSummary
                         heading="Total Amount Payable"
@@ -137,19 +166,24 @@ const ConfirmWalletFXTransfer = ({
                         heading="Recipient gets"
                         value={`${formatCash(receiverCurrencySign, Number(receiverAmount))}`}
                     />
-                    <InfoSummary
-                        heading="5% Fee"
-                        value={`${senderCurrencySign}10`}
-                    />
-                    <InfoSummary
+                    <InfoSummary heading="Fee" value={`-`} />
+                    {/* <InfoSummary
                         heading="Estimated Arrival time"
                         value="24hrs"
-                    />
+                    /> */}
                 </InfoSummaryCard>
 
-                <InfoSummaryCard heading="Beneficiary Information">
-                    <InfoSummary heading="Account Name" value="Tunde Dada" />
-                    <InfoSummary heading="Bank Name" value="Bank of Columbia" />
+                {/* <InfoSummaryCard heading="Beneficiary Information">
+                    <InfoSummary
+                        heading="Account Name"
+                        value="Tunde Dada"
+                        isLengthy={false}
+                    />
+                    <InfoSummary
+                        heading="Bank Name"
+                        value="Bank of Columbia"
+                        isLengthy={false}
+                    />
                     <InfoSummary heading="Account Number" value="1234567899" />
                     <InfoSummary heading="Routing Number" value="1234567899" />
                     <InfoSummary heading="Account Type" value="Savings" />
@@ -157,7 +191,7 @@ const ConfirmWalletFXTransfer = ({
                         heading="Bank Address"
                         value="5a Columbia Street, 5th FLoor, US"
                     />
-                </InfoSummaryCard>
+                </InfoSummaryCard> */}
 
                 <div className="flex h-auto w-full flex-col gap-[6px]">
                     <h2 className="m-0 text-[14px] leading-[20px] font-medium text-[#414651] dark:text-white">

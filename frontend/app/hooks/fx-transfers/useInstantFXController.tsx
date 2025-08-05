@@ -1,4 +1,4 @@
-import { getSelectedBeneficiaryId } from "@/redux/fx/fxSlice";
+import { getFXNarration, getSelectedBeneficiaryId } from "@/redux/fx/fxSlice";
 import { useAppSelector } from "@/redux/hook";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -12,7 +12,7 @@ export interface InstantFXForm {
     beneficiary: string;
     payment_method: string;
     amount?: string;
-    remarks?: string;
+    remarks: string;
     invoice?: File | null;
 }
 
@@ -35,7 +35,7 @@ const SUPPORTED_FORMATS = [
 const getValidationSchema = (balance: number, amount: number) =>
     Yup.object().shape({
         beneficiary: Yup.string().required("Beneficiary is required"),
-        remarks: Yup.string(),
+        remarks: Yup.string().required("Remark is required"),
         payment_method: Yup.string(),
         amount: Yup.string().when("payment_method", {
             is: (value: string) => ["NGN", "USDT", "USDC"].includes(value),
@@ -77,6 +77,7 @@ const getValidationSchema = (balance: number, amount: number) =>
 
 const useInstantFXController = ({ balance, amount }: Params) => {
     const selectedBeneficiaryId = useAppSelector(getSelectedBeneficiaryId);
+    const remarks = useAppSelector(getFXNarration);
 
     const instantFXForm = useFormik({
         initialValues:
@@ -84,13 +85,12 @@ const useInstantFXController = ({ balance, amount }: Params) => {
                 ? {
                       ...initialValues,
                       beneficiary: selectedBeneficiaryId,
+                      remarks,
                   }
                 : initialValues,
         validationSchema: getValidationSchema(balance, amount),
         enableReinitialize: true,
-        onSubmit: async values => {
-            console.log(values);
-        },
+        onSubmit: async values => {},
     });
 
     return {

@@ -30,6 +30,8 @@ import {
     getSelectedBeneficiaryId,
     getSourceAcct,
     updateBeneficiaryId,
+    updateDestinationAcct,
+    updateFXNarration,
     updateFXPaymentMethod,
 } from "@/redux/fx/fxSlice";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
@@ -42,6 +44,12 @@ const BeneficiaryDetailsForm = () => {
     const { currencyCode, balance, amount } = useAppSelector(getSourceAcct);
     const { currencyCode: receiverCurrencyCode } =
         useAppSelector(getDestinationAcct);
+
+    const {
+        currencyCode: to_currency,
+        amount: to_amount,
+        network,
+    } = useAppSelector(getDestinationAcct);
 
     let { beneficiaries } = useFetchAllBeneficiaries();
 
@@ -77,8 +85,6 @@ const BeneficiaryDetailsForm = () => {
 
     const router = useRouter();
 
-    // const { data: beneficiariesResponse } = useFetchBeneficiariesQuery(null);
-
     const handlePaymentMethodChange = (method: string) => {
         setPaymentMethod(method);
         instantFXForm.setFieldValue("payment_method", method);
@@ -104,8 +110,17 @@ const BeneficiaryDetailsForm = () => {
         setAddBeneficiaryModalOpen(status);
 
     const proceedToNextPage = () => {
+        dispatch(
+            updateDestinationAcct({
+                id: instantFXForm.values.beneficiary,
+                currencyCode: to_currency,
+                amount: to_amount,
+                network,
+            }),
+        );
         dispatch(updateFXPaymentMethod(instantFXForm.values.payment_method));
         dispatch(updateBeneficiaryId(instantFXForm.values.beneficiary));
+        dispatch(updateFXNarration(instantFXForm.values.remarks));
         router.replace("/fx-transfers/beneficiary-details/review");
     };
 
@@ -126,7 +141,7 @@ const BeneficiaryDetailsForm = () => {
                 <div className="flex w-full flex-col gap-[7px]">
                     <Label className="mb-[px] text-[13px] text-[#414651]">
                         Beneficiary
-                        <span className="text-red-500">*</span>{" "}
+                        <span className="text-red-500">*</span>
                     </Label>
 
                     <BeneficiaryDropdown
@@ -174,6 +189,7 @@ const BeneficiaryDetailsForm = () => {
                 <div className="flex w-full flex-col gap-[7px]">
                     <Label className="mb-[px] text-[13px] text-[#414651]">
                         Remark
+                        <span className="text-red-500">*</span>
                     </Label>
 
                     <Input
