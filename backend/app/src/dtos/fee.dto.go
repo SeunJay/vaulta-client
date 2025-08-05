@@ -1,6 +1,8 @@
 package dtos
 
 import (
+	"math/big"
+
 	"github.com/google/uuid"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -21,5 +23,10 @@ type (
 		Network          constants.Network  `json:"network" validate:"required,is_enum"`
 		Amount           float64            `json:"amount" validate:"required"`
 		Narration        string             `json:"narration" validate:"required"`
+	}
+
+	FeeWithCurrency struct {
+		Fee      *big.Float         `json:"fee"`
+		Currency constants.Currency `json:"currency"`
 	}
 )

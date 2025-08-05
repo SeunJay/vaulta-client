@@ -101,7 +101,6 @@ type Operations interface {
 	GetCryptoWallet(ctx context.Context, filter map[string]interface{}) (*models.CryptoWallet, error)
 	UpdateCryptoWalletByID(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
 	GetAllCryptoWallets(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.CryptoWalletsResponse, error)
-	CheckIfCryptoWalletExists(ctx context.Context, filter map[string]interface{}) (bool, error)
 
 	// director
 	CreateDirector(ctx context.Context, director *models.Director) (*models.Director, error)

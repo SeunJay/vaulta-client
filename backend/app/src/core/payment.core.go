@@ -289,14 +289,10 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Id:   destCryptoWallet.ProviderReference,
 		Type: models.PeerTypeVaultAccount,
 	}
-	feesResponse := c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, destination)
-	if feesResponse.Error != nil {
-		return response.ServerError(feesResponse.Error)
-	}
-	fee, ok := feesResponse.Data.(dtos.CryptoTransactionFeeResponseDto)
-	if !ok {
-		c.log.Debug("failed to cast feesResponse.Data to *models.Fee")
-		return response.ServerError(message.ErrSomethingWentWrong)
+
+	feesResponse, err := c.getCryptoWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, data.Token, destination)
+	if err != nil {
+		return response.ServerError(err)
 	}
 
 	sourceBalance, err := c.findAndVerifyBalance(ctx, sourceCryptoWallet.BalanceId, 10)
@@ -306,8 +302,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 
 	// add amount + internal fee + network fee
 	totalAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
-	feeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.Fee)}
-	NetworkFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.NetworkFee)}
+	feeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(feesResponse.Fee)}
+	NetworkFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(feesResponse.NetworkFee)}
 
 	totalAmount.Add(totalAmount.Float, feeAmount.Float)
 	totalAmount.Add(totalAmount.Float, NetworkFeeAmount.Float)
@@ -328,7 +324,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	amountBigFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
 	trxDestination := constants.TransactionSourceCryptoWallet
 	// add total fees
-	totalFees := fee.Fee + fee.NetworkFee
+	totalFees := feesResponse.Fee + feesResponse.NetworkFee
 
 	// create a transaction record internally - the debit first
 	network := sourceCryptoWallet.Network
@@ -357,13 +353,13 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		FeeBreakdown: models.FeeBreakdownData{Data: []models.FeeBreakdown{
 			{
 				Provider: constants.ProviderFireblocks,
-				Fee:      fee.NetworkFee,
-				Currency: data.Token,
+				Fee:      feesResponse.NetworkFee,
+				Currency: feesResponse.Currency,
 			},
 			{
 				Provider: constants.ProviderVaulta,
-				Fee:      fee.Fee,
-				Currency: constants.CurrencyNGN, // assuming NGN for now
+				Fee:      feesResponse.Fee,
+				Currency: feesResponse.Currency,
 			},
 		}},
 	}
@@ -470,15 +466,13 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	// if used, set a flag on this external account to treat its transactions as wallet to wallet(internal)
 	//TODO: we will remove this when all existing external wallets are updated to use the new wallet to wallet(internal) flow
 	// change to: if externalWallet.IsInternalWallet != nil && *externalWallet.IsInternalWallet {}
-	isInternal, _ := c.IsInternalWalletAddress(ctx, externalWallet.WalletAddress)
-
-	destination, destinationId, err := c.determineExternalWalletFireblocksTransferDestination(ctx, isInternal, data.Token, data.Network, externalWallet.WalletAddress)
+	destination, destinationId, err := c.determineExternalWalletFireblocksTransferDestination(ctx, externalWallet)
 	if err != nil {
 		return response.ServerError(err)
 	}
 
 	var (
-		feesResponse *response.Response
+		feesResponse *dtos.CryptoTransactionFeeResponseDto
 		txnType      = constants.TransactionTypeCryptoWalletPayout
 	)
 
@@ -488,28 +482,14 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	if err != nil {
 		return response.ServerError(err)
 	}
-	if !isInternal {
-		// calculate fees on the fly
-		feesResponse = c.getCryptoWalletToExternalWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, *destination)
-		if feesResponse.Error != nil {
-			return response.ServerError(feesResponse.Error)
-		}
 
-		// set destination
-		destinationId = &externalWallet.Id
-	} else {
-		// calculate fees on the fly - the destination has been identified as internal
-		// get destination crypto wallet by wallet address and token
-		feesResponse = c.getCryptoWalletToWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, *destination)
-		if feesResponse.Error != nil {
-			return response.ServerError(feesResponse.Error)
-		}
-		txnType = constants.TransactionTypeCryptoWalletToWallet
+	feesResponse, err = c.getCryptoWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, data.Token, *destination)
+	if err != nil {
+		return response.ServerError(err)
 	}
-	fee, ok := feesResponse.Data.(dtos.CryptoTransactionFeeResponseDto)
-	if !ok {
-		c.log.Debug("failed to cast feesResponse.Data to *models.Fee")
-		return response.ServerError(message.ErrSomethingWentWrong)
+
+	if destination.Type == models.PeerTypeOneTimeAddress {
+		txnType = constants.TransactionTypeCryptoWalletToWallet
 	}
 
 	sourceBalance, err := c.findAndVerifyBalance(ctx, sourceCryptoWallet.BalanceId, 10)
@@ -519,8 +499,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 
 	// add amount + internal fee + network fee
 	totalAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
-	feeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.Fee)}
-	NetworkFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(fee.NetworkFee)}
+	feeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(feesResponse.Fee)}
+	NetworkFeeAmount := models.BigFloat{Float: helpers.CreateNewBigFloat(feesResponse.NetworkFee)}
 
 	totalAmount.Add(totalAmount.Float, feeAmount.Float)
 	totalAmount.Add(totalAmount.Float, NetworkFeeAmount.Float)
@@ -540,7 +520,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	amountBigFloat := models.BigFloat{Float: helpers.CreateNewBigFloat(data.Amount)}
 
 	// add total fees
-	totalFees := fee.Fee + fee.NetworkFee
+	totalFees := feesResponse.Fee + feesResponse.NetworkFee
 
 	trxDestination := constants.TransactionSourceCryptoWallet
 
@@ -571,13 +551,13 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		FeeBreakdown: models.FeeBreakdownData{Data: []models.FeeBreakdown{
 			{
 				Provider: constants.ProviderFireblocks,
-				Fee:      fee.NetworkFee,
-				Currency: data.Token,
+				Fee:      feesResponse.NetworkFee,
+				Currency: feesResponse.Currency,
 			},
 			{
 				Provider: constants.ProviderVaulta,
-				Fee:      fee.Fee,
-				Currency: constants.CurrencyNGN, // assuming NGN for now
+				Fee:      feesResponse.Fee,
+				Currency: feesResponse.Currency,
 			},
 		}},
 	}
