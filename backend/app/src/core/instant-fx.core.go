@@ -344,7 +344,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	equivalentToAmount := calculateConversionAmountInstantFX(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
 
 	// get total fees from exchange rate - already converted to from currency though
-	feeAmount := getTransactionFeesFromExchangeRate(ctx, fromAmountBigFloat, instantFXEntity.FromCurrency, *rate)
+	feeAmount := getTransactionFeesFromExchangeRate(ctx, fromAmountBigFloat, instantFXEntity.FromCurrency, rate)
 	feeAmountFloat, _ := feeAmount.Float64()
 
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
