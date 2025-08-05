@@ -195,7 +195,7 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                         </div>
                     </div>
                     <p className="text-[12px] leading-[18px] text-[#535862]">
-                        Exchange rate (refreshed every 30 secs)
+                        Exchange rate
                     </p>
                 </div>
                 <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">

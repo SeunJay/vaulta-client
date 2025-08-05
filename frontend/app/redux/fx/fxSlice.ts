@@ -2,8 +2,10 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store";
 
 interface Acct {
+    id: string;
     currencyCode: string;
     amount: string;
+    network: string;
 }
 
 interface SourceAcct extends Acct {
@@ -13,17 +15,23 @@ interface SourceAcct extends Acct {
 interface FXSlice {
     sourceAccount: SourceAcct;
     destinationAccount: {
+        id: string;
         currencyCode: string;
         amount: string;
         balance?: string;
+        network: string;
     };
     payment_method: string;
     selectedBeneficiaryId: string;
+    remarks: string;
+    exchangeRateText: string;
 }
 
 interface UpdateFXAcctPayload {
+    id: string;
     currencyCode: string;
     amount: string;
+    network: string;
 }
 
 interface UpdateFXSourceAcctPayload extends UpdateFXAcctPayload {
@@ -32,16 +40,22 @@ interface UpdateFXSourceAcctPayload extends UpdateFXAcctPayload {
 
 const initialState: FXSlice = {
     sourceAccount: {
+        id: "",
         currencyCode: "",
         amount: "",
         balance: "",
+        network: "",
     },
     destinationAccount: {
+        id: "",
         currencyCode: "",
         amount: "",
+        network: "",
     },
     payment_method: "",
     selectedBeneficiaryId: "",
+    remarks: "",
+    exchangeRateText: "",
 };
 
 export const fxSlice = createSlice({
@@ -53,12 +67,14 @@ export const fxSlice = createSlice({
             action: PayloadAction<UpdateFXSourceAcctPayload>,
         ) => {
             const { payload } = action;
-            const { currencyCode, amount, balance } = payload;
+            const { currencyCode, amount, balance, network, id } = payload;
             state.sourceAccount = {
                 ...state.sourceAccount,
+                id,
                 currencyCode,
                 amount,
                 balance,
+                network,
             };
         },
 
@@ -67,11 +83,12 @@ export const fxSlice = createSlice({
             action: PayloadAction<UpdateFXAcctPayload>,
         ) => {
             const { payload } = action;
-            const { currencyCode, amount } = payload;
+            const { currencyCode, amount, network, id } = payload;
             state.destinationAccount = {
-                ...state.destinationAccount,
+                id,
                 currencyCode,
                 amount,
+                network,
             };
         },
 
@@ -91,6 +108,19 @@ export const fxSlice = createSlice({
             state.selectedBeneficiaryId = payload;
         },
 
+        updateFXNarration: (state: FXSlice, action: PayloadAction<string>) => {
+            const { payload } = action;
+            state.remarks = payload;
+        },
+
+        updateExchangeRateText: (
+            state: FXSlice,
+            action: PayloadAction<string>,
+        ) => {
+            const { payload } = action;
+            state.exchangeRateText = payload;
+        },
+
         resetFX: () => initialState,
     },
 });
@@ -102,6 +132,8 @@ export const {
     updateDestinationAcct,
     updateFXPaymentMethod,
     updateBeneficiaryId,
+    updateFXNarration,
+    updateExchangeRateText,
     resetFX,
 } = actions;
 
@@ -116,5 +148,9 @@ export const getFXPaymentMethod = (state: RootState): string =>
 
 export const getSelectedBeneficiaryId = (state: RootState): string =>
     state.fx.selectedBeneficiaryId;
+
+export const getFXNarration = (state: RootState): string => state.fx.remarks;
+export const getExchangeRateText = (state: RootState): string =>
+    state.fx.exchangeRateText;
 
 export default reducer;

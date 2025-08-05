@@ -1,16 +1,23 @@
 "use client";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
-import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import { useAppDispatch } from "@/redux/hook";
 import { motion, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import FXCurrencyInput from "../form/input/FXCurrencyInput";
 import SwitchVerticalIcon from "../svg_components/SwitchVerticalIcon";
 import { useRouter } from "next/navigation";
-import { updateDestinationAcct, updateSourceAcct } from "@/redux/fx/fxSlice";
-import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
+import {
+    updateDestinationAcct,
+    updateExchangeRateText,
+    updateSourceAcct,
+} from "@/redux/fx/fxSlice";
 import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 import formatCash from "@/lib/formatCash";
+import {
+    useCalculateCryptoFeesMutation,
+    useCalculateFeesMutation,
+} from "@/apiSlices/fees/feesAPISlice";
 
 interface FXAccount {
     id: string;
@@ -22,8 +29,6 @@ interface FXAccount {
 const TransferDetails = () => {
     const controls = useAnimation();
     const dispatch = useAppDispatch();
-
-    const { activeAccount } = useAppSelector(getDashboardData);
 
     const { allAccounts, defaultSourceAcct, defaultDestinationAcct } =
         useFetchAllAccounts();
@@ -48,10 +53,36 @@ const TransferDetails = () => {
         network: defaultDestinationAcct ? defaultDestinationAcct.network : "",
     });
 
+    const isCrypto =
+        senderAccount.currencyCode === "USDT" ||
+        senderAccount.currencyCode === "USDC";
+
+    useEffect(() => {
+        const receiverAmount = (
+            Number(senderAmount) * Number(latestRate)
+        ).toFixed(2);
+        setReceiverAmount(receiverAmount);
+    }, [senderAmount]);
+
     const { latestRate } = useExchangeRates({
         from_currency: senderAccount.currencyCode,
         to_currency: receiverAccount.currencyCode,
     });
+
+    const formattedRateText = useMemo(() => {
+        if (!latestRate || latestRate === 0) return "";
+
+        if (latestRate < 1) {
+            const inverse = (1 / latestRate).toFixed(2);
+            return `${inverse} ${senderAccount.currencyCode} = 1 ${receiverAccount.currencyCode}`;
+        }
+
+        return `1 ${senderAccount.currencyCode} = ${formatCash("", latestRate, true, 2)} ${receiverAccount.currencyCode}`;
+    }, [latestRate, senderAccount.currencyCode, receiverAccount.currencyCode]);
+
+    const [calculateFees, { isLoading }] = useCalculateFeesMutation();
+    const [calculateCryptoFees, { isLoading: cryptoFeeLoading }] =
+        useCalculateCryptoFeesMutation();
 
     const handleSenderAmountChange = (amount: string) =>
         setSenderAmount(amount);
@@ -97,23 +128,65 @@ const TransferDetails = () => {
         setReceiverAccount(senderAcct);
     };
 
-    const goToNextPage = () => {
+    const goToNextPage = async () => {
+        dispatch(updateExchangeRateText(formattedRateText));
         dispatch(
             updateSourceAcct({
+                id: senderAccount.id,
                 currencyCode: senderAccount.currencyCode,
                 amount: senderAmount,
                 balance: senderAccount.balance,
-                // network: senderAccount.network || "",
+                network: senderAccount.network || "",
             }),
         );
 
         dispatch(
             updateDestinationAcct({
+                id: "",
                 currencyCode: receiverAccount.currencyCode,
                 amount: receiverAmount,
-                // network: updatedAccount.network || "",
+                network: receiverAccount.network || "",
             }),
         );
+        // try {
+        //     if (isCrypto) {
+        //         const walletAddress = allAccounts.find(
+        //             acct => acct.id === senderAccount.id,
+        //         )?.wallet_address;
+        //         const response = await calculateCryptoFees({
+        //             amount: parseFloat(senderAmount),
+        //             external_wallet_id: senderAccount.id,
+        //             narration: "remarks",
+        //             network: senderAccount.network,
+        //             token: senderAccount.currencyCode,
+        //             transfer_type: "wallet",
+        //             wallet_address: walletAddress || "",
+        //         });
+        //         const fee = response.data?.data.fee || 0;
+        //         console.log(fee);
+        //         const formattedFee = formatCash("", fee, true, 2) as string;
+        //         return;
+        //     }
+
+        //     const amount =
+        //         senderAccount.currencyCode === "NGN"
+        //             ? parseFloat(senderAmount) * 100
+        //             : parseFloat(senderAmount);
+
+        //     const response = await calculateFees({
+        //         amount,
+        //         currency: senderAccount.currencyCode,
+        //         transaction_type: "account-payout",
+        //     });
+        //     const fee = response.data?.data.fee || 0;
+        //     const formattedFee =
+        //         senderAccount.currencyCode === "NGN"
+        //             ? (formatCash("", fee / 100, true, 2) as string)
+        //             : (formatCash("", fee, true, 2) as string);
+        // } catch (error: any) {
+        //     toast.error(error.data.message || "An unexpected error occurred");
+        // }
+
         router.push("fx-transfers/beneficiary-details");
     };
 
@@ -138,10 +211,13 @@ const TransferDetails = () => {
                     labelText="Recipient gets"
                     account={receiverAccount}
                     accounts={allAccounts}
-                    amount={receiverAmount}
+                    amount={(Number(senderAmount) * Number(latestRate)).toFixed(
+                        2,
+                    )}
                     onAmountChange={handleReceiverAmountChange}
                     onChange={handleReceiverAccountChange}
                     otherSelectedCurrency={senderAccount.currencyCode}
+                    disabled
                 />
 
                 <motion.span
@@ -153,16 +229,17 @@ const TransferDetails = () => {
                 </motion.span>
             </div>
 
-            <div className="flex h-[42px] w-full items-center justify-between rounded-[8px] border border-[#E9EAEB] p-[12px] dark:border-[#373A41]">
-                <p className="text-[12px] leading-[18px] text-[#535862]">
-                    Exchange rate (refreshed every 30 secs)
-                </p>
+            {formattedRateText !== "" && (
+                <div className="flex h-[42px] w-full items-center justify-between rounded-[8px] border border-[#E9EAEB] p-[12px] dark:border-[#373A41]">
+                    <p className="text-[12px] leading-[18px] text-[#535862]">
+                        Exchange rate
+                    </p>
 
-                <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
-                    1 {senderAccount.currencyCode} ={formatCash("", latestRate)}
-                    {receiverAccount.currencyCode}
-                </p>
-            </div>
+                    <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
+                        {formattedRateText}
+                    </p>
+                </div>
+            )}
 
             <div className="flex w-full flex-col gap-[8px]">
                 <div className="flex items-center justify-between">
@@ -178,18 +255,18 @@ const TransferDetails = () => {
                         Total Amount Payable
                     </h2>
                     <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
-                        {(Number(senderAmount) * Number(latestRate)).toFixed(2)}
-                        {receiverAccount.currencyCode}
+                        {formatCash("", Number(senderAmount))}
+                        {senderAccount.currencyCode}
                     </h2>
                 </div>
-                <div className="flex items-center justify-between">
+                {/* <div className="flex items-center justify-between">
                     <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
                         Estimated Arrival time
                     </h2>
                     <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
                         24hrs
                     </h2>
-                </div>
+                </div> */}
             </div>
 
             <div className="mx-auto mt-[32px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
