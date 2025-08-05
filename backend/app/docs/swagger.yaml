@@ -898,6 +898,19 @@ definitions:
     - token
     - transfer_type
     type: object
+  dtos.GetInstantFxFeeDto:
+    properties:
+      amount:
+        type: number
+      from_currency:
+        $ref: '#/definitions/constants.Currency'
+      to_currency:
+        $ref: '#/definitions/constants.Currency'
+    required:
+    - amount
+    - from_currency
+    - to_currency
+    type: object
   dtos.GetTransactionFeeDto:
     properties:
       amount:
@@ -3079,6 +3092,38 @@ paths:
             additionalProperties: true
             type: object
       summary: Get Crypto Wallet Transfer Fee
+      tags:
+      - Fee
+  /v1/fee/instant-fx:
+    patch:
+      consumes:
+      - application/json
+      description: Gets an Instant FX Transaction Fee
+      parameters:
+      - description: data to get transaction fee
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.GetInstantFxFeeDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Instant FX Transaction Fee
       tags:
       - Fee
   /v1/kyb/biometrics-info:

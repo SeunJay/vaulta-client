@@ -65,3 +65,31 @@ func (h *Handler) GetCryptoTransferFee(c *gin.Context) {
 	result := h.core.GetCryptoTransferFee(c, &input, user)
 	c.JSON(result.Code, result)
 }
+
+// @Tags Fee
+// @Summary Get Instant FX Transaction Fee
+// @Description Gets an Instant FX Transaction Fee
+// @Accept  json
+// @Produce  json
+// @Param   request   body     dtos.GetInstantFxFeeDto   true  "data to get transaction fee"
+// @Success 200 {string} {object} response.Response{data= models.AmountFeeResponse} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/fee/instant-fx [patch]
+func (h *Handler) GetInstantFXTransactionFee(c *gin.Context) {
+	var input dtos.GetInstantFxFeeDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	result := h.core.GetInstantFxFee(c, &input)
+	c.JSON(result.Code, result)
+}

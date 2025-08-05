@@ -52,7 +52,7 @@ func (c *Core) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *respo
 	return response.Success(constant.RequestSuccessful, rate.MapSystemRate())
 }
 
-func getTransactionFeesFromExchangeRate(_ context.Context, amount *big.Float, amountCurrency constants.Currency, rate models.SystemRate) (feeAmount *big.Float) {
+func getTransactionFeesFromExchangeRate(amount *big.Float, amountCurrency constants.Currency, rate *models.SystemRate) (feeAmount *big.Float) {
 
 	feeAmount = helpers.CreateNewBigFloat(0)
 
@@ -87,7 +87,7 @@ func getTransactionFeesFromExchangeRate(_ context.Context, amount *big.Float, am
 	if feeAmount.Cmp(helpers.CreateNewBigFloat(rate.FeeCap)) > 0 && rate.FeeCap != 0 {
 		feeAmount = helpers.CreateNewBigFloat(rate.FeeCap)
 	}
-	feeAmount = calculateConversionAmountInstantFX(&rate, feeAmount, constants.Currency(rate.RateCurrency), amountCurrency)
+	feeAmount = calculateConversionAmountInstantFX(rate, feeAmount, constants.Currency(rate.RateCurrency), amountCurrency)
 
 	return feeAmount
 }

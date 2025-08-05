@@ -10,7 +10,7 @@ type (
 	GetTransactionFeeDto struct {
 		Currency        constants.Currency        `json:"currency" validate:"required,is_enum"`
 		TransactionType constants.TransactionType `json:"transaction_type" validate:"required,is_enum"`
-		Amount          float64                   `json:"amount" validate:"required" validate:"required,is_amount"`
+		Amount          float64                   `json:"amount" validate:"required,is_amount"`
 	}
 
 	GetCryptoTransferFeeDto struct {
@@ -21,5 +21,18 @@ type (
 		Network          constants.Network  `json:"network" validate:"required,is_enum"`
 		Amount           float64            `json:"amount" validate:"required"`
 		Narration        string             `json:"narration" validate:"required"`
+	}
+
+	GetInstantFxFeeDto struct {
+		FromCurrency constants.Currency `json:"from_currency" validate:"required,is_enum"`
+		ToCurrency   constants.Currency `json:"to_currency" validate:"required,is_enum"`
+		Amount       float64            `json:"amount"  validate:"required,is_amount"`
+	}
+
+	InstantFxFeeDto struct {
+		FromAmount   float64            `json:"from_amount"`
+		FromCurrency constants.Currency `json:"from_currency"`
+		FeeAmount    float64            `json:"fee_amount"`
+		FeeCurrency  constants.Currency `json:"fee_currency"`
 	}
 )
