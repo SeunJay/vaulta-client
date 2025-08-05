@@ -87,7 +87,7 @@ func getTransactionFeesFromExchangeRate(_ context.Context, amount *big.Float, am
 	if feeAmount.Cmp(helpers.CreateNewBigFloat(rate.FeeCap)) > 0 && rate.FeeCap != 0 {
 		feeAmount = helpers.CreateNewBigFloat(rate.FeeCap)
 	}
-	feeAmount = calculateConversionAmountInstantFX(&rate, feeAmount, constants.Currency(rate.RateCurrency), amountCurrency)
+	feeAmount = calculateConversionAmountInstantFX(rate, feeAmount, constants.Currency(rate.RateCurrency), amountCurrency)
 
 	return &dtos.FeeWithCurrency{
 		Fee:      feeAmount,

@@ -124,6 +124,47 @@ func (c *Core) sendCryptoPayoutRequestSlackAlert(user *models.User, txn *models.
 	return nil
 }
 
+// sendCryptoToAccountSlackAlert sends a slack alert for crypto to accounts
+func (c *Core) sendCryptoToAccountSlackAlert(ctx context.Context, txn *models.Transaction, businessName, provider string) error {
+	// check if it exists in redis
+	redisKey := fmt.Sprintf("%s:%s", constant.RedisKeyInstantFxSlackAlert, txn.Reference)
+	if c.redisService.KeyExists(ctx, redisKey) {
+		c.log.Debug(">>>>> SKIPPING SLACK ALERT: %s", redisKey)
+		return nil
+	}
+	// from amount
+	fromAmountFloat := txn.FromAmount.Float
+	fromCurrency := txn.FromCurrency
+	fromAmountString := helpers.FormatMoney(fromCurrency, fromAmountFloat, constants.Currency(fromCurrency).HasMinor())
+
+	// to amount
+	toAmountFloat := txn.ToAmount.Float
+	toCurrency := txn.ToCurrency
+	toAmountString := helpers.FormatMoney(toCurrency, toAmountFloat, constants.Currency(toCurrency).HasMinor())
+
+	// sender details
+	walletAddress := txn.FromAddress
+	fromNetwork := txn.FromNetwork
+
+	// receiver details
+	receiverAccountName := txn.ToAccountName
+	receiverAccountNumber := txn.ToAccountNumber
+	receiverBankName := txn.ToBankName
+
+	// there has been an instant-fx payment of N200.00 to $6.00,  from wallet (Txftwewiowoqoqo - TRON ) owned by ABC NIG Limited to account (Jamiu Micheal - 09378732 - Stanbic IBTC), via anchor
+	message := fmt.Sprintf("There has been an instant-fx payment of %s to %s, from wallet (%s - %s) owned by %s to account (%s - %s - %s), via %s", fromAmountString, toAmountString, *walletAddress, *fromNetwork, businessName, *receiverAccountName, *receiverAccountNumber, *receiverBankName, provider)
+
+	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	// save to redis
+	d := helpers.GetDurationFromTimeString(string(constant.TokenTtl30m))
+	c.redisService.Set(ctx, redisKey, "1", d)
+
+	return nil
+}
+
 // sendInstantFXRequestedSlackAlert sends a slack alert for instant fx request events
 func (c *Core) sendInstantFXRequestedSlackAlert(_ context.Context, user *models.User, business *models.Business, txn *models.Transaction) error {
 	fromAmountFloat := txn.FromAmount.Float

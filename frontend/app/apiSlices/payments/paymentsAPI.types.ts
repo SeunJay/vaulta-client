@@ -31,3 +31,18 @@ export interface SwapCurrencyPayload {
     to_network?: string;
     two_fa_code: string;
 }
+
+export interface InstantFXPayload {
+    destination: string;
+    destination_id: string;
+    from_amount: number;
+    from_currency: string;
+    from_network?: string;
+    narration: string;
+    source: string;
+    source_id: string;
+    to_currency: string;
+    to_network?: string;
+    transfer_funding_source_type: string;
+    two_fa_code: string;
+}

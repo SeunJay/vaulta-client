@@ -478,3 +478,22 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 	}
 	return &entityDto, nil
 }
+
+func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDto) *response.Response {
+	// get exchange rate
+	rate, err := c.repo.GetLatestExchangeRate(ctx, helpers.Map{"from_currency": data.FromCurrency, "to_currency": data.ToCurrency})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// get fees
+	feeAmount := getTransactionFeesFromExchangeRate(big.NewFloat(data.Amount), data.FromCurrency, rate)
+	feeFloat, _ := feeAmount.Float64()
+	instantFxFee := &dtos.InstantFxFeeDto{
+		FromAmount:   data.Amount,
+		FromCurrency: data.FromCurrency,
+		FeeAmount:    feeFloat,
+		FeeCurrency:  data.FromCurrency,
+	}
+
+	return response.Success(constants.TransactionFeeSuccessfullyFetched, instantFxFee)
+}

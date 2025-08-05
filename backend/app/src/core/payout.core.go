@@ -12,6 +12,7 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
+	"github.com/google/uuid"
 
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
@@ -221,8 +222,26 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	if err != nil {
 		return response.ServerError(err)
 	}
-	// send slack alert
-	c.sendAccountPayoutSlackAlert(ctx, txn, provider)
+
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": txn.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// check txn type
+	switch txn.Source {
+	case constants.TransactionSourceAccount:
+		// send slack alert
+		if err = c.sendAccountPayoutSlackAlert(ctx, txn, provider); err != nil {
+			c.log.Debug(">>>> sendAccountPayoutSlackAlert error : %v", err)
+		}
+	case constants.TransactionSourceCryptoWallet:
+		if err = c.sendCryptoToAccountSlackAlert(ctx, txn, business.CompanyName, provider); err != nil {
+			c.log.Debug(">>>> sendCryptoToAccountSlackAlert error : %v", err)
+		}
+		provider = constants.ProviderFireblocks.String()
+	}
+
 	// check transaction
 	if txn.Status != constants.TransactionStatusPending.ToString() {
 		return response.BadRequest(message.ErrInvalidTransaction)
@@ -230,16 +249,16 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 
 	amount := txn.FromAmount
 
-	account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId})
+	sourceBalance, err := c.getSourceBalance(ctx, txn)
 	if err != nil {
 		return response.ServerError(err)
 	}
-	currency := account.Currency
+	fromCurrency := txn.FromCurrency
 	// get GL account
 	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
 		"provider": provider,
-		"currency": currency,
-		"slug":     fmt.Sprintf("%s-main", strings.ToLower(currency)),
+		"currency": fromCurrency,
+		"slug":     fmt.Sprintf("%s-main", strings.ToLower(fromCurrency)),
 	})
 	if err != nil {
 		return response.ServerError(err)
@@ -248,8 +267,8 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	// get GL account
 	glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{
 		"provider": provider,
-		"currency": currency,
-		"slug":     fmt.Sprintf("%s-fees", strings.ToLower(currency)),
+		"currency": txn.FeeCurrency,
+		"slug":     fmt.Sprintf("%s-fees", strings.ToLower(txn.FeeCurrency)),
 	})
 	if err != nil {
 		return response.ServerError(err)
@@ -266,7 +285,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		},
 	}
 	// debit lien to GL
-	if _, err := c.DebitLienToGl(ctx, account.BalanceId, txn, glSplit); err != nil {
+	if _, err := c.DebitLienToGl(ctx, sourceBalance.Id, txn, glSplit); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -279,11 +298,32 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	}
 
 	// send debit transaction notification
-	if err = c.sendTransactionPayOutNotification(ctx, txn, account); err != nil {
+	if err = c.sendTransactionPayOutNotification(ctx, txn, sourceBalance.Id, business); err != nil {
 		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
 	}
 
 	return response.Success(constant.Success, nil)
+}
+
+func (c *Core) getSourceBalance(ctx context.Context, txn *models.Transaction) (*models.Balance, error) {
+	var balance *models.Balance
+	// check txn type
+	switch txn.Source {
+	case constants.TransactionSourceAccount:
+		account, err := c.repo.GetAccount(ctx, helpers.Map{"id": txn.SourceId, "business_id": txn.BusinessId})
+		if err != nil {
+			return nil, err
+		}
+		balance = account.Balance
+	case constants.TransactionSourceCryptoWallet:
+		cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": txn.SourceId, "business_id": txn.BusinessId})
+		if err != nil {
+			return nil, err
+		}
+		balance = cryptoWallet.Balance
+	}
+
+	return balance, nil
 }
 
 func (c *Core) processPayoutFailed(ctx context.Context, data *banking.NipEventData, provider string) *response.Response {
@@ -321,20 +361,17 @@ func (c *Core) processPayoutFailed(ctx context.Context, data *banking.NipEventDa
 	return response.Success(constant.Success, nil)
 }
 
-func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *models.Transaction, account *models.Account) error {
-	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": account.BusinessId})
-	if err != nil {
-		return err
-	}
+func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *models.Transaction, balanceId uuid.UUID, business *models.Business) error {
 
-	// !!! TODO Cater for fee
-	balance, err := c.repo.GetBalanceById(ctx, account.BalanceId)
+	// get current source balance
+	balance, err := c.repo.GetBalanceById(ctx, balanceId)
 	if err != nil {
 		return err
 	}
 	content := helpers.Map{
 		"amount":         helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
-		"fee":            helpers.FormatMoney(txn.FromCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FromCurrency).HasMinor()),
+		"toAmount":       helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
+		"fee":            helpers.FormatMoney(txn.FromCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
 		"type":           helpers.FormatTransactionType(txn.TransactionType),
 		"mode":           txn.Mode,
 		"name":           business.CompanyName,

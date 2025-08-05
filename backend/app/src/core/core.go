@@ -97,6 +97,7 @@ type Operations interface {
 	// exchange rates
 	GetExchangeRatesAnalytics(ctx context.Context, data *dtos.GetRatesAnalyticsDto) *response.Response
 	GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *response.Response
+	GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDto) *response.Response
 
 	// external account
 	CreateExternalWallet(ctx context.Context, data *dtos.CreateExternalWalletDto, user *models.User, source *models.AuditSource) *response.Response

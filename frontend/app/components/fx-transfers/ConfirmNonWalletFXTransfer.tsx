@@ -16,7 +16,11 @@ import InfoSummaryCard from "../ui/info-summary/InfoSummaryCard";
 import InfoSummary from "../ui/info-summary/InfoSummary";
 import formatCash from "@/lib/formatCash";
 import { useAppSelector } from "@/redux/hook";
-import { getSourceAcct } from "@/redux/fx/fxSlice";
+import {
+    getDestinationAcct,
+    getFXNarration,
+    getSourceAcct,
+} from "@/redux/fx/fxSlice";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { resetFxFully } from "@/redux/util";
 import AlertIcon from "../svg_components/AlertIcon";
@@ -25,12 +29,14 @@ import AlertModal from "../modals/confirmation/AlertModal";
 interface Props {
     paymentMethod: string;
     isModalOpen: boolean;
+    fundingType: string;
     handleModalVisibility: (status: boolean) => void;
 }
 
 const ConfirmNonWalletFXTransfer = ({
     isModalOpen,
     paymentMethod,
+    fundingType,
     handleModalVisibility,
 }: Props) => {
     const time = new Date();
@@ -40,7 +46,21 @@ const ConfirmNonWalletFXTransfer = ({
     const [confirmModal, setConfirmModal] = useState(false);
     const [openItem, setOpenItem] = useState<string | undefined>("");
 
-    const { currencyCode, amount } = useAppSelector(getSourceAcct);
+    const narration = useAppSelector(getFXNarration);
+
+    const {
+        currencyCode,
+        amount,
+        balance,
+        id: source_id,
+        network: from_network,
+    } = useAppSelector(getSourceAcct);
+
+    const {
+        currencyCode: receiverCurrency,
+        amount: receiverAmount,
+        id: destination_id,
+    } = useAppSelector(getDestinationAcct);
     const { minutes, seconds } = useTimer({
         expiryTimestamp: time,
         onExpire: () => {
@@ -66,7 +86,17 @@ const ConfirmNonWalletFXTransfer = ({
         isApprovalSuccessful,
         approvalLoading,
         handleSuccessUpdate,
-    } = useApproveInstantFXTransfer();
+    } = useApproveInstantFXTransfer({
+        source_id,
+        destination_id,
+        paymentMethod,
+        from_network,
+        from_currency: currencyCode,
+        to_currency: receiverCurrency,
+        narration,
+        from_amount: parseFloat(amount),
+        transfer_funding_source_type: fundingType,
+    });
 
     useEffect(() => {
         if (isApprovalSuccessful) {

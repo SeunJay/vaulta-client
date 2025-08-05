@@ -363,6 +363,75 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                         )}
                                     </>
                                 )}
+
+                                {transactionType.toLowerCase() ===
+                                    "instant fx" && (
+                                    <>
+                                        {cryptoCurrencies.includes(
+                                            transaction.data.from_currency,
+                                        ) ? (
+                                            <>
+                                                <InfoSummary
+                                                    heading="Asset"
+                                                    value={
+                                                        transaction.data
+                                                            .from_currency
+                                                    }
+                                                />
+                                                <InfoSummary
+                                                    heading="Network"
+                                                    value={
+                                                        transaction.data
+                                                            ?.from_network || ""
+                                                    }
+                                                />
+                                                <InfoSummary
+                                                    heading="Wallet Address"
+                                                    value={
+                                                        transaction.data
+                                                            ?.from_address || ""
+                                                    }
+                                                    isCopy
+                                                />
+                                            </>
+                                        ) : (
+                                            <>
+                                                <InfoSummary
+                                                    heading="Account Used"
+                                                    value={
+                                                        transaction.data
+                                                            .from_currency
+                                                    }
+                                                />
+                                                <InfoSummary
+                                                    heading="Account Name"
+                                                    value={
+                                                        transaction.data
+                                                            .from_account_name
+                                                    }
+                                                    isLengthy={false}
+                                                />
+                                                <InfoSummary
+                                                    heading="Account Number"
+                                                    value={
+                                                        transaction.data
+                                                            .from_account_number
+                                                    }
+                                                    isLengthy={false}
+                                                    isCopy
+                                                />
+                                                <InfoSummary
+                                                    heading="Bank Name"
+                                                    value={
+                                                        transaction.data
+                                                            .from_bank_name
+                                                    }
+                                                    isLengthy={false}
+                                                />
+                                            </>
+                                        )}
+                                    </>
+                                )}
                             </InfoSummaryCard>
                         )}
                     </div>
@@ -518,6 +587,71 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
 
                                         {transactionType.toLowerCase() ===
                                             "currency swap" && (
+                                            <>
+                                                {cryptoCurrencies.includes(
+                                                    transaction.data
+                                                        .to_currency,
+                                                ) ? (
+                                                    <>
+                                                        <InfoSummary
+                                                            heading="Asset"
+                                                            value={
+                                                                transaction.data
+                                                                    .to_currency
+                                                            }
+                                                        />
+                                                        <InfoSummary
+                                                            heading="Network"
+                                                            value={
+                                                                transaction.data
+                                                                    ?.to_network ||
+                                                                ""
+                                                            }
+                                                        />
+                                                        <InfoSummary
+                                                            heading="Wallet Address"
+                                                            value={
+                                                                transaction.data
+                                                                    ?.to_address ||
+                                                                ""
+                                                            }
+                                                            isCopy
+                                                        />
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <InfoSummary
+                                                            heading="Account Name"
+                                                            value={
+                                                                transaction.data
+                                                                    .to_account_name
+                                                            }
+                                                            isLengthy={false}
+                                                        />
+                                                        <InfoSummary
+                                                            heading="Account Number"
+                                                            value={
+                                                                transaction.data
+                                                                    .to_account_number
+                                                            }
+                                                            isLengthy={false}
+                                                            isCopy
+                                                        />
+                                                        <InfoSummary
+                                                            heading="Bank Name"
+                                                            value={
+                                                                transaction.data
+                                                                    .to_bank_name
+                                                            }
+                                                            isLengthy={false}
+                                                        />
+                                                    </>
+                                                )}
+                                            </>
+                                        )}
+
+                                        {transactionType.toLowerCase() ===
+                                            "instant fx" && (
                                             <>
                                                 {cryptoCurrencies.includes(
                                                     transaction.data
