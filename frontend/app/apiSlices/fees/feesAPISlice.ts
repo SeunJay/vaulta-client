@@ -5,6 +5,8 @@ import {
     FeePayload,
     FetchCryptoFeeResponse,
     FetchFeeResponse,
+    FetchInstantFXFeeResponse,
+    InstantFXFeePayload,
 } from "./feesAPI.types";
 
 export const feesAPISlice = apiService
@@ -33,8 +35,23 @@ export const feesAPISlice = apiService
                 }),
                 invalidatesTags: ["Fees"],
             }),
+
+            calculateInstantFXFees: build.mutation<
+                FetchInstantFXFeeResponse,
+                InstantFXFeePayload
+            >({
+                query: data => ({
+                    method: "PATCH",
+                    url: "/fee/instant-fx",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Fees"],
+            }),
         }),
     });
 
-export const { useCalculateFeesMutation, useCalculateCryptoFeesMutation } =
-    feesAPISlice;
+export const {
+    useCalculateFeesMutation,
+    useCalculateCryptoFeesMutation,
+    useCalculateInstantFXFeesMutation,
+} = feesAPISlice;
