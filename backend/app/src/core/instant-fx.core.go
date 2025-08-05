@@ -205,7 +205,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 
 	// get total fees from exchange rate - already converted to from currency though
-	feeAmountWithCurrency := getTransactionFeesFromExchangeRate(ctx, fromAmountBigFloat, instantFXEntity.FromCurrency, *rate)
+	feeAmountWithCurrency := getTransactionFeesFromExchangeRate(fromAmountBigFloat, instantFXEntity.FromCurrency, rate)
 	feeAmountFloat, _ := feeAmountWithCurrency.Fee.Float64()
 
 	var (
@@ -299,34 +299,6 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	}
 
 	return calc, nil
-}
-
-func (c *Core) determineExternalWalletFireblocksTransferDestinationOLD(ctx context.Context, isInternal bool, token constants.Currency, network constants.Network, externalWalletAddress string) (destination *models.FireblocksTransactionDestination, destinationId *uuid.UUID, err error) {
-	if !isInternal {
-		// set destination
-		destination = &models.FireblocksTransactionDestination{
-			Type:           models.PeerTypeOneTimeAddress,
-			OneTimeAddress: &models.TransactionOneTimeAddress{Address: externalWalletAddress},
-		}
-	} else {
-		// calculate fees on the fly - the destination has been identified as internal
-		// get destination crypto wallet by wallet address and token
-		destCryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"wallet_address": externalWalletAddress, "display_symbol": token.ToString(), "network": network.String()})
-		if err != nil {
-			return destination, nil, err
-		}
-		if destCryptoWallet.Status != constants.CryptoWalletStatusActive.String() {
-			return destination, nil, message.ErrInactiveCryptoWallet
-		}
-
-		// set destination
-		destinationId = &destCryptoWallet.Id
-		destination = &models.FireblocksTransactionDestination{
-			Id:   destCryptoWallet.ProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		}
-	}
-	return destination, destinationId, nil
 }
 
 func (c *Core) determineExternalWalletFireblocksTransferDestination(ctx context.Context, externalWallet *models.ExternalWallet) (destination *models.FireblocksTransactionDestination, destinationId *uuid.UUID, err error) {
@@ -487,7 +459,7 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	}
 	// get fees
 	feeAmount := getTransactionFeesFromExchangeRate(big.NewFloat(data.Amount), data.FromCurrency, rate)
-	feeFloat, _ := feeAmount.Float64()
+	feeFloat, _ := feeAmount.Fee.Float64()
 	instantFxFee := &dtos.InstantFxFeeDto{
 		FromAmount:   data.Amount,
 		FromCurrency: data.FromCurrency,
