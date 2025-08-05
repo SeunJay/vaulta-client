@@ -14,6 +14,7 @@ import { useAppSelector } from "@/redux/hook";
 import {
     getDestinationAcct,
     getExchangeRateText,
+    getFXFees,
     getFXNarration,
     getSourceAcct,
 } from "@/redux/fx/fxSlice";
@@ -42,6 +43,7 @@ const ConfirmWalletFXTransfer = ({
 }: Props) => {
     const router = useRouter();
     const narration = useAppSelector(getFXNarration);
+    const fees = useAppSelector(getFXFees);
     const exchangeRate = useAppSelector(getExchangeRateText);
     const {
         currencyCode,
@@ -166,7 +168,7 @@ const ConfirmWalletFXTransfer = ({
                         heading="Recipient gets"
                         value={`${formatCash(receiverCurrencySign, Number(receiverAmount))}`}
                     />
-                    <InfoSummary heading="Fee" value={`-`} />
+                    <InfoSummary heading="Fee" value={fees} />
                     {/* <InfoSummary
                         heading="Estimated Arrival time"
                         value="24hrs"

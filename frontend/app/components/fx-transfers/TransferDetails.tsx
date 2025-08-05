@@ -10,14 +10,16 @@ import { useRouter } from "next/navigation";
 import {
     updateDestinationAcct,
     updateExchangeRateText,
+    updateFXFees,
     updateSourceAcct,
 } from "@/redux/fx/fxSlice";
 import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 import formatCash from "@/lib/formatCash";
-import {
-    useCalculateCryptoFeesMutation,
-    useCalculateFeesMutation,
-} from "@/apiSlices/fees/feesAPISlice";
+import { useCalculateInstantFXFeesMutation } from "@/apiSlices/fees/feesAPISlice";
+import { toast } from "react-toastify";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { APIStatus } from "@/types";
+import { parseCurrencyString } from "@/lib/utils";
 
 interface FXAccount {
     id: string;
@@ -34,6 +36,7 @@ const TransferDetails = () => {
         useFetchAllAccounts();
     const router = useRouter();
 
+    const [disable, setDisable] = useState(true);
     const [senderAmount, setSenderAmount] = useState("0");
     const [receiverAmount, setReceiverAmount] = useState("0");
 
@@ -53,16 +56,30 @@ const TransferDetails = () => {
         network: defaultDestinationAcct ? defaultDestinationAcct.network : "",
     });
 
-    const isCrypto =
-        senderAccount.currencyCode === "USDT" ||
-        senderAccount.currencyCode === "USDC";
-
     useEffect(() => {
         const receiverAmount = (
             Number(senderAmount) * Number(latestRate)
         ).toFixed(2);
         setReceiverAmount(receiverAmount);
     }, [senderAmount]);
+
+    useEffect(() => {
+        const isSenderAmountPositive = Number(senderAmount) > 0;
+        const isBalanceSufficient =
+            parseCurrencyString(senderAccount.balance) > Number(senderAmount);
+        const isDifferentCurrency =
+            senderAccount.currencyCode !== receiverAccount.currencyCode;
+
+        if (
+            isSenderAmountPositive &&
+            isBalanceSufficient &&
+            isDifferentCurrency
+        ) {
+            setDisable(false);
+        } else {
+            setDisable(true);
+        }
+    }, [senderAmount, senderAccount.balance]);
 
     const { latestRate } = useExchangeRates({
         from_currency: senderAccount.currencyCode,
@@ -80,9 +97,8 @@ const TransferDetails = () => {
         return `1 ${senderAccount.currencyCode} = ${formatCash("", latestRate, true, 2)} ${receiverAccount.currencyCode}`;
     }, [latestRate, senderAccount.currencyCode, receiverAccount.currencyCode]);
 
-    const [calculateFees, { isLoading }] = useCalculateFeesMutation();
-    const [calculateCryptoFees, { isLoading: cryptoFeeLoading }] =
-        useCalculateCryptoFeesMutation();
+    const [calculateInstantFXFees, { isLoading }] =
+        useCalculateInstantFXFeesMutation();
 
     const handleSenderAmountChange = (amount: string) =>
         setSenderAmount(amount);
@@ -148,46 +164,36 @@ const TransferDetails = () => {
                 network: receiverAccount.network || "",
             }),
         );
-        // try {
-        //     if (isCrypto) {
-        //         const walletAddress = allAccounts.find(
-        //             acct => acct.id === senderAccount.id,
-        //         )?.wallet_address;
-        //         const response = await calculateCryptoFees({
-        //             amount: parseFloat(senderAmount),
-        //             external_wallet_id: senderAccount.id,
-        //             narration: "remarks",
-        //             network: senderAccount.network,
-        //             token: senderAccount.currencyCode,
-        //             transfer_type: "wallet",
-        //             wallet_address: walletAddress || "",
-        //         });
-        //         const fee = response.data?.data.fee || 0;
-        //         console.log(fee);
-        //         const formattedFee = formatCash("", fee, true, 2) as string;
-        //         return;
-        //     }
 
-        //     const amount =
-        //         senderAccount.currencyCode === "NGN"
-        //             ? parseFloat(senderAmount) * 100
-        //             : parseFloat(senderAmount);
+        try {
+            const response = await calculateInstantFXFees({
+                amount:
+                    senderAccount.currencyCode === "NGN"
+                        ? parseFloat(senderAmount) * 100
+                        : parseFloat(senderAmount),
+                from_currency: senderAccount.currencyCode,
+                to_currency: receiverAccount.currencyCode,
+            });
 
-        //     const response = await calculateFees({
-        //         amount,
-        //         currency: senderAccount.currencyCode,
-        //         transaction_type: "account-payout",
-        //     });
-        //     const fee = response.data?.data.fee || 0;
-        //     const formattedFee =
-        //         senderAccount.currencyCode === "NGN"
-        //             ? (formatCash("", fee / 100, true, 2) as string)
-        //             : (formatCash("", fee, true, 2) as string);
-        // } catch (error: any) {
-        //     toast.error(error.data.message || "An unexpected error occurred");
-        // }
+            if (response.data?.status === APIStatus.Success) {
+                const fees =
+                    response.data?.data.fee_currency === "NGN"
+                        ? response.data?.data.fee_amount / 100
+                        : response.data?.data.fee_amount;
 
-        router.push("fx-transfers/beneficiary-details");
+                const formattedFees = formatCash(
+                    currencyNameToSymbol[
+                        response.data?.data.fee_currency || ""
+                    ],
+                    fees,
+                ) as string;
+
+                dispatch(updateFXFees(formattedFees));
+                router.push("fx-transfers/beneficiary-details");
+            }
+        } catch (error: any) {
+            toast.error(error.data.message || "An unexpected error occurred");
+        }
     };
 
     return (
@@ -282,8 +288,9 @@ const TransferDetails = () => {
                     variant={"primary"}
                     className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                     onClick={goToNextPage}
+                    disabled={disable || isLoading}
                 >
-                    Next
+                    {isLoading ? "loading..." : "Next"}
                 </Button>
             </div>
         </main>
