@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"math/big"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -53,16 +54,19 @@ func (c *Core) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *respo
 }
 
 func getTransactionFeesFromExchangeRate(amount *big.Float, amountCurrency constants.Currency, rate *models.SystemRate) *dtos.FeeWithCurrency {
-
+	// if amount currency and fee currency an not same, convert amount
+	amountConverted := convertAmountToFeeCurrency(rate, amount, constants.Currency(rate.FromCurrency), constants.Currency(rate.FeeCurrency))
 	feeAmount := helpers.CreateNewBigFloat(0)
-
+	fmt.Println(amountConverted)
 	if rate.Fee != nil {
 		feeAmount = helpers.SumBigFloat(feeAmount, helpers.CreateNewBigFloat(*rate.Fee))
 	}
 
 	if rate.Percentage != nil {
 		feePercentage := *rate.Percentage
-		percentageAmount := helpers.MultiplyBigFloat(amount, helpers.CreateNewBigFloat(feePercentage/100))
+		percentageAmount := helpers.MultiplyBigFloat(amountConverted, helpers.CreateNewBigFloat(feePercentage/100))
+		// round off to 2 decimal places
+		percentageAmount = helpers.CreateNewBigFloat(helpers.RoundToPrecision(helpers.ConvertBigFloatToFloat64(percentageAmount), 2))
 		feeAmount = helpers.SumBigFloat(feeAmount, percentageAmount)
 	}
 	if rate.Range != nil {
@@ -87,7 +91,8 @@ func getTransactionFeesFromExchangeRate(amount *big.Float, amountCurrency consta
 	if feeAmount.Cmp(helpers.CreateNewBigFloat(rate.FeeCap)) > 0 && rate.FeeCap != 0 {
 		feeAmount = helpers.CreateNewBigFloat(rate.FeeCap)
 	}
-	feeAmount = calculateConversionAmountInstantFX(rate, feeAmount, constants.Currency(rate.RateCurrency), amountCurrency)
+
+	feeAmount = calculateConversionAmountInstantFX(rate, feeAmount, constants.Currency(rate.FeeCurrency), amountCurrency)
 
 	return &dtos.FeeWithCurrency{
 		Fee:      feeAmount,

@@ -767,11 +767,31 @@ func (c *Core) convertFeeToNGNInstantFX(ctx context.Context, fee float64, feeCur
 func calculateConversionAmountInstantFX(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
 	var toAmount = helpers.CreateNewBigFloat(0)
 	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
+	if fromCurrency == toCurrency {
+		return fromAmount
+	}
 	// create toAmount based on exchange rate
 	if fromCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
 	}
 	if toCurrency.ToString() == rate.RateCurrency {
+		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
+	}
+	return toAmount
+}
+
+func convertAmountToFeeCurrency(rate *models.SystemRate, fromAmount *big.Float, amountCurrency, feeCurrency constants.Currency) *big.Float {
+	var toAmount = helpers.CreateNewBigFloat(0)
+	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
+	if amountCurrency == feeCurrency {
+		return fromAmount
+	}
+	// create toAmount based on exchange rate
+	if amountCurrency.ToString() == rate.RateCurrency && amountCurrency.ToString() != rate.FeeCurrency {
+		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
+	}
+
+	if feeCurrency.ToString() == rate.RateCurrency && feeCurrency.ToString() == rate.FeeCurrency {
 		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
 	}
 	return toAmount
