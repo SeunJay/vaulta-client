@@ -2,6 +2,7 @@ import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
 import {
     CryptoPaymentPayload,
+    InstantFXPayload,
     InternalPaymentPayload,
     SwapCurrencyPayload,
 } from "./paymentsAPI.types";
@@ -34,13 +35,18 @@ export const paymentsAPISlice = apiService
                 }),
                 invalidatesTags: ["Payouts"],
             }),
-            swapCurrency: build.mutation<
-                BaseAPIResponse,
-                SwapCurrencyPayload
-            >({
+            swapCurrency: build.mutation<BaseAPIResponse, SwapCurrencyPayload>({
                 query: data => ({
                     method: "POST",
                     url: "/payments/swap-currency",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Payouts"],
+            }),
+            instantFX: build.mutation<BaseAPIResponse, InstantFXPayload>({
+                query: data => ({
+                    method: "POST",
+                    url: "/payments/instant-fx",
                     data: { ...data },
                 }),
                 invalidatesTags: ["Payouts"],
@@ -52,4 +58,5 @@ export const {
     useCryptoWalletToExternalWalletPaymentMutation,
     useSinglePayoutMutation,
     useSwapCurrencyMutation,
+    useInstantFXMutation,
 } = paymentsAPISlice;
