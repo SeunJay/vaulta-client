@@ -1,6 +1,8 @@
 package dtos
 
 import (
+	"math/big"
+
 	"github.com/google/uuid"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -34,5 +36,10 @@ type (
 		FromCurrency constants.Currency `json:"from_currency"`
 		FeeAmount    float64            `json:"fee_amount"`
 		FeeCurrency  constants.Currency `json:"fee_currency"`
+	}
+
+	FeeWithCurrency struct {
+		Fee      *big.Float         `json:"fee"`
+		Currency constants.Currency `json:"currency"`
 	}
 )

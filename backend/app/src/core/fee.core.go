@@ -31,6 +31,7 @@ func (c *Core) getTransactionFee(ctx context.Context, currency constants.Currenc
 	return &models.AmountFeeResponse{
 		Amount:   amount,
 		Fee:      totalFees,
+		Currency: currency.ToString(),
 		ToDebit:  amount + totalFees,
 		ToCredit: amount - totalFees,
 	}, nil
@@ -100,6 +101,7 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 			FeeAmount: feeAmount,
 			TxnAmount: amount,
 			Provider:  fee.Provider,
+			Currency:  fee.Currency,
 		}
 
 		feeStructures = append(feeStructures, &feeStructure)
@@ -158,7 +160,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 		// if used, set a flag on this external account to treat its transactions as wallet to wallet(internal)
 		// TODO: we will remove this when all existing external wallets are updated to use the new wallet to wallet(internal) flow
 		// change to: if externalWallet.IsInternalWallet == nil || (externalWallet.IsInternalWallet != nil && *externalWallet.IsInternalWallet){}
-		isInternal, _ := c.IsInternalWalletAddress(ctx, externalWallet.WalletAddress)
+		isInternal, _ := c.isInternalWalletAddress(ctx, externalWallet.WalletAddress)
 
 		if !isInternal {
 			// set destination
@@ -210,6 +212,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 	fee := dtos.CryptoTransactionFeeResponseDto{
 		Fee:        internalFees,
 		NetworkFee: networkFee,
+		Currency:   data.Token,
 	}
 
 	return response.Success(constants.CryptoNetworkFeeSuccessfullyFetched, fee)
@@ -229,34 +232,8 @@ func (c *Core) getTotalInternalTransactionFees(ctx context.Context, token consta
 	return totalFees, nil
 }
 
-// lite function to get wallet-to-wallet transfer fee
-func (c *Core) getCryptoWalletToWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destination models.FireblocksTransactionDestination) *response.Response {
-	amount := models.BigFloat{Float: helpers.CreateNewBigFloat(inputAmount)}
-
-	estimatedFee, err := c.fireblocksService.EstimateTransactionFee(ctx, models.CreateVaultTransactionRequest{
-		AssetID: legacyAssetId,
-		Amount:  amount.String(),
-		Source: models.TransactionSource{
-			Id:   sourceCryptoWalletProviderReference,
-			Type: models.PeerTypeVaultAccount,
-		},
-		Destination: destination,
-	}, uuid.NewString())
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	networkFee, _ := strconv.ParseFloat(estimatedFee.Low.NetworkFee, 0)
-	fee := dtos.CryptoTransactionFeeResponseDto{
-		Fee:        internalFees,
-		NetworkFee: networkFee,
-	}
-
-	return response.Success(constants.CryptoNetworkFeeSuccessfullyFetched, fee)
-}
-
-// lite function to get wallet to external wallet transfer fee
-func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, destination models.FireblocksTransactionDestination) *response.Response {
+// lite function to get wallet transfer fee - wallet to wallet ot to external
+func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, currency constants.Currency, destination models.FireblocksTransactionDestination) (*dtos.CryptoTransactionFeeResponseDto, error) {
 	amount := models.BigFloat{Float: helpers.CreateNewBigFloat(inputAmount)}
 	estimatedFee, err := c.fireblocksService.EstimateTransactionFee(ctx, models.CreateVaultTransactionRequest{
 		AssetID: legacyAssetId,
@@ -268,14 +245,15 @@ func (c *Core) getCryptoWalletToExternalWalletTransferFee(ctx context.Context, s
 		Destination: destination,
 	}, uuid.NewString())
 	if err != nil {
-		return response.ServerError(err)
+		return nil, err
 	}
 
 	networkFee, _ := strconv.ParseFloat(estimatedFee.Low.NetworkFee, 64)
 	fee := dtos.CryptoTransactionFeeResponseDto{
 		Fee:        internalFees,
 		NetworkFee: networkFee,
+		Currency:   currency,
 	}
 
-	return response.Success(constants.CryptoNetworkFeeSuccessfullyFetched, fee)
+	return &fee, nil
 }

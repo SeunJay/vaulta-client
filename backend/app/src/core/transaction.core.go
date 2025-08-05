@@ -334,6 +334,7 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	// get gl main account
 	glMainAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-main", strings.ToLower(currency)), "provider": provider})
 	if err != nil {
+		c.log.Debug("get gl main account failed: %v", err)
 		return response.ServerError(err)
 	}
 
@@ -351,14 +352,17 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	}
 	if debitTransaction.Fee > 0 {
 		for _, breakdown := range debitTransaction.FeeBreakdown.Data {
+			feeCurrency := breakdown.Currency.ToString()
 			// get fees gl account
-			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": breakdown.Provider})
+			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": feeCurrency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(feeCurrency)), "provider": breakdown.Provider})
 			if err != nil {
+				c.log.Debug("unable to get fees gl account: %+v", err)
 				return response.ServerError(err)
 			}
 
 			glFeeBalance, err := c.findAndVerifyBalance(ctx, glFeeAccount.BalanceId, 10)
 			if err != nil {
+				c.log.Debug("unable to find and verify balance: %+v", err)
 				return response.ServerError(err)
 			}
 
@@ -545,8 +549,9 @@ func (c *Core) handleFireBlocksWalletToWalletFunding(ctx context.Context, data *
 	var glAccountSplits []models.GlAccountSplit
 	if debitTxn.Fee > 0 {
 		for _, breakdown := range debitTxn.FeeBreakdown.Data {
+			feeCurrency := breakdown.Currency.ToString()
 			// get fees gl account
-			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": currency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(currency)), "provider": breakdown.Provider})
+			glFeeAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": feeCurrency, "slug": fmt.Sprintf("%s-fees", strings.ToLower(feeCurrency)), "provider": breakdown.Provider})
 			if err != nil {
 				c.log.Debug("unable to get fees gl account: %+v", err)
 				return response.ServerError(err)
