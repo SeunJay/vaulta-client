@@ -2,7 +2,6 @@ package core
 
 import (
 	"context"
-	"fmt"
 	"math/big"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -57,7 +56,7 @@ func getTransactionFeesFromExchangeRate(amount *big.Float, amountCurrency consta
 	// if amount currency and fee currency an not same, convert amount
 	amountConverted := convertAmountToFeeCurrency(rate, amount, constants.Currency(rate.FromCurrency), constants.Currency(rate.FeeCurrency))
 	feeAmount := helpers.CreateNewBigFloat(0)
-	fmt.Println(amountConverted)
+
 	if rate.Fee != nil {
 		feeAmount = helpers.SumBigFloat(feeAmount, helpers.CreateNewBigFloat(*rate.Fee))
 	}
