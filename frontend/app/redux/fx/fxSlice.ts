@@ -26,6 +26,7 @@ interface FXSlice {
     remarks: string;
     exchangeRateText: string;
     fees: string;
+    totalPayableAmount: string;
 }
 
 interface UpdateFXAcctPayload {
@@ -58,6 +59,7 @@ const initialState: FXSlice = {
     remarks: "",
     exchangeRateText: "",
     fees: "",
+    totalPayableAmount: "",
 };
 
 export const fxSlice = createSlice({
@@ -123,6 +125,14 @@ export const fxSlice = createSlice({
             state.exchangeRateText = payload;
         },
 
+        updateTotalPayableAmount: (
+            state: FXSlice,
+            action: PayloadAction<string>,
+        ) => {
+            const { payload } = action;
+            state.totalPayableAmount = payload;
+        },
+
         updateFXFees: (state: FXSlice, action: PayloadAction<string>) => {
             const { payload } = action;
             state.fees = payload;
@@ -142,6 +152,7 @@ export const {
     updateFXNarration,
     updateExchangeRateText,
     updateFXFees,
+    updateTotalPayableAmount,
     resetFX,
 } = actions;
 
@@ -160,6 +171,8 @@ export const getSelectedBeneficiaryId = (state: RootState): string =>
 export const getFXNarration = (state: RootState): string => state.fx.remarks;
 export const getExchangeRateText = (state: RootState): string =>
     state.fx.exchangeRateText;
+export const getTotalPayableAmount = (state: RootState): string =>
+    state.fx.totalPayableAmount;
 export const getFXFees = (state: RootState): string => state.fx.fees;
 
 export default reducer;

@@ -12,6 +12,7 @@ import {
     updateExchangeRateText,
     updateFXFees,
     updateSourceAcct,
+    updateTotalPayableAmount,
 } from "@/redux/fx/fxSlice";
 import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 import formatCash from "@/lib/formatCash";
@@ -165,12 +166,14 @@ const TransferDetails = () => {
             }),
         );
 
+        const amount =
+            senderAccount.currencyCode === "NGN"
+                ? parseFloat(senderAmount) * 100
+                : parseFloat(senderAmount);
+
         try {
             const response = await calculateInstantFXFees({
-                amount:
-                    senderAccount.currencyCode === "NGN"
-                        ? parseFloat(senderAmount) * 100
-                        : parseFloat(senderAmount),
+                amount,
                 from_currency: senderAccount.currencyCode,
                 to_currency: receiverAccount.currencyCode,
             });
@@ -181,6 +184,8 @@ const TransferDetails = () => {
                         ? response.data?.data.fee_amount / 100
                         : response.data?.data.fee_amount;
 
+                const totalPayableAmount = parseFloat(senderAmount) + fees;
+
                 const formattedFees = formatCash(
                     currencyNameToSymbol[
                         response.data?.data.fee_currency || ""
@@ -188,6 +193,9 @@ const TransferDetails = () => {
                     fees,
                 ) as string;
 
+                dispatch(
+                    updateTotalPayableAmount(totalPayableAmount.toString()),
+                );
                 dispatch(updateFXFees(formattedFees));
                 router.push("fx-transfers/beneficiary-details");
             }
@@ -249,9 +257,9 @@ const TransferDetails = () => {
 
             <div className="flex w-full flex-col gap-[8px]">
                 <div className="flex items-center justify-between">
-                    <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
+                    {/* <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
                         Total Fee
-                    </h2>
+                    </h2> */}
                     {/* <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
                         {currencyNameToSymbol[receiverAccount.currencyCode]}10
                     </h2> */}
