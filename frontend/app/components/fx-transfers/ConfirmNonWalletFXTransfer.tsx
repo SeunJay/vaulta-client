@@ -123,8 +123,8 @@ const ConfirmNonWalletFXTransfer = ({
                 Icon={SuccessIcon}
                 handleModalVisibility={handleConfirmModalVisibility}
                 callback={() => {
-                    router.push("/dashboard");
                     resetFxFully();
+                    router.push("/dashboard");
                 }}
             />
             <AlertModal

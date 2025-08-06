@@ -1,5 +1,5 @@
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import InfoSummaryCard from "../ui/info-summary/InfoSummaryCard";
 import InfoSummary from "../ui/info-summary/InfoSummary";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,9 @@ import {
     getExchangeRateText,
     getFXFees,
     getFXNarration,
+    getSelectedBeneficiaryId,
     getSourceAcct,
+    getTotalPayableAmount,
 } from "@/redux/fx/fxSlice";
 import formatCash from "@/lib/formatCash";
 import useApproveInstantFXTransfer from "@/hooks/fx-transfers/useApproveInstantFXTransfer";
@@ -25,6 +27,8 @@ import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { resetFxFully } from "@/redux/util";
 import { parseCurrencyString } from "@/lib/utils";
+import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
+import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 
 interface Props {
     paymentMethod: string;
@@ -34,6 +38,8 @@ interface Props {
     handleModalVisibility: (status: boolean) => void;
 }
 
+const cryptoCurrencies = ["USDT", "USDC"];
+
 const ConfirmWalletFXTransfer = ({
     paymentMethod,
     isWalletFunding,
@@ -41,8 +47,11 @@ const ConfirmWalletFXTransfer = ({
     fundingType,
     handleModalVisibility,
 }: Props) => {
+    const { beneficiaries } = useFetchAllBeneficiaries();
     const router = useRouter();
     const narration = useAppSelector(getFXNarration);
+    const beneficiaryId = useAppSelector(getSelectedBeneficiaryId);
+    const totalPayableAmount = useAppSelector(getTotalPayableAmount);
     const fees = useAppSelector(getFXFees);
     const exchangeRate = useAppSelector(getExchangeRateText);
     const {
@@ -59,6 +68,19 @@ const ConfirmWalletFXTransfer = ({
         amount: receiverAmount,
         id: destination_id,
     } = useAppSelector(getDestinationAcct);
+
+    const beneficiary = useMemo(() => {
+        const foundBeneficiary = beneficiaries.find(
+            beneficiary => beneficiary.id === beneficiaryId,
+        );
+
+        if (!foundBeneficiary) return {} as FormattedBeneficiary;
+
+        return {
+            ...foundBeneficiary,
+            account_name: foundBeneficiary.account_name.split("*")[0].trim(),
+        };
+    }, [beneficiaries]);
 
     const senderCurrencySign = currencyNameToSymbol[currencyCode];
     const receiverCurrencySign = currencyNameToSymbol[receiverCurrency];
@@ -134,8 +156,8 @@ const ConfirmWalletFXTransfer = ({
                 Icon={SuccessIcon}
                 handleModalVisibility={handleConfirmModalVisibility}
                 callback={() => {
-                    router.push("/dashboard");
                     resetFxFully();
+                    router.push("/dashboard");
                 }}
             />
             <div className="flex h-auto w-full flex-col items-center gap-[16px] rounded-[8px] border px-[10px] py-[16px]">
@@ -148,7 +170,10 @@ const ConfirmWalletFXTransfer = ({
                         You are about to make a transfer of
                     </p>
                     <h2 className="m-0 text-[24px] font-bold">
-                        {formatCash(senderCurrencySign, Number(amount))}
+                        {formatCash(
+                            senderCurrencySign,
+                            Number(totalPayableAmount),
+                        )}
                     </h2>
                 </div>
             </div>
@@ -161,45 +186,75 @@ const ConfirmWalletFXTransfer = ({
                         isLengthy={false}
                     />
                     <InfoSummary
-                        heading="Total Amount Payable"
+                        heading="Transaction Amount"
                         value={`${formatCash(senderCurrencySign, Number(amount))}`}
+                    />
+                    <InfoSummary heading="Fee" value={fees} />
+                    <InfoSummary
+                        heading="Total Amount Payable"
+                        value={`${formatCash(senderCurrencySign, Number(totalPayableAmount))}`}
                     />
                     <InfoSummary
                         heading="Recipient gets"
                         value={`${formatCash(receiverCurrencySign, Number(receiverAmount))}`}
                     />
-                    <InfoSummary heading="Fee" value={fees} />
                     {/* <InfoSummary
                         heading="Estimated Arrival time"
                         value="24hrs"
                     /> */}
                 </InfoSummaryCard>
 
-                {/* <InfoSummaryCard heading="Beneficiary Information">
-                    <InfoSummary
-                        heading="Account Name"
-                        value="Tunde Dada"
-                        isLengthy={false}
-                    />
-                    <InfoSummary
-                        heading="Bank Name"
-                        value="Bank of Columbia"
-                        isLengthy={false}
-                    />
-                    <InfoSummary heading="Account Number" value="1234567899" />
-                    <InfoSummary heading="Routing Number" value="1234567899" />
-                    <InfoSummary heading="Account Type" value="Savings" />
-                    <InfoSummary
-                        heading="Bank Address"
-                        value="5a Columbia Street, 5th FLoor, US"
-                    />
-                </InfoSummaryCard> */}
+                <InfoSummaryCard heading="Beneficiary Information">
+                    {cryptoCurrencies.includes(receiverCurrency) ? (
+                        <>
+                            <InfoSummary
+                                heading="Account Name"
+                                value={beneficiary?.account_name}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Wallet Address"
+                                value={beneficiary?.account_number}
+                                isLengthy={false}
+                                isCopy
+                            />
+                            <InfoSummary
+                                heading="Asset"
+                                value={beneficiary?.currency}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Network"
+                                value={beneficiary?.network}
+                                isLengthy={false}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            <InfoSummary
+                                heading="Account Name"
+                                value={beneficiary?.account_name}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Bank Name"
+                                value={beneficiary?.bank_name}
+                                isLengthy={false}
+                            />
+                            <InfoSummary
+                                heading="Account Number"
+                                value={beneficiary?.account_number}
+                                isLengthy={false}
+                            />
+                        </>
+                    )}
+                </InfoSummaryCard>
 
                 <div className="flex h-auto w-full flex-col gap-[6px]">
                     <h2 className="m-0 text-[14px] leading-[20px] font-medium text-[#414651] dark:text-white">
                         Payment Method
                     </h2>
-                    <div className="h-[36px] w-full rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] p-[8px]">
+                    <div className="h-[36px] w-full rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] p-[8px] dark:bg-black">
                         <div className="flex h-full w-full items-center gap-[8px]">
                             {renderIcon()}
                             {isWalletFunding ? (

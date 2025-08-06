@@ -28,7 +28,9 @@ const PaymentMethodCard = ({
     balance,
     amount,
 }: Props) => {
-    const isDisabled = index === 0 && balance < amount;
+    // const isDisabled = index === 0 && balance < amount;
+    const isDisabled = balance < amount;
+
     const isFeeEmpty = fee === "";
     const isActive = isFeeEmpty
         ? paymentMethod === currencyCode
