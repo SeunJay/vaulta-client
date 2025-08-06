@@ -289,8 +289,11 @@ func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *mode
 		return nil, message.ErrLienAlreadyProcessed
 	}
 
+	// compare amounts
+	tolerance := helpers.CreateNewBigFloat(0.000001) // 0.0001% tolerance
+	difference := helpers.SubtractBigFloat(lien.LienAmount.Float, totalAmount)
 	// compare the floating point numbers with a tolerance of 1e-10
-	if lien.LienAmount.Cmp(totalAmount) != 0 || balance.LockedAmount.Cmp(totalAmount) < 0 {
+	if difference.Abs(difference).Cmp(tolerance) > 0 || balance.LockedAmount.Cmp(totalAmount) < 0 {
 		return nil, message.ErrInvalidLienAmount
 	}
 	totalAmountWrapped := models.BigFloat{Float: totalAmount}
