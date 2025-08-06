@@ -59,6 +59,17 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
         to_currency: receiverAccount.currencyCode,
     });
 
+    const formattedRateText = useMemo(() => {
+        if (!latestRate || latestRate === 0) return "";
+
+        if (latestRate < 1) {
+            const inverse = (1 / latestRate).toFixed(2);
+            return `${inverse} ${senderAccount.currencyCode} = 1 ${receiverAccount.currencyCode}`;
+        }
+
+        return `1 ${senderAccount.currencyCode} = ${formatCash("", latestRate, true, 2)} ${receiverAccount.currencyCode}`;
+    }, [latestRate, senderAccount.currencyCode, receiverAccount.currencyCode]);
+
     // Update form values when sender/receiver accounts change
     useEffect(() => {
         setMyBalance(parseCurrencyString(senderAccount.balance));
@@ -199,8 +210,7 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                     </p>
                 </div>
                 <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
-                    1 {senderAccount.currencyCode} ={formatCash("", latestRate)}
-                    {receiverAccount.currencyCode}
+                    {formattedRateText}
                 </p>
             </div>
 
