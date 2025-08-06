@@ -16,7 +16,7 @@ type (
 	}
 
 	GetCryptoTransferFeeDto struct {
-		TransferType     string             `json:"transfer_type" validate:"required,oneof=wallet external"`
+		TransferType     string             `json:"transfer_type" validate:"required,oneof=wallet external wallet-to-wallet wallet-to-external"`
 		WalletAddress    *string            `json:"wallet_address" validate:"required_if=TransferType wallet-to-wallet"`
 		ExternalWalletId *uuid.UUID         `json:"external_wallet_id" validate:"required_if=TransferType wallet-to-external"`
 		Token            constants.Currency `json:"token" validate:"required,is_enum"`
