@@ -12,11 +12,9 @@ import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import {
     capitalizeFirstLetter,
     formatDateAsText,
-    formatNumber,
-    formatNumberShort,
-    formatNumberWithCommas,
     formatToHumanTime,
     formFilterQuery,
+    hasAtLeastFiveDecimalPlaces,
     removeEmptyObjectKeys,
 } from "@/lib/utils";
 import formatCash from "@/lib/formatCash";
@@ -80,10 +78,19 @@ export const transactionsAPISlice = apiService
                                 currencyNameToSymbol[transaction.to_currency];
                             const feeCurrency = transaction.fee_currency;
 
-                            const formattedFee = formatCash(
-                                currencyNameToSymbol[feeCurrency],
+                            const formattedFee = hasAtLeastFiveDecimalPlaces(
                                 fee,
-                            ) as string;
+                            )
+                                ? (formatCash(
+                                      currencyNameToSymbol[feeCurrency],
+                                      fee,
+                                      true,
+                                      4,
+                                  ) as string)
+                                : (formatCash(
+                                      currencyNameToSymbol[feeCurrency],
+                                      fee,
+                                  ) as string);
 
                             const fromAmount =
                                 transaction.from_currency_has_minor
@@ -174,10 +181,18 @@ export const transactionsAPISlice = apiService
                     const fromCurrency = response.data.from_currency;
 
                     const currency = isCredit ? toCurrency : fromCurrency;
-                    const formattedFee = formatCash(
-                        currencyNameToSymbol[feeCurrency],
-                        fee,
-                    ) as string;
+
+                    const formattedFee = hasAtLeastFiveDecimalPlaces(fee)
+                        ? (formatCash(
+                              currencyNameToSymbol[feeCurrency],
+                              fee,
+                              true,
+                              4,
+                          ) as string)
+                        : (formatCash(
+                              currencyNameToSymbol[feeCurrency],
+                              fee,
+                          ) as string);
 
                     const totalAmount =
                         Number(response.data.from_amount) +

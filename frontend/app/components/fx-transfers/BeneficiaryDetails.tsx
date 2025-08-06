@@ -54,9 +54,6 @@ const BeneficiaryDetailsForm = () => {
 
     let { beneficiaries } = useFetchAllBeneficiaries();
 
-    // const [paymentMethod, setPaymentMethod] = useState(
-    //     fxPaymentMethod !== "" ? fxPaymentMethod : currencyCode,
-    // );
     const [paymentMethod, setPaymentMethod] = useState(
         currencyCode !== "" ? currencyCode : fxPaymentMethod,
     );
