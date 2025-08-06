@@ -152,6 +152,17 @@ export const transactionsAPISlice = apiService
                 }),
                 transformResponse: (response: fetchTransactionResponse) => {
                     const isCredit = response.data.mode === "credit";
+                    const rateCurrency = response.data.exchange_rate_currency;
+                    let exchangeRate = response.data.exchange_rate || 0;
+
+                    exchangeRate =
+                        rateCurrency === "NGN"
+                            ? exchangeRate / 100
+                            : exchangeRate;
+                    const formattedExchangeRate = formatCash(
+                        currencyNameToSymbol[rateCurrency],
+                        exchangeRate,
+                    ) as string;
                     let fee = response.data.fee || 0;
                     fee = response.data.fee_currency_has_minor
                         ? fee / 100
@@ -233,6 +244,7 @@ export const transactionsAPISlice = apiService
                         total_debited: formattedTotal,
                         from_amount,
                         to_amount,
+                        exchange_rate: formattedExchangeRate,
                         created_at: `${formattedDate}*${formattedTime}`,
                         completed_at: `${formattedCompletedDate}*${formattedCompletedTime}`,
                     };
