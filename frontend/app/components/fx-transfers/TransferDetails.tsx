@@ -21,6 +21,7 @@ import { toast } from "react-toastify";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { APIStatus } from "@/types";
 import { parseCurrencyString } from "@/lib/utils";
+import OrangeIcon from "../svg_components/OrangeIcon";
 
 interface FXAccount {
     id: string;
@@ -245,9 +246,17 @@ const TransferDetails = () => {
 
             {formattedRateText !== "" && (
                 <div className="flex h-[42px] w-full items-center justify-between rounded-[8px] border border-[#E9EAEB] p-[12px] dark:border-[#373A41]">
-                    <p className="text-[12px] leading-[18px] text-[#535862]">
-                        Exchange rate
-                    </p>
+                    <div className="flex items-center gap-[6px]">
+                        <div className="flex h-[22.8px] w-[22.8px] items-center justify-center rounded-[24px] border border-[#e9ca90]">
+                            <div className="flex h-[16.8px] w-[16.8px] items-center justify-center rounded-full border-[1.2px] border-[#e4ad45]">
+                                <OrangeIcon />
+                            </div>
+                        </div>
+
+                        <p className="text-[12px] leading-[18px] text-[#535862]">
+                            Exchange rate
+                        </p>
+                    </div>
 
                     <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
                         {formattedRateText}
