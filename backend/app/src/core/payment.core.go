@@ -776,6 +776,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		Source:      sourceEntity.Source,
 		SourceId:    data.SourceId,
 		FromNetwork: sourceEntity.Network,
+		FromAddress: sourceEntity.WalletAddress,
 		// destination entity
 		Destination:   &destinationEntity.Source,
 		DestinationId: &destinationEntity.Id,
