@@ -774,9 +774,8 @@ func (c *Core) convertAmountToBaseCurrency(ctx context.Context, amount *big.Floa
 		return nil, err
 	}
 
-	amountFloat, _ := amount.Float64()
-	convertedAmount := calculateConversionAmount(exchangeRate, amountFloat, constants.Currency(fromCurrency), baseCurrency)
-	return big.NewFloat(convertedAmount), nil
+	convertedAmount := calculateConversionAmountInstantFX(exchangeRate, amount, constants.Currency(fromCurrency), baseCurrency)
+	return convertedAmount, nil
 }
 
 // getCachedExchangeRate gets exchange rate with caching

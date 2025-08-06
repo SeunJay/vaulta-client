@@ -260,7 +260,7 @@ func (c *Core) createVaultAccount(ctx context.Context, companyName string) (*mod
 // createWalletIfNotExists creates a wallet if it doesn't exist, on fireblocks
 func (c *Core) createWalletIfNotExists(ctx context.Context, vaultAccountId, assetId string) error {
 	_, err := c.fireblocksService.CreateVaultWallet(ctx, vaultAccountId, assetId, models.CreateVaultWalletRequest{}, uuid.NewString())
-	if err != nil && !errors.As(err, &message.ErrAssetWalletAlreadyExists) {
+	if err != nil && !errors.Is(err, message.ErrAssetWalletAlreadyExists) {
 		return err
 	}
 	// wallet already exists, continue
