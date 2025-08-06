@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"math/big"
 	"strings"
 	"time"
@@ -273,7 +274,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), sourceCryptoWallet.Network)
+	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), sourceCryptoWallet.Network)
+	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), sourceCryptoWallet.Network)
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -338,7 +340,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: txnType.ToString(),
-		Status:          constants.TransactionStatusPending.ToString(),
+		Status:          constants.TransactionStatusPendingApproval.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &destCryptoWallet.WalletAddress,
 		FromAmount:      amountBigFloat, // original amount sent
@@ -446,7 +448,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), data.Network.String())
+	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -536,7 +539,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeDebit.ToString(),
 		TransactionType: txnType.ToString(),
-		Status:          constants.TransactionStatusPending.ToString(),
+		Status:          constants.TransactionStatusPendingApproval.ToString(),
 		FromAddress:     &sourceCryptoWallet.WalletAddress,
 		ToAddress:       &externalWallet.WalletAddress,
 		FromAmount:      amountBigFloat, // original amount sent

@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"math/big"
 	"strconv"
 
@@ -188,7 +189,8 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 	}
 
 	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), sourceCryptoWallet.Network)
+	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), sourceCryptoWallet.Network)
+	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), sourceCryptoWallet.Network)
 	if err != nil {
 		return response.BadRequest(err)
 	}
