@@ -270,6 +270,10 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		// send debit transaction notification if source is not vaulta's fireblocks account
 		if data.Source.Id != c.Config.FireblocksVaultaProviderReference {
 			go func() {
+				err = c.sendCryptoToCryptoSlackAlert(ctx, debitTransaction, constants.ProviderFireblocks.String())
+				if err != nil {
+					c.log.Debug("unable to send crypto to crypto slack alert: ", err)
+				}
 				if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceBalanceId, data.Source.Name); err != nil {
 					c.log.Debug("unable to send debit transaction notification: ", err)
 					return
@@ -391,6 +395,10 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 
 	// send debit transaction notification if source is not vaulta's fireblocks account
 	if data.Source.Id != c.Config.FireblocksVaultaProviderReference {
+		err = c.sendCryptoToCryptoSlackAlert(ctx, debitTransaction, constants.ProviderFireblocks.String())
+		if err != nil {
+			c.log.Debug("unable to send crypto to crypto slack alert: ", err)
+		}
 		go func() {
 			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceBalanceId, data.Source.Name); err != nil {
 				c.log.Debug("unable to send debit transaction notification: ", err)
