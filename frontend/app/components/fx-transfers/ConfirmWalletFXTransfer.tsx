@@ -67,6 +67,7 @@ const ConfirmWalletFXTransfer = ({
         currencyCode: receiverCurrency,
         amount: receiverAmount,
         id: destination_id,
+        network: to_network,
     } = useAppSelector(getDestinationAcct);
 
     const beneficiary = useMemo(() => {
@@ -102,10 +103,14 @@ const ConfirmWalletFXTransfer = ({
         destination_id,
         paymentMethod,
         from_network,
+        to_network,
         from_currency: currencyCode,
         to_currency: receiverCurrency,
         narration,
-        from_amount: parseFloat(amount),
+        from_amount:
+            currencyCode === "NGN"
+                ? parseFloat(amount) * 100
+                : parseFloat(amount),
         transfer_funding_source_type: fundingType,
     });
 

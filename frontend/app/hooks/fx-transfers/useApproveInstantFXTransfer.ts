@@ -1,4 +1,6 @@
+import { InstantFXPayload } from "@/apiSlices/payments/paymentsAPI.types";
 import { useInstantFXMutation } from "@/apiSlices/payments/paymentsAPISlice";
+import { removeEmptyObjectKeys } from "@/lib/utils";
 import { APIStatus } from "@/types";
 import { useFormik } from "formik";
 import { useState } from "react";
@@ -25,6 +27,7 @@ interface Params {
     destination_id: string;
     paymentMethod: string;
     from_network: string;
+    to_network: string;
     from_currency: string;
     to_currency: string;
     narration: string;
@@ -39,6 +42,7 @@ const useApproveInstantFXTransfer = ({
     destination_id,
     paymentMethod,
     from_network,
+    to_network,
     from_currency,
     narration,
     to_currency,
@@ -74,6 +78,7 @@ const useApproveInstantFXTransfer = ({
                     ? "external-wallet"
                     : "beneficiary",
                 from_network,
+                to_network,
                 from_currency,
                 to_currency,
                 narration,
@@ -82,9 +87,13 @@ const useApproveInstantFXTransfer = ({
                 from_amount,
             };
 
+            const streamlinedPayload = removeEmptyObjectKeys(
+                payload,
+            ) as InstantFXPayload;
+
             try {
                 setApprovalLoading(true);
-                const response = await instantFX(payload).unwrap();
+                const response = await instantFX(streamlinedPayload).unwrap();
 
                 if (response.status === APIStatus.Success) {
                     setApprovalLoading(false);
