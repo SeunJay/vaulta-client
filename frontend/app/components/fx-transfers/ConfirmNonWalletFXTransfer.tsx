@@ -60,6 +60,7 @@ const ConfirmNonWalletFXTransfer = ({
         currencyCode: receiverCurrency,
         amount: receiverAmount,
         id: destination_id,
+        network: to_network,
     } = useAppSelector(getDestinationAcct);
     const { minutes, seconds } = useTimer({
         expiryTimestamp: time,
@@ -91,6 +92,7 @@ const ConfirmNonWalletFXTransfer = ({
         destination_id,
         paymentMethod,
         from_network,
+        to_network,
         from_currency: currencyCode,
         to_currency: receiverCurrency,
         narration,
