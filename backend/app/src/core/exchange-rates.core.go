@@ -91,7 +91,7 @@ func getTransactionFeesFromExchangeRate(amount *big.Float, amountCurrency consta
 		feeAmount = helpers.CreateNewBigFloat(rate.FeeCap)
 	}
 
-	feeAmount = calculateConversionAmountInstantFX(rate, feeAmount, constants.Currency(rate.FeeCurrency), amountCurrency)
+	feeAmount = calculateConversionAmount(rate, feeAmount, constants.Currency(rate.FeeCurrency), amountCurrency)
 
 	return &dtos.FeeWithCurrency{
 		Fee:      feeAmount,

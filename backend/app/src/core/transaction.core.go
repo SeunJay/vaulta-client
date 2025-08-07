@@ -422,6 +422,23 @@ func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, da
 		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
 	}
 
+	// check existing transaction with amount
+	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
+	amount := models.BigFloat{Float: amountBigFloat}
+
+	// get initiated transaction
+	initiatedTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusPending, "transaction_type": constants.TransactionTypeBalanceInstantFX.ToString()})
+	if err == nil {
+		// check that the destination address matches the fromAddress on the initiated transaction
+		if data.DestinationAddress == *initiatedTransaction.FromAddress { // if it's for this guy
+			err = c.processCryptoToAccountInstantFXDepositFlow(ctx, initiatedTransaction)
+			if err != nil {
+				return response.ServerError(err)
+			}
+			return response.Success(constant.Success, nil)
+		}
+	}
+
 	// then we handle the destination wallet funding
 	err = c.handleFireBlocksExternalToWalletFunding(ctx, data)
 	if err != nil {
@@ -782,7 +799,7 @@ func (c *Core) convertAmountToBaseCurrency(ctx context.Context, amount *big.Floa
 		return nil, err
 	}
 
-	convertedAmount := calculateConversionAmountInstantFX(exchangeRate, amount, constants.Currency(fromCurrency), baseCurrency)
+	convertedAmount := calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), baseCurrency)
 	return convertedAmount, nil
 }
 
@@ -808,12 +825,75 @@ func (c *Core) getCachedExchangeRate(ctx context.Context, fromCurrency, toCurren
 	return exchangeRate, nil
 }
 
-func calculateConversionAmount(rate *models.SystemRate, fromAmount float64, fromCurrency, toCurrency constants.Currency) float64 {
-	if rate.RateCurrency == fromCurrency.ToString() {
-		return (fromAmount / rate.SystemRate) * 100
+func calculateConversionAmount(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
+	var toAmount = helpers.CreateNewBigFloat(0)
+	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
+	if fromCurrency == toCurrency {
+		return fromAmount
 	}
-	if rate.RateCurrency == toCurrency.ToString() {
-		return (fromAmount * rate.SystemRate) * 100
+	// create toAmount based on exchange rate
+	if fromCurrency.ToString() == rate.RateCurrency {
+		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
 	}
-	return 0
+	if toCurrency.ToString() == rate.RateCurrency {
+		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
+	}
+	return toAmount
+}
+
+// processCryptoToAccountInstantFXDepositFlow handles crypto wallet to account instant-fx transactions
+func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, initiatedTransaction *models.Transaction) error {
+	amount := initiatedTransaction.FromAmount
+
+	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": initiatedTransaction.SourceId, "display_symbol": initiatedTransaction.FromCurrency, "network": *initiatedTransaction.FromNetwork})
+	if err != nil {
+		c.log.Debug(">>>>> ERROR GETTING CRYPTO WALLET: %v", err)
+		return err // we're returning error 'cause it would also fail on external wallet funding, no need to continue
+	}
+	if sourceWallet.Status != constants.CryptoWalletStatusActive.String() {
+		return message.ErrCryptoWalletNotActive
+	}
+
+	// send to fireblocks
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: sourceWallet.AssetId,
+		Amount:  amount.String(),
+		Source: models.TransactionSource{
+			Id:   sourceWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination: models.FireblocksTransactionDestination{
+			Id:   c.Config.FireblocksVaultaProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Note:         *initiatedTransaction.Narration,
+		ExternalTxId: &initiatedTransaction.Reference,
+	}, uuid.NewString())
+	if err != nil {
+		c.log.Debug(">>>>> ERROR EXECUTING FIREBLOCKS TRANSACTION: %v", err)
+		return err
+	}
+
+	// create processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    initiatedTransaction.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+
+	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	if err != nil {
+		c.log.Debug(">>>>> ERROR CREATING PROCESSOR DATA: %v", err)
+		return err
+	}
+
+	// invert toAmount and toCurrency
+	initiatedTransaction.ToAmount = amount
+	initiatedTransaction.ToCurrency = sourceWallet.DisplaySymbol
+	err = c.sendCryptoToCryptoSlackAlert(ctx, initiatedTransaction, constants.ProviderFireblocks.String())
+	if err != nil {
+		c.log.Debug("unable to send crypto to crypto slack alert: ", err)
+	}
+	return nil
 }

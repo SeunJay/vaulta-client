@@ -124,7 +124,7 @@ func (c *Core) processSourceTransfer(ctx context.Context, rate *models.SystemRat
 func (c *Core) validateSourceBalances(ctx context.Context, instantFXEntity *dtos.InstantFXEntityDto, amount models.BigFloat) error {
 	// validate source balance if using balance funding
 	if instantFXEntity.TransactionType != constants.TransactionTypeBalanceInstantFX {
-		return message.ErrInvalidTransferFundingSource(instantFXEntity.TransactionType.ToString())
+		return nil // we're not validating transaction types other than balance-instant-fx
 	}
 
 	sourceBalance, err := c.findAndVerifyBalance(ctx, instantFXEntity.Source.Balance.Id, 10)
@@ -201,7 +201,7 @@ func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity
 func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto) (*dtos.TransferCalculation, error) {
 	// calculate equivalent amount in destination currency
 	fromAmountBigFloat := instantFXEntity.FromAmount
-	equivalentToAmount := calculateConversionAmountInstantFX(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
+	equivalentToAmount := calculateConversionAmount(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 
 	// get total fees from exchange rate - already converted to from currency though
@@ -248,7 +248,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 		}
 
 		networkFee = helpers.CreateNewBigFloat(feesResponse.NetworkFee)
-		networkFeeConverted = calculateConversionAmountInstantFX(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), instantFXEntity.ToCurrency, instantFXEntity.FromCurrency)
+		networkFeeConverted = calculateConversionAmount(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), instantFXEntity.ToCurrency, instantFXEntity.FromCurrency)
 
 		feeBreakdowns = append(feeBreakdowns, models.FeeBreakdown{
 			Provider: getProviderForCurrency(instantFXEntity.ToCurrency),

@@ -313,7 +313,7 @@ func (c *Core) handleFireblocksWalletToExternalCompletedInstantFX(ctx context.Co
 			if strings.Contains(debitTransaction.TransactionType, string(constant.InstantFXString)) {
 				if breakdown.Provider == constants.ProviderFireblocks {
 					provider = constants.ProviderAnchor // since fee currency is NGN
-					networkFeeConverted := calculateConversionAmountInstantFX(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
+					networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
 					feeAmountFloat = models.BigFloat{Float: networkFeeConverted}
 				}
 			}
@@ -737,7 +737,7 @@ func (c *Core) convertAmountToNGNInstantFX(ctx context.Context, amount *big.Floa
 		return nil, err
 	}
 
-	return calculateConversionAmountInstantFX(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
+	return calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
 }
 
 // convertFeeToNGN converts transaction fee to NGN
@@ -759,25 +759,9 @@ func (c *Core) convertFeeToNGNInstantFX(ctx context.Context, fee float64, feeCur
 		return 0, err
 	}
 
-	convertedFee := calculateConversionAmountInstantFX(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
+	convertedFee := calculateConversionAmount(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
 	convertedFeeFloat, _ := convertedFee.Float64()
 	return convertedFeeFloat, nil
-}
-
-func calculateConversionAmountInstantFX(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
-	var toAmount = helpers.CreateNewBigFloat(0)
-	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
-	if fromCurrency == toCurrency {
-		return fromAmount
-	}
-	// create toAmount based on exchange rate
-	if fromCurrency.ToString() == rate.RateCurrency {
-		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
-	}
-	if toCurrency.ToString() == rate.RateCurrency {
-		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
-	}
-	return toAmount
 }
 
 func convertAmountToFeeCurrency(rate *models.SystemRate, fromAmount *big.Float, amountCurrency, feeCurrency constants.Currency) *big.Float {
