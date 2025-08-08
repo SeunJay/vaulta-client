@@ -302,7 +302,72 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
 	}
 
+	// check if this is deposit instant fx of crypto to account - the final stage
+	if txn.Source == constants.TransactionSourceCryptoWallet && txn.TransactionType == constants.TransactionTypeBalanceInstantFX.ToString() {
+		err = c.handleCryptoToAccountInstantFXFinalDepositFlow(ctx, txn)
+		if err != nil {
+			c.log.Debug(">>>>> ERROR HANDLING CRYPTO TO ACCOUNT INSTANT FX DEPOSIT FLOW: %v", err)
+		}
+	}
+
 	return response.Success(constant.Success, nil)
+}
+
+// handleCryptoToAccountInstantFXFinalFlow handles crypto wallet to account instant-fx transactions
+func (c *Core) handleCryptoToAccountInstantFXFinalDepositFlow(ctx context.Context, txn *models.Transaction) error {
+	amount := txn.FromAmount
+
+	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": txn.SourceId, "display_symbol": txn.FromCurrency, "network": *txn.FromNetwork})
+	if err != nil {
+		c.log.Debug(">>>>> ERROR GETTING CRYPTO WALLET: %v", err)
+		return err // we're returning error 'cause it would also fail on external wallet funding, no need to continue
+	}
+	if sourceWallet.Status != constants.CryptoWalletStatusActive.String() {
+		return message.ErrCryptoWalletNotActive
+	}
+
+	// send to fireblocks
+	transactionResponse, err := c.fireblocksService.TransferFundsFromVaultToVaultAccount(ctx, models.CreateVaultTransactionRequest{
+		AssetID: sourceWallet.AssetId,
+		Amount:  amount.String(),
+		Source: models.TransactionSource{
+			Id:   sourceWallet.ProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Destination: models.FireblocksTransactionDestination{
+			Id:   c.Config.FireblocksVaultaProviderReference,
+			Type: models.PeerTypeVaultAccount,
+		},
+		Note:         *txn.Narration,
+		ExternalTxId: &txn.Reference,
+	}, uuid.NewString())
+	if err != nil {
+		c.log.Debug(">>>>> ERROR EXECUTING FIREBLOCKS TRANSACTION: %v", err)
+		return err
+	}
+
+	// create processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    txn.Id,
+		Processor:    constants.ProviderFireblocks.String(),
+		ProcessorRef: transactionResponse.Id,
+	}
+
+	processorData, err = c.repo.CreateProcessorData(ctx, processorData)
+	if err != nil {
+		c.log.Debug(">>>>> ERROR CREATING PROCESSOR DATA: %v", err)
+		return err
+	}
+
+	// invert toAmount and toCurrency
+	txn.ToAmount = amount
+	txn.ToCurrency = sourceWallet.DisplaySymbol
+	err = c.sendCryptoToCryptoSlackAlert(ctx, txn, constants.ProviderFireblocks.String())
+	if err != nil {
+		c.log.Debug("unable to send crypto to crypto slack alert: ", err)
+	}
+	return nil
 }
 
 func (c *Core) getSourceBalance(ctx context.Context, txn *models.Transaction) (*models.Balance, error) {

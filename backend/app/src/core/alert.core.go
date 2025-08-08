@@ -202,6 +202,37 @@ func (c *Core) sendCryptoToCryptoSlackAlert(ctx context.Context, txn *models.Tra
 	return nil
 }
 
+// sendCryptoToCryptoSlackAlert sends a slack alert for crypto funding
+func (c *Core) sendCryptoFundingSlackAlert(ctx context.Context, txn *models.Transaction, provider string) error {
+	// check if it exists in redis
+	redisKey := fmt.Sprintf("%s:%s", constant.RedisKeyCryptoFundingSlackAlert, txn.Reference)
+	if c.redisService.KeyExists(ctx, redisKey) {
+		c.log.Debug(">>>>> SKIPPING SLACK ALERT: %s", redisKey)
+		return nil
+	}
+
+	amountFloat := txn.FromAmount.Float
+	currency := txn.FromCurrency
+	fromAmountString := helpers.FormatMoney(currency, amountFloat, constants.Currency(currency).HasMinor())
+
+	// recipient details
+	toWalletAddress := *txn.FromAddress
+	toNetwork := *txn.FromNetwork
+
+	// There has been an inflow of USDC20.5 to wallet (0xfewfweonslsFIlsdsdSXdslnfedl - ERC20), via fireblocks
+	message := fmt.Sprintf("There has been an inflow of %s to wallet (%s - %s), via %s", fromAmountString, toWalletAddress, toNetwork, provider)
+
+	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	// save to redis
+	d := helpers.GetDurationFromTimeString(string(constant.TokenTtl30m))
+	c.redisService.Set(ctx, redisKey, "1", d)
+
+	return nil
+}
+
 // sendInstantFXRequestedSlackAlert sends a slack alert for instant fx request events
 func (c *Core) sendInstantFXRequestedSlackAlert(_ context.Context, user *models.User, business *models.Business, txn *models.Transaction) error {
 	fromAmountFloat := txn.FromAmount.Float

@@ -182,6 +182,11 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		return response.ServerError(err)
 	}
 
+	// check if this is deposit instant fx of crypto to account and it is already completed
+	if debitTransaction.Status == constants.TransactionStatusSuccess.ToString() && debitTransaction.Source == constants.TransactionSourceCryptoWallet && debitTransaction.TransactionType == constants.TransactionTypeBalanceInstantFX.ToString() {
+		c.log.Debug("handleFireblocksWalletToWalletCompleted: for this instant fx transaction, now it is completed.")
+		return response.Success(constant.Success, nil)
+	}
 	// we only expect pending status
 	if debitTransaction.Status != string(constant.TransactionStatusPending) {
 		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
@@ -436,7 +441,13 @@ func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, da
 	// get initiated transaction
 	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit, "reference": data.ExternalTxId})
 	if err == nil {
-		err = c.processCryptoToAccountInstantFXDepositFlow(ctx, txn)
+		// send slack notification that deposit has been received in a crypto wallet
+		err = c.sendCryptoFundingSlackAlert(ctx, txn, constants.ProviderFireblocks.String())
+		if err != nil {
+			c.log.Debug("unable to send crypto funding slack alert: ", err)
+		}
+
+		err = c.processCryptoToAccountInstantFXDepositNewFlow(ctx, txn)
 		if err != nil {
 			return response.ServerError(err)
 		}
@@ -913,16 +924,18 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 		return message.ErrCryptoWalletNotActive
 	}
 	// credit business lockedAmount/lien
+	_, err = c.CreditToLien(ctx, sourceWallet.BalanceId, txn, txn.FromAmount)
+	if err != nil {
+		c.log.Debug("unable to credit to lien: %+v", err)
+		return err
+	}
+
 	// send to anchor
 	err = c.handleInstantFXSendToAccount(ctx, txn)
 	if err != nil {
 		return err
 	}
 
-	//err = c.sendCryptoToCryptoSlackAlert(ctx, txn, constants.ProviderFireblocks.String())
-	//if err != nil {
-	//	c.log.Debug("unable to send crypto to crypto slack alert: ", err)
-	//}
 	return nil
 }
 
