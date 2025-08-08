@@ -199,6 +199,7 @@ func (c *Core) BalanceToBalanceTransfer(ctx context.Context, debitTxn *models.Tr
 	return response, nil
 
 }
+
 func (c *Core) DebitBalanceToLien(ctx context.Context, balanceId uuid.UUID, transaction *models.Transaction, amount models.BigFloat) (*models.BalanceTxnResponse, error) {
 	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
 	if err != nil {
@@ -230,6 +231,38 @@ func (c *Core) DebitBalanceToLien(ctx context.Context, balanceId uuid.UUID, tran
 
 	if _, err = c.repo.CreateLien(ctx, &lien); err != nil {
 		c.log.Debug(">>>> DebitBalanceToLien:CreateLien error :%v", err)
+		return nil, message.ErrSystemError
+	}
+
+	return resp, nil
+}
+
+func (c *Core) CreditToLien(ctx context.Context, balanceId uuid.UUID, transaction *models.Transaction, amount models.BigFloat) (*models.BalanceTxnResponse, error) {
+	balance, err := c.findAndVerifyBalance(ctx, balanceId, 10)
+	if err != nil {
+		c.log.Debug(">>>> DebitBalanceToLien:findAndVerifyBalance error :%v", err)
+		return nil, message.ErrSystemError
+	}
+
+	//increment lien
+	balanceFields := balance.IncrementLien(amount, transaction.Id)
+	resp, err := c.repo.UpdateBalanceLedger(ctx, balanceId, balanceFields)
+	if err != nil {
+		c.log.Debug(">>>> CreditToLien:UpdateBalanceLedger error :%v", err)
+		return nil, message.ErrSystemError
+	}
+
+	// create lien
+	lien := models.Lien{
+		BalanceId:     balance.Id,
+		TransactionId: transaction.Id,
+		LienAmount:    amount,
+		Currency:      transaction.FromCurrency,
+		Status:        constants.TransactionStatusNew.ToString(),
+	}
+
+	if _, err = c.repo.CreateLien(ctx, &lien); err != nil {
+		c.log.Debug(">>>> CreditToLien:CreateLien error :%v", err)
 		return nil, message.ErrSystemError
 	}
 
