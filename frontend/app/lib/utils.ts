@@ -18,6 +18,11 @@ export const truncateText = (text: string, limit = 10) => {
     return text.length > 15 ? `${text.slice(0, limit)}...` : text;
 };
 
+export const hasAtLeastFiveDecimalPlaces = (num: number): boolean => {
+    const decimalPart = num.toString().split(".")[1];
+    return decimalPart ? decimalPart.length >= 5 : false;
+};
+
 export const formatNumber = (value: number): number => {
     if (value > 0 && Number.isInteger(value)) {
         // Condition 1: Positive integer

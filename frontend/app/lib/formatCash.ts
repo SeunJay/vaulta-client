@@ -7,14 +7,13 @@ const formatCash = (
     showDecimals = true,
     dp = 2,
 ): string | number => {
-    let decimalPlaces = 2;
+    let decimalPlaces = dp;
     if (Number.isNaN(Number(numInp))) {
         return numInp;
     }
 
     const num = Number(numInp ?? 0);
 
-    decimalPlaces = num >= 1 ? decimalPlaces : 4;
     const currency = `${currencyIcon ?? ""}`;
 
     let formatted: string;

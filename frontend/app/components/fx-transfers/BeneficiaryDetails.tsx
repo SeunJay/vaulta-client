@@ -5,7 +5,6 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { useFetchBeneficiariesQuery } from "@/apiSlices/beneficiary/beneficiaryAPISlice";
 import {
     currencyNameToSymbol,
     fxPaymentMethodToName,
@@ -37,6 +36,8 @@ import {
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
 import { parseCurrencyString } from "@/lib/utils";
 
+const cryptoCurrencies = ["USDT", "USDC"];
+
 const BeneficiaryDetailsForm = () => {
     const dispatch = useAppDispatch();
     const fxPaymentMethod = useAppSelector(getFXPaymentMethod);
@@ -54,7 +55,7 @@ const BeneficiaryDetailsForm = () => {
     let { beneficiaries } = useFetchAllBeneficiaries();
 
     const [paymentMethod, setPaymentMethod] = useState(
-        fxPaymentMethod !== "" ? fxPaymentMethod : currencyCode,
+        currencyCode !== "" ? currencyCode : fxPaymentMethod,
     );
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
         useState(false);
@@ -256,23 +257,77 @@ const BeneficiaryDetailsForm = () => {
                                         </span>
                                     </PopoverTrigger>
                                     <PopoverContent className="flex flex-col gap-[12px] p-[15px] md:w-[400px]">
-                                        {FXPaymentOptions.map((option, i) => (
-                                            <PaymentMethodCard
-                                                key={option.name}
-                                                index={i}
-                                                balance={Number(balance)}
-                                                amount={30}
-                                                iconName={option.iconName}
-                                                name={option.name}
-                                                fee={option.fee}
-                                                prompt={option.prompt}
-                                                currencyCode={currencyCode}
-                                                paymentMethod={paymentMethod}
-                                                onChange={
-                                                    handlePaymentMethodChange
-                                                }
-                                            />
-                                        ))}
+                                        {!cryptoCurrencies.includes(
+                                            currencyCode,
+                                        ) ? (
+                                            <>
+                                                {FXPaymentOptions.filter(
+                                                    option =>
+                                                        option.iconName !==
+                                                        "asset",
+                                                ).map((option, i) => (
+                                                    <PaymentMethodCard
+                                                        key={option.name}
+                                                        index={i}
+                                                        balance={Number(
+                                                            balance,
+                                                        )}
+                                                        amount={parseFloat(
+                                                            amount,
+                                                        )}
+                                                        iconName={
+                                                            option.iconName
+                                                        }
+                                                        name={option.name}
+                                                        fee={option.fee}
+                                                        prompt={option.prompt}
+                                                        currencyCode={
+                                                            currencyCode
+                                                        }
+                                                        paymentMethod={
+                                                            paymentMethod
+                                                        }
+                                                        onChange={
+                                                            handlePaymentMethodChange
+                                                        }
+                                                    />
+                                                ))}
+                                            </>
+                                        ) : (
+                                            <>
+                                                {FXPaymentOptions.map(
+                                                    (option, i) => (
+                                                        <PaymentMethodCard
+                                                            key={option.name}
+                                                            index={i}
+                                                            balance={Number(
+                                                                balance,
+                                                            )}
+                                                            amount={parseFloat(
+                                                                amount,
+                                                            )}
+                                                            iconName={
+                                                                option.iconName
+                                                            }
+                                                            name={option.name}
+                                                            fee={option.fee}
+                                                            prompt={
+                                                                option.prompt
+                                                            }
+                                                            currencyCode={
+                                                                currencyCode
+                                                            }
+                                                            paymentMethod={
+                                                                paymentMethod
+                                                            }
+                                                            onChange={
+                                                                handlePaymentMethodChange
+                                                            }
+                                                        />
+                                                    ),
+                                                )}
+                                            </>
+                                        )}
                                     </PopoverContent>
                                 </div>
                             </Popover>

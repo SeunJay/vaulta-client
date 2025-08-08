@@ -55,44 +55,49 @@ const Details = () => {
                 </Button>
             </div>
 
-            <Tabs
-                value={activeTab}
-                onValueChange={setActiveTab}
-                className="mt-3 w-full gap-0 md:mt-0"
-            >
-                <TabsList className="mx-auto min-h-[42px] w-full rounded-none border-x-0 border-t-0 bg-white p-0 md:mx-0 md:p-1 dark:bg-[#0C0E12]">
-                    <div className="no-scrollbar mx-auto flex w-[95%] gap-[15px] overflow-auto md:w-full">
-                        <TabsTrigger
-                            value="details"
-                            className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] border-2 px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-x-0 dark:border-t-0 dark:!bg-transparent dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:!border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
-                        >
-                            Details
-                        </TabsTrigger>
+            {transactionType === "instant fx" ? (
+                <Tabs
+                    value={activeTab}
+                    onValueChange={setActiveTab}
+                    className="mt-3 w-full gap-0 md:mt-0"
+                >
+                    <TabsList className="mx-auto min-h-[42px] w-full rounded-none border-x-0 border-t-0 bg-white p-0 md:mx-0 md:p-1 dark:bg-[#0C0E12]">
+                        <div className="no-scrollbar mx-auto flex w-[95%] gap-[15px] overflow-auto md:w-full">
+                            <TabsTrigger
+                                value="details"
+                                className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] border-2 px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-x-0 dark:border-t-0 dark:!bg-transparent dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:!border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
+                            >
+                                Details
+                            </TabsTrigger>
 
-                        {transactionType === "instant fx" && (
                             <TabsTrigger
                                 value="history"
                                 className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] border-2 px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-x-0 dark:border-t-0 dark:!bg-transparent dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
                             >
                                 History
                             </TabsTrigger>
-                        )}
-                    </div>
-                </TabsList>
+                        </div>
+                    </TabsList>
 
-                <TabsContent value="details" className="mt-[25px] w-full">
-                    <DetailsInfoContent
-                        isFetching={isFetching}
-                        transaction={data}
-                    />
-                </TabsContent>
-                <TabsContent value="history" className="mt-[25px] w-full">
-                    <TransactionHistory
-                        isFetching={isFetching}
-                        transaction={data}
-                    />
-                </TabsContent>
-            </Tabs>
+                    <TabsContent value="details" className="mt-[25px] w-full">
+                        <DetailsInfoContent
+                            isFetching={isFetching}
+                            transaction={data}
+                        />
+                    </TabsContent>
+                    <TabsContent value="history" className="mt-[25px] w-full">
+                        <TransactionHistory
+                            isFetching={isFetching}
+                            transaction={data}
+                        />
+                    </TabsContent>
+                </Tabs>
+            ) : (
+                <DetailsInfoContent
+                    isFetching={isFetching}
+                    transaction={data}
+                />
+            )}
         </div>
     );
 };

@@ -10,7 +10,7 @@ import { parseCurrencyString } from "@/lib/utils";
 import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 import { updateSwapCurrencyFields } from "@/redux/swap/swapSlice";
 import formatCash from "@/lib/formatCash";
-import InfoIcon from "@/components/svg_components/InfoIcon";
+import OrangeIcon from "@/components/svg_components/OrangeIcon";
 
 interface FXAccount {
     id: string;
@@ -58,6 +58,17 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
         from_currency: senderAccount.currencyCode,
         to_currency: receiverAccount.currencyCode,
     });
+
+    const formattedRateText = useMemo(() => {
+        if (!latestRate || latestRate === 0) return "";
+
+        if (latestRate < 1) {
+            const inverse = (1 / latestRate).toFixed(2);
+            return `${inverse} ${senderAccount.currencyCode} = 1 ${receiverAccount.currencyCode}`;
+        }
+
+        return `1 ${senderAccount.currencyCode} = ${formatCash("", latestRate, true, 2)} ${receiverAccount.currencyCode}`;
+    }, [latestRate, senderAccount.currencyCode, receiverAccount.currencyCode]);
 
     // Update form values when sender/receiver accounts change
     useEffect(() => {
@@ -189,9 +200,9 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
 
             <div className="flex h-[42px] w-full items-center justify-between rounded-[8px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41]">
                 <div className="flex items-center gap-[6px]">
-                    <div className="flex h-[22.8px] w-[22.8px] items-center justify-center rounded-[24px] border border-[#CA8504] opacity-[0.1]">
-                        <div className="flex h-[16.8px] w-[16.8px] items-center justify-center rounded-full border-[1.2px] border-[#CA8504] opacity-[0.9]">
-                            <InfoIcon />
+                    <div className="flex h-[22.8px] w-[22.8px] items-center justify-center rounded-[24px] border border-[#e9ca90]">
+                        <div className="flex h-[16.8px] w-[16.8px] items-center justify-center rounded-full border-[1.2px] border-[#e4ad45]">
+                            <OrangeIcon />
                         </div>
                     </div>
                     <p className="text-[12px] leading-[18px] text-[#535862]">
@@ -199,8 +210,7 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                     </p>
                 </div>
                 <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
-                    1 {senderAccount.currencyCode} ={formatCash("", latestRate)}
-                    {receiverAccount.currencyCode}
+                    {formattedRateText}
                 </p>
             </div>
 
