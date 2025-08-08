@@ -242,7 +242,8 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 			c.log.Error("crypto asset id is required")
 			return nil, message.ErrSomethingWentWrong
 		}
-		feesResponse, err = c.getCryptoWalletTransferFee(ctx, fireblocksVaultaProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, equivalentToAmountFloat, instantFXEntity.ToCurrency, *fireblocksDestination)
+
+		feesResponse, err = c.getCryptoWalletTransferFee(ctx, fireblocksVaultaProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, equivalentToAmountFloat, instantFXEntity.ToCurrency, *fireblocksDestination, instantFXEntity.TransactionType)
 		if err != nil {
 			return nil, err
 		}
@@ -264,7 +265,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 		feesResponse, err = c.getCryptoWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, equivalentToAmountFloat, instantFXEntity.FromCurrency, models.FireblocksTransactionDestination{
 			Id:   fireblocksVaultaProviderReference,
 			Type: models.PeerTypeVaultAccount,
-		})
+		}, instantFXEntity.TransactionType)
 		if err != nil {
 			return nil, err
 		}

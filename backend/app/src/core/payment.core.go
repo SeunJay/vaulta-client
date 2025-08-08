@@ -292,7 +292,7 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 		Type: models.PeerTypeVaultAccount,
 	}
 
-	feesResponse, err := c.getCryptoWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, data.Token, destination)
+	feesResponse, err := c.getCryptoWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, data.Token, destination, constants.TransactionTypeCryptoWalletToWallet)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -464,6 +464,10 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	if externalWallet.Status != constants.ExternalWalletStatusActive.String() {
 		return response.BadRequest(message.ErrExternalWalletNotActive)
 	}
+	var (
+		feesResponse *dtos.CryptoTransactionFeeResponseDto
+		txnType      = constants.TransactionTypeCryptoWalletPayout
+	)
 
 	// confirm also that one of the internal wallet addresses in our fireblocks workspace is not being used.
 	// if used, set a flag on this external account to treat its transactions as wallet to wallet(internal)
@@ -474,10 +478,9 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	var (
-		feesResponse *dtos.CryptoTransactionFeeResponseDto
-		txnType      = constants.TransactionTypeCryptoWalletPayout
-	)
+	if destination.Type == models.PeerTypeOneTimeAddress {
+		txnType = constants.TransactionTypeCryptoWalletToWallet
+	}
 
 	token := data.Token
 	inputAmount := data.Amount
@@ -486,13 +489,9 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	feesResponse, err = c.getCryptoWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, data.Token, *destination)
+	feesResponse, err = c.getCryptoWalletTransferFee(ctx, sourceCryptoWallet.ProviderReference, internalFees, assetDetails.LegacyId, data.Amount, data.Token, *destination, txnType)
 	if err != nil {
 		return response.ServerError(err)
-	}
-
-	if destination.Type == models.PeerTypeOneTimeAddress {
-		txnType = constants.TransactionTypeCryptoWalletToWallet
 	}
 
 	sourceBalance, err := c.findAndVerifyBalance(ctx, sourceCryptoWallet.BalanceId, 10)

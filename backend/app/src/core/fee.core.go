@@ -235,7 +235,7 @@ func (c *Core) getTotalInternalTransactionFees(ctx context.Context, token consta
 }
 
 // lite function to get wallet transfer fee - wallet to wallet ot to external
-func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, currency constants.Currency, destination models.FireblocksTransactionDestination) (*dtos.CryptoTransactionFeeResponseDto, error) {
+func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, currency constants.Currency, destination models.FireblocksTransactionDestination, transactionType constants.TransactionType) (*dtos.CryptoTransactionFeeResponseDto, error) {
 	amount := models.BigFloat{Float: helpers.CreateNewBigFloat(inputAmount)}
 	estimatedFee, err := c.fireblocksService.EstimateTransactionFee(ctx, models.CreateVaultTransactionRequest{
 		AssetID: legacyAssetId,
@@ -251,6 +251,11 @@ func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalle
 	}
 
 	networkFee, _ := strconv.ParseFloat(estimatedFee.Low.NetworkFee, 64)
+
+	// !!!: when using a deposit option for instant fx, network fees will be double
+	if transactionType == constants.TransactionTypeBalanceInstantFX {
+		networkFee *= 2
+	}
 	fee := dtos.CryptoTransactionFeeResponseDto{
 		Fee:        internalFees,
 		NetworkFee: networkFee,

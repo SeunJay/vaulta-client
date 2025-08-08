@@ -202,29 +202,10 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 			return response.ServerError(message.ErrSomethingWentWrong)
 		}
 
-		beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *debitTransaction.DestinationId, "business_id": debitTransaction.BusinessId, "currency": debitTransaction.ToCurrency})
+		err = c.handleInstantFXSendToAccount(ctx, debitTransaction)
 		if err != nil {
 			return response.ServerError(err)
 		}
-		//if difference.Abs(difference).Cmp(tolerance) < 1 {
-		// ON SUCCESS - if it does, check that we have sufficient balance on anchor for the TO_AMOUNT on transactions object
-		err = c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
-		if err != nil {
-			c.log.Error("failed to validateProviderBalance: %v", err)
-			return response.ServerError(err)
-		}
-		debitAccount := &models.AccountDetail{
-			SettlementAccountId: c.Config.AnchorVaultaMasterAccount,
-			AccountType:         string(banking.AnchorAccountTypeDepositAccount),
-		}
-
-		// process transaction based on beneficiary payment method
-		// ON SUCCESS - if it is, initiate anchor payout transaction - from main to beneficiary account
-		if err = c.processSendPayout(ctx, debitTransaction, debitAccount, beneficiary); err != nil {
-			c.log.Error("failed to processSendPayout: %v", err)
-			return response.ServerError(err)
-		}
-
 		// TODO: update transaction status to incorporate stages in transaction lifecycle
 		return response.Success(constant.Success, nil)
 	} else {
@@ -283,6 +264,32 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	}
 
 	return creditResult
+}
+
+func (c *Core) handleInstantFXSendToAccount(ctx context.Context, debitTransaction *models.Transaction) error {
+	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *debitTransaction.DestinationId, "business_id": debitTransaction.BusinessId, "currency": debitTransaction.ToCurrency})
+	if err != nil {
+		return err
+	}
+	//if difference.Abs(difference).Cmp(tolerance) < 1 {
+	// ON SUCCESS - if it does, check that we have sufficient balance on anchor for the TO_AMOUNT on transactions object
+	err = c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
+	if err != nil {
+		c.log.Error("failed to validateProviderBalance: %v", err)
+		return err
+	}
+	debitAccount := &models.AccountDetail{
+		SettlementAccountId: c.Config.AnchorVaultaMasterAccount,
+		AccountType:         string(banking.AnchorAccountTypeDepositAccount),
+	}
+
+	// process transaction based on beneficiary payment method
+	// ON SUCCESS - if it is, initiate anchor payout transaction - from main to beneficiary account
+	if err = c.processSendPayout(ctx, debitTransaction, debitAccount, beneficiary); err != nil {
+		c.log.Error("failed to processSendPayout: %v", err)
+		return err
+	}
+	return nil
 }
 
 func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) *response.Response {
@@ -427,16 +434,13 @@ func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, da
 	amount := models.BigFloat{Float: amountBigFloat}
 
 	// get initiated transaction
-	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit, "transaction_type": constants.TransactionTypeBalanceInstantFX.ToString()})
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit, "reference": data.ExternalTxId})
 	if err == nil {
-		// check that the destination address matches the fromAddress on the initiated transaction
-		if data.DestinationAddress == *txn.FromAddress { // if it's for this guy
-			err = c.processCryptoToAccountInstantFXDepositFlow(ctx, txn)
-			if err != nil {
-				return response.ServerError(err)
-			}
-			return response.Success(constant.Success, nil)
+		err = c.processCryptoToAccountInstantFXDepositFlow(ctx, txn)
+		if err != nil {
+			return response.ServerError(err)
 		}
+		return response.Success(constant.Success, nil)
 	}
 
 	// then we handle the destination wallet funding
@@ -897,3 +901,34 @@ func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, t
 	}
 	return nil
 }
+
+// processCryptoToAccountInstantFXDepositNewFlow handles crypto wallet to account instant-fx transactions - new flow
+func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context, txn *models.Transaction) error {
+	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": txn.SourceId, "display_symbol": txn.FromCurrency, "network": *txn.FromNetwork})
+	if err != nil {
+		c.log.Debug(">>>>> ERROR GETTING CRYPTO WALLET: %v", err)
+		return err // we're returning error 'cause it would also fail on external wallet funding, no need to continue
+	}
+	if sourceWallet.Status != constants.CryptoWalletStatusActive.String() {
+		return message.ErrCryptoWalletNotActive
+	}
+	// credit business lockedAmount/lien
+	// send to anchor
+	err = c.handleInstantFXSendToAccount(ctx, txn)
+	if err != nil {
+		return err
+	}
+
+	//err = c.sendCryptoToCryptoSlackAlert(ctx, txn, constants.ProviderFireblocks.String())
+	//if err != nil {
+	//	c.log.Debug("unable to send crypto to crypto slack alert: ", err)
+	//}
+	return nil
+}
+
+// receive crypto from user
+// on externalToWallet webhook; credit lockedAmount(lien)
+// send to anchor
+// on anchor success webhook, call fireblocks wallet to wallet
+// on anchor failure webhook, reverse lien to business balance
+// on fireblocks success - debit lien to gl
