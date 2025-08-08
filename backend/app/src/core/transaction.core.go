@@ -427,11 +427,11 @@ func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, da
 	amount := models.BigFloat{Float: amountBigFloat}
 
 	// get initiated transaction
-	initiatedTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusPending, "transaction_type": constants.TransactionTypeBalanceInstantFX.ToString()})
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit, "transaction_type": constants.TransactionTypeBalanceInstantFX.ToString()})
 	if err == nil {
 		// check that the destination address matches the fromAddress on the initiated transaction
-		if data.DestinationAddress == *initiatedTransaction.FromAddress { // if it's for this guy
-			err = c.processCryptoToAccountInstantFXDepositFlow(ctx, initiatedTransaction)
+		if data.DestinationAddress == *txn.FromAddress { // if it's for this guy
+			err = c.processCryptoToAccountInstantFXDepositFlow(ctx, txn)
 			if err != nil {
 				return response.ServerError(err)
 			}
@@ -842,10 +842,10 @@ func calculateConversionAmount(rate *models.SystemRate, fromAmount *big.Float, f
 }
 
 // processCryptoToAccountInstantFXDepositFlow handles crypto wallet to account instant-fx transactions
-func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, initiatedTransaction *models.Transaction) error {
-	amount := initiatedTransaction.FromAmount
+func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, txn *models.Transaction) error {
+	amount := txn.FromAmount
 
-	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": initiatedTransaction.SourceId, "display_symbol": initiatedTransaction.FromCurrency, "network": *initiatedTransaction.FromNetwork})
+	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": txn.SourceId, "display_symbol": txn.FromCurrency, "network": *txn.FromNetwork})
 	if err != nil {
 		c.log.Debug(">>>>> ERROR GETTING CRYPTO WALLET: %v", err)
 		return err // we're returning error 'cause it would also fail on external wallet funding, no need to continue
@@ -866,8 +866,8 @@ func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, i
 			Id:   c.Config.FireblocksVaultaProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		},
-		Note:         *initiatedTransaction.Narration,
-		ExternalTxId: &initiatedTransaction.Reference,
+		Note:         *txn.Narration,
+		ExternalTxId: &txn.Reference,
 	}, uuid.NewString())
 	if err != nil {
 		c.log.Debug(">>>>> ERROR EXECUTING FIREBLOCKS TRANSACTION: %v", err)
@@ -877,7 +877,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, i
 	// create processor data
 	processorData := &models.ProcessorData{
 		Object:       "transaction",
-		ObjectRef:    initiatedTransaction.Id,
+		ObjectRef:    txn.Id,
 		Processor:    constants.ProviderFireblocks.String(),
 		ProcessorRef: transactionResponse.Id,
 	}
@@ -889,9 +889,9 @@ func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, i
 	}
 
 	// invert toAmount and toCurrency
-	initiatedTransaction.ToAmount = amount
-	initiatedTransaction.ToCurrency = sourceWallet.DisplaySymbol
-	err = c.sendCryptoToCryptoSlackAlert(ctx, initiatedTransaction, constants.ProviderFireblocks.String())
+	txn.ToAmount = amount
+	txn.ToCurrency = sourceWallet.DisplaySymbol
+	err = c.sendCryptoToCryptoSlackAlert(ctx, txn, constants.ProviderFireblocks.String())
 	if err != nil {
 		c.log.Debug("unable to send crypto to crypto slack alert: ", err)
 	}
