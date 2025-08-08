@@ -24,6 +24,8 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
     const transactionMode = transaction?.data.mode || "";
     const transactionStatus = transaction?.data.status || "";
     const isCredit = transactionMode.toLowerCase() === "credit";
+    const isFX =
+        transactionType === "currency swap" || transactionType === "instant fx";
 
     return (
         <section className="flex w-full flex-col gap-[24px]">
@@ -114,6 +116,14 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                 value={transaction.data.transaction_type}
                                 isLengthy={false}
                             />
+                            {isFX ? (
+                                <InfoSummary
+                                    heading="Exchange Rate"
+                                    value={transaction.data.exchange_rate}
+                                    isLengthy={false}
+                                />
+                            ) : null}
+
                             <InfoSummary
                                 heading="Payment Method"
                                 value={transaction.data.payment_method}
@@ -315,14 +325,6 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                                         transaction.data
                                                             ?.from_network || ""
                                                     }
-                                                />
-                                                <InfoSummary
-                                                    heading="Wallet Address"
-                                                    value={
-                                                        transaction.data
-                                                            ?.from_address || ""
-                                                    }
-                                                    isCopy
                                                 />
                                             </>
                                         ) : (

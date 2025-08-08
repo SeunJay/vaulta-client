@@ -130,12 +130,12 @@ export const FXPaymentOptions = [
         fee: "5%",
         prompt: "Send crypto (USDT/USDC) directly to your Vaulta wallet using your preferred blockchain network (ERC20/TRC20).Should reflect in your account within 10–30 minutes.",
     },
-    {
-        iconName: "mobile",
-        name: "Mobile Money",
-        fee: "$1 flat fee",
-        prompt: "Top up your Vaulta wallet using your  MTN Mobile Money. Should arrive in 10 minutes.",
-    },
+    // {
+    //     iconName: "mobile",
+    //     name: "Mobile Money",
+    //     fee: "$1 flat fee",
+    //     prompt: "Top up your Vaulta wallet using your  MTN Mobile Money. Should arrive in 10 minutes.",
+    // },
 ];
 
 export const TransactionsAmountOptions = [

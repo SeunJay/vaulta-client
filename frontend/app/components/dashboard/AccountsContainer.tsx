@@ -27,6 +27,8 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
         setModalOpen(status);
     };
 
+    console.log(allAccounts, " allAccounts");
+
     return (
         <section className="flex w-full flex-col gap-[8px]">
             <ViewAllAccountsModal

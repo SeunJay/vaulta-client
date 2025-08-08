@@ -14,20 +14,28 @@ const useExchangeRates = ({
     from_currency,
     to_currency,
 }: ExchangeRateParams) => {
+    const shouldSkip = !from_currency || !to_currency;
+
     const {
         data: latestExchangeRatesResponse,
         isFetching: latestRatesFetching,
-    } = useFetchLatestExchangeRatesQuery({
-        from_currency,
-        to_currency,
-    });
-
-    const { data: ratesAnalyticsResponse, isFetching: exchangeRatesFetching } =
-        useFetchExchangeRatesQuery({
+    } = useFetchLatestExchangeRatesQuery(
+        {
             from_currency,
             to_currency,
-            days_interval: 7,
-        });
+        },
+        { skip: shouldSkip },
+    );
+
+    const { data: ratesAnalyticsResponse, isFetching: exchangeRatesFetching } =
+        useFetchExchangeRatesQuery(
+            {
+                from_currency,
+                to_currency,
+                days_interval: 7,
+            },
+            { skip: shouldSkip },
+        );
 
     const latestRate = useMemo(() => {
         if (!latestExchangeRatesResponse || latestRatesFetching) {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"math/big"
 	"strings"
 
@@ -47,7 +48,8 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	}
 
 	// find asset details in supported assets
-	assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), data.Network.String())
+	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -162,7 +164,7 @@ func parseCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.Crypt
 }
 
 // findSupportedAsset finds asset details from supported assets
-func (c *Core) findSupportedAsset(ctx context.Context, token, network string) (*models.AssetDetails, error) {
+func (c *Core) findSupportedAssetSelf(ctx context.Context, token, network string) (*models.AssetDetails, error) {
 	// only call fireblocks when it's prod
 	if c.Config.AppEnv != "prod" {
 		assetId, err := constants.GetCrytpoAssetId(constants.Currency(token), constants.Network(network))
@@ -260,7 +262,7 @@ func (c *Core) createVaultAccount(ctx context.Context, companyName string) (*mod
 // createWalletIfNotExists creates a wallet if it doesn't exist, on fireblocks
 func (c *Core) createWalletIfNotExists(ctx context.Context, vaultAccountId, assetId string) error {
 	_, err := c.fireblocksService.CreateVaultWallet(ctx, vaultAccountId, assetId, models.CreateVaultWalletRequest{}, uuid.NewString())
-	if err != nil && !errors.As(err, &message.ErrAssetWalletAlreadyExists) {
+	if err != nil && !errors.Is(err, message.ErrAssetWalletAlreadyExists) {
 		return err
 	}
 	// wallet already exists, continue
