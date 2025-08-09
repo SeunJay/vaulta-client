@@ -15,6 +15,7 @@ interface Props {
     symbol: string;
     balance: string;
     isActive?: boolean;
+    isDetailsAvailable?: boolean;
     allAccounts: FormattedAccount[];
     onClick: () => void;
 }
@@ -28,6 +29,7 @@ const AccountCard = ({
     isActive,
     network,
     onClick,
+    isDetailsAvailable,
 }: Props) => {
     const router = useRouter();
     const [clickedId, setClickedId] = useState("");
@@ -113,7 +115,19 @@ const AccountCard = ({
                         </div>
                     </div>
                 </div>
-
+                {/* {isDetailsAvailable && (
+                    <button
+                        className="flex w-fit cursor-pointer items-center justify-center self-center rounded-[16px] border border-[#E9EAEB] px-[6px] py-[2px] md:w-[90px] md:px-[8px] md:py-[4px] dark:border-[#373A41]"
+                        onClick={() => {
+                            setClickedId(id);
+                            router.push(`/accounts/${id}`);
+                        }}
+                    >
+                        <span className="text-[12px] font-normal text-[#717680]">
+                            View Details
+                        </span>
+                    </button>
+                )} */}
                 <button
                     className="flex w-fit cursor-pointer items-center justify-center self-center rounded-[16px] border border-[#E9EAEB] px-[6px] py-[2px] md:w-[90px] md:px-[8px] md:py-[4px] dark:border-[#373A41]"
                     onClick={() => {

@@ -27,8 +27,8 @@ const getLocalStorageItem = (key: string): string | null => {
  * Redirects to the frontend base URL and clears localStorage
  */
 const redirectToLogin = () => {
-    localStorage.clear();
-    window.location.href = frontendBaseUrl;
+    // localStorage.clear();
+    // window.location.href = frontendBaseUrl;
 };
 
 /**
@@ -128,4 +128,5 @@ const axiosBaseQuery =
 export const apiService = createApi({
     baseQuery: axiosBaseQuery(),
     endpoints: () => ({}),
+    tagTypes: ["Users", "Wallets"],
 });

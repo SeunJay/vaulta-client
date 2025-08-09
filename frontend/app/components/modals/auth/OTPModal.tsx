@@ -55,16 +55,16 @@ const OTPModal = <T extends BaseFormikValues>({
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="max-w-[488px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px]">
+            <DialogContent className="max-w-[488px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px] dark:border-[#45464b] dark:bg-black">
                 <DialogHeader className="flex flex-col items-center gap-[16px] md:items-start">
                     <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] border border-[#D5D7DA]">
                         <KeyIcon />
                     </div>
                     <div className="">
-                        <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27]">
+                        <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-white">
                             Enter OTP
                         </DialogTitle>
-                        <DialogDescription className="m-0 text-[12px] leading-[24px] font-normal text-[#181D27]">
+                        <DialogDescription className="m-0 text-[12px] leading-[24px] font-normal text-[#181D27] dark:text-white">
                             Enter code shown on your third-party authentication
                             app
                         </DialogDescription>
@@ -81,7 +81,7 @@ const OTPModal = <T extends BaseFormikValues>({
                     className="mx-auto flex w-auto flex-col gap-[18px] md:w-[95%]"
                 >
                     <div className="flex flex-col gap-[10px]">
-                        <h3 className="m-0 text-[14px] leading-[20px] font-medium text-[#414651]">
+                        <h3 className="m-0 text-[14px] leading-[20px] font-medium text-[#414651] dark:text-white">
                             Secure code
                         </h3>
                         <InputOTP

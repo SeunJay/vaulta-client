@@ -73,6 +73,7 @@ const useSignupFormController = () => {
                 business_type: values.business_type,
                 website: values.website,
                 description: values.description,
+                other_business_type: values.other_business_type,
             };
 
             try {

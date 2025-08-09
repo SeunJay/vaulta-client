@@ -23,12 +23,16 @@ import { Switch } from "../ui/switch";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "react-toastify";
 import { resetAllApiState } from "@/redux/util";
+import { clearLocalStorage } from "@/layout/_partial/clearLocalStorage";
 
 const WelcomeHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
     const { updateAuthStatus } = useAuth();
 
-    const { data, isFetching } = useFetchAuthUserQuery(null);
+    const isAuthenticated = Boolean(localStorage.getItem("accessToken"));
+    const { data, isFetching } = useFetchAuthUserQuery(null, {
+        skip: !isAuthenticated,
+    });
     const router = useRouter();
 
     const { theme, toggleTheme } = useTheme();
@@ -42,8 +46,8 @@ const WelcomeHeader = () => {
     const handleSignOut = async () => {
         await logout(null);
         updateAuthStatus(false);
-        localStorage.clear();
         resetAllApiState();
+        clearLocalStorage();
         router.push("/login");
         toast.success("Signed out successfully");
     };
