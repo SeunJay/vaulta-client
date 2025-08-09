@@ -77,7 +77,6 @@ const useSignupFormController = () => {
             };
 
             try {
-                // const response = await signUp(payload).unwrap();
                 setIsLoading(true);
                 const response = await axiosClient.post<BaseAPIResponse>(
                     "/auth/business-sign-up",

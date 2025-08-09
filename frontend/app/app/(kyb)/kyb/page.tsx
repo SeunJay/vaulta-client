@@ -6,13 +6,14 @@ import VerticalSeparator from "@/components/svg_components/VerticalSeparator";
 import Image from "next/image";
 import KybLayout from "./_partial/KybLayout";
 import MobileUserProfile from "@/components/profile/MobileUserProfile";
+import Logo from "./_partial/Logo";
 
 const Kyb = () => {
     return (
         <main className="h-auto md:min-h-screen dark:bg-[#0C0E12]">
             <header className="sticky top-0 z-30 flex h-[76px] w-full items-center justify-between border-b border-b-[#F5F5F5] bg-[#fff] px-[12px] py-[8px] md:px-[32px] dark:border-[#45464b] dark:bg-[#0C0E12]">
                 <div className="flex cursor-pointer items-center gap-[12px]">
-                    <div className="h-[32px] w-[85px]">
+                    {/* <div className="h-[32px] w-[85px]">
                         <Image
                             src={vaultaLogo}
                             className="h-full w-full"
@@ -21,7 +22,8 @@ const Kyb = () => {
                             alt="Vaulta logo"
                             priority
                         />
-                    </div>
+                    </div> */}
+                    <Logo />
                     <span className="hidden md:block">
                         <VerticalSeparator />
                     </span>
