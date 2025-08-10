@@ -1,4 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { motion, useAnimation } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import FXCurrencyInput from "@/components/form/input/FXCurrencyInput";
@@ -11,6 +17,7 @@ import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 import { updateSwapCurrencyFields } from "@/redux/swap/swapSlice";
 import formatCash from "@/lib/formatCash";
 import OrangeIcon from "@/components/svg_components/OrangeIcon";
+import InfoIcon from "@/components/svg_components/InfoIcon";
 
 interface FXAccount {
     id: string;
@@ -164,101 +171,118 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
     };
 
     return (
-        <section className="mt-[20px] flex w-full flex-col gap-[20px]">
-            <div className="relative flex flex-col gap-[12px]">
-                <FXCurrencyInput
-                    labelText="Send from"
-                    account={senderAccount}
-                    accounts={allAccounts}
-                    onChange={handleSenderAccountChange}
-                    amount={senderAmount}
-                    onAmountChange={handleSenderAmountChange}
-                    otherSelectedCurrency={receiverAccount.currencyCode}
-                />
+        <TooltipProvider>
+            <section className="mt-[20px] flex w-full flex-col gap-[20px]">
+                <div className="relative flex flex-col gap-[12px]">
+                    <FXCurrencyInput
+                        labelText="Send from"
+                        account={senderAccount}
+                        accounts={allAccounts}
+                        onChange={handleSenderAccountChange}
+                        amount={senderAmount}
+                        onAmountChange={handleSenderAmountChange}
+                        otherSelectedCurrency={receiverAccount.currencyCode}
+                    />
 
-                <FXCurrencyInput
-                    labelText="Send to"
-                    account={receiverAccount}
-                    accounts={allAccounts}
-                    onChange={handleReceiverAccountChange}
-                    amount={(Number(senderAmount) * Number(latestRate)).toFixed(
-                        2,
-                    )}
-                    onAmountChange={handleReceiverAmountChange}
-                    otherSelectedCurrency={senderAccount.currencyCode}
-                    disabled={true}
-                />
+                    <FXCurrencyInput
+                        labelText="Send to"
+                        account={receiverAccount}
+                        accounts={allAccounts}
+                        onChange={handleReceiverAccountChange}
+                        amount={(
+                            Number(senderAmount) * Number(latestRate)
+                        ).toFixed(2)}
+                        onAmountChange={handleReceiverAmountChange}
+                        otherSelectedCurrency={senderAccount.currencyCode}
+                        disabled={true}
+                    />
 
-                <motion.span
-                    className="absolute top-[37%] left-[45%] z-10 flex h-[50px] w-[50px] cursor-pointer items-center justify-center rounded-full border-3 border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41] dark:bg-[#0C0E12]"
-                    animate={controls}
-                    onClick={handleSwap}
-                >
-                    <SwitchVerticalIcon />
-                </motion.span>
-            </div>
+                    <motion.span
+                        className="absolute top-[37%] left-[45%] z-10 flex h-[50px] w-[50px] cursor-pointer items-center justify-center rounded-full border-3 border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41] dark:bg-[#0C0E12]"
+                        animate={controls}
+                        onClick={handleSwap}
+                    >
+                        <SwitchVerticalIcon />
+                    </motion.span>
+                </div>
 
-            <div className="flex h-[42px] w-full items-center justify-between rounded-[8px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41]">
-                <div className="flex items-center gap-[6px]">
-                    <div className="flex h-[22.8px] w-[22.8px] items-center justify-center rounded-[24px] border border-[#e9ca90]">
-                        <div className="flex h-[16.8px] w-[16.8px] items-center justify-center rounded-full border-[1.2px] border-[#e4ad45]">
-                            <OrangeIcon />
+                <div className="flex h-[42px] w-full items-center justify-between rounded-[8px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41]">
+                    <div className="flex items-center gap-[6px]">
+                        <div className="flex h-[22.8px] w-[22.8px] items-center justify-center rounded-[24px] border border-[#e9ca90]">
+                            <div className="flex h-[16.8px] w-[16.8px] items-center justify-center rounded-full border-[1.2px] border-[#e4ad45]">
+                                <OrangeIcon />
+                            </div>
                         </div>
+                        <p className="text-[12px] leading-[18px] text-[#535862]">
+                            Exchange rate
+                        </p>
                     </div>
-                    <p className="text-[12px] leading-[18px] text-[#535862]">
-                        Exchange rate
+                    <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
+                        {formattedRateText}
                     </p>
                 </div>
-                <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
-                    {formattedRateText}
-                </p>
-            </div>
+                <div className="flex w-full flex-col gap-[8px]">
+                    <div className="flex justify-between">
+                        <Tooltip>
+                            <div className="flex items-center gap-[4px]">
+                                <InfoIcon
+                                    strokeColor="#D5D7DA"
+                                    width="14"
+                                    height="14"
+                                />
 
-            <div className="flex w-full flex-col gap-[8px]">
-                <div className="flex justify-between">
-                    <span className="text-[12px] text-[#535862] dark:text-white">
-                        Fee
-                    </span>
-                    <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
-                        {/* {currencyNameToSymbol[senderAccount.currencyCode]}10 */}
-                    </span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-[12px] text-[#535862] dark:text-white">
-                        Total Amount Receivable
-                    </span>
+                                <TooltipTrigger asChild>
+                                    <button className="cursor-pointer text-[12px] text-[#535862] dark:text-white">
+                                        Fee
+                                    </button>
+                                </TooltipTrigger>
+                                <TooltipContent className="z-[9999]">
+                                    <span>Percentage</span>
+                                </TooltipContent>
+                            </div>
+                        </Tooltip>
 
-                    {Number(senderAmount) > 0 && (
                         <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
-                            {(
-                                Number(senderAmount) * Number(latestRate)
-                            ).toFixed(2)}
-                            {receiverAccount.currencyCode}
+                            {/* {currencyNameToSymbol[senderAccount.currencyCode]}10 */}
                         </span>
-                    )}
-                </div>
-            </div>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-[12px] text-[#535862] dark:text-white">
+                            Total Amount Receivable
+                        </span>
 
-            <div className="mx-auto mt-[12px] flex w-full flex-col-reverse items-center gap-4 md:flex-row md:gap-5">
-                <Button
-                    variant="ghost"
-                    className="h-[50px] w-full flex-1 rounded-[7px] border border-[#D5D7DA] text-[#414651] dark:text-white"
-                    type="button"
-                    onClick={handleClose}
-                >
-                    Cancel
-                </Button>
-                <Button
-                    type="button"
-                    variant="primary"
-                    className="h-[50px] w-full flex-1 rounded-[7px] bg-[#EAAA08] text-white"
-                    onClick={handleSubmit}
-                    disabled={disable}
-                >
-                    Swap
-                </Button>
-            </div>
-        </section>
+                        {Number(senderAmount) > 0 && (
+                            <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
+                                {(
+                                    Number(senderAmount) * Number(latestRate)
+                                ).toFixed(2)}
+                                {receiverAccount.currencyCode}
+                            </span>
+                        )}
+                    </div>
+                </div>
+
+                <div className="mx-auto mt-[12px] flex w-full flex-col-reverse items-center gap-4 md:flex-row md:gap-5">
+                    <Button
+                        variant="ghost"
+                        className="h-[50px] w-full flex-1 rounded-[7px] border border-[#D5D7DA] text-[#414651] dark:text-white"
+                        type="button"
+                        onClick={handleClose}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="primary"
+                        className="h-[50px] w-full flex-1 rounded-[7px] bg-[#EAAA08] text-white"
+                        onClick={handleSubmit}
+                        disabled={disable}
+                    >
+                        Swap
+                    </Button>
+                </div>
+            </section>
+        </TooltipProvider>
     );
 };
 

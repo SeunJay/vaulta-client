@@ -88,7 +88,7 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
     );
 
     return (
-        <div className="mx-auto h-auto w-full lg:w-[100%] xl:w-full dark:bg-[#0C0E12]">
+        <div className="mx-auto h-auto w-full lg:w-[90%] xl:w-full dark:bg-[#0C0E12]">
             <div className="flex w-full flex-col gap-10">
                 <section className="flex h-[600px] w-full flex-col gap-[32px]">
                     <div className="flex items-center justify-between">

@@ -90,12 +90,14 @@ const SignupForm = () => {
                             value={signUpValues.values.first_name}
                             onChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.first_name?.length
-                                    ? signUpValues?.errors?.first_name?.length >
-                                      0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.first_name
                             }
-                            hint={signUpValues?.errors?.first_name}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.first_name
+                                    : ""
+                            }
                             placeholder="Enter your name"
                             type="type"
                         />
@@ -112,12 +114,14 @@ const SignupForm = () => {
                             value={signUpValues.values.last_name}
                             onChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.last_name?.length
-                                    ? signUpValues?.errors?.last_name?.length >
-                                      0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.last_name
                             }
-                            hint={signUpValues?.errors?.last_name}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.last_name
+                                    : ""
+                            }
                             placeholder="Enter your name"
                             type="type"
                         />
@@ -136,12 +140,14 @@ const SignupForm = () => {
                             value={signUpValues.values.business_name}
                             onChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.business_name?.length
-                                    ? signUpValues?.errors?.business_name
-                                          ?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.business_name
                             }
-                            hint={signUpValues?.errors?.business_name}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.business_name
+                                    : ""
+                            }
                             placeholder="Enter your business name"
                             type="type"
                         />
@@ -158,12 +164,14 @@ const SignupForm = () => {
                             value={signUpValues.values.business_email}
                             onChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.business_email?.length
-                                    ? signUpValues?.errors?.business_email
-                                          ?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.business_email
                             }
-                            hint={signUpValues?.errors?.business_email}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.business_email
+                                    : ""
+                            }
                             placeholder="Enter your business email"
                             type="type"
                         />
@@ -183,12 +191,14 @@ const SignupForm = () => {
                             onChange={value => {}}
                             handleChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.phone_number?.length
-                                    ? signUpValues?.errors?.phone_number
-                                          ?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.phone_number
                             }
-                            hint={signUpValues?.errors?.phone_number}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.phone_number
+                                    : ""
+                            }
                         />
                     </div>
 
@@ -204,11 +214,14 @@ const SignupForm = () => {
                             selected={signUpValues.values.country}
                             handleSelected={value => setSelectedCountry(value)}
                             onChange={signUpValues.handleChange}
-                            hint={signUpValues?.errors?.country}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.country
+                                    : ""
+                            }
                             error={
-                                signUpValues?.errors?.country?.length
-                                    ? signUpValues?.errors?.country?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.country
                             }
                         />
                     </div>
@@ -227,12 +240,14 @@ const SignupForm = () => {
                             selected={signUpValues.values.business_type}
                             handleSelected={value => setSelectedCountry(value)}
                             onChange={signUpValues.handleChange}
-                            hint={signUpValues?.errors?.business_type}
-                            error={
-                                signUpValues?.errors?.business_type?.length
+                            hint={
+                                signUpValues?.submitCount > 0
                                     ? signUpValues?.errors?.business_type
-                                          ?.length > 0
-                                    : false
+                                    : ""
+                            }
+                            error={
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.business_type
                             }
                         />
                     </div>
@@ -249,11 +264,14 @@ const SignupForm = () => {
                             onChange={signUpValues.handleChange}
                             value={signUpValues.values.website}
                             error={
-                                signUpValues?.errors?.website?.length
-                                    ? signUpValues?.errors?.website?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.website
                             }
-                            hint={signUpValues?.errors?.website}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.website
+                                    : ""
+                            }
                         />
                     </div>
                 </div>
@@ -271,13 +289,15 @@ const SignupForm = () => {
                                 onChange={signUpValues.handleChange}
                                 value={signUpValues.values.other_business_type}
                                 error={
-                                    signUpValues?.errors?.other_business_type
-                                        ?.length
-                                        ? signUpValues?.errors
-                                              ?.other_business_type?.length > 0
-                                        : false
+                                    signUpValues?.submitCount > 0 &&
+                                    signUpValues?.errors.other_business_type
                                 }
-                                hint={signUpValues?.errors?.other_business_type}
+                                hint={
+                                    signUpValues?.submitCount > 0
+                                        ? signUpValues?.errors
+                                              ?.other_business_type
+                                        : ""
+                                }
                             />
                         </div>
                     )}
@@ -295,12 +315,14 @@ const SignupForm = () => {
                             onChange={signUpValues.handleChange}
                             onBlur={signUpValues.handleBlur}
                             error={
-                                signUpValues?.errors?.description?.length
-                                    ? signUpValues?.errors?.description
-                                          ?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.description
                             }
-                            hint={signUpValues?.errors?.description}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.description
+                                    : ""
+                            }
                             placeholder=""
                         />
                     </div>
@@ -333,7 +355,6 @@ const SignupForm = () => {
                     disabled={
                         !signUpValues.dirty ||
                         isLoading ||
-                        Object.values(signUpValues.errors).length > 0 ||
                         !signUpValues.values.isChecked
                     }
                 >

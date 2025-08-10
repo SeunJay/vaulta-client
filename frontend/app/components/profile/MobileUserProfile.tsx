@@ -10,19 +10,23 @@ import {
     useLogoutMutation,
 } from "@/apiSlices/auth/authAPISlice";
 import { useRouter } from "next/navigation";
-import { useTheme } from "@/context/ThemeContext";
 import { getNameInitials } from "@/lib/utils";
 import MoonIcon from "../svg_components/MoonIcon";
 import { LogOutIcon, SunIcon } from "lucide-react";
 import { Switch } from "../ui/switch";
 import { toast } from "react-toastify";
 import { resetAllApiState } from "@/redux/util";
+import { clearLocalStorage } from "@/layout/_partial/clearLocalStorage";
+import { useAuth } from "@/context/AuthContext";
 
 const MobileUserProfile = () => {
-    const { data } = useFetchAuthUserQuery(null);
+    const isAuthenticated = Boolean(localStorage.getItem("accessToken"));
+    const { data } = useFetchAuthUserQuery(null, {
+        skip: !isAuthenticated,
+    });
     const [logout] = useLogoutMutation();
     const router = useRouter();
-    const { theme, toggleTheme } = useTheme();
+    const { updateAuthStatus } = useAuth();
 
     const fullName = data
         ? `${data.data?.first_name} ${data.data?.last_name}`
@@ -31,8 +35,9 @@ const MobileUserProfile = () => {
 
     const handleSignOut = async () => {
         await logout(null);
-        localStorage.clear();
+        updateAuthStatus(false);
         resetAllApiState();
+        clearLocalStorage();
         router.push("/login");
         toast.success("Signed out successfully");
     };

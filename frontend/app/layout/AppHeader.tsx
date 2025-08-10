@@ -25,17 +25,22 @@ import { useAuth } from "@/context/AuthContext";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "react-toastify";
 import { resetAllApiState } from "@/redux/util";
+import { clearLocalStorage } from "./_partial/clearLocalStorage";
 
 const AppHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
     const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
     let pathName = usePathname().replace("/", "");
-    pathName = getPathPrefix(pathName)
+    pathName = getPathPrefix(pathName);
     const { theme, toggleTheme } = useTheme();
     const { updateAuthStatus } = useAuth();
     const router = useRouter();
 
-    useFetchAuthUserQuery(null);
+    const isAuthenticated = Boolean(localStorage.getItem("accessToken"));
+
+    useFetchAuthUserQuery(null, {
+        skip: !isAuthenticated,
+    });
     const [logout] = useLogoutMutation();
 
     const {
@@ -54,12 +59,10 @@ const AppHeader = () => {
     const handleSignOut = async () => {
         await logout(null);
         updateAuthStatus(false);
-        localStorage.clear();
-        resetAllApiState();
+        resetAllApiState()
+        clearLocalStorage();
         router.push("/login");
         toast.success("Signed out successfully");
-
-        // window.location.reload();
     };
 
     const renderModal = () => {

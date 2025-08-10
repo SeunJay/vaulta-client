@@ -1,8 +1,9 @@
-import { axiosClient } from "@/apiSlices";
+import { apiService, axiosClient } from "@/apiSlices";
 import { LoggedInUserResponse } from "@/apiSlices/auth/authAPI.types";
+import { authAPISlice } from "@/apiSlices/auth/authAPISlice";
 import { useAuth } from "@/context/AuthContext";
 import { getAuthData } from "@/redux/auth/authSlice";
-import { useAppSelector } from "@/redux/hook";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -27,6 +28,8 @@ const useLoginFormController = () => {
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
     const { updateAuthStatus } = useAuth();
+
+    const dispatch = useAppDispatch();
 
     const loginValues = useFormik({
         initialValues,
@@ -58,6 +61,12 @@ const useLoginFormController = () => {
 
                 setIsLoading(false);
                 updateAuthStatus(true);
+
+                dispatch(
+                    authAPISlice.endpoints.fetchAuthUser.initiate(null, {
+                        forceRefetch: true,
+                    }),
+                );
 
                 if (
                     businessStatus !== "active" &&
