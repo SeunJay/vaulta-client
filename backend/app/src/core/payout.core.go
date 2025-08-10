@@ -94,6 +94,12 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.BadRequest(message.ErrCurrencyMismatch)
 	}
 	accountDetails := account.DefaultAccountDetails
+	if accountDetails == nil {
+		accountDetails, err = c.getVaultaAccountDetails(data.Currency)
+		if err != nil {
+			return response.ServerError(err)
+		}
+	}
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	destination := constants.TransactionSourceAccount
 	// create debit transaction object
@@ -168,6 +174,23 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 
 	return response.Success(constant.PayoutSuccessfullyCreated, txn)
+}
+
+func (c *Core) getVaultaAccountDetails(currency constants.Currency) (*models.AccountDetail, error) {
+	var accountDetail models.AccountDetail
+	switch currency {
+	case constants.CurrencyNGN:
+		accountDetail.SettlementAccountType = banking.AnchorAccountTypeDepositAccount.ToString()
+		accountDetail.SettlementAccountId = c.Config.AnchorVaultaMasterAccount
+		accountDetail.VirtualAccountId = c.Config.AnchorVaultaVirtualAccountId
+		accountDetail.AccountType = string(banking.AnchorAccountTypeDepositAccount)
+		accountDetail.AccountName = helpers.PointerString(c.Config.AnchorVaultaAccountName)
+		accountDetail.AccountNumber = helpers.PointerString(c.Config.AnchorVaultaAccountNumber)
+		accountDetail.BankName = helpers.PointerString(c.Config.AnchorVaultaBankName)
+	default:
+		return nil, message.ErrVaultaAccDetailsDoesNotExistForCurrency
+	}
+	return &accountDetail, nil
 }
 
 func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, account *models.AccountDetail, beneficiary *models.Beneficiary) error {

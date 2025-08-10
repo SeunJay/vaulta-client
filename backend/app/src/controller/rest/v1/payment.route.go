@@ -9,7 +9,6 @@ import (
 func PaymentRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	payment := server.Group("/payments", handler.AuthenticatedUserMiddleware())
 	{
-		payment.POST("", handler.TestDebitBalance)
 		payment.POST("/crypto/wallet-to-wallet",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.CryptoWalletToWalletTransfer)
