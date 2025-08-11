@@ -16,8 +16,6 @@ const BioVerificationForm = () => {
         biometricsInfo,
     } = useBioVerificationController();
 
-    biometricsInfo?.data.status;
-
     return (
         <div className="mt-[-25px] w-full pt-0 pb-6 xl:max-w-[700px] 2xl:max-w-[900px]">
             <form
