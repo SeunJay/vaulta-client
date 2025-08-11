@@ -80,7 +80,6 @@ type Operations interface {
 	GetCryptoTransferFee(c *gin.Context)
 	GetInstantFXTransactionFee(c *gin.Context)
 
-	TestDebitBalance(c *gin.Context)
 	// kyb
 	SubmitCompanyInformation(c *gin.Context)
 	ReSubmitCompanyInformation(c *gin.Context)

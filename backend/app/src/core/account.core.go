@@ -42,10 +42,17 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 		return response.BadRequest(message.ErrAccountForCurrencyAlreadyExists)
 	}
 	var accountDetail *models.AccountDetail
+	// build new account object
+	account = &models.Account{
+		BusinessId: user.BusinessId,
+		Currency:   data.Currency.ToString(),
+		Status:     constants.AccountStatusPending.ToString(),
+	}
 	// handle currency
 	switch data.Currency {
 	case constants.CurrencyNGN:
-		accountDetail, err = c.createNGNAccount(ctx, business)
+		account.Status = constants.AccountStatusActive.ToString()
+		//accountDetail, err = c.createNGNAccount(ctx, business)
 	default:
 		return response.ServerError(message.ErrCurrencyNotYetImplemented)
 	}
@@ -58,14 +65,8 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	if err != nil {
 		return response.ServerError(err)
 	}
+	account.BalanceId = *balanceId
 
-	// build new account object
-	account = &models.Account{
-		BusinessId: user.BusinessId,
-		BalanceId:  *balanceId,
-		Currency:   data.Currency.ToString(),
-		Status:     constants.AccountStatusPending.ToString(),
-	}
 	// create new account
 	account, err = c.repo.CreateAccount(ctx, account)
 	if err != nil {
