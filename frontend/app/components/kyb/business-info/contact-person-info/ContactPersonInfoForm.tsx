@@ -3,7 +3,12 @@ import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch } from "@/redux/hook";
-import { updateKybEditMode } from "@/redux/kyb/kybSlice";
+import {
+    updateBusinessInfoActiveTab,
+    updateDirectorsInfoActiveTab,
+    updateKybEditMode,
+    updateKybTab,
+} from "@/redux/kyb/kybSlice";
 import CustomDatepicker from "@/components/form/custom-datepicker/CustomDatepicker";
 import SearchableSelect from "@/components/form/input/SearchableSelect";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
@@ -40,6 +45,11 @@ const ContactPersonInfoForm = () => {
                 iconBgColor="#DCFAE6"
                 Icon={SuccessIcon}
                 handleModalVisibility={handleConfirmModalVisibility}
+                callback={() => {
+                    dispatch(updateKybEditMode(false))
+                    // dispatch(updateBusinessInfoActiveTab(""));
+                    dispatch(updateDirectorsInfoActiveTab("director-info"));
+                }}
             />
         );
 

@@ -13,8 +13,6 @@ import {
 import { ContactPersonInfoPayload } from "@/apiSlices/kyb/kybAPI.types";
 import { SubmitContactPersonInfoValidationMessage } from "./types";
 import { KybHistory } from "@/types/business";
-import { updateDirectorsInfoActiveTab } from "@/redux/kyb/kybSlice";
-import { useAppDispatch } from "@/redux/hook";
 
 // -------------------- Validation Schema --------------------
 const validationSchema = Yup.object().shape({
@@ -63,8 +61,6 @@ const useContactPersonInfoController = () => {
 
     const [submitContactPersonInfo] = useSubmitContactPersonInfoMutation();
     const [resubmitContactPersonInfo] = useResubmitContactPersonInfoMutation();
-
-    const dispatch = useAppDispatch();
 
     const [loading, setLoading] = useState(false);
     const [isSuccessful, setIsSuccessful] = useState(false);
@@ -163,7 +159,6 @@ const useContactPersonInfoController = () => {
                 if (response.status === APIStatus.Success) {
                     setLoading(false);
                     setIsSuccessful(true);
-                    dispatch(updateDirectorsInfoActiveTab("director-info"));
                 }
             } catch (error: any) {
                 setIsSuccessful(false);

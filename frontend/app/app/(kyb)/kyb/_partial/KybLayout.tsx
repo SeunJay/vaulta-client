@@ -13,6 +13,7 @@ import { getKybActiveTab, updateKybTab } from "@/redux/kyb/kybSlice";
 
 const KybLayout = () => {
     const activeTab = useAppSelector(getKybActiveTab);
+    console.log("Active Tab:", activeTab);
 
     const dispatch = useAppDispatch();
 
