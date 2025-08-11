@@ -13,10 +13,13 @@ import VerifyEmailModal from "../modals/auth/VerifyEmailModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { Textarea } from "../ui/textarea";
+import { useRouter } from "next/navigation";
 
 const SignupForm = () => {
     const [selectedCountry, setSelectedCountry] = useState("");
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+
+    const router = useRouter();
 
     const handleConfirmModalVisibility = (status: boolean) => {
         setIsConfirmModalOpen(status);
@@ -54,7 +57,7 @@ const SignupForm = () => {
 
     useEffect(() => {
         if (verifySuccessful) {
-            setIsConfirmModalOpen(true);
+            router.push("/email-verified");
         }
     }, [verifySuccessful]);
 

@@ -40,6 +40,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
                     data-slot="textarea"
                     className={inputClasses}
                     disabled={disabled}
+                    autoComplete="on"
                     {...props}
                 />
                 {hint && error && (
