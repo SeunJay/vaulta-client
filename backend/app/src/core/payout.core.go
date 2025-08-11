@@ -184,7 +184,7 @@ func (c *Core) getVaultaAccountDetails(currency constants.Currency) (*models.Acc
 		accountDetail.SettlementAccountId = c.Config.AnchorVaultaMasterAccount
 		accountDetail.VirtualAccountId = c.Config.AnchorVaultaVirtualAccountId
 		accountDetail.AccountType = string(banking.AnchorAccountTypeDepositAccount)
-		accountDetail.AccountName = helpers.PointerString(c.Config.AnchorVaultaAccountName)
+		accountDetail.AccountName = helpers.PointerString(banking.AnchorVaultaAccountName)
 		accountDetail.AccountNumber = helpers.PointerString(c.Config.AnchorVaultaAccountNumber)
 		accountDetail.BankName = helpers.PointerString(c.Config.AnchorVaultaBankName)
 	default:

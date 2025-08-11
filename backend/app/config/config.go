@@ -63,7 +63,6 @@ type ConfigType struct {
 	FinanceChannelId                  string `validate:"required"`
 	FireblocksVaultaProviderReference string `validate:"required"`
 	AnchorVaultaVirtualAccountId      string `validate:"required"`
-	AnchorVaultaAccountName           string `validate:"required"`
 	AnchorVaultaAccountNumber         string `validate:"required"`
 	AnchorVaultaBankName              string `validate:"required"`
 }
@@ -128,7 +127,6 @@ func GetConfig() *ConfigType {
 		FinanceChannelId:                  os.Getenv("FINANCE_CHANNEL_ID"),
 		FireblocksVaultaProviderReference: os.Getenv("FIREBLOCKS_VAULTA_PROVIDER_REFERENCE"),
 		AnchorVaultaVirtualAccountId:      os.Getenv("ANCHOR_VAULTA_VIRTUAL_ACC_ID"),
-		AnchorVaultaAccountName:           os.Getenv("ANCHOR_VAULTA_ACC_NAME"),
 		AnchorVaultaAccountNumber:         os.Getenv("ANCHOR_VAULTA_ACC_NUMBER"),
 		AnchorVaultaBankName:              os.Getenv("ANCHOR_VAULTA_ACC_BANK_NAME"),
 	}
