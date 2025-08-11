@@ -9,8 +9,14 @@ import useBioVerificationController from "./useBioVerificationController";
 const BioVerificationForm = () => {
     const dispatch = useAppDispatch();
 
-    const { biometricsFormValues, isLoading, resendBioTokenLoading } =
-        useBioVerificationController();
+    const {
+        biometricsFormValues,
+        isLoading,
+        resendBioTokenLoading,
+        biometricsInfo,
+    } = useBioVerificationController();
+
+    biometricsInfo?.data.status;
 
     return (
         <div className="mt-[-25px] w-full pt-0 pb-6 xl:max-w-[700px] 2xl:max-w-[900px]">
@@ -135,7 +141,8 @@ const BioVerificationForm = () => {
                             Object.values(biometricsFormValues.errors).length >
                                 0 ||
                             isLoading ||
-                            resendBioTokenLoading
+                            resendBioTokenLoading ||
+                            biometricsInfo?.data.status === "link-sent"
                         }
                     >
                         {isLoading

@@ -1,7 +1,7 @@
 "use client";
 import { useResendBiometricsVerificationMutation } from "@/apiSlices/kyb/kybAPISlice";
 import MailIcon from "@/components/svg_components/MailIcon";
-import { useAppSelector } from "@/redux/hook";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { getBioVerificationInfo } from "@/redux/kyb/kybSlice";
 import { APIStatus } from "@/types";
 import Link from "next/link";
@@ -10,6 +10,8 @@ import { toast } from "react-toastify";
 
 const BioEmailConfirmation = () => {
     const bioVerificationInfo = useAppSelector(getBioVerificationInfo);
+
+    const dispatch = useAppDispatch();
 
     const [resendBiometricsRequest, { isLoading }] =
         useResendBiometricsVerificationMutation();

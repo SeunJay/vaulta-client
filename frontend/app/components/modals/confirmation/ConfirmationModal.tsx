@@ -63,8 +63,8 @@ const ConfirmationModal = ({
                             type="submit"
                             className="w-full rounded-[5px] border !bg-[#fff] text-[14px] !text-[#414651]"
                             onClick={() => {
-                                handleModalVisibility(false);
                                 callback && callback();
+                                handleModalVisibility(false);
                             }}
                             variant="outline"
                         >
