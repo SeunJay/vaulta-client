@@ -10,6 +10,7 @@ interface IAuthSlice {
         firstName: string;
         lastName: string;
         email: string;
+        role: string;
         is_two_fa_setup: boolean;
     };
 }
@@ -22,6 +23,7 @@ const initialState: IAuthSlice = {
         firstName: "",
         lastName: "",
         email: "",
+        role: "",
         is_two_fa_setup: false,
     },
 };
@@ -56,6 +58,7 @@ export const authSlice = createSlice({
             (state, { payload }) => {
                 state.authUser.firstName = payload.data.first_name;
                 state.authUser.lastName = payload.data.last_name;
+                state.authUser.role = payload.data.role;
                 state.authUser.email = payload.data.email;
                 state.authUser.is_two_fa_setup = payload.data.is_two_fa_setup;
             },
