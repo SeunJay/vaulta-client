@@ -13,10 +13,14 @@ import VerifyEmailModal from "../modals/auth/VerifyEmailModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { Textarea } from "../ui/textarea";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const SignupForm = () => {
     const [selectedCountry, setSelectedCountry] = useState("");
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+
+    const router = useRouter();
 
     const handleConfirmModalVisibility = (status: boolean) => {
         setIsConfirmModalOpen(status);
@@ -54,7 +58,7 @@ const SignupForm = () => {
 
     useEffect(() => {
         if (verifySuccessful) {
-            setIsConfirmModalOpen(true);
+            router.push("/email-verified");
         }
     }, [verifySuccessful]);
 
@@ -340,11 +344,22 @@ const SignupForm = () => {
                     />
                     <p className="mt-3 text-[13px] leading-[20px] text-[#535862] lg:text-[14px]">
                         By clicking sign up, you agree to Vaulta’s
-                        <span className="ml-1 text-[#A15C07]">
+                        <Link
+                            href={"https://usevaulta.com/terms.html"}
+                            target="_blank"
+                            className="ml-1 text-[#A15C07]"
+                        >
                             Terms of Service
-                        </span>{" "}
+                        </Link>{" "}
                         and{" "}
-                        <span className="text-[#A15C07]">Privacy Policy</span>.
+                        <Link
+                            className="text-[#A15C07]"
+                            href={"https://usevaulta.com/privacy-policy.html"}
+                            target="_blank"
+                        >
+                            Privacy Policy
+                        </Link>
+                        .
                     </p>
                 </div>
 

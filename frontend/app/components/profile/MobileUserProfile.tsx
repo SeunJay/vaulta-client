@@ -31,7 +31,8 @@ const MobileUserProfile = () => {
     const fullName = data
         ? `${data.data?.first_name} ${data.data?.last_name}`
         : "";
-    const email = data?.data?.email ?? "";
+    let role = data?.data?.role ?? "";
+    role = role.charAt(0).toUpperCase() + role.slice(1);
 
     const handleSignOut = async () => {
         await logout(null);
@@ -60,7 +61,7 @@ const MobileUserProfile = () => {
                                 {fullName}
                             </h2>
                             <p className="text-[13px] text-[#535862]">
-                                {email}
+                                {role}
                             </p>
                         </div>
                     </div>

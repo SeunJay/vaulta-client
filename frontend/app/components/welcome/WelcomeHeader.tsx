@@ -57,9 +57,10 @@ const WelcomeHeader = () => {
         return `${data.data?.first_name} ${data.data?.last_name}`;
     }, [data]);
 
-    const email = useMemo(() => {
+    const role = useMemo(() => {
         if (!data) return "";
-        return data.data.email;
+        const role = data.data?.role ?? "";
+        return role.charAt(0).toUpperCase() + role.slice(1);
     }, [data]);
 
     return (
@@ -122,7 +123,7 @@ const WelcomeHeader = () => {
                                                     {fullName}
                                                 </h2>
                                                 <p className="m-0 text-[13px] text-[#535862]">
-                                                    {email}
+                                                    {role}
                                                 </p>
                                             </div>
                                         </div>
@@ -192,7 +193,7 @@ const WelcomeHeader = () => {
                                         {fullName}
                                     </h2>
                                     <p className="m-0 text-[13px] text-[#535862]">
-                                        {email}
+                                        {role}
                                     </p>
                                 </div>
                             </div>
