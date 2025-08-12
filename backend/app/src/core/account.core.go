@@ -35,7 +35,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 
 	// confirm also that there is no existing account for this business and currency
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.Currency.ToString()})
-	if err != nil && !errors.Is(err, message.ErrAccountNotFound) {
+	if err != nil && err != message.ErrAccountNotFound {
 		return response.ServerError(err)
 	}
 	if account != nil {
