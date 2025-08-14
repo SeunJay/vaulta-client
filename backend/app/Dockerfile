@@ -26,13 +26,16 @@ RUN set -x && \
     apt-get -fy install && \
     rm -rf /var/lib/apt/lists/*
 
-RUN useradd golang
+# Create user and directories
+RUN useradd -ms /bin/bash golang \
+ && mkdir -p /home/golang/.local/share/applications /tmp/crashpad \
+ && chown -R golang:golang /home/golang /tmp/crashpad
+
+# Set environment variables
+ENV HOME=/home/golang
 
 # Optionally give sudo privileges
 RUN echo "golang ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
-
-# Switch to non-root user
-USER golang
 
 WORKDIR /app
 
