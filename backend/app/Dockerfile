@@ -26,7 +26,7 @@ RUN set -x && \
     apt-get -fy install && \
     rm -rf /var/lib/apt/lists/*
 
-# RUN adduser -D -g '' golang
+RUN adduser -D -g '' golang
 
 WORKDIR /app
 
