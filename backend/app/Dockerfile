@@ -1,4 +1,4 @@
-FROM golang:1.23.7-alpine as builder
+FROM golang:1.23.7-alpine AS builder
 
 
 ARG PERSONAL_GITHUB_TOKEN=${PERSONAL_GITHUB_TOKEN}
@@ -20,6 +20,23 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o main .
 FROM alpine:latest
 RUN apk --no-cache add ca-certificates curl
 RUN apk add --no-cache tzdata
+
+# Install Chromium and necessary dependencies
+RUN apk update && apk add --no-cache \
+    chromium \
+    nss \
+    freetype \
+    harfbuzz \
+    ttf-freefont \
+    bash \
+    fontconfig \
+    dumb-init \
+    && rm -rf /var/cache/apk/*
+
+# Set environment variables required for Chromium
+ENV CHROME_BIN=/usr/lib/chromium/chromium \
+    CHROMIUM_FLAGS="--no-sandbox --headless --disable-gpu"
+
 RUN adduser -D -g '' golang
 
 WORKDIR /app
@@ -32,8 +49,8 @@ COPY backend/app/docs/swagger.json docs/swagger.json
 
 USER golang
 
-ENV APP_ENV stg
-ENV APP_HOST 0.0.0.0
+ENV APP_ENV=stg
+ENV APP_HOST=0.0.0.0
 
 EXPOSE 8080
 
