@@ -25,6 +25,7 @@ type (
 		URL     string
 		Size    int64
 		Type    *FileType
+		Expires *time.Time
 	}
 
 	FileAttachment struct {

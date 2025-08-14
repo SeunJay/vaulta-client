@@ -264,6 +264,10 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 		if err != nil {
 			return response.ServerError(err)
 		}
+		// clear receipt cache
+		if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", err)
+		}
 		debitTransaction.CompletedAt = completedAt
 		debitTransaction.TxnHash = &data.TxHash
 
@@ -390,6 +394,10 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	if err != nil {
 		return response.ServerError(err)
 	}
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
+		c.log.Debug(">>> handleFireblocksWalletToExternalCompleted: Clear Receipt Cache Error :%v", err)
+	}
 	debitTransaction.CompletedAt = completedAt
 	debitTransaction.TxnHash = &data.TxHash
 
@@ -461,7 +469,10 @@ func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *d
 	if err != nil {
 		return response.ServerError(err)
 	}
-
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
+		c.log.Debug(">>> handleFireblocksWalletToWalletFailed: Clear Receipt Cache Error :%v", err)
+	}
 	_, err = c.ReverseLienToBalance(ctx, sourceWallet.BalanceId, debitTransaction)
 	if err != nil {
 		return response.ServerError(err)
@@ -767,6 +778,44 @@ func (c *Core) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUI
 		NumberOfTransactions: transactionsCount,
 		Currency:             baseCurrency,
 	})
+}
+
+func (c *Core) GetTransactionReceipt(ctx context.Context, transactionId uuid.UUID, user *models.User) *response.Response {
+	// get business
+	// check if business id exists on record
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// confirm that business has been activated
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+	// get transaction
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"id": transactionId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	formattedTimeZone := helpers.FormatTimeZone(constant.DefaultTimeZone)
+	key := fmt.Sprintf("%s:%s:%s:%s", constants.RedisKeyTransactionReceipt, business.Id.String(), txn.Reference, formattedTimeZone)
+	// check cache for existing receipt
+	existingReceipt := c.redisService.GetValue(ctx, key)
+
+	if len(existingReceipt) > 0 {
+		// return existing receipt
+		return response.Success(constant.ReceiptGeneratedSuccessfully, &dtos.ReceiptDto{Receipt: existingReceipt})
+	}
+
+	// else generate new receipt
+	url, err := c.generateReceipt(ctx, txn, business)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// store new receipt to cache
+	ttl, _ := time.ParseDuration(string(constant.TokenTtl720h)) // 1 month
+	c.redisService.Set(ctx, key, url.Url, ttl)
+	return response.Success(constant.ReceiptGeneratedSuccessfully, &dtos.ReceiptDto{Receipt: url.Url})
 }
 
 // convertAmountToBaseCurrency converts transaction amount to base currency

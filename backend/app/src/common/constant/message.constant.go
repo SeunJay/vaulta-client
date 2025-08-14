@@ -31,6 +31,8 @@ const (
 	BanksFetchedSuccessfully          = "banks fetched successfully"
 	AccountNumberVerifiedSuccessfully = "account number verified successfully"
 
+	ReceiptGeneratedSuccessfully = "receipt generated successfully"
+
 	PayoutSuccessfullyCreated = "payout successfully created"
 
 	RoleSuccessfullyCreated    = "role successfully created"

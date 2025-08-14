@@ -156,6 +156,10 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 			if err != nil {
 				return response.ServerError(err)
 			}
+			// clear receipt cache
+			if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
+				c.log.Debug(">>> handleFireblocksWalletToWalletCompletedInstantFX : Clear Receipt Cache Error :%v", err)
+			}
 			return response.Success(constant.Success, nil)
 		}
 
@@ -188,6 +192,10 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 		if err != nil {
 			return response.ServerError(err)
 		}
+		// clear receipt cache
+		if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompletedInstantFX : Clear Receipt Cache Error :%v", err)
+		}
 		debitTransaction.CompletedAt = completedAt
 		debitTransaction.TxnHash = &data.TxHash
 
@@ -210,6 +218,10 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 		err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusSuccess), TxnHash: &data.TxHash, CompletedAt: completedAt})
 		if err != nil {
 			return response.ServerError(err)
+		}
+		// clear receipt cache
+		if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompletedInstantFX : Clear Receipt Cache Error :%v", err)
 		}
 		debitTransaction.CompletedAt = completedAt
 		debitTransaction.TxnHash = &data.TxHash
@@ -346,6 +358,10 @@ func (c *Core) handleFireblocksWalletToExternalCompletedInstantFX(ctx context.Co
 	if err != nil {
 		return response.ServerError(err)
 	}
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
+		c.log.Debug(">>> handleFireblocksWalletToExternalCompletedInstantFX : Clear Receipt Cache Error :%v", err)
+	}
 	debitTransaction.CompletedAt = completedAt
 	debitTransaction.TxnHash = &data.TxHash
 
@@ -449,7 +465,10 @@ func (c *Core) handleFireblocksWalletToWalletFailedInstantFX(ctx context.Context
 	if err != nil {
 		return response.ServerError(err)
 	}
-
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
+		c.log.Debug(">>> handleFireblocksWalletToWalletFailedInstantFX : Clear Receipt Cache Error :%v", err)
+	}
 	_, err = c.ReverseLienToBalance(ctx, sourceWallet.BalanceId, debitTransaction)
 	if err != nil {
 		return response.ServerError(err)

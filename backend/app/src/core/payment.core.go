@@ -656,7 +656,10 @@ func (c *Core) handleAccountDepositForInstantFXApprovalFlow(ctx context.Context,
 	if err != nil {
 		c.log.Error("update transaction error: %v", err)
 	}
-
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, existingTransaction.BusinessId, existingTransaction.Reference); err != nil {
+		c.log.Debug(">>> handleAccountDepositForInstantFXApprovalFlow : Clear Receipt Cache Error :%v", err)
+	}
 	// !!! TODO: send slack notification
 
 	return response.Success(constant.Success, nil)
@@ -751,7 +754,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		FromCurrency: data.FromCurrency.ToString(),
 		ToAmount:     numericToAmount,
 		ToCurrency:   data.ToCurrency.ToString(),
-		FeeCurrency:  data.ToCurrency.ToString(), // !!! TODO Cater for fees properly
+		FeeCurrency:  data.FromCurrency.ToString(), // !!! TODO Cater for fees properly
 		Narration:    &data.Narration,
 		AgreedRate:   &exchangeRate.SystemRate,
 		SystemRateId: &exchangeRate.Id,
@@ -772,11 +775,19 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		}); err != nil {
 			return response.ServerError(err)
 		}
+		// clear receipt cache
+		if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+			c.log.Debug(">>> SwapCurrency: Clear Receipt Cache Error :%v", err)
+		}
 		return response.ServerError(err)
 	}
 	// mark debit as successful
 	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{Status: constants.TransactionStatusSuccess.ToString(), CompletedAt: helpers.ToTimePointer(time.Now().UTC())}); err != nil {
 		return response.ServerError(err)
+	}
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+		c.log.Debug(">>> SwapCurrency:Success : Clear Receipt Cache Error :%v", err)
 	}
 	// create credit txn on destination object
 	if err = c.createSwapCreditTransaction(ctx, txn, creditTxnId); err != nil {
@@ -863,7 +874,7 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 		FromCurrency: txn.FromCurrency,
 		ToAmount:     txn.ToAmount,
 		ToCurrency:   txn.ToCurrency,
-		FeeCurrency:  txn.ToCurrency, // !!! TODO Cater for fees properly
+		FeeCurrency:  txn.FromCurrency, // !!! TODO Cater for fees properly
 		Narration:    txn.Narration,
 		AgreedRate:   txn.AgreedRate,
 		SystemRateId: txn.SystemRateId,

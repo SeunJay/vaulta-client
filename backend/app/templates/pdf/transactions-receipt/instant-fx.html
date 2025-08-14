@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Receipt</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
+</head>
+
+<body style="
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 40px;
+      background-color: #fff;
+      color: #000;
+      font-size: 14px;
+    ">
+    <div style='
+        max-width: 700px;
+        margin: 0 auto;
+        border: 1px solid #f5f5fa;
+        padding-bottom: 30px;
+        border-radius: 10px;
+        background: url("{{.backgroundImage}}") 50% / cover no-repeat;
+      '>
+        <div style="padding-inline: 30px">
+            <!-- Logo -->
+            <div style="margin-bottom: 30px; margin-top: 10px">
+                <img src="{{.logo}}" alt="Vaulta" style="height: 64px; width: 150px" />
+            </div>
+
+            <!-- Header -->
+            <div style="margin-bottom: 30px; margin-top: 0px">
+                <p style="margin: 0">You Sent</p>
+                <h1 style="
+              margin: 5px 0;
+              font-size: 24px;
+              font-weight: 700;
+              color: #ca8504;
+            ">
+                    {{.toAmount}}
+                </h1>
+                {{if eq .destination "Wallet"}}
+                <p style="margin: 0">To a {{.toAsset}} Wallet</p>
+                {{end}}
+                {{if eq .destination "Account"}}
+                <p style="margin: 0">To {{.receiverAccountName}}</p>
+                {{end}}
+            </div>
+
+            <!-- Transaction Information -->
+            <h3 style="
+            border-bottom: 1px solid #e9eaeb;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+          ">
+                Transaction Information
+            </h3>
+            <table style="width: 100%; border-collapse: 0 20px; margin-top: 20px">
+
+                <tr style="margin-bottom: 20px">
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Amount Sent</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.fromAmount}}</span>
+                    </td>
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Amount Received</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.toAmount}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Exchange Rate</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.exchangeRate}}</span>
+                    </td>
+
+
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Transaction Type</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.type}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Created At</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.startedAt}}</span>
+                    </td>
+
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Remarks</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.narration}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Completed At</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.completedAt}}</span>
+                    </td>
+
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Status</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.status}}</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Reference</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.reference}}</span>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Sender Information -->
+            <h3 style="
+            margin-top: 30px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e9eaeb;
+            padding-bottom: 5px;
+          ">
+                Sender Information
+            </h3>
+            <table style="width: 100%; border-collapse: 0 20px">
+                {{if .fromWalletAddress"}}
+                <tr>
+
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Wallet Address</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.fromWalletAddress}}</span>
+                    </td>
+
+
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Network</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.fromNetwork}}</span>
+                    </td>
+
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Asset</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.asset}}</span>
+                    </td>
+
+                </tr>
+                {{end}}
+                {{if .senderAccountName}}
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Account Name</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.senderAccountName}}</span>
+                    </td>
+
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Account Number</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.senderAccountNumber}}</span>
+                    </td>
+
+                </tr>
+                <tr>
+
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Bank Name</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.senderBank}}</span>
+                    </td>
+
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Currency</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.fromCurrency}}</span>
+                    </td>
+
+                </tr>
+                {{end}}
+            </table>
+
+            <!-- Beneficiary Information -->
+            <h3 style="
+            margin-top: 30px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e9eaeb;
+            padding-bottom: 5px;
+          ">
+                Beneficiary Information
+            </h3>
+            <table style="width: 100%; border-collapse: 0 20px">
+                {{if toWalletAddress}}
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Wallet Address</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.toWalletAddress}}</span>
+                    </td>
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Network</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.toNetwork}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Asset</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.asset}}</span>
+                    </td>
+
+                </tr>
+                {{end}}
+                {{if receiverAccountName}}
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Account Name</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.receiverAccountName}}</span>
+                    </td>
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Account Number</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.receiverAccountNumber}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0; width: 50%">
+                        <strong style="display: inline-block; margin-bottom: 10px">Bank Name</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.receiverBank}}</span>
+                    </td>
+                    <td style="padding: 5px 0; text-align: left">
+                        <strong style="display: inline-block; margin-bottom: 10px">Currency</strong><br /><span
+                            style="color: #535862; font-size: 14px">{{.toCurrency}}</span>
+                    </td>
+                </tr>
+                {{end}}
+            </table>
+
+            <p style="
+            color: #717680;
+            font-size: 12px;
+            line-height: 18px;
+            margin-top: 40px;
+          ">
+                Vaulta Technologies Limited is a registered financial technology
+                company that provides financial services through its partners
+                operating in compliance with applicable laws and regulations in
+                Nigeria. Vaulta Technologies Limited is incorporated in Nigeria with
+                Corporate Affairs Commission (CAC) registration number RC 01234567.
+                Tel: +234 (0) 700-VAULTA
+            </p>
+            <p style="
+            color: #717680;
+            font-size: 12px;
+            line-height: 18px;
+            margin-top: 8px;
+            font-weight: 500;
+          ">
+                Need help? Email us:
+                <span style="color: #ca8504">hello@usevaulta.com</span>
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>

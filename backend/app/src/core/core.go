@@ -14,8 +14,10 @@ import (
 	"backend.app/integrations/push"
 	"backend.app/integrations/slack"
 	"backend.app/pkg/middleware"
+	"backend.app/src/common/constant"
 	"backend.app/src/dtos"
 	"backend.app/src/repo"
+	"backend.app/src/services/pdfservice"
 	"backend.app/src/services/tokenservice"
 	"backend.app/src/services/twofaservice"
 	"backend.app/src/services/upload"
@@ -40,6 +42,7 @@ type Core struct {
 	uploadService     upload.Uploader
 	emailService      map[string]email.EmailService
 	pushService       map[string]push.PushService
+	pdfService        map[string]pdfservice.PdfService
 	fireblocksService api.FireblocksService
 	cron              *gocron.Scheduler
 	log               *logger.Logger
@@ -155,6 +158,7 @@ type Operations interface {
 	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
 	GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response
 	GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, baseCurrency constants.Currency, query *models.APIPagingDto) *response.Response
+	GetTransactionReceipt(ctx context.Context, transactionId uuid.UUID, user *models.User) *response.Response
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
@@ -192,6 +196,9 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		emailService: map[string]email.EmailService{
 			"sendgrid": email.NewSendGrid(config),
 			"postmark": email.NewPostMark(config),
+		},
+		pdfService: map[string]pdfservice.PdfService{
+			constant.PdfPackagePdFire.ToString(): pdfservice.NewPdfire(),
 		},
 		fireblocksService: fireblocksService,
 		cron:              gocron.NewScheduler(time.UTC),

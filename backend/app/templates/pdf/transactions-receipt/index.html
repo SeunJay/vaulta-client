@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Receipt</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body
+    style="
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 40px;
+      background-color: #fff;
+      color: #000;
+      font-size: 14px;
+    "
+  >
+    <div
+      style='
+        max-width: 700px;
+        margin: 0 auto;
+        border: 1px solid #f5f5fa;
+        padding-bottom: 30px;
+        border-radius: 10px;
+        background: url("{{.backgroundImage}}") 50% / cover no-repeat;
+      '
+    >
+      <div style="padding-inline: 30px">
+        <!-- Logo -->
+        <div style="margin-bottom: 30px; margin-top: 10px">
+          <img
+            src="{{.logo}}"
+            alt="Vaulta"
+            style="height: 64px; width: 150px"
+          />
+        </div>
+
+        <!-- Header -->
+        <div style="margin-bottom: 30px; margin-top: 0px">
+          <p style="margin: 0">You sent</p>
+          <h1
+            style="
+              margin: 5px 0;
+              font-size: 24px;
+              font-weight: 700;
+              color: #ca8504;
+            "
+          >
+            $3,500.00
+          </h1>
+          <p style="margin: 0">To Tunde Dada</p>
+        </div>
+
+        <!-- Transaction Information -->
+        <h3
+          style="
+            border-bottom: 1px solid #e9eaeb;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+          "
+        >
+          Transaction Information
+        </h3>
+        <table style="width: 100%; border-collapse: 0 20px; margin-top: 20px">
+          <tr style="margin-bottom: 20px">
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Payout created</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >10 May 2025, 14:22</span
+              >
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Fees</strong
+              ><br /><span style="color: #535862; font-size: 14px">$15</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Paid out</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >10 May 2025, 14:22</span
+              >
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Transaction Type</strong
+              ><br /><span style="color: #535862; font-size: 14px">Payout</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Total debited</strong
+              ><br /><span style="color: #535862; font-size: 14px">$3,015</span>
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Remarks</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >May salary</span
+              >
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Reference number</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >TXN-23-05-000123</span
+              >
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Status</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >Successful</span
+              >
+            </td>
+          </tr>
+        </table>
+
+        <!-- Sender Information -->
+        <h3
+          style="
+            margin-top: 30px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e9eaeb;
+            padding-bottom: 5px;
+          "
+        >
+          Sender Information
+        </h3>
+        <table style="width: 100%; border-collapse: 0 20px">
+          <tr>
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Wallet Name</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >Kayode Ajayi</span
+              >
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Email Address</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >kayode@gmail.com</span
+              >
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Wallet Address</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >TPM8vF2WysK7P3iFc1KZKVuP8S6kXXqYvG</span
+              >
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Network</strong
+              ><br /><span style="color: #535862; font-size: 14px">TRC20</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Account used</strong
+              ><br /><span style="color: #535862; font-size: 14px">USDT</span>
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Initiated by</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >Oluwaseun Jayeoba</span
+              >
+            </td>
+          </tr>
+        </table>
+
+        <!-- Beneficiary Information -->
+        <h3
+          style="
+            margin-top: 30px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e9eaeb;
+            padding-bottom: 5px;
+          "
+        >
+          Beneficiary Information
+        </h3>
+        <table style="width: 100%; border-collapse: 0 20px">
+          <tr>
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Wallet Name</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >Kayode Ajayi</span
+              >
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Email Address</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >kayode@gmail.com</span
+              >
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 5px 0; width: 50%">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Wallet Address</strong
+              ><br /><span style="color: #535862; font-size: 14px"
+                >TPM8vF2WysK7P3iFc1KZKVuP8S6kXXqYvG</span
+              >
+            </td>
+            <td style="padding: 5px 0; text-align: left">
+              <strong style="display: inline-block; margin-bottom: 10px"
+                >Network</strong
+              ><br /><span style="color: #535862; font-size: 14px">TRC20</span>
+            </td>
+          </tr>
+        </table>
+
+        <p
+          style="
+            color: #717680;
+            font-size: 12px;
+            line-height: 18px;
+            margin-top: 40px;
+          "
+        >
+          Vaulta Technologies Limited is a registered financial technology
+          company that provides financial services through its partners
+          operating in compliance with applicable laws and regulations in
+          Nigeria. Vaulta Technologies Limited is incorporated in Nigeria with
+          Corporate Affairs Commission (CAC) registration number RC 01234567.
+          Tel: +234 (0) 700-VAULTA
+        </p>
+        <p
+          style="
+            color: #717680;
+            font-size: 12px;
+            line-height: 18px;
+            margin-top: 8px;
+            font-weight: 500;
+          "
+        >
+          Need help? Email us:
+          <span style="color: #ca8504">hello@usevaulta.com</span>
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

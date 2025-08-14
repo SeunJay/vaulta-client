@@ -159,6 +159,10 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 			Status:        string(constants.TransactionStatusFailed),
 			FailureReason: helpers.PointerString(err.Error()),
 		})
+		// clear receipt cache
+		if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", err)
+		}
 		return response.ServerError(err)
 	}
 	// process transaction based on beneficiary payment method
@@ -319,7 +323,10 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	}); err != nil {
 		return response.ServerError(err)
 	}
-
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+		c.log.Debug(">>> processPayoutSuccessful: Clear Receipt Cache Error :%v", err)
+	}
 	// send debit transaction notification
 	if err = c.sendTransactionPayOutNotification(ctx, txn, sourceBalance.Id, business); err != nil {
 		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
@@ -380,7 +387,10 @@ func (c *Core) processPayoutFailed(ctx context.Context, data *banking.NipEventDa
 	}); err != nil {
 		return response.ServerError(err)
 	}
-
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+		c.log.Debug(">>> processPayoutFailed: Clear Receipt Cache Error :%v", err)
+	}
 	return response.Success(constant.Success, nil)
 }
 
