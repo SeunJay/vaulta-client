@@ -133,6 +133,7 @@ type Operations interface {
 	GetAllTransactions(c *gin.Context)
 	GetSingleTransaction(c *gin.Context)
 	GetTransactionsAnalytics(c *gin.Context)
+	GetTransactionReceipt(c *gin.Context)
 
 	// webhook
 	HandleMetaMapBiometricsVerification(c *gin.Context)
