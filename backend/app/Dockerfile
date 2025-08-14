@@ -57,4 +57,4 @@ ENV APP_HOST=0.0.0.0
 EXPOSE 8080
 
  # CMD ["/app/main"]
-ENTRYPOINT ["/bin/sh", "-c", "./app/main && chromium-browser --no-sandbox --headless --disable-gpu --disable-dev-shm-usage"]
+ENTRYPOINT ["/bin/sh", "-c", "/app/main && chromium-browser --no-sandbox --headless --disable-gpu --disable-dev-shm-usage"]
