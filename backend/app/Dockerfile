@@ -26,7 +26,13 @@ RUN set -x && \
     apt-get -fy install && \
     rm -rf /var/lib/apt/lists/*
 
-RUN adduser -D -g '' golang
+RUN useradd golang
+
+# Optionally give sudo privileges
+RUN echo "golang ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# Switch to non-root user
+USER golang
 
 WORKDIR /app
 
