@@ -54,4 +54,4 @@ ENV APP_HOST=0.0.0.0
 
 EXPOSE 8080
 
-CMD ["/app/main"]
+CMD ["/app/main", "-c" ,"$CHROME_BIN $CHROMIUM_FLAGS about:blank"]
