@@ -2,7 +2,6 @@ FROM golang:1.23.7-alpine AS builder
 
 
 ARG PERSONAL_GITHUB_TOKEN=${PERSONAL_GITHUB_TOKEN}
-
 ENV PERSONAL_GITHUB_TOKEN=${PERSONAL_GITHUB_TOKEN}
 
 ENV GOPRIVATE=github.com/Vaulta-Inc/go-internals
@@ -31,17 +30,19 @@ RUN apk update && apk add --no-cache \
     bash \
     fontconfig \
     dumb-init \
+    fontconfig \
+    alsa-lib \
+    libstdc++ \
     && rm -rf /var/cache/apk/*
 
-  # Set environment variable for Puppeteer/go-rod if needed, to prevent
-    # automatic Chromium download and point to the installed binary.
-    ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
-        PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+# Set environment variable for Puppeteer/go-rod if needed, to prevent
+# automatic Chromium download and point to the installed binary.
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
 RUN adduser -D -g '' golang
 
 WORKDIR /app
-
 
 COPY --from=builder /app/main .
 COPY --from=builder /app/templates ./templates
@@ -55,4 +56,5 @@ ENV APP_HOST=0.0.0.0
 
 EXPOSE 8080
 
-CMD ["/app/main"]
+ # CMD ["/app/main"]
+ENTRYPOINT ["/bin/sh", "-c", "./app/main && chromium-browser --no-sandbox --headless --disable-gpu --disable-dev-shm-usage"]
