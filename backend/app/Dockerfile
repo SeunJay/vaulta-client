@@ -33,9 +33,10 @@ RUN apk update && apk add --no-cache \
     dumb-init \
     && rm -rf /var/cache/apk/*
 
-# Set environment variables required for Chromium
-ENV CHROME_BIN=/usr/lib/chromium/chromium \
-    CHROMIUM_FLAGS="--no-sandbox --headless --disable-gpu"
+  # Set environment variable for Puppeteer/go-rod if needed, to prevent
+    # automatic Chromium download and point to the installed binary.
+    ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+        PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
 RUN adduser -D -g '' golang
 
@@ -54,4 +55,4 @@ ENV APP_HOST=0.0.0.0
 
 EXPOSE 8080
 
-CMD ["/app/main", "-c" ,"$CHROME_BIN $CHROMIUM_FLAGS about:blank"]
+CMD ["/app/main"]
