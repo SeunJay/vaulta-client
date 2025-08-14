@@ -1,4 +1,4 @@
-FROM golang:1.23.7-alpine AS builder
+FROM golang:1.23.7-bookworm AS builder
 
 
 ARG PERSONAL_GITHUB_TOKEN=${PERSONAL_GITHUB_TOKEN}
@@ -8,7 +8,7 @@ ENV GOPRIVATE=github.com/Vaulta-Inc/go-internals
 RUN echo "machine github.com login morscino password $PERSONAL_GITHUB_TOKEN" > ~/.netrc
 
 WORKDIR /app
-RUN apk update && apk add --no-cache git ca-certificates && update-ca-certificates
+# RUN apt-get update && apt-get add --no-cache git ca-certificates && update-ca-certificates
 COPY backend/app/go.mod backend/app/go.sum ./
 RUN echo "GITHUB_TOKEN : $PERSONAL_GITHUB_TOKEN"
 RUN go mod download
@@ -16,31 +16,17 @@ RUN go mod download
 COPY backend/app/ .
 RUN CGO_ENABLED=0 GOOS=linux go build -o main .
 
-FROM alpine:latest
-RUN apk --no-cache add ca-certificates curl
-RUN apk add --no-cache tzdata
+FROM debian:bookworm-slim
+RUN set -x && \
+    apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates wget && \
+    wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && \
+    apt-get update && \
+    apt-get install -y ./google-chrome-stable_current_amd64.deb || true && \
+    apt-get -fy install && \
+    rm -rf /var/lib/apt/lists/*
 
-# Install Chromium and necessary dependencies
-RUN apk update && apk add --no-cache \
-    chromium \
-    nss \
-    freetype \
-    harfbuzz \
-    ttf-freefont \
-    bash \
-    fontconfig \
-    dumb-init \
-    fontconfig \
-    alsa-lib \
-    libstdc++ \
-    && rm -rf /var/cache/apk/*
-
-# Set environment variable for Puppeteer/go-rod if needed, to prevent
-# automatic Chromium download and point to the installed binary.
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
-    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
-
-RUN adduser -D -g '' golang
+# RUN adduser -D -g '' golang
 
 WORKDIR /app
 
@@ -56,5 +42,5 @@ ENV APP_HOST=0.0.0.0
 
 EXPOSE 8080
 
- # CMD ["/app/main"]
-ENTRYPOINT ["/bin/sh", "-c", "/app/main && chromium-browser --no-sandbox --headless --disable-gpu --disable-dev-shm-usage"]
+CMD ["/app/main"]
+
