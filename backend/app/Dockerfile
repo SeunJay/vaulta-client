@@ -37,8 +37,8 @@ RUN apk update && apk add --no-cache \
 
 # Set environment variable for Puppeteer/go-rod if needed, to prevent
 # automatic Chromium download and point to the installed binary.
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
-    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+# ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    # PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
 RUN adduser -D -g '' golang
 
@@ -56,5 +56,7 @@ ENV APP_HOST=0.0.0.0
 
 EXPOSE 8080
 
- # CMD ["/app/main"]
-ENTRYPOINT ["/bin/sh", "-c", "/app/main && chromium-browser --no-sandbox --headless --disable-gpu --disable-dev-shm-usage"]
+# CMD ["/app/main"]
+# ENTRYPOINT ["/bin/sh", "-c", "/app/main && chromium-browser --no-sandbox --headless --disable-gpu --disable-dev-shm-usage"]
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+CMD ["/app/main"]
