@@ -184,7 +184,13 @@ const ConfirmWalletFXTransfer = ({
             </div>
 
             <section className="flex h-auto w-full flex-col items-center gap-[16px] rounded-[8px] border p-[12px]">
-                <InfoSummaryCard heading="Transaction Information">
+                <InfoSummaryCard
+                    heading="Transaction Information"
+                    handleEdit={() =>
+                        router.push("/fx-transfers/beneficiary-details")
+                    }
+                    isEdit
+                >
                     <InfoSummary
                         heading="Exchange Rate"
                         value={exchangeRate}
@@ -209,7 +215,13 @@ const ConfirmWalletFXTransfer = ({
                     /> */}
                 </InfoSummaryCard>
 
-                <InfoSummaryCard heading="Beneficiary Information">
+                <InfoSummaryCard
+                    heading="Beneficiary Information"
+                    handleEdit={() =>
+                        router.push("/fx-transfers/beneficiary-details")
+                    }
+                    isEdit
+                >
                     {cryptoCurrencies.includes(receiverCurrency) ? (
                         <>
                             <InfoSummary

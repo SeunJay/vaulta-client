@@ -92,12 +92,19 @@ const BeneficiaryDetailsForm = () => {
     };
 
     beneficiaries = useMemo(() => {
-        return beneficiaries.filter(
-            beneficiary =>
-                beneficiary.currency.toLowerCase() ===
-                receiverCurrencyCode.toLowerCase(),
-        );
-    }, [beneficiaries, currencyCode]);
+        return cryptoCurrencies.includes(receiverCurrencyCode)
+            ? beneficiaries.filter(
+                  beneficiary =>
+                      beneficiary.currency.toLowerCase() ===
+                          receiverCurrencyCode.toLowerCase() &&
+                      network === beneficiary.network,
+              )
+            : beneficiaries.filter(
+                  beneficiary =>
+                      beneficiary.currency.toLowerCase() ===
+                      receiverCurrencyCode.toLowerCase(),
+              );
+    }, [beneficiaries, currencyCode, network]);
 
     const handleBeneficiaryChange = (beneficiary: string) => {
         setSelectedBeneficiary(beneficiary);

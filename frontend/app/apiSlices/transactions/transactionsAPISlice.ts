@@ -270,6 +270,7 @@ export const transactionsAPISlice = apiService
                         data: formattedTransaction,
                     };
                 },
+                providesTags: ["Transactions"],
             }),
             fetchTransactionsAnalytics: build.query<
                 FormattedTransactionAnalyticsResponse,

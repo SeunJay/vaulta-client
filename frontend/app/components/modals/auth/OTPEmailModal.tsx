@@ -97,6 +97,7 @@ const OTPEmailModal = <T extends BaseFormikValues>({
         }
 
         return () => {
+            formik.resetForm();
             handleSuccessUpdate && handleSuccessUpdate(false);
         };
     }, [isSuccessful]);

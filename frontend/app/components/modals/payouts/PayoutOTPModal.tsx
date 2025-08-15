@@ -64,10 +64,10 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
                         <KeyIcon />
                     </div>
                     <div className="">
-                        <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27]">
+                        <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-white">
                             Enter OTP
                         </DialogTitle>
-                        <DialogDescription className="m-0 text-[12px] leading-[24px] font-normal text-[#181D27]">
+                        <DialogDescription className="m-0 text-[12px] leading-[24px] font-normal text-[#181D27] dark:text-[#a7a1a1]">
                             Enter code shown on your third-party authentication
                             app
                         </DialogDescription>
@@ -84,7 +84,7 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
                     className="mx-auto flex w-auto flex-col gap-[18px] md:w-[95%]"
                 >
                     <div className="flex flex-col gap-[10px]">
-                        <h3 className="m-0 text-[14px] leading-[20px] font-medium text-[#414651]">
+                        <h3 className="m-0 text-[14px] leading-[20px] font-medium text-[#414651] dark:text-white">
                             Secure code
                         </h3>
                         <InputOTP

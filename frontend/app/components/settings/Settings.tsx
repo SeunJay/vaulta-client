@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import UserProfile from "./UserProfile";
+import UserManagement from "./UserManagement";
 
 const Settings = () => {
     const [activeTab, setActiveTab] = useState("profile");

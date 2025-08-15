@@ -7,6 +7,7 @@ export const clearLocalStorage = () => {
 
     const persistRoot = localStorage.getItem("persist:root");
     if (persistRoot) {
+        console.log('Clearing persisted state from localStorage');
         const parsed = JSON.parse(persistRoot);
 
         // Remove only auth-related persisted state
