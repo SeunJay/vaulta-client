@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { PDFDownloadLink } from "@react-pdf/renderer";
 import { Button } from "@/components/ui/button";
 import DownloadIcon from "@/components/svg_components/DownloadIcon";
 import CopyIcon from "@/components/svg_components/CopyIcon";
 import { Check } from "lucide-react";
 import { useAppSelector } from "@/redux/hook";
 import { getRecoveryCodes } from "@/redux/settings/settingsSlice";
+import QRCodeListDocument from "@/components/PDFs/2FAPDF";
 
 interface Props {
     updateActiveStep: (step: string) => void;
@@ -43,10 +45,15 @@ const TwoFACodes = ({ updateActiveStep }: Props) => {
             </div>
 
             <div className="mx-auto flex w-[45%] justify-between gap-[20px]">
-                <button className="flex cursor-pointer gap-1.5 text-[14px] text-[#535862] dark:text-white">
-                    <DownloadIcon />
-                    Download
-                </button>
+                <PDFDownloadLink
+                    document={<QRCodeListDocument codes={recoveryCodes} />}
+                    fileName="codes.pdf"
+                >
+                    <button className="flex cursor-pointer gap-1.5 text-[14px] text-[#535862] dark:text-white">
+                        <DownloadIcon />
+                        Download
+                    </button>
+                </PDFDownloadLink>
 
                 <button
                     className="flex cursor-pointer gap-1.5 text-[14px] text-[#535862] dark:text-white"

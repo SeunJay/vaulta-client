@@ -35,9 +35,10 @@ const MobileUserProfile = () => {
     role = role.charAt(0).toUpperCase() + role.slice(1);
 
     const handleSignOut = async () => {
+        console.log("logging out");
         await logout(null);
         updateAuthStatus(false);
-        resetAllApiState();
+        // resetAllApiState();
         clearLocalStorage();
         router.push("/login");
         toast.success("Signed out successfully");
@@ -60,9 +61,7 @@ const MobileUserProfile = () => {
                             <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
                                 {fullName}
                             </h2>
-                            <p className="text-[13px] text-[#535862]">
-                                {role}
-                            </p>
+                            <p className="text-[13px] text-[#535862]">{role}</p>
                         </div>
                     </div>
 
