@@ -21,26 +21,34 @@ RUN apk --no-cache add ca-certificates curl
 RUN apk add --no-cache tzdata
 
 # Install Chromium and necessary dependencies
-# RUN apk update && apk add --no-cache \
-#     chromium \
-#     nss \
-#     freetype \
-#     harfbuzz \
-#     ttf-freefont \
-#     bash \
-#     fontconfig \
-#     dumb-init \
-#     fontconfig \
-#     alsa-lib \
-#     libstdc++ \
-#     && rm -rf /var/cache/apk/*
+RUN apk update && apk add --no-cache \
+    chromium \
+    nss \
+    freetype \
+    harfbuzz \
+    ttf-freefont \
+    bash \
+    fontconfig \
+    dumb-init \
+    fontconfig \
+    alsa-lib \
+    libstdc++ \
+    && rm -rf /var/cache/apk/*
+
+# Set Chrome as the default browser (optional)
+ENV CHROME_BIN=/usr/bin/chromium-browser \
+    CHROME_PATH=/usr/lib/chromium/ 
 
 # Set environment variable for Puppeteer/go-rod if needed, to prevent
 # automatic Chromium download and point to the installed binary.
 # ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
-    # PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+# PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
-RUN adduser -D -g '' golang
+RUN adduser -D -g '' golang && \
+    chown -R golang:golang /app
+
+# Disable Chrome sandbox (required in Docker)
+ENV CHROMIUM_FLAGS="--no-sandbox --headless --disable-gpu --disable-dev-shm-usage"  
 
 WORKDIR /app
 
@@ -58,5 +66,5 @@ EXPOSE 8080
 
 # CMD ["/app/main"]
 # ENTRYPOINT ["/bin/sh", "-c", "/app/main && chromium-browser --no-sandbox --headless --disable-gpu --disable-dev-shm-usage"]
-# ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
 CMD ["/app/main"]
