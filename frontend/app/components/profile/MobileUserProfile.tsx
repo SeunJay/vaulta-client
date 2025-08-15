@@ -35,10 +35,9 @@ const MobileUserProfile = () => {
     role = role.charAt(0).toUpperCase() + role.slice(1);
 
     const handleSignOut = async () => {
-        console.log("logging out");
         await logout(null);
         updateAuthStatus(false);
-        // resetAllApiState();
+        resetAllApiState();
         clearLocalStorage();
         router.push("/login");
         toast.success("Signed out successfully");
