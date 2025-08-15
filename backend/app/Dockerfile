@@ -44,13 +44,13 @@ ENV CHROME_BIN=/usr/bin/chromium-browser \
 # ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
 # PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
+WORKDIR /app
+
 RUN adduser -D -g '' golang && \
     chown -R golang:golang /app
 
 # Disable Chrome sandbox (required in Docker)
 ENV CHROMIUM_FLAGS="--no-sandbox --headless --disable-gpu --disable-dev-shm-usage"  
-
-WORKDIR /app
 
 COPY --from=builder /app/main .
 COPY --from=builder /app/templates ./templates
