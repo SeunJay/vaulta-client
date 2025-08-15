@@ -21,19 +21,19 @@ RUN apk --no-cache add ca-certificates curl
 RUN apk add --no-cache tzdata
 
 # Install Chromium and necessary dependencies
-RUN apk update && apk add --no-cache \
-    chromium \
-    nss \
-    freetype \
-    harfbuzz \
-    ttf-freefont \
-    bash \
-    fontconfig \
-    dumb-init \
-    fontconfig \
-    alsa-lib \
-    libstdc++ \
-    && rm -rf /var/cache/apk/*
+# RUN apk update && apk add --no-cache \
+#     chromium \
+#     nss \
+#     freetype \
+#     harfbuzz \
+#     ttf-freefont \
+#     bash \
+#     fontconfig \
+#     dumb-init \
+#     fontconfig \
+#     alsa-lib \
+#     libstdc++ \
+#     && rm -rf /var/cache/apk/*
 
 # Set environment variable for Puppeteer/go-rod if needed, to prevent
 # automatic Chromium download and point to the installed binary.
@@ -58,5 +58,5 @@ EXPOSE 8080
 
 # CMD ["/app/main"]
 # ENTRYPOINT ["/bin/sh", "-c", "/app/main && chromium-browser --no-sandbox --headless --disable-gpu --disable-dev-shm-usage"]
-ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+# ENTRYPOINT ["/usr/bin/dumb-init", "--"]
 CMD ["/app/main"]
