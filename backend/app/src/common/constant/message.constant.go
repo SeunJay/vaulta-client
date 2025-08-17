@@ -31,6 +31,8 @@ const (
 	BanksFetchedSuccessfully          = "banks fetched successfully"
 	AccountNumberVerifiedSuccessfully = "account number verified successfully"
 
+	KybDocumentsProvided = "kyb documents provided"
+
 	ReceiptGeneratedSuccessfully = "receipt generated successfully"
 
 	PayoutSuccessfullyCreated = "payout successfully created"
@@ -64,4 +66,21 @@ const (
 	TwoFAVerifiedSuccessfully       = "2fa verified successfully"
 	TwoFAResetInitiatedSuccessfully = "2fa reset initiated successfully"
 	TwoFAResetCompletedSuccessfully = "2fa reset completed successfully"
+
+	InstantFxTransactionCreatedSuccessfully   = "instant fx transaction created successfully"
+	InstantFxTransactionUpdatedSuccessfully   = "instant fx transaction updated successfully"
+	InstantFxTransactionFetchedSuccessfully   = "instant fx transaction fetched successfully"
+	InstantFxTransactionDeletedSuccessfully   = "instant fx transaction deleted successfully"
+	InstantFxTransactionCompletedSuccessfully = "instant fx transaction completed successfully"
+	InstantFxTransactionFailedSuccessfully    = "instant fx transaction failed successfully"
+	InstantFxTransactionCancelledSuccessfully = "instant fx transaction cancelled successfully"
+	TransactionSubmittedForApproval           = "transaction submitted for approval"
+	TransactionApprovedSuccessfully           = "transaction approved successfully"
+	TransactionRejectedSuccessfully           = "transaction rejected successfully"
+	TransactionCompletedSuccessfully          = "transaction completed successfully"
+	TransactionCancelledSuccessfully          = "transaction cancelled successfully"
+	TransactionPendingApproval                = "transaction pending approval"
+	TransactionPending                        = "transaction pending"
+	TransactionNotFound                       = "transaction not found"
+	TransactionAlreadyExists                  = "transaction already exists"
 )

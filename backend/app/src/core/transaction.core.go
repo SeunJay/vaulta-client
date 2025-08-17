@@ -284,6 +284,20 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 				}
 			}()
 		}
+		// create txn history data
+		changeHistory := &models.ChangeHistory{
+			BusinessId:  debitTransaction.BusinessId,
+			ObjectRef:   "transaction",
+			ObjectId:    debitTransaction.Id,
+			Status:      constants.HistoryStatusCompleted.ToString(),
+			Comment:     helpers.PointerString(constant.TransactionCompletedSuccessfully),
+			SubmittedBy: constants.ProviderFireblocks.String(),
+		}
+
+		_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+		if err != nil {
+			c.log.Debug(">>>>> Error creating change history ; %v", err)
+		}
 	}
 
 	return creditResult
@@ -414,6 +428,20 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 			}
 		}()
 	}
+	// create txn history data
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  debitTransaction.BusinessId,
+		ObjectRef:   "transaction",
+		ObjectId:    debitTransaction.Id,
+		Status:      constants.HistoryStatusCompleted.ToString(),
+		Comment:     helpers.PointerString(constant.TransactionCompletedSuccessfully),
+		SubmittedBy: constants.ProviderFireblocks.String(),
+	}
+
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
+	}
 
 	return response.Success(constant.Success, nil)
 }
@@ -465,9 +493,28 @@ func (c *Core) handleFireblocksWalletToWalletFailed(ctx context.Context, data *d
 
 	// update transaction to failed
 	failureReason := fmt.Sprintf("fireblocks: %s", data.SubStatus)
-	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{Status: string(constant.TransactionStatusFailed), TxnHash: &data.TxHash, FailureReason: &failureReason})
+	err = c.repo.UpdateTransactionByID(ctx, debitTransaction.Id, &models.Transaction{
+		Status:        string(constant.TransactionStatusFailed),
+		TxnHash:       &data.TxHash,
+		FailureReason: &failureReason,
+		CompletedAt:   helpers.PointerTime(time.Now().UTC()),
+	})
 	if err != nil {
 		return response.ServerError(err)
+	}
+	// create txn history data
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  debitTransaction.BusinessId,
+		ObjectRef:   "transaction",
+		ObjectId:    debitTransaction.Id,
+		Status:      constants.HistoryStatusCompleted.ToString(),
+		Comment:     helpers.PointerString(constant.TransactionCompletedSuccessfully),
+		SubmittedBy: constants.ProviderFireblocks.String(),
+	}
+
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
 	}
 	// clear receipt cache
 	if err = c.clearReceiptCache(ctx, debitTransaction.BusinessId, debitTransaction.Reference); err != nil {
@@ -707,11 +754,12 @@ func (c *Core) sendCryptoTransactionNotification(ctx context.Context, txn *model
 		"currentBalance": helpers.FormatCryptoAsset(txn.FromCurrency, balance.AvailableBalance.Float),
 		"network":        txn.FromNetwork,
 		"mode":           txn.Mode,
+		"type":           constants.TransactionType(txn.TransactionType).GetMappedString(),
 		"narration":      txn.Narration,
 		"senderName":     senderName,
 		"asset":          txn.FromCurrency,
 		"companyName":    business.CompanyName,
-		"subject":        "Transaction Notification",
+		"subject":        fmt.Sprintf("%s Transaction Notification", txn.FromCurrency),
 		"txnTime":        helpers.FormatTime(*txn.CompletedAt, "Africa/Lagos"),
 	}
 	hashUrl := models.BuildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))

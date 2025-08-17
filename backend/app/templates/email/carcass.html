@@ -1,419 +1,306 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>{{.subject}} - Vaulta</title>
+  <!--[if mso]>
+  <style type="text/css">
+    table {border-collapse:collapse;border-spacing:0;margin:0;}
+    div, td {padding:0;}
+    div {margin:0 !important;}
+  </style>
+  <noscript>
+  <xml>
+    <o:OfficeDocumentSettings>
+      <o:PixelsPerInch>96</o:PixelsPerInch>
+    </o:OfficeDocumentSettings>
+  </xml>
+  </noscript>
+  <![endif]-->
   <style>
-    /* Base styles */
-    body {
-      font-family: Arial, sans-serif;
-      line-height: 1.6;
-      color: #333333;
-      margin: 0;
-      padding: 0;
-      background-color: #f9f9f9;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 20px;
-      background-color: #ffffff;
-    }
-
-    /* Header styles - updated for responsive hero image */
-    .header {
-      margin-bottom: 20px;
-      text-align: left;
-      position: relative;
-    }
-
-    .logo {
-      width: 100px;
-      height: auto;
-      margin-bottom: 10px;
-      display: inline-block;
-    }
-
-    .hero-image {
-      width: 100%;
-      /* Change from 85% to 100% for original size */
-      height: auto;
-      margin: 0 auto;
-      display: block;
-      max-height: none;
-      /* Remove the max-height restriction */
-    }
-
-    /* Content styles */
-    h1 {
-      font-size: 24px;
-      font-weight: bold;
-      margin-bottom: 20px;
-      color: #222222;
-      text-align: center;
-    }
-
-    p {
-      margin-bottom: 15px;
-      font-size: 16px;
-      color: #444444;
-    }
-
-    /* Button styles - enhanced */
-    .button-container {
-      margin: 35px 0;
-      text-align: center;
-    }
-
-    .verification-button {
-      display: inline-block;
-      background-color: #E39612;
-      color: #fff;
-      font-weight: bold;
-      text-decoration: none;
-      padding: 12px 30px;
-      border-radius: 4px;
-      margin: 15px 0 25px;
-      text-align: center;
-      transition: background-color 0.3s ease;
-    }
-
-    .credential-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 15px 0;
-            padding: 10px;
-            background-color: rgba(92, 58, 0, 0.1);
-            border-radius: 5px;
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f5f5f5;
         }
-        
-        .credential-label {
-            font-weight: bold;
-            text-align: left;
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
         }
-        
-        .credential-value {
-            font-family: monospace;
+
+        .email-body {
+            padding: 40px;
+        }
+        .greeting {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        .transaction-intro {
+            font-size: 14px;
+            margin-bottom: 25px;
+            color: #555;
+            line-height: 1.5;
+        }
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background-color: #f8f8f8;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .transaction-table td {
+            padding: 12px 16px;
+            border: none;
+            font-size: 14px;
+        }
+        .transaction-table td:first-child {
+            border-left: 2.5px solid #e39612;
+        }
+        .transaction-table .label {
+            font-weight: 600;
+            color: #2c3e50;
+            background-color: #f1f1f1;
+            width: 40%;
+        }
+        .transaction-table .value {
+            color: #333;
+            font-weight: 500;
+        }
+        .amount-highlight {
+            color: #e39612;
+            font-weight: 700;
             font-size: 15px;
+        }
+        .reference-code {
+            font-family: 'Courier New', monospace;
+            background-color: #e8e8e8;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+        .closing {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #555;
+        }
+        .signature {
+            margin-top: 20px;
+            font-weight: 600;
             color: #e39612;
         }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px 40px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer p {
+            margin: 5px 0;
+            font-size: 12px;
+            color: #6c757d;
+        }
 
-    .verification-button:hover {
-      background-color: #c27e0f;
-    }
-
-    .verify-button {
-      background-color: #E3961E;
-      /* RGB: 227, 150, 18 */
-      color: white !important;
-      padding: 14px 30px;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 18px;
-      border-radius: 5px;
-      display: inline-block;
-      border: none;
-      text-align: center;
-      cursor: pointer;
-      mso-hide: all;
-      /* Add pop effect */
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-      transition: all 0.3s ease;
-      position: relative;
-      top: 0;
-    }
-
-    .login-block {
-      background-color: #f5f5f5;
-      border-radius: 10px;
-      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
-      color: black;
-      margin: 30px auto;
-      max-width: 400px;
-      padding: 5px;
-      text-align: center;
-      border-left: 4px solid #e39612;
-    }
-
-    .login-block h2 {
-      margin-top: 10;
-      font-size: 32px;
-      font-weight: 600;
-      color: #e39612;
-    }
-
-    .verify-button:hover {
-      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
-      top: -2px;
-    }
-
-    /* Fallback button for email clients that don't support JavaScript */
-    .fallback-button {
-      background-color: #E3961E;
-      /* RGB: 227, 150, 18 */
-      color: white !important;
-      padding: 14px 30px;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 18px;
-      border-radius: 5px;
-      display: inline-block;
-      text-align: center;
-      /* Add pop effect */
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-    }
-
-    /* Backup link styles */
-    .backup-link {
-      color: #E3961E;
-      /* RGB: 227, 150, 18 */
-      text-decoration: underline;
-    }
-
-    /* Footer styles - updated with lighter background */
-    .footer {
-      margin-top: 40px;
-      padding: 25px 15px;
-      background-color: #f9f9f9;
-      /* Lighter shade */
-      font-size: 13px;
-      color: #777777;
-      line-height: 1.5;
-      border-radius: 5px;
-      border-top: 1px solid #e8e8e8;
-    }
-
-    .footer a {
-      color: #E3961E;
-      /* RGB: 227, 150, 18 */
-      text-decoration: underline;
-    }
-
-    .copyright {
-      margin-top: 20px;
-      font-size: 12px;
-      color: #999999;
-      text-align: center;
-      clear: both;
-    }
-
-    /* Updated footer layout */
-    .footer-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-    }
-
-    .footer-logo {
-      width: 100px;
-      height: auto;
-    }
-
-    .vaulta-social-icons {
-      text-align: right;
-    }
-
-    /* Custom List styles with built-in icons and animations */
-    ul.icon-list {
-      list-style: none;
-      padding-left: 0;
-      margin-bottom: 20px;
-    }
-
-    ul.icon-list li {
-      margin-bottom: 12px;
-      padding-left: 35px;
-      position: relative;
-      color: #444444;
-      display: flex;
-      align-items: center;
-      transition: transform 0.3s ease;
-    }
-
-    /* Animation for list items */
-    @keyframes pulse {
-      0% {
-        transform: scale(1);
-      }
-
-      50% {
-        transform: scale(1.1);
-      }
-
-      100% {
-        transform: scale(1);
-      }
-    }
-
-    @keyframes slide-in {
-      0% {
-        opacity: 0;
-        transform: translateX(-20px);
-      }
-
-      100% {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-
-    ul.icon-list li:nth-child(1) {
-      animation: slide-in 0.5s ease-out;
-    }
-
-    ul.icon-list li:nth-child(2) {
-      animation: slide-in 0.7s ease-out;
-    }
-
-    ul.icon-list li:nth-child(3) {
-      animation: slide-in 0.9s ease-out;
-    }
-
-    ul.icon-list li:hover {
-      transform: translateX(5px);
-    }
-
-    .icon-custom {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background-color: #E3961E;
-      color: white;
-      margin-right: 10px;
-      font-weight: bold;
-      font-size: 14px;
-      transition: all 0.3s ease;
-    }
-
-    ul.icon-list li:hover .icon-custom {
-      animation: pulse 0.7s infinite;
-      transform: rotate(360deg);
-      transition: transform 0.8s ease;
-    }
-
-    /* Vaulta brand styling */
-    .vaulta-brand {
-      color: #E3961E;
-      /* RGB: 227, 150, 18 */
-      font-weight: bold;
-    }
-
-    /* Troubleshooting section */
-    .troubleshooting {
-      margin-top: 15px;
-      margin-bottom: 25px;
-      padding: 12px;
-      background-color: #f9f9f9;
-      border-left: 3px solid #E3961E;
-      /* RGB: 227, 150, 18 */
-      font-size: 14px;
-      color: #666666;
-    }
-
-    /* Responsive styles - enhanced for better hero image display */
-    @media screen and (max-width: 600px) {
-      .container {
-        width: 100% !important;
-        padding: 15px;
-      }
-
-      .header {
-        text-align: center;
-      }
-
-      .logo {
-        margin: 0 auto 10px;
-        display: block;
-      }
-
-      .hero-image {
-        width: 100%;
-        max-width: 400px;
-        /* Ensures the image isn't too large on small screens */
-      }
-
-      .footer-content {
-        flex-direction: column;
-        gap: 15px;
-      }
-
-      .vaulta-social-icons {
-        text-align: center;
-      }
-
-      .verify-button,
-      .fallback-button {
-        width: 100%;
-        padding: 12px 20px;
-      }
-    }
-  </style>
+    </style>
 </head>
-
-<body>
-  <div class="container">
-    <!-- Header Section - logo moved to left -->
-    <div class="header">
-      <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/vaulta-logo.png" alt="Vaulta" class="logo">
-      <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/vaulta-group.png"
-        alt="Vaulta Global Payment Solutions" class="hero-image">
-    </div>
-
-    <!-- Main Content -->
-    {{.contentBody}}
-    <!-- Footer - updated with lighter background -->
-
-    <div class="footer">
-
-      <div class="footer-content">
-        <div class="footer-logo-container">
-          <a href="https://www.usevaulta.com">
-            <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/vaulta-logo.png" alt="Vaulta"
-              class="footer-logo">
-          </a>
-        </div>
-
-
-        <div style="margin-top: 10px; margin-left: 25rem;" class="vaulta-social-icons">
-          <div>
-            <a href="https://www.linkedin.com/company/vaulta-technologies/" style="margin: 0 5px;"><img
-                src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/linkedin.png" alt="linkedin"
-                style="width: 20px;"></a>
-            <a href="https://www.tiktok.com/@usevaulta?_t=ZM-8vFvADrlHIk&_r=1" style="margin: 0 5px;"><img
-                src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/tiktok.png" alt="Tiktok"
-                style="width: 20px;"></a>
-          </div>
-        </div>
-      </div>
-
-      <p class="copyright">Copyright © 2025 Vaulta Technologies, 5 Idowu Taylor, Victoria Island, Lagos</p>
-
-    </div>
-  </div>
-
-  <!-- JavaScript for button color change -->
-  <script>
-    // Script to replace fallback button with interactive button in clients that support JavaScript
-    document.getElementById('interactive-button').style.display = 'block';
-    document.getElementsByClassName('fallback-button')[0].parentElement.style.display = 'none';
-
-    function changeButtonColor() {
-      var button = document.getElementById('verification-button');
-      button.style.backgroundColor = '#888888'; // Change to grey color
-
-      // Add click handling for actual verification
-      window.location.href = '{{.url}}';
-
-      // Prevent default action
-      return false;
-    }
-  </script>
+<body style="margin:0; padding:0; width:100%; font-family: Arial, Helvetica, sans-serif; background-color:#f5f5f5;">
+  <!-- Outer wrapper table -->
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse; background-color:#f5f5f5; font-family: Arial, Helvetica, sans-serif;">
+    <tr>
+      <td align="center" style="padding:20px 0;">
+        <!-- Container with border -->
+        <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="border-collapse:collapse; background-color:#ffffff; border:1px solid #e0e0e0; border-radius:8px; margin:0 auto; max-width:600px;">
+          <tr>
+            <td style="padding:40px 40px 30px 40px;">
+              <!-- Logo -->
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+                <tr>
+                  <td align="center" style="padding:0 0 30px 0;">
+                    <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/vaulta-logo.png" alt="Vaulta" width="150" style="height:auto; display:block; border:0; margin:0 auto;">
+                  </td>
+                </tr>
+              </table>
+              
+              <!-- Main content -->
+                {{.contentBody}}
+              <!-- <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+                <tr>
+                  <td style="padding:0 0 30px 0;">
+                    <h1 style="font-size:24px; font-weight:bold; margin:0 0 30px 0; color:#222222; font-family: Arial, Helvetica, sans-serif;">Transaction Notification</h1>
+                    <p style="margin:0 0 20px 0; font-size:16px; line-height:1.6; color:#555555; font-family: Arial, Helvetica, sans-serif;">Dear <strong>VBATest2</strong>,</p>
+                    
+                    <p style="margin:0 0 20px 0; font-size:16px; line-height:1.6; color:#555555; font-family: Arial, Helvetica, sans-serif;">
+                        This is to notify you of a <strong>Currency Swap</strong> transaction just completed on your account. 
+                        Details of the transaction are listed below:
+                    </p>
+            
+                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse; margin:25px 0; background-color:#f8f8f8; border-radius:6px; overflow:hidden; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Transaction Type</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">Currency Swap</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Transaction Mode</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">Debit</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Swapped Amount</td>
+                            <td style="padding:12px 16px; border:none; font-size:15px; color:#e39612; font-weight:700; font-family: Arial, Helvetica, sans-serif;">USDC 3.00</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Received Amount</td>
+                            <td style="padding:12px 16px; border:none; font-size:15px; color:#e39612; font-weight:700; font-family: Arial, Helvetica, sans-serif;">₦4,767.48</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Exchange Rate</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">₦1,589.16 per USDC</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">USDC Balance</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">USDC 3.00</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">NGN Balance</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">₦4,767.48</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Fee</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">₦0.00</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Reference</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">
+                                <span style="font-family:Courier New,monospace; background-color:#e8e8e8; padding:2px 6px; border-radius:3px; font-size:13px;">VATX2508131638202M1D13M7</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Narration</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">Swap</td>
+                        </tr>
+                    </table>
+            
+                    <p style="margin:0 0 20px 0; font-size:16px; line-height:1.6; color:#555555; font-family: Arial, Helvetica, sans-serif;">If you have any questions about this transaction, please contact our support team <a href="mailto:hello@vaulta.com" style="color:#E39612; text-decoration:underline;">hello@vaulta.com</a>.</p>
+                    
+                    <p style="margin:0 0 20px 0; font-size:16px; line-height:1.6; color:#212121; font-weight:400; font-family: Arial, Helvetica, sans-serif;">
+                      Best Regards,<br>
+                      <strong>Vaulta Team</strong>
+                    </p>
+                  </td>
+                </tr>
+              </table> -->
+            </td>
+          </tr>
+          
+          <!-- Footer -->
+          <tr>
+            <td style="padding:0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse; background-color:#f5f5f5; border-radius:0 0 8px 8px;">
+                <tr>
+                  <td style="padding:20px 40px;">
+                    
+                    
+                    <p style="margin:0 0 20px 0; font-size:12px; line-height:1.6; color:#888888; font-family: Arial, Helvetica, sans-serif;">
+                      Copyright © 2025 Vaulta Technologies, 5 Idowu Taylor, Victoria Island, Lagos
+                    </p>
+                    
+                    <!-- Footer with logo and social icons -->
+                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+                      <tr>
+                        <td style="padding:0;">
+                          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+                            <tr>
+                              <!-- For mobile stacking -->
+                              <td valign="top" width="50%" style="padding:0;">
+                                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+                                  <tr>
+                                    <td style="padding:0;">
+                                      <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/vaulta-logo.png" alt="Vaulta" width="120" style="height:auto; display:block; border:0;">
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                              <!-- Social icons for desktop -->
+                              <td valign="top" width="50%" style="padding:0;">
+                                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+                                  <tr>
+                                    <td align="right" style="padding:0;">
+                                      <!--[if mso]>
+                                      <table role="presentation" cellpadding="0" cellspacing="0" align="right">
+                                      <tr>
+                                      <![endif]-->
+                                      
+                                      <!--[if mso]>
+                                      <td style="padding-left:15px;">
+                                      <![endif]-->
+                                      <a href="https://www.linkedin.com/company/vaulta-technologies/" target="_blank" style="display:inline-block; margin-left:15px;">
+                                        <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/linkedin.png" alt="LinkedIn" width="20" style="height:auto; display:inline-block; border:0;">
+                                      </a>
+                                      <!--[if mso]>
+                                      </td>
+                                      <![endif]-->
+                                      
+                                      <!--[if mso]>
+                                      <td style="padding-left:15px;">
+                                      <![endif]-->
+                                      <a href="https://www.tiktok.com/@usevaulta?_t=ZM-8vFvADrlHIk&_r=1" target="_blank" style="display:inline-block; margin-left:15px;">
+                                        <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/tiktok.png" alt="TikTok" width="20" style="height:auto; display:inline-block; border:0;">
+                                      </a>
+                                      <!--[if mso]>
+                                      </td>
+                                      <![endif]-->
+                                      
+                                      <!--[if mso]>
+                                      </tr>
+                                      </table>
+                                      <![endif]-->
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                            
+                            <!-- Social icons for mobile -->
+                            <!--[if !mso]><!-->
+                            <tr class="show-on-mobile" style="display:none; mso-hide:all;">
+                              <td style="padding:20px 0 0 0;">
+                                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+                                  <tr>
+                                    <td>
+                                      <a href="https://www.linkedin.com/company/vaulta-technologies/" target="_blank" style="display:inline-block; margin-right:15px;">
+                                        <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/linkedin.png" alt="LinkedIn" width="20" style="height:auto; display:inline-block; border:0;">
+                                      </a>
+                                      <a href="https://www.tiktok.com/@usevaulta?_t=ZM-8vFvADrlHIk&_r=1" target="_blank" style="display:inline-block; margin-right:15px;">
+                                        <img src="https://vaulta-public.s3.us-east-1.amazonaws.com/images/tiktok.png" alt="TikTok" width="20" style="height:auto; display:inline-block; border:0;">
+                                      </a>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                            <!--<![endif]-->
+                            
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
-
 </html>
