@@ -323,6 +323,20 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	}); err != nil {
 		return response.ServerError(err)
 	}
+	// create txn history data
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  txn.BusinessId,
+		ObjectRef:   "transaction",
+		ObjectId:    txn.Id,
+		Status:      constants.HistoryStatusCompleted.ToString(),
+		Comment:     helpers.PointerString(constant.TransactionCompletedSuccessfully),
+		SubmittedBy: provider,
+	}
+
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
+	}
 	// clear receipt cache
 	if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
 		c.log.Debug(">>> processPayoutSuccessful: Clear Receipt Cache Error :%v", err)
@@ -405,7 +419,7 @@ func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *model
 		"amount":         helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
 		"toAmount":       helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
 		"fee":            helpers.FormatMoney(txn.FromCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
-		"type":           helpers.FormatTransactionType(txn.TransactionType),
+		"type":           constants.TransactionType(txn.TransactionType).GetMappedString(),
 		"mode":           txn.Mode,
 		"name":           business.CompanyName,
 		"narration":      txn.Narration,

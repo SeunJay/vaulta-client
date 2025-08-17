@@ -234,7 +234,20 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 			}
 		}()
 	}
+	// create txn history data
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  debitTransaction.BusinessId,
+		ObjectRef:   "transaction",
+		ObjectId:    debitTransaction.Id,
+		Status:      constants.HistoryStatusCompleted.ToString(),
+		Comment:     helpers.PointerString(constant.TransactionCompletedSuccessfully),
+		SubmittedBy: constants.ProviderFireblocks.String(),
+	}
 
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
+	}
 	return creditResult
 }
 

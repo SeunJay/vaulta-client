@@ -549,6 +549,21 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	// 	return response.ServerError(err)
 	// }
 
+	// create txn history data
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  sourceBusiness.Id,
+		ObjectRef:   "transaction",
+		ObjectId:    transaction.Id,
+		Status:      constants.HistoryStatusStarted.ToString(),
+		Comment:     helpers.PointerString(constant.TransactionSubmittedForApproval),
+		SubmittedBy: fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+	}
+
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
+	}
+
 	if err = c.sendCryptoPayoutRequestSlackAlert(user, transaction, sourceBusiness.CompanyName); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING ACCOUNT REQUEST ALERT: %v", err)
 	}
@@ -811,20 +826,17 @@ func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *model
 		return err
 	}
 	content := helpers.Map{
-		"fromAmount":   helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
-		"toAmount":     helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
-		"fee":          helpers.FormatMoney(txn.FeeCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
-		"type":         helpers.FormatTransactionType(txn.TransactionType),
-		"mode":         txn.Mode,
-		"name":         business.CompanyName,
-		"narration":    txn.Narration,
-		"reference":    txn.Reference,
-		"fromCurrency": txn.FromCurrency,
-		"toCurrency":   txn.ToCurrency,
-		"exchangeRate": helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.SystemRate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
-		// "accountName":        txn.FromAccountName,
-		// "accountNumber":      txn.FromAccountNumber,
-		// "bankName":           txn.FromBankName,
+		"fromAmount":         helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"toAmount":           helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
+		"fee":                helpers.FormatMoney(txn.FeeCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
+		"type":               constants.TransactionType(txn.TransactionType).GetMappedString(),
+		"mode":               txn.Mode,
+		"name":               business.CompanyName,
+		"narration":          txn.Narration,
+		"reference":          txn.Reference,
+		"fromCurrency":       txn.FromCurrency,
+		"toCurrency":         txn.ToCurrency,
+		"exchangeRate":       helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.SystemRate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
 		"sourceBalance":      helpers.FormatMoney(txn.FromCurrency, sourceBalance.AvailableBalance.Float, constants.Currency(txn.FromCurrency).HasMinor()),
 		"destinationBalance": helpers.FormatMoney(txn.ToCurrency, destinationBalance.AvailableBalance.Float, constants.Currency(txn.ToCurrency).HasMinor()),
 		"subject":            fmt.Sprintf("%s -> %s Swap Transaction Completed", txn.FromCurrency, txn.ToCurrency),
