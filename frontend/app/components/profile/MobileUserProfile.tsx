@@ -60,9 +60,7 @@ const MobileUserProfile = () => {
                             <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
                                 {fullName}
                             </h2>
-                            <p className="text-[13px] text-[#535862]">
-                                {role}
-                            </p>
+                            <p className="text-[13px] text-[#535862]">{role}</p>
                         </div>
                     </div>
 

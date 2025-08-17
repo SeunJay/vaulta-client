@@ -22,7 +22,13 @@ import { getNameInitials, getPathPrefix } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "react-toastify";
-import { resetAllApiState } from "@/redux/util";
+import {
+    resetAllApiState,
+    resetDashboardFully,
+    resetFxFully,
+    resetSettingsFully,
+    resetSwapFully,
+} from "@/redux/util";
 import { clearLocalStorage } from "./_partial/clearLocalStorage";
 
 const AppHeader = () => {

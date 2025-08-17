@@ -41,13 +41,10 @@ const use2FAResetOTP = ({ email }: Params) => {
                     ...values,
                 };
 
-                setIsSuccessful(true);
-
-                // const response = await confirmEmail(payload).unwrap();
-                // if (response) {
-                //     setIsLoading(false);
-                //     setIsSuccessful(true);
-                // }
+                setTimeout(() => {
+                    setIsLoading(false);
+                    setIsSuccessful(true);
+                }, 2000);
             } catch (error: any) {
                 setIsLoading(false);
                 toast.error(error.data.message);

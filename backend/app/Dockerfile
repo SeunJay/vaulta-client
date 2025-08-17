@@ -1,4 +1,4 @@
-FROM golang:1.23.7-bookworm AS builder
+FROM golang:1.23.7-alpine AS builder
 
 
 ARG PERSONAL_GITHUB_TOKEN=${PERSONAL_GITHUB_TOKEN}
@@ -9,11 +9,13 @@ RUN echo "machine github.com login morscino password $PERSONAL_GITHUB_TOKEN" > ~
 
 WORKDIR /app
 
+RUN apk update && apk add --no-cache git ca-certificates && update-ca-certificates
 COPY backend/app/go.mod backend/app/go.sum ./
 RUN echo "GITHUB_TOKEN : $PERSONAL_GITHUB_TOKEN"
 RUN go mod download
 
 COPY backend/app/ .
+
 RUN GOOS=linux go build -o main .
 FROM debian:bookworm-slim
 RUN set -x && \
@@ -34,7 +36,11 @@ RUN set -x && \
 # # Optionally give sudo privileges
 # RUN echo "golang ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
+
 WORKDIR /app
+
+# RUN adduser -D -g '' golang && \
+#     chown -R golang:golang /app
 
 COPY --from=builder /app/main .
 COPY --from=builder /app/templates ./templates
