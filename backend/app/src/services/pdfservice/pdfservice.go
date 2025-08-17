@@ -3,6 +3,7 @@ package pdfservice
 import (
 	"bytes"
 	"context"
+	"time"
 
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/modernice/pdfire"
@@ -17,9 +18,11 @@ func NewPdfire() PdfService {
 }
 
 func (p *PdFire) GeneratePDF(ctx context.Context, htmlString string) ([]byte, error) {
+	d, _ := time.ParseDuration("20m")
 	// generate receipt
 	options := pdfire.NewConversionOptions()
 	options.HTML = htmlString
+	options.Timeout = d
 
 	pdf := bytes.NewBuffer(make([]byte, 0))
 

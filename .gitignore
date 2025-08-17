@@ -2,6 +2,8 @@
 go.work*
 */data
 backend/*/tmp
+backend/*/docker-compose.yml
+backend/*/Local-Dockerfile
 *.conf
 *DS_Store
 /.idea/*
