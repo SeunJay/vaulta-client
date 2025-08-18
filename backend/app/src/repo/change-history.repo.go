@@ -23,3 +23,14 @@ func (r *Repo) CreateChangeHistory(ctx context.Context, changeHistory *models.Ch
 	}
 	return changeHistory, nil
 }
+
+// GetChangeHistory gets a single change history by the set field(s)
+func (r *Repo) GetChangeHistory(ctx context.Context, filter map[string]any) ([]*models.ChangeHistory, error) {
+	var changeHistory []*models.ChangeHistory
+	db := r.Repo.BusinessDb.WithContext(ctx).Table("change_history").Where(filter).Find(&changeHistory)
+	if db.Error != nil {
+		r.log.Error("Basic::GetChangeHistory error: %v, (%v)", "record not found", db.Error)
+		return nil, message.ErrSomethingWentWrong
+	}
+	return changeHistory, nil
+}
