@@ -16,6 +16,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/joho/godotenv v1.5.1
 	github.com/lib/pq v1.10.9
+	github.com/modernice/pdfire v1.1.1
 	github.com/pquerna/otp v1.5.0
 	github.com/rs/zerolog v1.33.0
 	github.com/sendgrid/sendgrid-go v3.14.0+incompatible
@@ -79,7 +80,6 @@ require (
 	github.com/leekchan/accounting v1.0.0 // indirect
 	github.com/mailru/easyjson v0.7.6 // indirect
 	github.com/matoous/go-nanoid v1.5.1 // indirect
-	github.com/modernice/pdfire v1.1.1 // indirect
 	github.com/pdfcpu/pdfcpu v0.2.5 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/robfig/cron/v3 v3.0.1 // indirect

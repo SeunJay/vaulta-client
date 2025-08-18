@@ -692,7 +692,6 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 	}
 	currency := destinationWallet.DisplaySymbol
 	network := data.AssetType
-	reference := helpers.GenerateUniqueReferenceId(12)
 	buildNarration := func(narration string) *string {
 		msg := fmt.Sprintf("Wallet Funding From %s to %s", data.Source.Name, data.Destination.Name)
 		msg = fmt.Sprintf("%s - %s", msg, narration)
@@ -701,6 +700,8 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 	amountBigFloat, _ := new(big.Float).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
 	destination := constants.TransactionSourceCryptoWallet
+	transactionType := constants.TransactionTypeCryptoWalletFunding
+	reference := helpers.GenerateTransactionReference(8, transactionType.GetTag())
 	// create credit txn with transaction data
 	creditTransaction := &models.Transaction{
 		BusinessId:      destinationWallet.BusinessId,
@@ -709,7 +710,7 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
 		Mode:            constants.TransactionModeCredit.ToString(),
-		TransactionType: constants.TransactionTypeCryptoWalletFunding.ToString(),
+		TransactionType: transactionType.ToString(),
 		Status:          constants.TransactionStatusSuccess.ToString(),
 		Destination:     &destination,
 		FromAmount:      amount,
