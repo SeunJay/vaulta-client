@@ -73,7 +73,7 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	}
 
 	// send slack alert
-	if err = c.sendInstantFXRequestedSlackAlert(ctx, user, sourceBusiness, transaction); err != nil {
+	if err = c.sendInstantFXRequestedSlackAlert(user, sourceBusiness, transaction); err != nil {
 		c.log.Debug("error sending slack alert for instant fx transaction request: %v", err)
 	}
 
@@ -525,20 +525,13 @@ func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *mo
 		content["current_balance"] = helpers.FormatMoney(fromCurrency, balance.AvailableBalance.Float, constants.Currency(fromCurrency).HasMinor())
 	}
 	// exchange rate
-	if txn.RateCurrency != nil {
-		if constants.Currency(*txn.RateCurrency).HasMinor() {
-			content["exchange_rate"] = helpers.FormatMoney(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate), constants.Currency(*txn.RateCurrency).HasMinor())
-		} else {
-			content["exchange_rate"] = helpers.FormatCryptoAsset(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate))
-		}
+	if constants.Currency(*txn.RateCurrency).HasMinor() {
+		content["exchange_rate"] = helpers.FormatMoney(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate), constants.Currency(*txn.RateCurrency).HasMinor())
+	} else {
+		content["exchange_rate"] = helpers.FormatCryptoAsset(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate))
 	}
 
-	// add completed_at time
 	template := constant.NotificationTemplateInstantFXTransactionRequested
-	if txn.Status == constants.TransactionStatusSuccess.ToString() {
-		template = constant.NotificationTemplateInstantFXTransactionCompleted
-		content["txn_time"] = helpers.FormatTime(*txn.CompletedAt, "Africa/Lagos")
-	}
 
 	if txn.Source == constants.TransactionSourceAccount && *txn.Destination == constants.TransactionDestinationExternalWallet {
 		// sender details

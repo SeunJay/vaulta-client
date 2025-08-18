@@ -234,7 +234,7 @@ func (c *Core) sendCryptoFundingSlackAlert(ctx context.Context, txn *models.Tran
 }
 
 // sendInstantFXRequestedSlackAlert sends a slack alert for instant fx request events
-func (c *Core) sendInstantFXRequestedSlackAlert(_ context.Context, user *models.User, business *models.Business, txn *models.Transaction) error {
+func (c *Core) sendInstantFXRequestedSlackAlert(user *models.User, business *models.Business, txn *models.Transaction) error {
 	fromAmountFloat := txn.FromAmount.Float
 	toAmountFloat := txn.ToAmount.Float
 	fromCurrency := txn.FromCurrency
