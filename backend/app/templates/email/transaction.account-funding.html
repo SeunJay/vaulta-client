@@ -1,50 +1,80 @@
-<p>Dear {{.name}}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+                <tr>
+                  <td style="padding:0 0 30px 0;">
+                    <h1 style="font-size:24px; font-weight:bold; margin:0 0 30px 0; color:#222222; font-family: Arial, Helvetica, sans-serif;">Transaction Notification</h1>
+                    <p style="margin:0 0 20px 0; font-size:16px; line-height:1.6; color:#555555; font-family: Arial, Helvetica, sans-serif;">Dear <strong>{{.name}}</strong>,</p>
+                    
+                    <p style="margin:0 0 20px 0; font-size:16px; line-height:1.6; color:#555555; font-family: Arial, Helvetica, sans-serif;">
+                        This is to notify you of an <strong>Account Funding</strong> transaction just completed on your account. 
+                        Details of the transaction are listed below:
+                    </p>
+            
+                    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse; margin:25px 0; background-color:#f8f8f8; border-radius:6px; overflow:hidden; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Transaction Type</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">Account Funding</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Transaction Mode</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">Credit</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Sent Amount</td>
+                            <td style="padding:12px 16px; border:none; font-size:15px; color:#e39612; font-weight:700; font-family: Arial, Helvetica, sans-serif;">{{.amount}}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Received Amount</td>
+                            <td style="padding:12px 16px; border:none; font-size:15px; color:#e39612; font-weight:700; font-family: Arial, Helvetica, sans-serif;">{{.settledAmount}}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Fee</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">{{.fee}}</td>
+                        </tr>
+                         <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Account Name</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">{{.accountName}}</td>
+                        </tr>
+                         <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Account Number</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">{{.accountNumber}}</td>
+                        </tr>
+                         <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Bank Name</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">{{.bankName}}</td>
+                        </tr>
+                        <!-- <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Exchange Rate</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">₦1,589.16 per USDC</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">USDC Balance</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">USDC 3.00</td>
+                        </tr> -->
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Current Balance</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">{{.currentBalance}}</td>
+                        </tr>
+                      
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Reference</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">
+                                <span style="font-family:Courier New,monospace; background-color:#e8e8e8; padding:2px 6px; border-radius:3px; font-size:13px;">{{.reference}}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; border:none; font-size:14px; font-weight:600; color:#2c3e50; background-color:#f1f1f1; width:40%; border-left:2.5px solid #e39612; font-family: Arial, Helvetica, sans-serif;">Narration</td>
+                            <td style="padding:12px 16px; border:none; font-size:14px; color:#333; font-weight:500; font-family: Arial, Helvetica, sans-serif;">{{.narration}}</td>
+                        </tr>
+                    </table>
+            
+                    <p style="margin:0 0 20px 0; font-size:16px; line-height:1.6; color:#555555; font-family: Arial, Helvetica, sans-serif;">If you have any questions about this transaction, please contact our support team <a href="mailto:hello@vaulta.com" style="color:#E39612; text-decoration:underline;">hello@vaulta.com</a>.</p>
+                    
+                    <p style="margin:0 0 20px 0; font-size:16px; line-height:1.6; color:#212121; font-weight:400; font-family: Arial, Helvetica, sans-serif;">
+                      Best Regards,<br>
+                      <strong>Vaulta Team</strong>
+                    </p>
+                  </td>
+                </tr>
+              </table> 
 
-<p>
-  This is to notify you on a transaction just completed on your account, details of the transaction are listed below.
-</p>
 
-<table>
-  <tr>
-    <td>Transaction Type</td>
-    <td>{{.type}}</td>
-  </tr>
-  <tr>
-    <td>Transaction Mode</td>
-    <td>{{.mode}}</td>
-  </tr>
-  <tr>
-    <td>Account Name</td>
-    <td>{{.accountName}}</td>
-  </tr>
-  <tr>
-    <td>Account Number</td>
-    <td>{{.accountNumber}}</td>
-  </tr>
-  <tr>
-    <td>Bank Name</td>
-    <td>{{.bankName}}</td>
-  </tr>
-  <tr>
-    <td>Amount</td>
-    <td>{{.amount}}</td>
-  </tr>
-  <tr>
-    <td>Fee</td>
-    <td>{{.fee}}</td>
-  </tr>
-  <tr>
-    <td>Reference</td>
-    <td>{{.reference}}</td>
-  </tr>
-  <tr>
-    <td>Current Balance</td>
-    <td>{{.currentBalance}}</td>
-  </tr>
-  <tr>
-    <td>Narration</td>
-    <td>{{.narration}}</td>
-  </tr>
-</table>
-
-<p>Kind Regards</p>

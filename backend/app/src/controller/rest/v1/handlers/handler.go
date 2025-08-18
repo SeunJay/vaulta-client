@@ -80,7 +80,6 @@ type Operations interface {
 	GetCryptoTransferFee(c *gin.Context)
 	GetInstantFXTransactionFee(c *gin.Context)
 
-	TestDebitBalance(c *gin.Context)
 	// kyb
 	SubmitCompanyInformation(c *gin.Context)
 	ReSubmitCompanyInformation(c *gin.Context)
@@ -134,6 +133,7 @@ type Operations interface {
 	GetAllTransactions(c *gin.Context)
 	GetSingleTransaction(c *gin.Context)
 	GetTransactionsAnalytics(c *gin.Context)
+	GetTransactionReceipt(c *gin.Context)
 
 	// webhook
 	HandleMetaMapBiometricsVerification(c *gin.Context)

@@ -16,7 +16,12 @@ const PayoutsOverview = () => {
             <div className="mt-[10px] h-full md:mt-[20px] xl:mt-[15px]">
                 <div className="mx-auto flex h-full max-w-[640px] flex-col gap-[30px]">
                     <div className="flex w-full flex-1 flex-col gap-[24px] md:px-[24px]">
-                        <Tabs
+                        {/* TODO: Remove this when bulk payout integration is completed */}
+                        <div className="mt-[15px]">
+                            <SinglePayout />
+                        </div>
+
+                        {/* <Tabs
                             value={activeTab}
                             onValueChange={handleActiveTabChange}
                             className="flex w-auto dark:border-none dark:border-[#0C0E12]"
@@ -48,7 +53,7 @@ const PayoutsOverview = () => {
                             >
                                 <BulkPayout />
                             </TabsContent>
-                        </Tabs>
+                        </Tabs> */}
                     </div>
                 </div>
             </div>

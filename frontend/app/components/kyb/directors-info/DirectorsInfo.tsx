@@ -1,5 +1,5 @@
 import { useTheme } from "@/context/ThemeContext";
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import useFetchKybProgress from "@/components/welcome/useFetchKybProgress";
@@ -156,12 +156,12 @@ const DirectorsInfo = ({ updateActiveTab }: Props) => {
                                         >
                                             {label}
                                             {tabStatus[key] === "approved" ? (
-                                                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#ABEFC6] bg-[#ECFDF3]">
+                                                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#ABEFC6] bg-[#ECFDF3] dark:bg-[#053321]">
                                                     <CheckIcon strokeColor="#17B26A" />
                                                 </span>
                                             ) : tabStatus[key] ===
                                               "disputed" ? (
-                                                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FEDF89] bg-[#FFFAEB]">
+                                                <span className="bg-[#FFFAEB]] flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FEDF89]">
                                                     <CheckIcon strokeColor="#B54708" />
                                                 </span>
                                             ) : tabStatus[key] ===

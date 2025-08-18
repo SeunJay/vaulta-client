@@ -6,8 +6,6 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import vaultaLogo from "../../public/images/vaulta-logo.png";
-import Image from "next/image";
 import MoonIcon from "../svg_components/MoonIcon";
 import BellIcon from "../svg_components/BellIcon";
 import ChevronDownIcon from "../svg_components/ChevronDownIcon";
@@ -23,12 +21,17 @@ import { Switch } from "../ui/switch";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "react-toastify";
 import { resetAllApiState } from "@/redux/util";
+import { clearLocalStorage } from "@/layout/_partial/clearLocalStorage";
+import Logo from "@/app/(kyb)/kyb/_partial/Logo";
 
 const WelcomeHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
     const { updateAuthStatus } = useAuth();
 
-    const { data, isFetching } = useFetchAuthUserQuery(null);
+    const isAuthenticated = Boolean(localStorage.getItem("accessToken"));
+    const { data, isFetching } = useFetchAuthUserQuery(null, {
+        skip: !isAuthenticated,
+    });
     const router = useRouter();
 
     const { theme, toggleTheme } = useTheme();
@@ -42,8 +45,8 @@ const WelcomeHeader = () => {
     const handleSignOut = async () => {
         await logout(null);
         updateAuthStatus(false);
-        localStorage.clear();
         resetAllApiState();
+        clearLocalStorage();
         router.push("/login");
         toast.success("Signed out successfully");
     };
@@ -53,22 +56,16 @@ const WelcomeHeader = () => {
         return `${data.data?.first_name} ${data.data?.last_name}`;
     }, [data]);
 
-    const email = useMemo(() => {
+    const role = useMemo(() => {
         if (!data) return "";
-        return data.data.email;
+        const role = data.data?.role ?? "";
+        return role.charAt(0).toUpperCase() + role.slice(1);
     }, [data]);
 
     return (
         <header className="sticky top-0 z-30 flex h-[90px] w-full items-center justify-between border-b border-b-[#F5F5F5] bg-[#fff] px-[15px] md:h-[72px] md:px-[32] dark:border-[#45464b] dark:bg-[#0C0E12]">
             <div className="h-[32px] w-[85px]">
-                <Image
-                    src={vaultaLogo}
-                    className="h-full w-full"
-                    width={85}
-                    height={32}
-                    alt="Vaulta logo"
-                    priority
-                />
+                <Logo />
             </div>
 
             <section className="hidden h-[48px] w-auto items-center gap-[12px] md:flex">
@@ -118,7 +115,7 @@ const WelcomeHeader = () => {
                                                     {fullName}
                                                 </h2>
                                                 <p className="m-0 text-[13px] text-[#535862]">
-                                                    {email}
+                                                    {role}
                                                 </p>
                                             </div>
                                         </div>
@@ -188,7 +185,7 @@ const WelcomeHeader = () => {
                                         {fullName}
                                     </h2>
                                     <p className="m-0 text-[13px] text-[#535862]">
-                                        {email}
+                                        {role}
                                     </p>
                                 </div>
                             </div>

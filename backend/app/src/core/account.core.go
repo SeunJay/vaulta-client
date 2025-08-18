@@ -35,37 +35,38 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 
 	// confirm also that there is no existing account for this business and currency
 	account, err := c.repo.GetAccount(ctx, helpers.Map{"business_id": user.BusinessId, "currency": data.Currency.ToString()})
-	if err != nil && !errors.Is(err, message.ErrAccountNotFound) {
+	if err != nil && err != message.ErrAccountNotFound {
 		return response.ServerError(err)
 	}
 	if account != nil {
 		return response.BadRequest(message.ErrAccountForCurrencyAlreadyExists)
 	}
 	var accountDetail *models.AccountDetail
+	// build new account object
+	account = &models.Account{
+		BusinessId: user.BusinessId,
+		Currency:   data.Currency.ToString(),
+		Status:     constants.AccountStatusPending.ToString(),
+	}
 	// handle currency
 	switch data.Currency {
 	case constants.CurrencyNGN:
-		accountDetail, err = c.createNGNAccount(ctx, business)
+		account.Status = constants.AccountStatusActive.ToString()
+		//accountDetail, err = c.createNGNAccount(ctx, business)
 	default:
 		return response.ServerError(message.ErrCurrencyNotYetImplemented)
 	}
-	if err != nil {
-		return response.ServerError(err)
-	}
+	// if err != nil {
+	// 	return response.ServerError(err)
+	// }
 
 	// create an internal ledger for this account
 	balanceId, err := c.createBalance(ctx, data.Currency, data.Currency.HasMinor(), user, source)
 	if err != nil {
 		return response.ServerError(err)
 	}
+	account.BalanceId = *balanceId
 
-	// build new account object
-	account = &models.Account{
-		BusinessId: user.BusinessId,
-		BalanceId:  *balanceId,
-		Currency:   data.Currency.ToString(),
-		Status:     constants.AccountStatusPending.ToString(),
-	}
 	// create new account
 	account, err = c.repo.CreateAccount(ctx, account)
 	if err != nil {

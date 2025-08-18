@@ -13,10 +13,14 @@ import VerifyEmailModal from "../modals/auth/VerifyEmailModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { Textarea } from "../ui/textarea";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const SignupForm = () => {
     const [selectedCountry, setSelectedCountry] = useState("");
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+
+    const router = useRouter();
 
     const handleConfirmModalVisibility = (status: boolean) => {
         setIsConfirmModalOpen(status);
@@ -54,7 +58,7 @@ const SignupForm = () => {
 
     useEffect(() => {
         if (verifySuccessful) {
-            setIsConfirmModalOpen(true);
+            router.push("/email-verified");
         }
     }, [verifySuccessful]);
 
@@ -90,12 +94,14 @@ const SignupForm = () => {
                             value={signUpValues.values.first_name}
                             onChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.first_name?.length
-                                    ? signUpValues?.errors?.first_name?.length >
-                                      0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.first_name
                             }
-                            hint={signUpValues?.errors?.first_name}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.first_name
+                                    : ""
+                            }
                             placeholder="Enter your name"
                             type="type"
                         />
@@ -112,12 +118,14 @@ const SignupForm = () => {
                             value={signUpValues.values.last_name}
                             onChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.last_name?.length
-                                    ? signUpValues?.errors?.last_name?.length >
-                                      0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.last_name
                             }
-                            hint={signUpValues?.errors?.last_name}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.last_name
+                                    : ""
+                            }
                             placeholder="Enter your name"
                             type="type"
                         />
@@ -136,12 +144,14 @@ const SignupForm = () => {
                             value={signUpValues.values.business_name}
                             onChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.business_name?.length
-                                    ? signUpValues?.errors?.business_name
-                                          ?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.business_name
                             }
-                            hint={signUpValues?.errors?.business_name}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.business_name
+                                    : ""
+                            }
                             placeholder="Enter your business name"
                             type="type"
                         />
@@ -158,12 +168,14 @@ const SignupForm = () => {
                             value={signUpValues.values.business_email}
                             onChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.business_email?.length
-                                    ? signUpValues?.errors?.business_email
-                                          ?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.business_email
                             }
-                            hint={signUpValues?.errors?.business_email}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.business_email
+                                    : ""
+                            }
                             placeholder="Enter your business email"
                             type="type"
                         />
@@ -183,12 +195,14 @@ const SignupForm = () => {
                             onChange={value => {}}
                             handleChange={signUpValues.handleChange}
                             error={
-                                signUpValues?.errors?.phone_number?.length
-                                    ? signUpValues?.errors?.phone_number
-                                          ?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.phone_number
                             }
-                            hint={signUpValues?.errors?.phone_number}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.phone_number
+                                    : ""
+                            }
                         />
                     </div>
 
@@ -204,11 +218,14 @@ const SignupForm = () => {
                             selected={signUpValues.values.country}
                             handleSelected={value => setSelectedCountry(value)}
                             onChange={signUpValues.handleChange}
-                            hint={signUpValues?.errors?.country}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.country
+                                    : ""
+                            }
                             error={
-                                signUpValues?.errors?.country?.length
-                                    ? signUpValues?.errors?.country?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.country
                             }
                         />
                     </div>
@@ -227,12 +244,14 @@ const SignupForm = () => {
                             selected={signUpValues.values.business_type}
                             handleSelected={value => setSelectedCountry(value)}
                             onChange={signUpValues.handleChange}
-                            hint={signUpValues?.errors?.business_type}
-                            error={
-                                signUpValues?.errors?.business_type?.length
+                            hint={
+                                signUpValues?.submitCount > 0
                                     ? signUpValues?.errors?.business_type
-                                          ?.length > 0
-                                    : false
+                                    : ""
+                            }
+                            error={
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.business_type
                             }
                         />
                     </div>
@@ -249,11 +268,14 @@ const SignupForm = () => {
                             onChange={signUpValues.handleChange}
                             value={signUpValues.values.website}
                             error={
-                                signUpValues?.errors?.website?.length
-                                    ? signUpValues?.errors?.website?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.website
                             }
-                            hint={signUpValues?.errors?.website}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.website
+                                    : ""
+                            }
                         />
                     </div>
                 </div>
@@ -271,13 +293,15 @@ const SignupForm = () => {
                                 onChange={signUpValues.handleChange}
                                 value={signUpValues.values.other_business_type}
                                 error={
-                                    signUpValues?.errors?.other_business_type
-                                        ?.length
-                                        ? signUpValues?.errors
-                                              ?.other_business_type?.length > 0
-                                        : false
+                                    signUpValues?.submitCount > 0 &&
+                                    signUpValues?.errors.other_business_type
                                 }
-                                hint={signUpValues?.errors?.other_business_type}
+                                hint={
+                                    signUpValues?.submitCount > 0
+                                        ? signUpValues?.errors
+                                              ?.other_business_type
+                                        : ""
+                                }
                             />
                         </div>
                     )}
@@ -295,12 +319,14 @@ const SignupForm = () => {
                             onChange={signUpValues.handleChange}
                             onBlur={signUpValues.handleBlur}
                             error={
-                                signUpValues?.errors?.description?.length
-                                    ? signUpValues?.errors?.description
-                                          ?.length > 0
-                                    : false
+                                signUpValues?.submitCount > 0 &&
+                                signUpValues?.errors.description
                             }
-                            hint={signUpValues?.errors?.description}
+                            hint={
+                                signUpValues?.submitCount > 0
+                                    ? signUpValues?.errors?.description
+                                    : ""
+                            }
                             placeholder=""
                         />
                     </div>
@@ -318,11 +344,22 @@ const SignupForm = () => {
                     />
                     <p className="mt-3 text-[13px] leading-[20px] text-[#535862] lg:text-[14px]">
                         By clicking sign up, you agree to Vaulta’s
-                        <span className="ml-1 text-[#A15C07]">
+                        <Link
+                            href={"https://usevaulta.com/terms.html"}
+                            target="_blank"
+                            className="ml-1 text-[#A15C07]"
+                        >
                             Terms of Service
-                        </span>{" "}
+                        </Link>{" "}
                         and{" "}
-                        <span className="text-[#A15C07]">Privacy Policy</span>.
+                        <Link
+                            className="text-[#A15C07]"
+                            href={"https://usevaulta.com/privacy-policy.html"}
+                            target="_blank"
+                        >
+                            Privacy Policy
+                        </Link>
+                        .
                     </p>
                 </div>
 
@@ -333,7 +370,6 @@ const SignupForm = () => {
                     disabled={
                         !signUpValues.dirty ||
                         isLoading ||
-                        Object.values(signUpValues.errors).length > 0 ||
                         !signUpValues.values.isChecked
                     }
                 >

@@ -8,12 +8,10 @@ import MoonIcon from "@/components/svg_components/MoonIcon";
 import { useTheme } from "@/context/ThemeContext";
 import { ChevronDownIcon, LogOutIcon, SunIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { routeHeaderTextsMap } from "./_partial";
 import MobileSidebarModal from "./_partial/MobileSidebarModal";
 import MenuIcon from "@/components/svg_components/MenuIcon";
-import { useAppSelector } from "@/redux/hook";
-import { getAuthData } from "@/redux/auth/authSlice";
 import {
     useFetchAuthUserQuery,
     useLogoutMutation,
@@ -24,23 +22,41 @@ import { getNameInitials, getPathPrefix } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "react-toastify";
-import { resetAllApiState } from "@/redux/util";
+import {
+    resetAllApiState,
+    resetDashboardFully,
+    resetFxFully,
+    resetSettingsFully,
+    resetSwapFully,
+} from "@/redux/util";
+import { clearLocalStorage } from "./_partial/clearLocalStorage";
 
 const AppHeader = () => {
     const [isChecked, setIsChecked] = useState(false);
     const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
     let pathName = usePathname().replace("/", "");
-    pathName = getPathPrefix(pathName)
+    pathName = getPathPrefix(pathName);
     const { theme, toggleTheme } = useTheme();
     const { updateAuthStatus } = useAuth();
     const router = useRouter();
 
-    useFetchAuthUserQuery(null);
+    const isAuthenticated = Boolean(localStorage.getItem("accessToken"));
+
+    const { data, isFetching } = useFetchAuthUserQuery(null, {
+        skip: !isAuthenticated,
+    });
     const [logout] = useLogoutMutation();
 
-    const {
-        authUser: { firstName, lastName, email },
-    } = useAppSelector(getAuthData);
+    const fullName = useMemo(() => {
+        if (!data) return "";
+        return `${data.data?.first_name} ${data.data?.last_name}`;
+    }, [data]);
+
+    const role = useMemo(() => {
+        if (!data) return "";
+        const role = data.data?.role ?? "";
+        return role.charAt(0).toUpperCase() + role.slice(1);
+    }, [data]);
 
     const handleModalVisibility = (status: boolean) => {
         setIsMobileModalOpen(status);
@@ -54,12 +70,10 @@ const AppHeader = () => {
     const handleSignOut = async () => {
         await logout(null);
         updateAuthStatus(false);
-        localStorage.clear();
         resetAllApiState();
+        clearLocalStorage();
         router.push("/login");
         toast.success("Signed out successfully");
-
-        // window.location.reload();
     };
 
     const renderModal = () => {
@@ -97,7 +111,9 @@ const AppHeader = () => {
                 <div className="flex flex-col gap-1">
                     <h2 className="m-0 text-[18px] leading-[25px] font-semibold text-[#181D27] md:text-[20px] md:leading-[30px] dark:text-[#fff]">
                         {routeHeaderTextsMap[pathName].header}
-                        {pathName === "dashboard" ? ` ${firstName}` : ""}
+                        {pathName === "dashboard"
+                            ? ` ${fullName.split(" ")[0]}`
+                            : ""}
                     </h2>
                     <p className="m-0 text-[14px] text-[#535862] dark:text-[#fff]">
                         {routeHeaderTextsMap[pathName].description}
@@ -109,7 +125,9 @@ const AppHeader = () => {
                 <div className="flex flex-col gap-1">
                     <h2 className="m-0 text-[18px] leading-[25px] font-semibold text-[#181D27] md:text-[20px] md:leading-[30px] dark:text-[#fff]">
                         {routeHeaderTextsMap[pathName].header}
-                        {pathName === "dashboard" ? ` ${firstName}` : ""}
+                        {pathName === "dashboard"
+                            ? ` ${fullName.split(" ")[0]}`
+                            : ""}
                     </h2>
                     <p className="m-0 text-[14px] text-[#535862] dark:text-[#fff]">
                         {routeHeaderTextsMap[pathName].description}
@@ -132,11 +150,11 @@ const AppHeader = () => {
                     <div className="relative flex h-auto w-auto items-center gap-[6px] pl-[7px]">
                         <div className="flex items-center gap-[8px]">
                             <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] text-[16px] font-semibold text-[#717680]">
-                                {getNameInitials(`${firstName} ${lastName}`)}
+                                {getNameInitials(`${fullName}`)}
                             </span>
 
                             <p className="m-0 text-[14px] font-semibold text-[#717680]">
-                                {`${firstName} ${lastName}`}
+                                {`${fullName}`}
                             </p>
                         </div>
                         <Popover>
@@ -147,17 +165,15 @@ const AppHeader = () => {
                                 <section className="flex flex-col">
                                     <div className="flex items-center gap-2.5 border-b border-[#E9EAEB] p-2 dark:border-[#22262F]">
                                         <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-[#717680] dark:text-[#fff]">
-                                            {getNameInitials(
-                                                `${firstName} ${lastName}`,
-                                            )}
+                                            {getNameInitials(`${fullName}`)}
                                         </span>
 
                                         <div className="flex h-[40px] w-auto flex-col gap-0.5">
                                             <h2 className="m-0 text-[14px] font-semibold text-[#181D27] dark:text-[#fff]">
-                                                {`${firstName} ${lastName}`}
+                                                {`${fullName}`}
                                             </h2>
                                             <p className="m-0 text-[13px] text-[#535862]">
-                                                {email}
+                                                {role}
                                             </p>
                                         </div>
                                     </div>

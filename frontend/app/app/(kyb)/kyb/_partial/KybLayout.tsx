@@ -112,13 +112,13 @@ const KybLayout = () => {
                         </TabsContent>
                         <TabsContent
                             value="directors-info"
-                            className="mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
+                            className="mt-0 flex w-full flex-col gap-6 xl:max-w-[60%] 2xl:max-w-[900px]"
                         >
                             <DirectorsInfo updateActiveTab={updateActiveTab} />
                         </TabsContent>
                         <TabsContent
                             value="upload-docs"
-                            className="mt-0 flex w-full flex-col gap-6 xl:max-w-[700px] 2xl:max-w-[900px]"
+                            className="mt-0 flex w-full flex-col gap-6 xl:max-w-[60%] 2xl:max-w-[900px]"
                         >
                             <UploadDocuments
                                 updateActiveTab={updateActiveTab}

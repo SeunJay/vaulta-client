@@ -6,7 +6,11 @@ import confetti from "../../public/images/confetti.svg";
 import { useFetchAuthUserQuery } from "@/apiSlices/auth/authAPISlice";
 
 const WelcomeHeading = () => {
-    const { data, isFetching } = useFetchAuthUserQuery(null);
+    const isAuthenticated = Boolean(localStorage.getItem("accessToken"));
+
+    const { data, isFetching } = useFetchAuthUserQuery(null, {
+        skip: !isAuthenticated,
+    });
 
     const firstName = useMemo(() => {
         if (!data) return "";

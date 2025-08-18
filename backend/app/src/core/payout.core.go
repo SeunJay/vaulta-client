@@ -94,6 +94,12 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.BadRequest(message.ErrCurrencyMismatch)
 	}
 	accountDetails := account.DefaultAccountDetails
+	if accountDetails == nil {
+		accountDetails, err = c.getVaultaAccountDetails(data.Currency)
+		if err != nil {
+			return response.ServerError(err)
+		}
+	}
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
 	destination := constants.TransactionSourceAccount
 	// create debit transaction object
@@ -153,6 +159,10 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 			Status:        string(constants.TransactionStatusFailed),
 			FailureReason: helpers.PointerString(err.Error()),
 		})
+		// clear receipt cache
+		if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", err)
+		}
 		return response.ServerError(err)
 	}
 	// process transaction based on beneficiary payment method
@@ -168,6 +178,23 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 
 	return response.Success(constant.PayoutSuccessfullyCreated, txn)
+}
+
+func (c *Core) getVaultaAccountDetails(currency constants.Currency) (*models.AccountDetail, error) {
+	var accountDetail models.AccountDetail
+	switch currency {
+	case constants.CurrencyNGN:
+		accountDetail.SettlementAccountType = banking.AnchorAccountTypeDepositAccount.ToString()
+		accountDetail.SettlementAccountId = c.Config.AnchorVaultaMasterAccount
+		accountDetail.VirtualAccountId = c.Config.AnchorVaultaVirtualAccountId
+		accountDetail.AccountType = string(banking.AnchorAccountTypeDepositAccount)
+		accountDetail.AccountName = helpers.PointerString(banking.AnchorVaultaAccountName)
+		accountDetail.AccountNumber = helpers.PointerString(c.Config.AnchorVaultaAccountNumber)
+		accountDetail.BankName = helpers.PointerString(c.Config.AnchorVaultaBankName)
+	default:
+		return nil, message.ErrVaultaAccDetailsDoesNotExistForCurrency
+	}
+	return &accountDetail, nil
 }
 
 func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, account *models.AccountDetail, beneficiary *models.Beneficiary) error {
@@ -296,7 +323,24 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	}); err != nil {
 		return response.ServerError(err)
 	}
+	// create txn history data
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  txn.BusinessId,
+		ObjectRef:   "transaction",
+		ObjectId:    txn.Id,
+		Status:      constants.HistoryStatusCompleted.ToString(),
+		Comment:     helpers.PointerString(constant.TransactionCompletedSuccessfully),
+		SubmittedBy: provider,
+	}
 
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
+	}
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+		c.log.Debug(">>> processPayoutSuccessful: Clear Receipt Cache Error :%v", err)
+	}
 	// send debit transaction notification
 	if err = c.sendTransactionPayOutNotification(ctx, txn, sourceBalance.Id, business); err != nil {
 		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
@@ -422,7 +466,10 @@ func (c *Core) processPayoutFailed(ctx context.Context, data *banking.NipEventDa
 	}); err != nil {
 		return response.ServerError(err)
 	}
-
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+		c.log.Debug(">>> processPayoutFailed: Clear Receipt Cache Error :%v", err)
+	}
 	return response.Success(constant.Success, nil)
 }
 
@@ -437,7 +484,7 @@ func (c *Core) sendTransactionPayOutNotification(ctx context.Context, txn *model
 		"amount":         helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
 		"toAmount":       helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
 		"fee":            helpers.FormatMoney(txn.FromCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
-		"type":           helpers.FormatTransactionType(txn.TransactionType),
+		"type":           constants.TransactionType(txn.TransactionType).GetMappedString(),
 		"mode":           txn.Mode,
 		"name":           business.CompanyName,
 		"narration":      txn.Narration,

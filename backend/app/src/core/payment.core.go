@@ -3,10 +3,11 @@ package core
 import (
 	"context"
 	"fmt"
-	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"math/big"
 	"strings"
 	"time"
+
+	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 
 	"github.com/google/uuid"
 
@@ -19,61 +20,6 @@ import (
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
-
-func (c *Core) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response {
-	// find and verify balance
-	balance, err := c.findAndVerifyBalance(ctx, data.BalanceId, 10)
-	if err != nil {
-		return response.ServerError(err)
-	}
-	// !!! TODO lock balance
-	// debit to gl account
-	amountFloat := big.NewFloat(data.FromAmount)
-	amount := models.BigFloat{Float: amountFloat}
-	newTxn := &models.Transaction{
-		BusinessId:      user.BusinessId,
-		Reference:       helpers.GenerateUniqueReferenceId(12),
-		Channel:         "app",
-		Mode:            "debit",
-		TransactionType: "local-transfer",
-		FromAmount:      amount,
-		FromCurrency:    data.FromCurrency.ToString(),
-		ToAmount:        amount,
-		Status:          "success",
-		ToCurrency:      data.FromCurrency.ToString(),
-		ToAccountType:   helpers.PointerString("deposit"),
-		ToAccountName:   helpers.PointerString("dada ibrahim"),
-		ToAccountNumber: helpers.PointerString("094543219"),
-		ToBankName:      helpers.PointerString("UBA"),
-		ToBankAddress:   helpers.PointerString("ikeja lagos"),
-		ToCountryCode:   helpers.PointerString("NG"),
-		CurrentStage:    helpers.PointerInt(1),
-		//AgreedRate:      1.0,
-		ExpiresAt: helpers.PointerTime(time.Now()),
-	}
-	txn, err := c.repo.CreateTransaction(ctx, newTxn)
-	if err != nil {
-		return response.ServerError(err)
-	}
-	// get gl account
-	glAccount, err := c.repo.GetSingleGlAccount(ctx, helpers.Map{"currency": data.FromCurrency, "slug": fmt.Sprintf("%s-main", strings.ToLower(string(data.FromCurrency)))})
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	glSplit := []models.GlAccountSplit{
-		{
-			Amount:  amount,
-			Balance: *glAccount.Balance,
-		},
-	}
-	result, err := c.CreditBalanceFromGl(ctx, balance.Id, txn.Id, glSplit, amount)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	return response.Success(constant.Success, result)
-}
 
 func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
 	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String()) // anchor account funding
@@ -602,6 +548,21 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	// 	return response.ServerError(err)
 	// }
 
+	// create txn history data
+	changeHistory := &models.ChangeHistory{
+		BusinessId:  sourceBusiness.Id,
+		ObjectRef:   "transaction",
+		ObjectId:    transaction.Id,
+		Status:      constants.HistoryStatusStarted.ToString(),
+		Comment:     helpers.PointerString(constant.TransactionSubmittedForApproval),
+		SubmittedBy: fmt.Sprintf("%s %s", user.FirstName, user.LastName),
+	}
+
+	_, err = c.repo.CreateChangeHistory(ctx, changeHistory)
+	if err != nil {
+		c.log.Debug(">>>>> Error creating change history ; %v", err)
+	}
+
 	if err = c.sendCryptoPayoutRequestSlackAlert(user, transaction, sourceBusiness.CompanyName); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING ACCOUNT REQUEST ALERT: %v", err)
 	}
@@ -709,7 +670,10 @@ func (c *Core) handleAccountDepositForInstantFXApprovalFlow(ctx context.Context,
 	if err != nil {
 		c.log.Error("update transaction error: %v", err)
 	}
-
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, existingTransaction.BusinessId, existingTransaction.Reference); err != nil {
+		c.log.Debug(">>> handleAccountDepositForInstantFXApprovalFlow : Clear Receipt Cache Error :%v", err)
+	}
 	// !!! TODO: send slack notification
 
 	return response.Success(constant.Success, nil)
@@ -804,7 +768,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		FromCurrency: data.FromCurrency.ToString(),
 		ToAmount:     numericToAmount,
 		ToCurrency:   data.ToCurrency.ToString(),
-		FeeCurrency:  data.ToCurrency.ToString(), // !!! TODO Cater for fees properly
+		FeeCurrency:  data.FromCurrency.ToString(), // !!! TODO Cater for fees properly
 		Narration:    &data.Narration,
 		AgreedRate:   &exchangeRate.SystemRate,
 		SystemRateId: &exchangeRate.Id,
@@ -825,11 +789,19 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		}); err != nil {
 			return response.ServerError(err)
 		}
+		// clear receipt cache
+		if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+			c.log.Debug(">>> SwapCurrency: Clear Receipt Cache Error :%v", err)
+		}
 		return response.ServerError(err)
 	}
 	// mark debit as successful
 	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{Status: constants.TransactionStatusSuccess.ToString(), CompletedAt: helpers.ToTimePointer(time.Now().UTC())}); err != nil {
 		return response.ServerError(err)
+	}
+	// clear receipt cache
+	if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
+		c.log.Debug(">>> SwapCurrency:Success : Clear Receipt Cache Error :%v", err)
 	}
 	// create credit txn on destination object
 	if err = c.createSwapCreditTransaction(ctx, txn, creditTxnId); err != nil {
@@ -853,20 +825,17 @@ func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *model
 		return err
 	}
 	content := helpers.Map{
-		"fromAmount":   helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
-		"toAmount":     helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
-		"fee":          helpers.FormatMoney(txn.FeeCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
-		"type":         helpers.FormatTransactionType(txn.TransactionType),
-		"mode":         txn.Mode,
-		"name":         business.CompanyName,
-		"narration":    txn.Narration,
-		"reference":    txn.Reference,
-		"fromCurrency": txn.FromCurrency,
-		"toCurrency":   txn.ToCurrency,
-		"exchangeRate": helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.SystemRate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
-		// "accountName":        txn.FromAccountName,
-		// "accountNumber":      txn.FromAccountNumber,
-		// "bankName":           txn.FromBankName,
+		"fromAmount":         helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"toAmount":           helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
+		"fee":                helpers.FormatMoney(txn.FeeCurrency, big.NewFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
+		"type":               constants.TransactionType(txn.TransactionType).GetMappedString(),
+		"mode":               txn.Mode,
+		"name":               business.CompanyName,
+		"narration":          txn.Narration,
+		"reference":          txn.Reference,
+		"fromCurrency":       txn.FromCurrency,
+		"toCurrency":         txn.ToCurrency,
+		"exchangeRate":       helpers.FormatMoney(exchangeRate.RateCurrency, big.NewFloat(exchangeRate.SystemRate), constants.Currency(exchangeRate.RateCurrency).HasMinor()),
 		"sourceBalance":      helpers.FormatMoney(txn.FromCurrency, sourceBalance.AvailableBalance.Float, constants.Currency(txn.FromCurrency).HasMinor()),
 		"destinationBalance": helpers.FormatMoney(txn.ToCurrency, destinationBalance.AvailableBalance.Float, constants.Currency(txn.ToCurrency).HasMinor()),
 		"subject":            fmt.Sprintf("%s -> %s Swap Transaction Completed", txn.FromCurrency, txn.ToCurrency),
@@ -916,7 +885,7 @@ func (c *Core) createSwapCreditTransaction(ctx context.Context, txn *models.Tran
 		FromCurrency: txn.FromCurrency,
 		ToAmount:     txn.ToAmount,
 		ToCurrency:   txn.ToCurrency,
-		FeeCurrency:  txn.ToCurrency, // !!! TODO Cater for fees properly
+		FeeCurrency:  txn.FromCurrency, // !!! TODO Cater for fees properly
 		Narration:    txn.Narration,
 		AgreedRate:   txn.AgreedRate,
 		SystemRateId: txn.SystemRateId,

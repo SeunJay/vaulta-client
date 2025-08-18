@@ -22,6 +22,7 @@ import ChevronRightIcon from "@/components/svg_components/ChevronRightIcon";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "react-toastify";
 import { resetAllApiState } from "@/redux/util";
+import { clearLocalStorage } from "./clearLocalStorage";
 
 const MobileAppSidebar = () => {
     const { theme } = useTheme();
@@ -41,8 +42,8 @@ const MobileAppSidebar = () => {
     const handleSignOut = async () => {
         await logout(null);
         updateAuthStatus(false);
-        localStorage.clear();
         resetAllApiState();
+        clearLocalStorage();
         router.push("/login");
         toast.success("Signed out successfully");
     };

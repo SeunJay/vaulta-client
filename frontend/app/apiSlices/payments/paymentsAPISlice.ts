@@ -9,7 +9,7 @@ import {
 
 export const paymentsAPISlice = apiService
     .enhanceEndpoints({
-        addTagTypes: ["Payouts"],
+        addTagTypes: ["Transactions"],
     })
     .injectEndpoints({
         endpoints: build => ({
@@ -22,7 +22,7 @@ export const paymentsAPISlice = apiService
                     url: "/payments/crypto/wallet-to-external",
                     data: { ...data },
                 }),
-                invalidatesTags: ["Payouts"],
+                invalidatesTags: ["Transactions"],
             }),
             singlePayout: build.mutation<
                 BaseAPIResponse,
@@ -33,7 +33,7 @@ export const paymentsAPISlice = apiService
                     url: "/payments/account/single-payout",
                     data: { ...data },
                 }),
-                invalidatesTags: ["Payouts"],
+                invalidatesTags: ["Transactions"],
             }),
             swapCurrency: build.mutation<BaseAPIResponse, SwapCurrencyPayload>({
                 query: data => ({
@@ -41,7 +41,7 @@ export const paymentsAPISlice = apiService
                     url: "/payments/swap-currency",
                     data: { ...data },
                 }),
-                invalidatesTags: ["Payouts"],
+                invalidatesTags: ["Transactions"],
             }),
             instantFX: build.mutation<BaseAPIResponse, InstantFXPayload>({
                 query: data => ({
@@ -49,7 +49,7 @@ export const paymentsAPISlice = apiService
                     url: "/payments/instant-fx",
                     data: { ...data },
                 }),
-                invalidatesTags: ["Payouts"],
+                invalidatesTags: ["Transactions"],
             }),
         }),
     });

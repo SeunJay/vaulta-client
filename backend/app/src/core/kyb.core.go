@@ -471,8 +471,8 @@ func (c *Core) processCustomerIdentificationAwaitingDoc(ctx context.Context, eve
 		BusinessId:  business.Id,
 		ObjectRef:   "approval",
 		ObjectId:    approval.Id,
-		Status:      "documents-fetched",
-		Comment:     helpers.PointerString("kyb documents provided"),
+		Status:      constants.HistoryStatusDocumentSubmitted.ToString(),
+		Comment:     helpers.PointerString(constant.KybDocumentsProvided),
 		SubmittedBy: constants.ProviderAnchor.String(),
 	}
 
@@ -585,7 +585,7 @@ func (c *Core) processCustomerIdentificationApproved(ctx context.Context, event 
 		BusinessId:  business.Id,
 		ObjectRef:   "approval",
 		ObjectId:    approval.Id,
-		Status:      "kyb-approved",
+		Status:      constants.HistoryStatusApproved.ToString(),
 		Comment:     helpers.PointerString("provider approved kyb"),
 		SubmittedBy: constants.ProviderAnchor.String(),
 	}

@@ -258,7 +258,7 @@ const TransferDetails = () => {
                         </p>
                     </div>
 
-                    <p className="text-[12px] leading-[18px] font-medium text-[#181D27]">
+                    <p className="text-[12px] leading-[18px] font-medium text-[#181D27] dark:text-white">
                         {formattedRateText}
                     </p>
                 </div>

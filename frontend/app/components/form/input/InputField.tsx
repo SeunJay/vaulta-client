@@ -13,6 +13,7 @@ interface InputProps {
     className?: string;
     min?: string;
     max?: string;
+    autoComplete?: string;
     step?: number;
     disabled?: boolean;
     success?: boolean;
@@ -28,6 +29,7 @@ const Input: FC<InputProps> = ({
     defaultValue,
     onChange,
     className = "",
+    autoComplete = "on",
     value,
     min,
     max,
@@ -72,7 +74,7 @@ const Input: FC<InputProps> = ({
                 step={step}
                 disabled={disabled}
                 className={inputClasses}
-                autoComplete="off"
+                autoComplete={autoComplete}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
             />

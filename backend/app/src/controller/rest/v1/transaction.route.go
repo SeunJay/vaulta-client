@@ -18,5 +18,9 @@ func TransactionRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		transaction.GET("/analytics",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.GetTransactionsAnalytics)
+		transaction.GET("/:id/receipt",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
+			handler.GetTransactionReceipt)
 	}
+
 }
