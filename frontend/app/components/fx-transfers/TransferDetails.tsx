@@ -41,6 +41,9 @@ const TransferDetails = () => {
     const [disable, setDisable] = useState(true);
     const [senderAmount, setSenderAmount] = useState("0");
     const [receiverAmount, setReceiverAmount] = useState("0");
+    const [lastEdited, setLastEdited] = useState<"sender" | "receiver">(
+        "sender",
+    );
 
     const [senderAccount, setSenderAccount] = useState<FXAccount>({
         id: defaultSourceAcct ? defaultSourceAcct.id : "",
@@ -99,14 +102,31 @@ const TransferDetails = () => {
         return `1 ${senderAccount.currencyCode} = ${formatCash("", latestRate, true, 2)} ${receiverAccount.currencyCode}`;
     }, [latestRate, senderAccount.currencyCode, receiverAccount.currencyCode]);
 
+    // Sync opposite amount when rate or edited amount changes
+    useEffect(() => {
+        if (!latestRate || latestRate <= 0) return;
+
+        if (lastEdited === "sender") {
+            setReceiverAmount((Number(senderAmount) * latestRate).toFixed(2));
+        } else {
+            setSenderAmount((Number(receiverAmount) / latestRate).toFixed(2));
+        }
+    }, [latestRate, senderAmount, receiverAmount, lastEdited]);
+
     const [calculateInstantFXFees, { isLoading }] =
         useCalculateInstantFXFeesMutation();
 
-    const handleSenderAmountChange = (amount: string) =>
+    const handleSenderAmountChange = (amount: string) => {
+        if (amount === senderAmount) return;
         setSenderAmount(amount);
+        setLastEdited("sender");
+    };
 
-    const handleReceiverAmountChange = (amount: string) =>
+    const handleReceiverAmountChange = (amount: string) => {
+        if (amount === receiverAmount) return;
         setReceiverAmount(amount);
+        setLastEdited("receiver");
+    };
 
     const handleSwap = useCallback(() => {
         setSenderAccount(prev => ({ ...receiverAccount }));
@@ -226,13 +246,10 @@ const TransferDetails = () => {
                     labelText="Recipient gets"
                     account={receiverAccount}
                     accounts={allAccounts}
-                    amount={(Number(senderAmount) * Number(latestRate)).toFixed(
-                        2,
-                    )}
+                    amount={receiverAmount}
                     onAmountChange={handleReceiverAmountChange}
                     onChange={handleReceiverAccountChange}
                     otherSelectedCurrency={senderAccount.currencyCode}
-                    disabled
                 />
 
                 <motion.span

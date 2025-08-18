@@ -92,6 +92,8 @@ const useExchangeRates = ({
         isFetching: latestRatesFetching || exchangeRatesFetching,
         relativeTime,
         ratesRange,
+        rate_currency: latestExchangeRatesResponse?.data?.rate_currency || "",
+        to_currency: latestExchangeRatesResponse?.data?.to_currency || "",
     };
 };
 
