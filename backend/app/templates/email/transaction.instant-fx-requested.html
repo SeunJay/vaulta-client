@@ -10,12 +10,13 @@
     <h2>Instant FX Transaction Request</h2>
     <p>Dear {{.company_name}},</p>
 
-    <p>We are writing to confirm that an Instant FX transaction has been initiated.</p>
+    <p>We are writing to confirm that an Instant FX transaction has been requested.</p>
 
     <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px;">
         <h3>Transaction Details</h3>
         <p><strong>Transaction Type:</strong> {{.type}}</p>
-        <p><strong>Amount:</strong> {{.from_amount}} {{.from_currency}} → {{.to_amount}} {{.to_currency}}</p>
+        <p><strong>You sent:</strong> {{.from_amount}}</p>
+        <p><strong>Recipient Receives:</strong> {{.to_amount}}</p>
 
         {{if .exchange_rate}}
         <p><strong>Exchange Rate:</strong> {{.exchange_rate}}</p>
@@ -25,14 +26,14 @@
         <p><strong>Transaction Time:</strong> {{.txn_time}}</p>
         <p><strong>Transaction Mode:</strong> {{.mode}}</p>
         <p><strong>Transaction Status:</strong> {{.status}}</p>
+
+        {{if .narration}}
+        <p><strong>Narration:</strong> {{.narration}}</p>
+        {{end}}
     </div>
 
     {{if .current_balance}}
     <p><strong>Current Balance:</strong> {{.current_balance}}</p>
-    {{end}}
-
-    {{if .narration}}
-    <p><strong>Narration:</strong> {{.narration}}</p>
     {{end}}
 
     {{if .sender_account_name}}
@@ -44,11 +45,28 @@
     </div>
     {{end}}
 
+    {{if .sender_wallet_address}}
+    <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin-top: 15px;">
+        <h3>Sender Details</h3>
+        <p><strong>Wallet Address:</strong> {{.sender_wallet_address}}</p>
+        <p><strong>Network:</strong> {{.sender_network}}</p>
+    </div>
+    {{end}}
+
     {{if .recipient_wallet_address}}
     <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin-top: 15px;">
         <h3>Recipient Details</h3>
         <p><strong>Wallet Address:</strong> {{.recipient_wallet_address}}</p>
         <p><strong>Network:</strong> {{.recipient_network}}</p>
+    </div>
+    {{end}}
+
+    {{if .recipient_account_name}}
+    <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin-top: 15px;">
+        <h3>Recipient Details</h3>
+        <p><strong>Account Name:</strong> {{.recipient_account_name}}</p>
+        <p><strong>Account Number:</strong> {{.recipient_account_number}}</p>
+        <p><strong>Bank Name:</strong> {{.recipient_bank_name}}</p>
     </div>
     {{end}}
 
