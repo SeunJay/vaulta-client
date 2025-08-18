@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{.subject}}</title>
+</head>
+<body>
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    <h2>Instant FX Transaction Request</h2>
+    <p>Dear {{.company_name}},</p>
+
+    <p>We are writing to confirm that an Instant FX transaction has been initiated.</p>
+
+    <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px;">
+        <h3>Transaction Details</h3>
+        <p><strong>Transaction Type:</strong> {{.type}}</p>
+        <p><strong>Amount:</strong> {{.from_amount}} {{.from_currency}} → {{.to_amount}} {{.to_currency}}</p>
+
+        {{if .exchange_rate}}
+        <p><strong>Exchange Rate:</strong> {{.exchange_rate}}</p>
+        {{end}}
+
+        <p><strong>Transaction Fee:</strong> {{.fee_amount}}</p>
+        <p><strong>Transaction Time:</strong> {{.txn_time}}</p>
+        <p><strong>Transaction Mode:</strong> {{.mode}}</p>
+        <p><strong>Transaction Status:</strong> {{.status}}</p>
+    </div>
+
+    {{if .current_balance}}
+    <p><strong>Current Balance:</strong> {{.current_balance}}</p>
+    {{end}}
+
+    {{if .narration}}
+    <p><strong>Narration:</strong> {{.narration}}</p>
+    {{end}}
+
+    {{if .sender_account_name}}
+    <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin-top: 15px;">
+        <h3>Sender Details</h3>
+        <p><strong>Account Name:</strong> {{.sender_account_name}}</p>
+        <p><strong>Account Number:</strong> {{.sender_account_number}}</p>
+        <p><strong>Bank Name:</strong> {{.sender_bank_name}}</p>
+    </div>
+    {{end}}
+
+    {{if .recipient_wallet_address}}
+    <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin-top: 15px;">
+        <h3>Recipient Details</h3>
+        <p><strong>Wallet Address:</strong> {{.recipient_wallet_address}}</p>
+        <p><strong>Network:</strong> {{.recipient_network}}</p>
+    </div>
+    {{end}}
+
+    <p style="margin-top: 20px;">Thank you for using our service.</p>
+</div>
+</body>
+</html>

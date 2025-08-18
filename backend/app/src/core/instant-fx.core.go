@@ -76,6 +76,16 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	if err = c.sendInstantFXRequestedSlackAlert(ctx, user, sourceBusiness, transaction); err != nil {
 		c.log.Debug("error sending slack alert for instant fx transaction request: %v", err)
 	}
+
+	// send notification
+	sourceBalanceId := uuid.Nil
+	if instantFXEntity.TransactionType == constants.TransactionTypeBalanceInstantFX {
+		sourceBalanceId = instantFXEntity.Source.Balance.Id
+	}
+	if err = c.sendInstantFXTransactionNotification(ctx, transaction, sourceBalanceId); err != nil {
+		c.log.Debug("error sending notification for instant fx transaction request: %v", err)
+	}
+
 	return response.Success(constants.InstantFXTransactionSuccessfullyRequested, transaction)
 }
 
@@ -469,4 +479,91 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	}
 
 	return response.Success(constants.TransactionFeeSuccessfullyFetched, instantFxFee)
+}
+
+// send instant fx transaction notification
+func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *models.Transaction, sourceBalanceId uuid.UUID) error {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": txn.BusinessId})
+	if err != nil {
+		return err
+	}
+
+	var balance *models.Balance
+
+	// get balance since it is not a deposit option
+	if sourceBalanceId != uuid.Nil {
+		balance, err = c.repo.GetBalanceById(ctx, sourceBalanceId)
+		if err != nil {
+			return err
+		}
+	}
+
+	fromAmountFloat := txn.FromAmount.Float
+	toAmountFloat := txn.ToAmount.Float
+	fromCurrency := txn.FromCurrency
+	toCurrency := txn.ToCurrency
+	fromAmountString := helpers.FormatMoney(fromCurrency, fromAmountFloat, constants.Currency(fromCurrency).HasMinor())
+	toAmountString := helpers.FormatMoney(toCurrency, toAmountFloat, constants.Currency(toCurrency).HasMinor())
+	// fee
+	feeAmountString := helpers.FormatMoney(txn.FeeCurrency, helpers.CreateNewBigFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor())
+
+	content := helpers.Map{
+		"from_amount":  fromAmountString,
+		"to_amount":    toAmountString,
+		"type":         constants.TransactionType(txn.TransactionType).GetMappedString(),
+		"narration":    txn.Narration,
+		"fee_amount":   feeAmountString,
+		"mode":         txn.Mode,
+		"status":       txn.Status,
+		"company_name": business.CompanyName,
+		"subject":      fmt.Sprintf("%s-%s Instant FX Transaction Notification", txn.FromCurrency, txn.ToCurrency),
+		"txn_time":     helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
+	}
+
+	// add balance
+	if sourceBalanceId != uuid.Nil {
+		content["current_balance"] = helpers.FormatMoney(fromCurrency, balance.AvailableBalance.Float, constants.Currency(fromCurrency).HasMinor())
+	}
+	// exchange rate
+	if txn.RateCurrency != nil {
+		if constants.Currency(*txn.RateCurrency).HasMinor() {
+			content["exchange_rate"] = helpers.FormatMoney(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate), constants.Currency(*txn.RateCurrency).HasMinor())
+		} else {
+			content["exchange_rate"] = helpers.FormatCryptoAsset(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate))
+		}
+	}
+
+	// add completed_at time
+	template := constant.NotificationTemplateInstantFXTransactionRequested
+	if txn.Status == constants.TransactionStatusSuccess.ToString() {
+		template = constant.NotificationTemplateInstantFXTransactionCompleted
+		content["txn_time"] = helpers.FormatTime(*txn.CompletedAt, "Africa/Lagos")
+	}
+
+	if txn.Source == constants.TransactionSourceAccount && *txn.Destination == constants.TransactionDestinationExternalWallet {
+		// sender details
+		content["sender_account_name"] = *txn.FromAccountName
+		content["sender_account_number"] = *txn.FromAccountNumber
+		content["sender_bank_name"] = *txn.FromBankName
+
+		// recipient details
+		content["recipient_wallet_address"] = *txn.ToAddress
+		content["recipient_network"] = *txn.ToNetwork
+	}
+	if txn.Source == constants.TransactionSourceCryptoWallet && *txn.Destination == constants.TransactionDestinationBeneficiary {
+		// sender wallet details
+		content["sender_wallet_address"] = *txn.FromAddress
+		content["sender_network"] = *txn.FromNetwork
+
+		// recipient details
+		content["recipient_account_name"] = *txn.ToAccountName
+		content["recipient_account_number"] = *txn.ToAccountNumber
+		content["recipient_bank_name"] = *txn.ToBankName
+	}
+
+	emailUser := &models.NotificationUser{
+		Email: business.Email,
+	}
+
+	return c.SendNotification(ctx, emailUser, template, content)
 }
