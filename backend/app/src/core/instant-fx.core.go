@@ -73,7 +73,7 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	}
 
 	// send slack alert
-	if err = c.sendInstantFXRequestedSlackAlert(ctx, user, sourceBusiness, transaction); err != nil {
+	if err = c.sendInstantFXRequestedSlackAlert(user, sourceBusiness, transaction); err != nil {
 		c.log.Debug("error sending slack alert for instant fx transaction request: %v", err)
 	}
 	return response.Success(constants.InstantFXTransactionSuccessfullyRequested, transaction)
