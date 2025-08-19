@@ -493,7 +493,7 @@ func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *mo
 	}
 
 	content := buildNotificationContent(txn, business.CompanyName, balance)
-	addTransactionSpecificDetails(content, txn)
+	addTransactionDetailsToNotificationContent(content, txn)
 
 	emailUser := &models.NotificationUser{
 		Email: business.Email,
@@ -532,59 +532,116 @@ func buildNotificationContent(txn *models.Transaction, companyName string, balan
 	return content
 }
 
-func addTransactionSpecificDetails(content helpers.Map, txn *models.Transaction) {
-	switch {
-	case isAccountToExternalWallet(txn):
-		addAccountToWalletDetails(content, txn)
-	case isCryptoWalletToBeneficiary(txn):
-		addWalletToBeneficiaryDetails(content, txn)
-	}
-}
+func addTransactionDetailsToNotificationContent(content helpers.Map, txn *models.Transaction) helpers.Map {
+	// non-nil fields
+	content["id"] = txn.Id
+	content["businessId"] = txn.BusinessId.String()
+	content["sourceId"] = txn.SourceId.String()
+	content["source"] = txn.Source.ToString()
+	content["reference"] = txn.Reference
+	content["channel"] = txn.Channel
+	content["mode"] = txn.Mode
+	content["transactionType"] = txn.TransactionType
+	content["status"] = txn.Status
+	content["feeBreakdown"] = txn.FeeBreakdown
 
-func isAccountToExternalWallet(txn *models.Transaction) bool {
-	return txn.Source == constants.TransactionSourceAccount &&
-		txn.Destination != nil &&
-		*txn.Destination == constants.TransactionDestinationExternalWallet
-}
-
-func isCryptoWalletToBeneficiary(txn *models.Transaction) bool {
-	return txn.Source == constants.TransactionSourceCryptoWallet &&
-		txn.Destination != nil &&
-		*txn.Destination == constants.TransactionDestinationBeneficiary
-}
-
-func addAccountToWalletDetails(content helpers.Map, txn *models.Transaction) {
-	if txn.FromAccountName != nil {
-		content["sender_account_name"] = *txn.FromAccountName
+	// add these pointer fields if they're not nil
+	if txn.Destination != nil {
+		content["destination"] = txn.Destination.ToString()
 	}
-	if txn.FromAccountNumber != nil {
-		content["sender_account_number"] = *txn.FromAccountNumber
+	if txn.DestinationId != nil {
+		content["destinationId"] = txn.DestinationId.String()
 	}
-	if txn.FromBankName != nil {
-		content["sender_bank_name"] = *txn.FromBankName
+	if txn.SystemRateId != nil {
+		content["systemRateId"] = txn.SystemRateId.String()
 	}
-	if txn.ToAddress != nil {
-		content["recipient_wallet_address"] = *txn.ToAddress
-	}
-	if txn.ToNetwork != nil {
-		content["recipient_network"] = *txn.ToNetwork
-	}
-}
-
-func addWalletToBeneficiaryDetails(content helpers.Map, txn *models.Transaction) {
-	if txn.FromAddress != nil {
-		content["sender_wallet_address"] = *txn.FromAddress
-	}
-	if txn.FromNetwork != nil {
-		content["sender_network"] = *txn.FromNetwork
+	if txn.ToAccountType != nil {
+		content["toAccountType"] = *txn.ToAccountType
 	}
 	if txn.ToAccountName != nil {
-		content["recipient_account_name"] = *txn.ToAccountName
+		content["toAccountName"] = *txn.ToAccountName
 	}
 	if txn.ToAccountNumber != nil {
-		content["recipient_account_number"] = *txn.ToAccountNumber
+		content["toAccountNumber"] = *txn.ToAccountNumber
 	}
 	if txn.ToBankName != nil {
-		content["recipient_bank_name"] = *txn.ToBankName
+		content["toBankName"] = *txn.ToBankName
 	}
+	if txn.ToBankAddress != nil {
+		content["toBankAddress"] = *txn.ToBankAddress
+	}
+	if txn.ToCountryCode != nil {
+		content["toCountryCode"] = *txn.ToCountryCode
+	}
+	if txn.ToCountryAccountType != nil {
+		content["toCountryAccountType"] = *txn.ToCountryAccountType
+	}
+	if txn.ToCountryTransferCodeType != nil {
+		content["toCountryTransferCodeType"] = *txn.ToCountryTransferCodeType
+	}
+	if txn.ToCountryTransferCode != nil {
+		content["toCountryTransferCode"] = *txn.ToCountryTransferCode
+	}
+	if txn.ToIntlTransferCodeType != nil {
+		content["toIntlTransferCodeType"] = *txn.ToIntlTransferCodeType
+	}
+	if txn.ToIntlTransferCode != nil {
+		content["toIntlTransferCode"] = *txn.ToIntlTransferCode
+	}
+	if txn.PaymentMethod != nil {
+		content["paymentMethod"] = *txn.PaymentMethod
+	}
+	if txn.RoutingNumber != nil {
+		content["routingNumber"] = *txn.RoutingNumber
+	}
+	if txn.SwiftCode != nil {
+		content["swiftCode"] = *txn.SwiftCode
+	}
+	if txn.BankCode != nil {
+		content["bankCode"] = *txn.BankCode
+	}
+	if txn.SortCode != nil {
+		content["sortCode"] = *txn.SortCode
+	}
+	if txn.FromAccountType != nil {
+		content["fromAccountType"] = *txn.FromAccountType
+	}
+	if txn.FromAccountName != nil {
+		content["fromAccountName"] = *txn.FromAccountName
+	}
+	if txn.FromAccountNumber != nil {
+		content["fromAccountNumber"] = *txn.FromAccountNumber
+	}
+	if txn.FromBankName != nil {
+		content["fromBankName"] = *txn.FromBankName
+	}
+	if txn.FromBankAddress != nil {
+		content["fromBankAddress"] = *txn.FromBankAddress
+	}
+	if txn.CurrentStage != nil {
+		content["currentStage"] = *txn.CurrentStage
+	}
+	if txn.ExpiresAt != nil {
+		content["expiresAt"] = *txn.ExpiresAt
+	}
+	if txn.UpdatedAt != nil {
+		content["updatedAt"] = *txn.UpdatedAt
+	}
+	if txn.CompletedAt != nil {
+		content["completedAt"] = *txn.CompletedAt
+	}
+	if txn.FailureReason != nil {
+		content["failureReason"] = *txn.FailureReason
+	}
+	if txn.FromAddress != nil {
+		content["fromAddress"] = *txn.FromAddress
+	}
+	if txn.ToAddress != nil {
+		content["toAddress"] = *txn.ToAddress
+	}
+	if txn.TxnHash != nil {
+		content["txnHash"] = *txn.TxnHash
+	}
+
+	return content
 }
