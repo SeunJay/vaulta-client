@@ -512,17 +512,17 @@ func (c *Core) getBalanceIfRequired(ctx context.Context, sourceBalanceId uuid.UU
 
 func buildNotificationContent(txn *models.Transaction, companyName string, balance *models.Balance) helpers.Map {
 	content := helpers.Map{
-		"from_amount":   helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
-		"to_amount":     helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
-		"type":          constants.TransactionType(txn.TransactionType).GetMappedString(),
-		"narration":     txn.Narration,
-		"fee_amount":    helpers.FormatMoney(txn.FeeCurrency, helpers.CreateNewBigFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
-		"mode":          txn.Mode,
-		"status":        txn.Status,
-		"company_name":  companyName,
-		"subject":       fmt.Sprintf("%s-%s Instant FX Transaction Notification", txn.FromCurrency, txn.ToCurrency),
-		"txn_time":      helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
-		"exchange_rate": helpers.FormatMoney(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate), constants.Currency(*txn.RateCurrency).HasMinor()),
+		"fromAmount":   helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"toAmount":     helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
+		"type":         constants.TransactionType(txn.TransactionType).GetMappedString(),
+		"narration":    txn.Narration,
+		"feeAmount":    helpers.FormatMoney(txn.FeeCurrency, helpers.CreateNewBigFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
+		"mode":         txn.Mode,
+		"status":       txn.Status,
+		"companyName":  companyName,
+		"subject":      fmt.Sprintf("%s-%s Instant FX Transaction Notification", txn.FromCurrency, txn.ToCurrency),
+		"txnTime":      helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
+		"exchangeRate": helpers.FormatMoney(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate), constants.Currency(*txn.RateCurrency).HasMinor()),
 	}
 
 	if balance != nil {
