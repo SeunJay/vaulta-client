@@ -88,8 +88,8 @@ const KybDocuments = ({ updateEditMode }: Props) => {
                             className="flex cursor-pointer items-center gap-1.5"
                             onClick={() => updateEditMode(true)}
                         >
-                            <EditIcon />
-                            <span className="cursor-pointer text-[14px] font-medium text-[#535862] dark:text-[#fff]">
+                            <EditIcon strokeColor="#A15C07" />
+                            <span className="text-[14px] font-medium text-[#CA8504]">
                                 Edit
                             </span>
                         </button>

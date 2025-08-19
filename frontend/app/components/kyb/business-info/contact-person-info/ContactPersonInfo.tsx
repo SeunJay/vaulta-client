@@ -66,8 +66,8 @@ const ContactPersonInfo = () => {
                                         dispatch(updateKybEditMode(true));
                                     }}
                                 >
-                                    <EditIcon />
-                                    <span className="text-[14px] font-medium text-[#535862] dark:text-[#fff]">
+                                    <EditIcon strokeColor="#A15C07" />
+                                    <span className="text-[14px] font-medium text-[#CA8504]">
                                         Edit
                                     </span>
                                 </button>

@@ -110,8 +110,8 @@ export default function DirectorInfoItem({ director }: Props) {
                                             );
                                         }}
                                     >
-                                        <EditIcon />
-                                        <span className="text-[14px] font-medium text-[#535862]">
+                                        <EditIcon strokeColor="#A15C07" />
+                                        <span className="text-[14px] font-medium text-[#CA8504]">
                                             Edit
                                         </span>
                                     </span>
