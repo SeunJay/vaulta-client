@@ -96,6 +96,8 @@ type Operations interface {
 
 	// change history
 	CreateChangeHistory(ctx context.Context, changeHistory *models.ChangeHistory) (*models.ChangeHistory, error)
+	GetChangeHistory(ctx context.Context, filter map[string]any) ([]*models.ChangeHistory, error)
+
 	// crypto-asset
 	CreateCryptoWallet(ctx context.Context, cryptoAsset *models.CryptoWallet) (*models.CryptoWallet, error)
 	GetCryptoWallet(ctx context.Context, filter map[string]interface{}) (*models.CryptoWallet, error)

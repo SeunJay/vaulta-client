@@ -35,7 +35,7 @@ func (c *Core) GetAllTransactions(ctx context.Context, user *models.User, query 
 
 // GetSingleTransaction gets a single transaction by its id
 func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response {
-	filter := map[string]interface{}{
+	filter := helpers.Map{
 		"id":          transactionId,
 		"business_id": businessId,
 	}
@@ -45,6 +45,11 @@ func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, business
 		return response.ServerError(err)
 	}
 
+	historyData, err := c.repo.GetChangeHistory(ctx, helpers.Map{"business_id": businessId, "object_ref": "transaction", "object_id": transaction.Id})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	transaction.History = historyData
 	return response.Success(constants.TransactionSuccessfullyFetched, models.ParseToTransactionDto(c.Config.AppEnv, transaction))
 }
 
@@ -702,6 +707,7 @@ func (c *Core) handleFireBlocksExternalToWalletFunding(ctx context.Context, data
 	destination := constants.TransactionSourceCryptoWallet
 	transactionType := constants.TransactionTypeCryptoWalletFunding
 	reference := helpers.GenerateTransactionReference(8, transactionType.GetTag())
+
 	// create credit txn with transaction data
 	creditTransaction := &models.Transaction{
 		BusinessId:      destinationWallet.BusinessId,

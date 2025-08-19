@@ -52,20 +52,15 @@ const FXCurrencyInput = ({
     const spanRef = useRef<HTMLSpanElement>(null);
     const wrapperRef = useRef<HTMLDivElement>(null);
 
-    // 👇 Focus input on mount only
-    useEffect(() => {
-        const inputEl = wrapperRef.current?.querySelector("input");
-        if (inputEl) {
-            inputEl.focus();
-        }
-
-        return () => inputEl?.focus();
-    }, []);
-
-    // 👇 Resize input when value changes
+    // 👇 Focus input only once on mount
     useEffect(() => {
         const inputEl = wrapperRef.current?.querySelector("input");
         inputEl?.focus();
+    }, []);
+
+    // 👇 Resize input width based on content, without changing focus
+    useEffect(() => {
+        const inputEl = wrapperRef.current?.querySelector("input");
         if (inputEl && spanRef.current) {
             const spanWidth = spanRef.current.offsetWidth;
             inputEl.style.width = `${spanWidth + 10}px`;
@@ -75,6 +70,7 @@ const FXCurrencyInput = ({
     return (
         <div className="h-[90px] w-full rounded-[8px] border border-[#D5D7DA] bg-[#FAFAFA] p-[16px] hover:border-[#CA8504] dark:border-[#373A41] dark:bg-[#0C0E12] hover:dark:border-[#CA8504]">
             <section className="flex h-full w-full flex-col gap-[4px]">
+                {/* Label + Balance */}
                 <div className="flex items-center justify-between">
                     <label className="m-0 text-[14px] leading-[20px] font-medium text-[#181D27] dark:text-[#fff]">
                         {labelText}
@@ -88,8 +84,10 @@ const FXCurrencyInput = ({
                     </p>
                 </div>
 
+                {/* Currency selector + Input */}
                 <div className="flex items-center justify-between">
                     <div className="relative flex items-center gap-2">
+                        {/* Flag */}
                         <Image
                             src={`data:image/png;base64,${countryNameToFlagMap[currencyCode]}`}
                             alt="country flag"
@@ -108,6 +106,7 @@ const FXCurrencyInput = ({
                             />
                         )}
 
+                        {/* Dropdown */}
                         <div className="flex flex-col gap-[6px]">
                             <Popover open={open} onOpenChange={setOpen}>
                                 <div className="flex items-center gap-2 text-[14px] font-semibold text-[#717680]">
@@ -121,16 +120,32 @@ const FXCurrencyInput = ({
                                             onClick={() => setOpen(!open)}
                                         >
                                             <ChevronDownIcon
-                                                strokeColor={`${isDarkMode ? "#fff" : "#181D27"}`}
+                                                strokeColor={
+                                                    isDarkMode
+                                                        ? "#fff"
+                                                        : "#181D27"
+                                                }
                                                 width="16"
                                                 height="16"
                                             />
                                         </span>
                                     </PopoverTrigger>
+
                                     <PopoverContent className="no-scrollbar z-[9999] flex max-h-[200px] w-[170px] flex-col gap-3 overflow-y-auto p-[8px]">
                                         {accounts.map(acct => (
                                             <div
-                                                className={`flex h-[55px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${otherSelectedCurrency === acct.currency && "!cursor-not-allowed opacity-10"} ${account.id === acct.id && !isDarkMode ? "bg-[#fafafa]" : account.id === acct.id && isDarkMode ? "bg-[#22262F]" : ""}`}
+                                                className={`flex h-[55px] cursor-pointer items-center justify-between hover:bg-[#fafafa] dark:hover:bg-[#22262F] ${
+                                                    otherSelectedCurrency ===
+                                                    acct.currency
+                                                        ? "!cursor-not-allowed opacity-10"
+                                                        : ""
+                                                } ${
+                                                    account.id === acct.id
+                                                        ? isDarkMode
+                                                            ? "bg-[#22262F]"
+                                                            : "bg-[#fafafa]"
+                                                        : ""
+                                                }`}
                                                 key={acct.id}
                                                 onClick={() => {
                                                     if (
@@ -159,12 +174,10 @@ const FXCurrencyInput = ({
                                                             className="absolute top-3 left-3.5 h-[10px] w-[10px] rounded-full"
                                                         />
                                                     )}
-
                                                     <span className="text-[14px] font-medium text-[#181D27] dark:text-[#fff]">
                                                         {acct.currency}
                                                     </span>
                                                 </div>
-
                                                 {account.id === acct.id && (
                                                     <Check className="h-4 w-4 text-[#CA8504]" />
                                                 )}
@@ -176,6 +189,7 @@ const FXCurrencyInput = ({
                         </div>
                     </div>
 
+                    {/* Amount Input */}
                     <div
                         ref={wrapperRef}
                         className="relative flex items-center gap-1"
@@ -187,15 +201,14 @@ const FXCurrencyInput = ({
                             name="currency"
                             placeholder=""
                             value={amount}
-                            onValueChange={value => {
-                                onAmountChange(value || "");
-                            }}
+                            onValueChange={value => onAmountChange(value || "")}
                             className="h-full px-[1px] text-[20px] font-semibold text-[#414651] focus:outline-none dark:text-[#fff]"
                             autoComplete="off"
                             allowNegativeValue={false}
                             style={{ width: "auto" }}
                             disabled={disabled}
                         />
+                        {/* Hidden span for width calculation */}
                         <span
                             ref={spanRef}
                             className="pointer-events-none absolute top-0 left-0 z-[-1] text-[20px] font-semibold whitespace-pre opacity-0"
