@@ -481,82 +481,110 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	return response.Success(constants.TransactionFeeSuccessfullyFetched, instantFxFee)
 }
 
-// send instant fx transaction notification
 func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *models.Transaction, sourceBalanceId uuid.UUID) error {
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": txn.BusinessId})
 	if err != nil {
 		return err
 	}
 
-	var balance *models.Balance
-
-	// get balance since it is not a deposit option
-	if sourceBalanceId != uuid.Nil {
-		balance, err = c.repo.GetBalanceById(ctx, sourceBalanceId)
-		if err != nil {
-			return err
-		}
+	balance, err := c.getBalanceIfRequired(ctx, sourceBalanceId)
+	if err != nil {
+		return err
 	}
 
-	fromAmountFloat := txn.FromAmount.Float
-	toAmountFloat := txn.ToAmount.Float
-	fromCurrency := txn.FromCurrency
-	toCurrency := txn.ToCurrency
-	fromAmountString := helpers.FormatMoney(fromCurrency, fromAmountFloat, constants.Currency(fromCurrency).HasMinor())
-	toAmountString := helpers.FormatMoney(toCurrency, toAmountFloat, constants.Currency(toCurrency).HasMinor())
-	// fee
-	feeAmountString := helpers.FormatMoney(txn.FeeCurrency, helpers.CreateNewBigFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor())
-
-	content := helpers.Map{
-		"from_amount":  fromAmountString,
-		"to_amount":    toAmountString,
-		"type":         constants.TransactionType(txn.TransactionType).GetMappedString(),
-		"narration":    txn.Narration,
-		"fee_amount":   feeAmountString,
-		"mode":         txn.Mode,
-		"status":       txn.Status,
-		"company_name": business.CompanyName,
-		"subject":      fmt.Sprintf("%s-%s Instant FX Transaction Notification", txn.FromCurrency, txn.ToCurrency),
-		"txn_time":     helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
-	}
-
-	// add balance
-	if sourceBalanceId != uuid.Nil {
-		content["current_balance"] = helpers.FormatMoney(fromCurrency, balance.AvailableBalance.Float, constants.Currency(fromCurrency).HasMinor())
-	}
-	// exchange rate
-	if constants.Currency(*txn.RateCurrency).HasMinor() {
-		content["exchange_rate"] = helpers.FormatMoney(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate), constants.Currency(*txn.RateCurrency).HasMinor())
-	} else {
-		content["exchange_rate"] = helpers.FormatCryptoAsset(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate))
-	}
-
-	template := constant.NotificationTemplateInstantFXTransactionRequested
-
-	if txn.Source == constants.TransactionSourceAccount && *txn.Destination == constants.TransactionDestinationExternalWallet {
-		// sender details
-		content["sender_account_name"] = *txn.FromAccountName
-		content["sender_account_number"] = *txn.FromAccountNumber
-		content["sender_bank_name"] = *txn.FromBankName
-
-		// recipient details
-		content["recipient_wallet_address"] = *txn.ToAddress
-		content["recipient_network"] = *txn.ToNetwork
-	}
-	if txn.Source == constants.TransactionSourceCryptoWallet && *txn.Destination == constants.TransactionDestinationBeneficiary {
-		// sender wallet details
-		content["sender_wallet_address"] = *txn.FromAddress
-		content["sender_network"] = *txn.FromNetwork
-
-		// recipient details
-		content["recipient_account_name"] = *txn.ToAccountName
-		content["recipient_account_number"] = *txn.ToAccountNumber
-		content["recipient_bank_name"] = *txn.ToBankName
-	}
+	content := buildNotificationContent(txn, business.CompanyName, balance)
+	addTransactionSpecificDetails(content, txn)
 
 	emailUser := &models.NotificationUser{
 		Email: business.Email,
 	}
 
-	return c.SendNotification(ctx, emailUser, template, content)
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateInstantFXTransactionRequested, content)
+
+}
+
+func (c *Core) getBalanceIfRequired(ctx context.Context, sourceBalanceId uuid.UUID) (*models.Balance, error) {
+	if sourceBalanceId == uuid.Nil {
+		return nil, nil
+	}
+	return c.repo.GetBalanceById(ctx, sourceBalanceId)
+}
+
+func buildNotificationContent(txn *models.Transaction, companyName string, balance *models.Balance) helpers.Map {
+	content := helpers.Map{
+		"from_amount":   helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"to_amount":     helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
+		"type":          constants.TransactionType(txn.TransactionType).GetMappedString(),
+		"narration":     txn.Narration,
+		"fee_amount":    helpers.FormatMoney(txn.FeeCurrency, helpers.CreateNewBigFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
+		"mode":          txn.Mode,
+		"status":        txn.Status,
+		"company_name":  companyName,
+		"subject":       fmt.Sprintf("%s-%s Instant FX Transaction Notification", txn.FromCurrency, txn.ToCurrency),
+		"txn_time":      helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
+		"exchange_rate": helpers.FormatMoney(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate), constants.Currency(*txn.RateCurrency).HasMinor()),
+	}
+
+	if balance != nil {
+		content["current_balance"] = helpers.FormatMoney(txn.FromCurrency, balance.AvailableBalance.Float, constants.Currency(txn.FromCurrency).HasMinor())
+	}
+
+	return content
+}
+
+func addTransactionSpecificDetails(content helpers.Map, txn *models.Transaction) {
+	switch {
+	case isAccountToExternalWallet(txn):
+		addAccountToWalletDetails(content, txn)
+	case isCryptoWalletToBeneficiary(txn):
+		addWalletToBeneficiaryDetails(content, txn)
+	}
+}
+
+func isAccountToExternalWallet(txn *models.Transaction) bool {
+	return txn.Source == constants.TransactionSourceAccount &&
+		txn.Destination != nil &&
+		*txn.Destination == constants.TransactionDestinationExternalWallet
+}
+
+func isCryptoWalletToBeneficiary(txn *models.Transaction) bool {
+	return txn.Source == constants.TransactionSourceCryptoWallet &&
+		txn.Destination != nil &&
+		*txn.Destination == constants.TransactionDestinationBeneficiary
+}
+
+func addAccountToWalletDetails(content helpers.Map, txn *models.Transaction) {
+	if txn.FromAccountName != nil {
+		content["sender_account_name"] = *txn.FromAccountName
+	}
+	if txn.FromAccountNumber != nil {
+		content["sender_account_number"] = *txn.FromAccountNumber
+	}
+	if txn.FromBankName != nil {
+		content["sender_bank_name"] = *txn.FromBankName
+	}
+	if txn.ToAddress != nil {
+		content["recipient_wallet_address"] = *txn.ToAddress
+	}
+	if txn.ToNetwork != nil {
+		content["recipient_network"] = *txn.ToNetwork
+	}
+}
+
+func addWalletToBeneficiaryDetails(content helpers.Map, txn *models.Transaction) {
+	if txn.FromAddress != nil {
+		content["sender_wallet_address"] = *txn.FromAddress
+	}
+	if txn.FromNetwork != nil {
+		content["sender_network"] = *txn.FromNetwork
+	}
+	if txn.ToAccountName != nil {
+		content["recipient_account_name"] = *txn.ToAccountName
+	}
+	if txn.ToAccountNumber != nil {
+		content["recipient_account_number"] = *txn.ToAccountNumber
+	}
+	if txn.ToBankName != nil {
+		content["recipient_bank_name"] = *txn.ToBankName
+	}
 }
