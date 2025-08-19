@@ -533,79 +533,23 @@ func buildNotificationContent(txn *models.Transaction, companyName string, balan
 }
 
 func addTransactionDetailsToNotificationContent(content helpers.Map, txn *models.Transaction) helpers.Map {
-	// non-nil fields
-	content["id"] = txn.Id
-	content["businessId"] = txn.BusinessId.String()
-	content["sourceId"] = txn.SourceId.String()
-	content["source"] = txn.Source.ToString()
-	content["reference"] = txn.Reference
-	content["channel"] = txn.Channel
-	content["mode"] = txn.Mode
-	content["transactionType"] = txn.TransactionType
-	content["status"] = txn.Status
-	content["feeBreakdown"] = txn.FeeBreakdown
+	// to wallet details
+	if txn.ToAddress != nil {
+		content["toAddress"] = *txn.ToAddress
+	}
+	if txn.ToNetwork != nil {
+		content["toNetwork"] = *txn.ToNetwork
+	}
 
-	// add these pointer fields if they're not nil
-	if txn.Destination != nil {
-		content["destination"] = txn.Destination.ToString()
+	// from wallet details
+	if txn.FromAddress != nil {
+		content["fromAddress"] = *txn.FromAddress
 	}
-	if txn.DestinationId != nil {
-		content["destinationId"] = txn.DestinationId.String()
+	if txn.FromNetwork != nil {
+		content["fromNetwork"] = *txn.FromNetwork
 	}
-	if txn.SystemRateId != nil {
-		content["systemRateId"] = txn.SystemRateId.String()
-	}
-	if txn.ToAccountType != nil {
-		content["toAccountType"] = *txn.ToAccountType
-	}
-	if txn.ToAccountName != nil {
-		content["toAccountName"] = *txn.ToAccountName
-	}
-	if txn.ToAccountNumber != nil {
-		content["toAccountNumber"] = *txn.ToAccountNumber
-	}
-	if txn.ToBankName != nil {
-		content["toBankName"] = *txn.ToBankName
-	}
-	if txn.ToBankAddress != nil {
-		content["toBankAddress"] = *txn.ToBankAddress
-	}
-	if txn.ToCountryCode != nil {
-		content["toCountryCode"] = *txn.ToCountryCode
-	}
-	if txn.ToCountryAccountType != nil {
-		content["toCountryAccountType"] = *txn.ToCountryAccountType
-	}
-	if txn.ToCountryTransferCodeType != nil {
-		content["toCountryTransferCodeType"] = *txn.ToCountryTransferCodeType
-	}
-	if txn.ToCountryTransferCode != nil {
-		content["toCountryTransferCode"] = *txn.ToCountryTransferCode
-	}
-	if txn.ToIntlTransferCodeType != nil {
-		content["toIntlTransferCodeType"] = *txn.ToIntlTransferCodeType
-	}
-	if txn.ToIntlTransferCode != nil {
-		content["toIntlTransferCode"] = *txn.ToIntlTransferCode
-	}
-	if txn.PaymentMethod != nil {
-		content["paymentMethod"] = *txn.PaymentMethod
-	}
-	if txn.RoutingNumber != nil {
-		content["routingNumber"] = *txn.RoutingNumber
-	}
-	if txn.SwiftCode != nil {
-		content["swiftCode"] = *txn.SwiftCode
-	}
-	if txn.BankCode != nil {
-		content["bankCode"] = *txn.BankCode
-	}
-	if txn.SortCode != nil {
-		content["sortCode"] = *txn.SortCode
-	}
-	if txn.FromAccountType != nil {
-		content["fromAccountType"] = *txn.FromAccountType
-	}
+
+	// from account details
 	if txn.FromAccountName != nil {
 		content["fromAccountName"] = *txn.FromAccountName
 	}
@@ -618,26 +562,25 @@ func addTransactionDetailsToNotificationContent(content helpers.Map, txn *models
 	if txn.FromBankAddress != nil {
 		content["fromBankAddress"] = *txn.FromBankAddress
 	}
-	if txn.CurrentStage != nil {
-		content["currentStage"] = *txn.CurrentStage
+
+	// to account details
+	if txn.ToAccountName != nil {
+		content["toAccountName"] = *txn.ToAccountName
 	}
-	if txn.ExpiresAt != nil {
-		content["expiresAt"] = *txn.ExpiresAt
+	if txn.ToAccountNumber != nil {
+		content["toAccountNumber"] = *txn.ToAccountNumber
 	}
-	if txn.UpdatedAt != nil {
-		content["updatedAt"] = *txn.UpdatedAt
+	if txn.ToBankName != nil {
+		content["toBankName"] = *txn.ToBankName
 	}
-	if txn.CompletedAt != nil {
-		content["completedAt"] = *txn.CompletedAt
+	if txn.ToBankAddress != nil {
+		content["toBankAddress"] = *txn.ToBankAddress
 	}
+
+	// others
+	content["reference"] = txn.Reference
 	if txn.FailureReason != nil {
 		content["failureReason"] = *txn.FailureReason
-	}
-	if txn.FromAddress != nil {
-		content["fromAddress"] = *txn.FromAddress
-	}
-	if txn.ToAddress != nil {
-		content["toAddress"] = *txn.ToAddress
 	}
 	if txn.TxnHash != nil {
 		content["txnHash"] = *txn.TxnHash
