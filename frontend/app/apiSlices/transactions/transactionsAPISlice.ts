@@ -241,7 +241,13 @@ export const transactionsAPISlice = apiService
                         ? formatDateAsText(response.data.completed_at)
                         : "";
 
-                    const total = isCredit ? toAmount : fromAmount;
+                    const total = isCredit ? toAmount : fromAmount + fee;
+                    const amount = isCredit ? toAmount : fromAmount;
+
+                    const formattedTransactionAmount = formatCash(
+                        currencyNameToSymbol[currency],
+                        amount,
+                    ) as string;
 
                     const formattedTotal = formatCash(
                         currencyNameToSymbol[currency],
@@ -257,6 +263,7 @@ export const transactionsAPISlice = apiService
                             : "N/A",
                         fee: formattedFee,
                         total_debited: formattedTotal,
+                        transactionAmount: formattedTransactionAmount,
                         from_amount,
                         to_amount,
                         exchange_rate: formattedExchangeRate,

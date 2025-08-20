@@ -168,6 +168,7 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         status: string;
         to_address: string;
         payment_method: string;
+        transactionAmount: string;
         to_amount: string;
         to_currency: string;
         to_network: string;
