@@ -1844,7 +1844,7 @@
             }
         },
         "/v1/fee/instant-fx": {
-            "patch": {
+            "get": {
                 "description": "Gets an Instant FX Transaction Fee",
                 "consumes": [
                     "application/json"
@@ -3445,6 +3445,52 @@
                     }
                 }
             }
+        },
+        "/v1/transaction/{id}/receipt": {
+            "get": {
+                "description": "Gets Transaction Receipt",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Transaction"
+                ],
+                "summary": "Gets Transaction Receipt",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Transaction Id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -4382,6 +4428,9 @@
         "dtos.CryptoTransactionFeeResponseDto": {
             "type": "object",
             "properties": {
+                "currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
                 "fee": {
                     "type": "number"
                 },
@@ -4599,7 +4648,9 @@
                     "type": "string",
                     "enum": [
                         "wallet",
-                        "external"
+                        "external",
+                        "wallet-to-wallet",
+                        "wallet-to-external"
                     ]
                 },
                 "wallet_address": {
@@ -5474,6 +5525,35 @@
         "models.BigFloat": {
             "type": "object"
         },
+        "models.ChangeHistory": {
+            "type": "object",
+            "properties": {
+                "business_id": {
+                    "type": "string"
+                },
+                "comment": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "object_id": {
+                    "type": "string"
+                },
+                "object_ref": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "submitted_by": {
+                    "type": "string"
+                }
+            }
+        },
         "models.CreateEntityWithSharesDto": {
             "type": "object",
             "required": [
@@ -5671,6 +5751,9 @@
         "models.FeeBreakdown": {
             "type": "object",
             "properties": {
+                "currency": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
                 "fee": {
                     "type": "number"
                 },
@@ -5840,6 +5923,12 @@
                 },
                 "from_network": {
                     "type": "string"
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.ChangeHistory"
+                    }
                 },
                 "id": {
                     "type": "string"

@@ -16,7 +16,7 @@ func FeeRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		fee.PATCH("/crypto",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.GetCryptoTransferFee)
-		fee.PATCH("/instant-fx",
+		fee.GET("/instant-fx",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin}),
 			handler.GetInstantFXTransactionFee)
 	}

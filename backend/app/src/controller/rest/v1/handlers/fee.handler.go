@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"github.com/gin-gonic/gin"
+	"strconv"
 
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -75,15 +76,21 @@ func (h *Handler) GetCryptoTransferFee(c *gin.Context) {
 // @Success 200 {string} {object} response.Response{data= models.AmountFeeResponse} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/fee/instant-fx [patch]
+// @Router /v1/fee/instant-fx [get]
 func (h *Handler) GetInstantFXTransactionFee(c *gin.Context) {
-	var input dtos.GetInstantFxFeeDto
-	// bind input
-	if err := c.BindJSON(&input); err != nil {
+	var input = dtos.GetInstantFxFeeDto{
+		FromCurrency: constants.Currency(c.Query("from_currency")),
+		ToCurrency:   constants.Currency(c.Query("to_currency")),
+	}
+
+	amount, err := strconv.ParseFloat(c.Query("amount"), 64)
+	if err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
+	input.Amount = amount
+
 	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
 		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
