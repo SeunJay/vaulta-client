@@ -304,7 +304,7 @@ const TransferDetails = () => {
                     </div>
                     <div className="flex items-center justify-between">
                         <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
-                            Total Amount Payable
+                            Total Amount to be Debited
                         </h2>
                         <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
                             {formatCash("", Number(senderAmount))}
