@@ -493,6 +493,11 @@ func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *mo
 	}
 
 	content := buildNotificationContent(txn, business.CompanyName, balance)
+	hashUrl := models.BuildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
+	if hashUrl != nil {
+		content["hashUrl"] = *hashUrl
+	}
+
 	addTransactionDetailsToNotificationContent(content, txn)
 
 	emailUser := &models.NotificationUser{
@@ -581,9 +586,6 @@ func addTransactionDetailsToNotificationContent(content helpers.Map, txn *models
 	content["reference"] = txn.Reference
 	if txn.FailureReason != nil {
 		content["failureReason"] = *txn.FailureReason
-	}
-	if txn.TxnHash != nil {
-		content["txnHash"] = *txn.TxnHash
 	}
 
 	return content
