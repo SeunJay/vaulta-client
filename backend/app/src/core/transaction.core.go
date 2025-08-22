@@ -444,6 +444,14 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 				return
 			}
 		}()
+	} else {
+		// it is instant-fx, and completed
+		go func() {
+			if err = c.sendInstantFXTransactionNotification(ctx, debitTransaction, sourceBalanceId); err != nil {
+				c.log.Debug("unable to send instant fx transaction notification: ", err)
+				return
+			}
+		}()
 	}
 	// create txn history data
 	changeHistory := &models.ChangeHistory{

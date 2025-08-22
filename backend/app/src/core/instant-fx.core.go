@@ -504,7 +504,12 @@ func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *mo
 		Email: business.Email,
 	}
 
-	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateInstantFXTransactionRequested, content)
+	template := constant.NotificationTemplateInstantFXTransactionRequested
+	if txn.Status == constants.TransactionStatusSuccess.ToString() {
+		template = constant.NotificationTemplateInstantFXTransactionCompleted
+	}
+
+	return c.SendNotification(ctx, emailUser, template, content)
 
 }
 
@@ -538,6 +543,8 @@ func buildNotificationContent(txn *models.Transaction, companyName string, balan
 }
 
 func addTransactionDetailsToNotificationContent(content helpers.Map, txn *models.Transaction) helpers.Map {
+	content["transactionType"] = txn.TransactionType
+
 	// to wallet details
 	if txn.ToAddress != nil {
 		content["toAddress"] = *txn.ToAddress
