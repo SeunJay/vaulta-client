@@ -2,13 +2,15 @@
 package twofaservice
 
 import (
-	"backend.app/config"
 	"bytes"
 	"encoding/base64"
+	"image/png"
+	"strings"
+
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
-	"image/png"
 
+	"backend.app/config"
 	"github.com/Vaulta-Inc/go-internals/logger"
 )
 
@@ -65,11 +67,11 @@ func (s *service) GenerateNewKey(issuer, accountName string) (*Key, error) {
 }
 
 func (s *service) ValidateCode(code, key string) bool {
-	//if s.config.AppEnv != "prod" {
-	//	if strings.EqualFold(code, "123456") {
-	//		return true
-	//	}
-	//}
+	if s.config.AppEnv != "prod" {
+		if strings.EqualFold(code, "123456") {
+			return true
+		}
+	}
 	return s.validateCode(code, key)
 }
 
