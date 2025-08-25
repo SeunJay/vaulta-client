@@ -210,7 +210,7 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                         amount={receiverAmount}
                         onAmountChange={handleReceiverAmountChange}
                         otherSelectedCurrency={senderAccount.currencyCode}
-                        // disabled={true}
+                        isHideBalance={false}
                     />
 
                     <motion.span

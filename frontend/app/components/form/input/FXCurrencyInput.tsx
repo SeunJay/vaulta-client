@@ -29,6 +29,7 @@ interface Props {
     amount: string;
     disabled?: boolean;
     onAmountChange: (amount: string) => void;
+    isHideBalance?: boolean;
 }
 
 const FXCurrencyInput = ({
@@ -40,6 +41,7 @@ const FXCurrencyInput = ({
     amount,
     onAmountChange,
     disabled = false,
+    isHideBalance = true,
 }: Props) => {
     const currencyCode = account.currencyCode;
     const [open, setOpen] = useState(false);
@@ -75,13 +77,15 @@ const FXCurrencyInput = ({
                     <label className="m-0 text-[14px] leading-[20px] font-medium text-[#181D27] dark:text-[#fff]">
                         {labelText}
                     </label>
-                    <p className="m-0 text-[14px] text-[#717680]">
-                        Bal:{" "}
-                        <span className="font-semibold">
-                            {symbol}
-                            {account.balance}
-                        </span>
-                    </p>
+                    {isHideBalance && (
+                        <p className="m-0 text-[14px] text-[#717680]">
+                            Bal:
+                            <span className="font-semibold">
+                                {symbol}
+                                {account.balance}
+                            </span>
+                        </p>
+                    )}
                 </div>
 
                 {/* Currency selector + Input */}
