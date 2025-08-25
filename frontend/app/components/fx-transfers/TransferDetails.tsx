@@ -1,5 +1,11 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { useAppDispatch } from "@/redux/hook";
 import { motion, useAnimation } from "framer-motion";
@@ -24,6 +30,7 @@ import { toast } from "react-toastify";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { parseCurrencyString } from "@/lib/utils";
 import OrangeIcon from "../svg_components/OrangeIcon";
+import InfoIcon from "../svg_components/InfoIcon";
 
 interface FXAccount {
     id: string;
@@ -261,6 +268,7 @@ const TransferDetails = () => {
                     onAmountChange={handleReceiverAmountChange}
                     onChange={handleReceiverAccountChange}
                     otherSelectedCurrency={senderAccount.currencyCode}
+                    isHideBalance={false}
                 />
 
                 <motion.span
@@ -293,22 +301,40 @@ const TransferDetails = () => {
             )}
             {instantFXFees > 0 && (
                 <div className="flex w-full flex-col gap-[8px]">
+                    <TooltipProvider>
+                        <Tooltip>
+                            <div className="flex items-center justify-between">
+                                <TooltipTrigger asChild>
+                                    <div className="gap-[4px] text-[12px] m-0 flex cursor-pointer items-center font-normal text-[#535862] dark:text-white">
+                                        <InfoIcon
+                                            strokeColor="#D5D7DA"
+                                            width="14"
+                                            height="14"
+                                        />
+                                        Total Fee
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent className="z-[9999]">
+                                    <span>Percentage</span>
+                                </TooltipContent>
+                                <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
+                                    {currencyNameToSymbol[instantFXFeeCurrency]}
+                                    {formatCash("", instantFXFees)}
+                                </h2>
+                            </div>
+                        </Tooltip>
+                    </TooltipProvider>
                     <div className="flex items-center justify-between">
                         <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
-                            Total Fee
+                            Total Amount to be debited
                         </h2>
                         <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
-                            {currencyNameToSymbol[instantFXFeeCurrency]}
-                            {formatCash("", instantFXFees)}
-                        </h2>
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
-                            Total Amount to be Debited
-                        </h2>
-                        <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
-                            {formatCash("", Number(senderAmount))}
-                            {senderAccount.currencyCode}
+                            {formatCash(
+                                currencyNameToSymbol[
+                                    senderAccount.currencyCode
+                                ],
+                                Number(senderAmount) + instantFXFees,
+                            )}
                         </h2>
                     </div>
                     {/* <div className="flex items-center justify-between">
