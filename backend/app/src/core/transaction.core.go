@@ -1043,12 +1043,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	}
 
 	// send to anchor
-	err = c.handleInstantFXSendToAccount(ctx, txn)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return c.handleInstantFXSendToAccount(ctx, txn)
 }
 
 // receive crypto from user

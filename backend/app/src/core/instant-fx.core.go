@@ -77,15 +77,6 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 		c.log.Debug("error sending slack alert for instant fx transaction request: %v", err)
 	}
 
-	// send notification
-	sourceBalanceId := uuid.Nil
-	if instantFXEntity.TransactionType == constants.TransactionTypeBalanceInstantFX {
-		sourceBalanceId = instantFXEntity.Source.Balance.Id
-	}
-	if err = c.sendInstantFXTransactionNotification(ctx, transaction, sourceBalanceId); err != nil {
-		c.log.Debug("error sending notification for instant fx transaction request: %v", err)
-	}
-
 	return response.Success(constants.InstantFXTransactionSuccessfullyRequested, transaction)
 }
 
@@ -504,12 +495,7 @@ func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *mo
 		Email: business.Email,
 	}
 
-	template := constant.NotificationTemplateInstantFXTransactionRequested
-	if txn.Status == constants.TransactionStatusSuccess.ToString() {
-		template = constant.NotificationTemplateInstantFXTransactionCompleted
-	}
-
-	return c.SendNotification(ctx, emailUser, template, content)
+	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateInstantFXTransactionCompleted, content)
 
 }
 
