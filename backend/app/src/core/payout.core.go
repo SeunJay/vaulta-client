@@ -346,7 +346,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
 	}
 
-	// check if this is deposit instant fx of crypto to account - the final stage
+	// check if this is deposit instant fx of crypto to account
 	if txn.Source == constants.TransactionSourceCryptoWallet && txn.TransactionType == constants.TransactionTypeBalanceInstantFX.ToString() {
 		err = c.handleCryptoToAccountInstantFXFinalDepositFlow(ctx, txn)
 		if err != nil {

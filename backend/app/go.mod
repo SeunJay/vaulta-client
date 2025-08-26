@@ -2,6 +2,8 @@ module backend.app
 
 go 1.23.7
 
+replace github.com/Vaulta-Inc/go-internals => ../../../go-internals
+
 require (
 	firebase.google.com/go v3.13.0+incompatible
 	github.com/DATA-DOG/go-sqlmock v1.5.2

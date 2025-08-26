@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/big"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -12,6 +13,7 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -146,6 +148,20 @@ func (c *Core) validateSourceBalances(ctx context.Context, instantFXEntity *dtos
 func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation) (*models.Transaction, error) {
 	externalTrxRef := helpers.GenerateTransactionReference(8, instantFXEntity.TransactionType.GetTag())
 
+	// setting the expiry time of the transaction
+	transactionExpiresAt := func(lockDuration *string) *time.Time {
+		if lockDuration != nil {
+			duration, err := time.ParseDuration(*rate.LockDuration)
+			if err != nil {
+				c.log.Debug("unable to parse system rate lock duration: %v", err)
+				return nil
+			}
+			// add the duration to the current time
+			return helpers.PointerTime(time.Now().UTC().Add(duration))
+		}
+		return nil
+	}
+
 	return &models.Transaction{
 		Id:                        uuid.New(),
 		BusinessId:                instantFXEntity.BusinessId,
@@ -192,7 +208,7 @@ func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity
 		FromBankAddress:           instantFXEntity.Source.BankAddress,
 		AgreedRate:                &rate.SystemRate,
 		RateCurrency:              &rate.RateCurrency,
-		ExpiresAt:                 rate.ExpiresAt,
+		ExpiresAt:                 transactionExpiresAt(rate.LockDuration),
 		FromAddress:               instantFXEntity.Source.WalletAddress,
 		ToAddress:                 instantFXEntity.Destination.WalletAddress,
 	}, nil
@@ -353,7 +369,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 			c.log.Debug("get account failed: %v", err)
 			return nil, err
 		}
-		err = c.validateSourceAccountInstantFX(account, data.FromCurrency.ToString())
+		err = c.validateSourceAccount(account, data.FromCurrency.ToString())
 		if err != nil {
 			return nil, err
 		}
@@ -459,9 +475,56 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	if err != nil {
 		return response.ServerError(err)
 	}
+
+	var (
+		destination     models.FireblocksTransactionDestination
+		isCryptoRelated bool
+		cryptoCurrency  constants.Currency
+		cryptoNetwork   *constants.Network
+		transactionType = constants.TransactionTypeBalanceInstantFX
+	)
+
 	// get fees
 	feeAmount := getTransactionFeesFromExchangeRate(big.NewFloat(data.Amount), data.FromCurrency, rate)
 	feeFloat, _ := feeAmount.Fee.Float64()
+
+	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeDeposit {
+		transactionType = constants.TransactionTypeDepositInstantFX
+	}
+	if err = data.FromCurrency.IsCryptoAndSupported(data.FromNetwork); err == nil {
+		cryptoCurrency = data.FromCurrency
+		cryptoNetwork = data.FromNetwork
+		isCryptoRelated = true
+	}
+
+	if err = data.ToCurrency.IsCryptoAndSupported(data.ToNetwork); err == nil {
+		cryptoCurrency = data.ToCurrency
+		cryptoNetwork = data.ToNetwork
+		isCryptoRelated = true
+	}
+
+	if isCryptoRelated {
+		assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, cryptoCurrency.ToString(), cryptoNetwork.String())
+		if err != nil {
+			return response.ServerError(err)
+		}
+		providerReference := c.Config.FireblocksVaultaProviderReference
+		destination = models.FireblocksTransactionDestination{
+			Id:   providerReference,
+			Type: models.PeerTypeVaultAccount,
+		}
+		feesResponse, err := c.getCryptoWalletTransferFee(ctx, providerReference, 0, assetDetails.LegacyId, data.Amount, cryptoCurrency, destination, transactionType)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		// convert network fee to from currency
+		networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), feesResponse.Currency, data.FromCurrency)
+		networkFeeConvertedFloat, _ := networkFeeConverted.Float64()
+
+		// add the converted network fee
+		feeFloat += networkFeeConvertedFloat
+	}
+
 	instantFxFee := &dtos.InstantFxFeeDto{
 		FromAmount:   data.Amount,
 		FromCurrency: data.FromCurrency,
@@ -472,7 +535,7 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	return response.Success(constants.TransactionFeeSuccessfullyFetched, instantFxFee)
 }
 
-func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *models.Transaction, sourceBalanceId uuid.UUID) error {
+func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *models.Transaction, sourceBalanceId uuid.UUID, template constant.NotificationTemplate) error {
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": txn.BusinessId})
 	if err != nil {
 		return err
@@ -495,8 +558,7 @@ func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *mo
 		Email: business.Email,
 	}
 
-	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateInstantFXTransactionCompleted, content)
-
+	return c.SendNotification(ctx, emailUser, template, content)
 }
 
 func (c *Core) getBalanceIfRequired(ctx context.Context, sourceBalanceId uuid.UUID) (*models.Balance, error) {
@@ -582,4 +644,21 @@ func addTransactionDetailsToNotificationContent(content helpers.Map, txn *models
 	}
 
 	return content
+}
+
+func (c *Core) validateSourceAccount(account *models.Account, currency string) error {
+	if account.Status == constants.AccountStatusPND.ToString() {
+		return message.ErrAccountRestricted
+	}
+	if account.Status != constants.AccountStatusActive.ToString() {
+		return message.ErrAccountNotActive
+	}
+	if account.DefaultAccountDetails == nil {
+		return message.ErrAccountDetailNotFound
+	}
+	// validate currency with account currency
+	if account.Currency != currency {
+		return message.ErrCurrencyMismatch
+	}
+	return nil
 }

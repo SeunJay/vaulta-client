@@ -5,6 +5,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"backend.app/src/common/constant"
+	"backend.app/src/common/message"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 )
 
@@ -26,9 +28,12 @@ type (
 	}
 
 	GetInstantFxFeeDto struct {
-		FromCurrency constants.Currency `json:"from_currency" validate:"required,is_enum"`
-		ToCurrency   constants.Currency `json:"to_currency" validate:"required,is_enum"`
-		Amount       float64            `json:"amount"  validate:"required,is_amount"`
+		FromCurrency              constants.Currency                 `json:"from_currency" validate:"required,is_enum"`
+		FromNetwork               *constants.Network                 `json:"from_network" validate:"omitempty,is_enum"`
+		ToCurrency                constants.Currency                 `json:"to_currency" validate:"required,is_enum"`
+		ToNetwork                 *constants.Network                 `json:"to_network" validate:"omitempty,is_enum"`
+		Amount                    float64                            `json:"amount"  validate:"required,is_amount"`
+		TransferFundingSourceType constant.TransferFundingSourceType `json:"transfer_funding_source_type" validate:"required,is_enum"`
 	}
 
 	InstantFxFeeDto struct {
@@ -43,3 +48,19 @@ type (
 		Currency constants.Currency `json:"currency"`
 	}
 )
+
+func (gi *GetInstantFxFeeDto) Validate() error {
+	if err := gi.FromCurrency.IsCryptoAndSupported(gi.FromNetwork); err == nil {
+		if gi.FromNetwork == nil {
+			return message.ErrAssetNetworkRequired
+		}
+	}
+
+	if err := gi.ToCurrency.IsCryptoAndSupported(gi.ToNetwork); err == nil {
+		if gi.ToNetwork == nil {
+			return message.ErrAssetNetworkRequired
+		}
+	}
+
+	return nil
+}

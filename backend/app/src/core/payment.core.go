@@ -53,17 +53,20 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	currency := data.Attributes.Payment.Currency
 	// get fee
 	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Attributes.Payment.Amount, nil)
+	if err != nil {
+		return response.ServerError(err)
+	}
 	settled := helpers.SubtractBigFloat(amount.Float, big.NewFloat(fees.Fee))
 	settledAmount := models.BigFloat{Float: settled}
 
-	result := c.handleAccountDepositForInstantFXApprovalFlow(ctx, account, amount)
-	if result.Error == nil { // no error -- all completed successfully
+	err = c.handleAccountDepositForInstantFXApprovalFlow(ctx, account, amount)
+	if err == nil { // no error -- all completed successfully
 		// we want to return since the account funding was for instant-fx transaction
-		return result
+		return response.Success(constant.Success, nil)
 	}
 
 	// there was an error; therefore, we log it, and go ahead to create the transaction for the deposit
-	c.log.Debug("handleAccountDepositForInstantFX failed: %v", result.Error)
+	c.log.Debug("handleAccountDepositForInstantFX failed: %v", err)
 
 	// create new txn object
 	reference := helpers.GenerateTransactionReference(8, txnType.GetTag())
@@ -647,21 +650,32 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 //
 //}
 
-func (c *Core) handleAccountDepositForInstantFXApprovalFlow(ctx context.Context, account *models.Account, amount models.BigFloat) *response.Response {
+func (c *Core) handleAccountDepositForInstantFXApprovalFlow(ctx context.Context, account *models.Account, amount models.BigFloat) error {
 	existingTransaction, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "transaction_type": constants.TransactionTypeDepositInstantFX.ToString(), "status": constants.TransactionStatusAwaitingDeposit.ToString()})
 	if err != nil {
-		return response.ServerError(err)
+		return err
 	}
-	// !!! TODO: re-enable this when exchange rate lock is decided
-	/*if existingTransaction.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+
+	// check if transaction has expired
+	if existingTransaction.ExpiresAt.Sub(time.Now().UTC()) < 0 {
 		c.log.Debug("transaction has expired")
-		return response.BadRequest(message.ErrExchangeRateExpired)
-	}*/
+
+		// set transaction status to failed
+		err = c.repo.UpdateTransactionByID(ctx, existingTransaction.Id, &models.Transaction{Status: constants.TransactionStatusFailed.ToString()})
+		if err != nil {
+			return err
+		}
+		// send notification to business
+		if err = c.sendInstantFXTransactionNotification(ctx, existingTransaction, account.BalanceId, constant.NotificationTemplateInstantFXTransactionFailed); err != nil {
+			c.log.Debug("unable to send instant fx transaction notification: ", err)
+		}
+		return message.ErrTransactionExpired
+	}
 
 	// debit account balance to lien
 	if _, err = c.DebitBalanceToLien(ctx, account.Balance.Id, existingTransaction, amount); err != nil {
 		c.log.Error("debit balance to lien error: %v", err)
-		return response.ServerError(err)
+		return err
 	}
 
 	// update transaction to pending approval
@@ -676,7 +690,7 @@ func (c *Core) handleAccountDepositForInstantFXApprovalFlow(ctx context.Context,
 	}
 	// !!! TODO: send slack notification
 
-	return response.Success(constant.Success, nil)
+	return nil
 
 }
 

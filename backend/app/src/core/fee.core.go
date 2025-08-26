@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"math/big"
 	"strconv"
@@ -253,7 +254,7 @@ func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalle
 	networkFee, _ := strconv.ParseFloat(estimatedFee.Low.NetworkFee, 64)
 
 	// !!!: when using a deposit option for instant fx, network fees will be double
-	if transactionType == constants.TransactionTypeBalanceInstantFX {
+	if transactionType == constants.TransactionTypeDepositInstantFX {
 		networkFee *= 2
 	}
 	fee := dtos.CryptoTransactionFeeResponseDto{

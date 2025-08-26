@@ -267,10 +267,10 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 			go func() {
 				err = c.sendCryptoToCryptoSlackAlert(ctx, debitTransaction, constants.ProviderFireblocks.String())
 				if err != nil {
-					c.log.Debug("unable to send crypto to crypto slack alert: ", err)
+					c.log.Debug("unable to send crypto to crypto slack alert: %v", err)
 				}
 				if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceBalanceId, data.Source.Name); err != nil {
-					c.log.Debug("unable to send debit transaction notification: ", err)
+					c.log.Debug("unable to send debit transaction notification: %v", err)
 					return
 				}
 			}()
@@ -299,7 +299,7 @@ func (c *Core) handleInstantFXSendToAccount(ctx context.Context, debitTransactio
 	if err != nil {
 		return err
 	}
-	//if difference.Abs(difference).Cmp(tolerance) < 1 {
+
 	// ON SUCCESS - if it does, check that we have sufficient balance on anchor for the TO_AMOUNT on transactions object
 	err = c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
 	if err != nil {
@@ -436,19 +436,19 @@ func (c *Core) handleFireblocksWalletToExternalCompleted(ctx context.Context, da
 	if data.Source.Id != c.Config.FireblocksVaultaProviderReference {
 		err = c.sendCryptoToCryptoSlackAlert(ctx, debitTransaction, constants.ProviderFireblocks.String())
 		if err != nil {
-			c.log.Debug("unable to send crypto to crypto slack alert: ", err)
+			c.log.Debug("unable to send crypto to crypto slack alert: %v", err)
 		}
 		go func() {
 			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceBalanceId, data.Source.Name); err != nil {
-				c.log.Debug("unable to send debit transaction notification: ", err)
+				c.log.Debug("unable to send debit transaction notification: %v", err)
 				return
 			}
 		}()
 	} else {
 		// it is instant-fx, and completed
 		go func() {
-			if err = c.sendInstantFXTransactionNotification(ctx, debitTransaction, sourceBalanceId); err != nil {
-				c.log.Debug("unable to send instant fx transaction notification: ", err)
+			if err = c.sendInstantFXTransactionNotification(ctx, debitTransaction, sourceBalanceId, constant.NotificationTemplateInstantFXTransactionCompleted); err != nil {
+				c.log.Debug("unable to send instant fx transaction notification: %v", err)
 				return
 			}
 		}()
@@ -487,21 +487,12 @@ func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, da
 	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
 	amount := models.BigFloat{Float: amountBigFloat}
 
-	// get initiated transaction
-	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit, "reference": data.ExternalTxId})
+	err = c.processCryptoToAccountInstantFXDepositNewFlow(ctx, amount, data.ExternalTxId)
 	if err == nil {
-		// send slack notification that deposit has been received in a crypto wallet
-		err = c.sendCryptoFundingSlackAlert(ctx, txn, constants.ProviderFireblocks.String())
-		if err != nil {
-			c.log.Debug("unable to send crypto funding slack alert: ", err)
-		}
-
-		err = c.processCryptoToAccountInstantFXDepositNewFlow(ctx, txn)
-		if err != nil {
-			return response.ServerError(err)
-		}
 		return response.Success(constant.Success, nil)
 	}
+
+	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow failed: %v", err)
 
 	// then we handle the destination wallet funding
 	err = c.handleFireBlocksExternalToWalletFunding(ctx, data)
@@ -1026,7 +1017,17 @@ func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, t
 }
 
 // processCryptoToAccountInstantFXDepositNewFlow handles crypto wallet to account instant-fx transactions - new flow
-func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context, txn *models.Transaction) error {
+func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context, amount models.BigFloat, reference string) error {
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit, "reference": reference})
+	if err != nil {
+		return err
+	}
+	// send slack notification that deposit has been received in a crypto wallet
+	err = c.sendCryptoFundingSlackAlert(ctx, txn, constants.ProviderFireblocks.String())
+	if err != nil {
+		c.log.Debug("unable to send crypto funding slack alert: ", err)
+	}
+
 	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": txn.SourceId, "display_symbol": txn.FromCurrency, "network": *txn.FromNetwork})
 	if err != nil {
 		c.log.Debug(">>>>> ERROR GETTING CRYPTO WALLET: %v", err)
@@ -1035,7 +1036,24 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	if sourceWallet.Status != constants.CryptoWalletStatusActive.String() {
 		return message.ErrCryptoWalletNotActive
 	}
-	// credit business lockedAmount/lien
+
+	// check if transaction has expired
+	if txn.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+		c.log.Debug("transaction has expired")
+
+		// set transaction status to failed
+		err := c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{Status: constants.TransactionStatusFailed.ToString()})
+		if err != nil {
+			return err
+		}
+		// send notification to business
+		if err = c.sendInstantFXTransactionNotification(ctx, txn, sourceWallet.BalanceId, constant.NotificationTemplateInstantFXTransactionFailed); err != nil {
+			c.log.Debug("unable to send instant fx transaction notification: %v", err)
+		}
+		return message.ErrTransactionExpired
+	}
+
+	// credit business' lockedAmount/lien
 	_, err = c.CreditToLien(ctx, sourceWallet.BalanceId, txn, txn.FromAmount)
 	if err != nil {
 		c.log.Debug("unable to credit to lien: %+v", err)

@@ -65,8 +65,7 @@ type InstantFXDto struct {
 	ToNetwork                 *constants.Network                 `json:"to_network" validate:"omitempty,is_enum"`
 	Narration                 string                             `json:"narration" validate:"required,min=3,max=50"` // purpose
 	TransferFundingSourceType constant.TransferFundingSourceType `json:"transfer_funding_source_type" validate:"required,is_enum"`
-	//ExchangeRateId            *uuid.UUID                         `json:"exchange_rate_id" validate:"omitempty,uuid"`
-	TwoFACode string `json:"two_fa_code" validate:"required,len=6"`
+	TwoFACode                 string                             `json:"two_fa_code" validate:"required,len=6"`
 }
 
 type InstantFXEntityDto struct {
