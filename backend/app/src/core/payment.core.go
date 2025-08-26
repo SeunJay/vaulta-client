@@ -661,7 +661,8 @@ func (c *Core) handleAccountDepositForInstantFXApprovalFlow(ctx context.Context,
 		c.log.Debug("transaction has expired")
 
 		// set transaction status to failed
-		err = c.repo.UpdateTransactionByID(ctx, existingTransaction.Id, &models.Transaction{Status: constants.TransactionStatusFailed.ToString()})
+		failureReason := message.ErrTransactionExpired
+		err = c.repo.UpdateTransactionByID(ctx, existingTransaction.Id, &models.Transaction{Status: constants.TransactionStatusFailed.ToString(), FailureReason: helpers.PointerString(failureReason.Error())})
 		if err != nil {
 			return err
 		}
