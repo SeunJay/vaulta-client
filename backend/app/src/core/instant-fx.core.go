@@ -191,9 +191,9 @@ func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity
 		FromBankAddress:           instantFXEntity.Source.BankAddress,
 		AgreedRate:                &rate.SystemRate,
 		RateCurrency:              &rate.RateCurrency,
-		ExpiresAt:                 rate.ExpiresAt,
-		FromAddress:               instantFXEntity.Source.WalletAddress,
-		ToAddress:                 instantFXEntity.Destination.WalletAddress,
+		//ExpiresAt:                 rate.ExpiresAt,
+		FromAddress: instantFXEntity.Source.WalletAddress,
+		ToAddress:   instantFXEntity.Destination.WalletAddress,
 	}, nil
 }
 
