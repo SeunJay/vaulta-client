@@ -195,6 +195,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		AnchorSecretKey:     config.AnchorSecretKey,
 		AnchorBaseUrl:       config.AnchorBaseUrl,
 		Redis:               redis,
+		Log:                 log,
 	}
 
 	c := Core{
@@ -217,7 +218,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		log:               log,
 		slack:             slack.NewSlack(config, log),
 		banking:           *banking.NewBanking(internalConfig),
-		metaMap:           metamap.NewMetamap(internalConfig, log),
+		metaMap:           metamap.NewMetamap(internalConfig),
 	}
 	op := Operations(&c)
 
