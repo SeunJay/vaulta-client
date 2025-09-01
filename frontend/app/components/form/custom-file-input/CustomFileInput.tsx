@@ -6,7 +6,7 @@ import PDFIcon from "@/components/svg_components/PDFIcon";
 import PNGIcon from "@/components/svg_components/PNGIcon";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import UploadProgressBar from "@/components/upload-progress-bar/UploadProgressBar";
-import { getFileExtension } from "@/lib/utils";
+import { downloadFile, getFileExtension } from "@/lib/utils";
 import { APIStatus } from "@/types";
 import { useParams } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
@@ -19,6 +19,7 @@ interface FileInputProps {
     fileUrl: string;
     uploadSignoffStatus: boolean;
     isRequired: boolean;
+    isDownload: boolean;
 }
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // 2MB
@@ -30,6 +31,7 @@ const CustomFileInput = ({
     fileUrl,
     uploadSignoffStatus,
     isRequired,
+    isDownload,
 }: FileInputProps) => {
     const params = useParams();
     const businessId = params.id as string;
@@ -41,6 +43,11 @@ const CustomFileInput = ({
     const [time, setTime] = useState(250);
 
     const [uploadDocument, { isLoading }] = useUploadDocumentMutation();
+
+    // const downloadFile = (fileUrl: string) => {
+    //     const apiUrl = `/api/download?url=${encodeURIComponent(fileUrl)}`;
+    //     window.open(apiUrl); // triggers browser download
+    // };
 
     useEffect(() => {
         if (fileUrl) {
@@ -131,6 +138,22 @@ const CustomFileInput = ({
                             <span className="ml-1.5 text-red-400">*</span>
                         )}
                     </h2>
+                    {isDownload && (
+                        <button
+                            onClick={() =>
+                                downloadFile(
+                                    "https://v-wolfsberg-questionniare.s3.us-east-1.amazonaws.com/Wolfsberg+Questionniare++Form_Institution.docx",
+                                )
+                            }
+                            className="flex w-auto cursor-pointer items-center gap-0.5 rounded-[5px] px-1 text-[14px] text-[#535862]"
+                        >
+                            Click to
+                            <span className="px-0.5 text-[#A15C07]">
+                                Download
+                            </span>
+                            Template
+                        </button>
+                    )}
                 </div>
                 {isLoading && (
                     <div className="w-[80%]">
