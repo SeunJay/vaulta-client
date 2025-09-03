@@ -483,11 +483,8 @@ func (c *Core) handleFireblocksExternalToWalletCompleted(ctx context.Context, da
 		return response.BadRequest(message.ErrTransactionAlreadyProcessed)
 	}
 
-	// check existing transaction with amount
-	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
-	amount := models.BigFloat{Float: amountBigFloat}
-
-	err = c.processCryptoToAccountInstantFXDepositNewFlow(ctx, amount, data.ExternalTxId)
+	err = c.processCryptoToAccountInstantFXDepositNewFlow(ctx, data)
+	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow error: %v", err)
 	if err == nil {
 		return response.Success(constant.Success, nil)
 	}
@@ -1017,8 +1014,19 @@ func (c *Core) processCryptoToAccountInstantFXDepositFlow(ctx context.Context, t
 }
 
 // processCryptoToAccountInstantFXDepositNewFlow handles crypto wallet to account instant-fx transactions - new flow
-func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context, amount models.BigFloat, reference string) error {
-	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit, "reference": reference})
+func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context, data *dtos.FireBlocksTransactionDataDto) error {
+	// check existing transaction with amount
+	amountBigFloat, _ := helpers.CreateNewBigFloat(0).SetString(data.AmountInfo.NetAmount)
+	amount := models.BigFloat{Float: amountBigFloat}
+
+	// get destination wallet
+	destinationWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"asset_id": data.AssetId, "wallet_address": data.DestinationAddress})
+	if err != nil {
+		return err
+	}
+
+	c.log.Debug("got here into processCryptoToAccountInstantFXDepositNewFlow")
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "business_id": destinationWallet.BusinessId, "status": constant.TransactionStatusAwaitingDeposit})
 	if err != nil {
 		return err
 	}
@@ -1028,6 +1036,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 		c.log.Debug("unable to send crypto funding slack alert: ", err)
 	}
 
+	c.log.Debug("about checking getting crypto wallet details")
 	sourceWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": txn.SourceId, "display_symbol": txn.FromCurrency, "network": *txn.FromNetwork})
 	if err != nil {
 		c.log.Debug(">>>>> ERROR GETTING CRYPTO WALLET: %v", err)
@@ -1039,6 +1048,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 
 	// check if transaction has expired
 	if txn.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+		c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow transaction has expired")
 		c.log.Debug("transaction has expired")
 
 		// set transaction status to failed
@@ -1055,6 +1065,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	}
 
 	// credit business' lockedAmount/lien
+	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow: crediting to lien")
 	_, err = c.CreditToLien(ctx, sourceWallet.BalanceId, txn, txn.FromAmount)
 	if err != nil {
 		c.log.Debug("unable to credit to lien: %+v", err)
@@ -1062,6 +1073,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	}
 
 	// send to anchor
+	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow: sending to anchor")
 	return c.handleInstantFXSendToAccount(ctx, txn)
 }
 
