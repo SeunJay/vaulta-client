@@ -36,6 +36,16 @@ export const feesAPISlice = apiService
                 invalidatesTags: ["Fees"],
             }),
 
+            fetchInstantFXFees: build.query<
+                FetchInstantFXFeeResponse,
+                InstantFXFeePayload
+            >({
+                query: ({ from_currency, to_currency, amount }) => ({
+                    method: "GET",
+                    url: `/fee/instant-fx?from_currency=${from_currency}&to_currency=${to_currency}&amount=${amount}`,
+                }),
+                providesTags: ["Fees"],
+            }),
             calculateInstantFXFees: build.mutation<
                 FetchInstantFXFeeResponse,
                 InstantFXFeePayload
@@ -51,6 +61,7 @@ export const feesAPISlice = apiService
     });
 
 export const {
+    useFetchInstantFXFeesQuery,
     useCalculateFeesMutation,
     useCalculateCryptoFeesMutation,
     useCalculateInstantFXFeesMutation,

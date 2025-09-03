@@ -1,5 +1,11 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { useAppDispatch } from "@/redux/hook";
 import { motion, useAnimation } from "framer-motion";
@@ -16,12 +22,15 @@ import {
 } from "@/redux/fx/fxSlice";
 import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 import formatCash from "@/lib/formatCash";
-import { useCalculateInstantFXFeesMutation } from "@/apiSlices/fees/feesAPISlice";
+import {
+    useCalculateInstantFXFeesMutation,
+    useFetchInstantFXFeesQuery,
+} from "@/apiSlices/fees/feesAPISlice";
 import { toast } from "react-toastify";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
-import { APIStatus } from "@/types";
 import { parseCurrencyString } from "@/lib/utils";
 import OrangeIcon from "../svg_components/OrangeIcon";
+import InfoIcon from "../svg_components/InfoIcon";
 
 interface FXAccount {
     id: string;
@@ -60,6 +69,37 @@ const TransferDetails = () => {
         balance: defaultDestinationAcct ? defaultDestinationAcct.balance : "",
         network: defaultDestinationAcct ? defaultDestinationAcct.network : "",
     });
+
+    const { data: instantFXResponse } = useFetchInstantFXFeesQuery(
+        {
+            amount:
+                senderAccount.currencyCode === "NGN"
+                    ? parseFloat(senderAmount) * 100
+                    : parseFloat(senderAmount),
+            from_currency: senderAccount.currencyCode,
+            to_currency: receiverAccount.currencyCode,
+        },
+        {
+            skip:
+                !senderAccount.currencyCode ||
+                !receiverAccount.currencyCode ||
+                parseFloat(senderAmount) === 0,
+        },
+    );
+
+    const instantFXFees = useMemo(() => {
+        if (!instantFXResponse) return 0;
+
+        return instantFXResponse.data?.fee_currency === "NGN"
+            ? instantFXResponse.data?.fee_amount / 100
+            : instantFXResponse.data?.fee_amount;
+    }, [instantFXResponse]);
+
+    const instantFXFeeCurrency = useMemo(() => {
+        if (!instantFXResponse) return "";
+
+        return instantFXResponse.data?.fee_currency;
+    }, [instantFXResponse]);
 
     useEffect(() => {
         const receiverAmount = (
@@ -187,39 +227,17 @@ const TransferDetails = () => {
             }),
         );
 
-        const amount =
-            senderAccount.currencyCode === "NGN"
-                ? parseFloat(senderAmount) * 100
-                : parseFloat(senderAmount);
-
         try {
-            const response = await calculateInstantFXFees({
-                amount,
-                from_currency: senderAccount.currencyCode,
-                to_currency: receiverAccount.currencyCode,
-            });
+            const totalPayableAmount = parseFloat(senderAmount) + instantFXFees;
 
-            if (response.data?.status === APIStatus.Success) {
-                const fees =
-                    response.data?.data.fee_currency === "NGN"
-                        ? response.data?.data.fee_amount / 100
-                        : response.data?.data.fee_amount;
+            const formattedFees = formatCash(
+                currencyNameToSymbol[instantFXFeeCurrency],
+                instantFXFees,
+            ) as string;
 
-                const totalPayableAmount = parseFloat(senderAmount) + fees;
-
-                const formattedFees = formatCash(
-                    currencyNameToSymbol[
-                        response.data?.data.fee_currency || ""
-                    ],
-                    fees,
-                ) as string;
-
-                dispatch(
-                    updateTotalPayableAmount(totalPayableAmount.toString()),
-                );
-                dispatch(updateFXFees(formattedFees));
-                router.push("fx-transfers/beneficiary-details");
-            }
+            dispatch(updateTotalPayableAmount(totalPayableAmount.toString()));
+            dispatch(updateFXFees(formattedFees));
+            router.push("fx-transfers/beneficiary-details");
         } catch (error: any) {
             toast.error(error.data.message || "An unexpected error occurred");
         }
@@ -250,6 +268,7 @@ const TransferDetails = () => {
                     onAmountChange={handleReceiverAmountChange}
                     onChange={handleReceiverAccountChange}
                     otherSelectedCurrency={senderAccount.currencyCode}
+                    isHideBalance={false}
                 />
 
                 <motion.span
@@ -280,26 +299,45 @@ const TransferDetails = () => {
                     </p>
                 </div>
             )}
-
-            <div className="flex w-full flex-col gap-[8px]">
-                <div className="flex items-center justify-between">
-                    {/* <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
-                        Total Fee
-                    </h2> */}
-                    {/* <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
-                        {currencyNameToSymbol[receiverAccount.currencyCode]}10
-                    </h2> */}
-                </div>
-                <div className="flex items-center justify-between">
-                    <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
-                        Total Amount Payable
-                    </h2>
-                    <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
-                        {formatCash("", Number(senderAmount))}
-                        {senderAccount.currencyCode}
-                    </h2>
-                </div>
-                {/* <div className="flex items-center justify-between">
+            {instantFXFees > 0 && (
+                <div className="flex w-full flex-col gap-[8px]">
+                    <TooltipProvider>
+                        <Tooltip>
+                            <div className="flex items-center justify-between">
+                                <TooltipTrigger asChild>
+                                    <div className="gap-[4px] text-[12px] m-0 flex cursor-pointer items-center font-normal text-[#535862] dark:text-white">
+                                        <InfoIcon
+                                            strokeColor="#D5D7DA"
+                                            width="14"
+                                            height="14"
+                                        />
+                                        Total Fee
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent className="z-[9999]">
+                                    <span>Percentage</span>
+                                </TooltipContent>
+                                <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
+                                    {currencyNameToSymbol[instantFXFeeCurrency]}
+                                    {formatCash("", instantFXFees)}
+                                </h2>
+                            </div>
+                        </Tooltip>
+                    </TooltipProvider>
+                    <div className="flex items-center justify-between">
+                        <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
+                            Total Amount to be debited
+                        </h2>
+                        <h2 className="m-0 text-[12px] font-medium text-[#181D27] dark:text-white">
+                            {formatCash(
+                                currencyNameToSymbol[
+                                    senderAccount.currencyCode
+                                ],
+                                Number(senderAmount) + instantFXFees,
+                            )}
+                        </h2>
+                    </div>
+                    {/* <div className="flex items-center justify-between">
                     <h2 className="m-0 text-[12px] font-normal text-[#535862] dark:text-white">
                         Estimated Arrival time
                     </h2>
@@ -307,7 +345,8 @@ const TransferDetails = () => {
                         24hrs
                     </h2>
                 </div> */}
-            </div>
+                </div>
+            )}
 
             <div className="mx-auto mt-[32px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
                 <Button

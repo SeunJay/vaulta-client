@@ -25,7 +25,8 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
     const transactionStatus = transaction?.data.status || "";
     const isCredit = transactionMode.toLowerCase() === "credit";
     const isFX =
-        transactionType === "currency swap" || transactionType === "instant fx";
+        transactionType.toLowerCase() === "currency swap" ||
+        transactionType.toLowerCase() === "instant fx";
 
     return (
         <section className="flex w-full flex-col gap-[24px]">
@@ -62,7 +63,7 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
 
                                     <div className="flex flex-col gap-[4px]">
                                         <p className="m-0 text-[24px] font-bold text-[#181D27] dark:text-white">
-                                            {transaction.data.total_debited}
+                                            {transaction.data.transactionAmount}
                                         </p>
                                     </div>
                                 </div>

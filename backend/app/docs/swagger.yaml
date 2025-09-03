@@ -738,6 +738,8 @@ definitions:
     type: object
   dtos.CryptoTransactionFeeResponseDto:
     properties:
+      currency:
+        $ref: '#/definitions/constants.Currency'
       fee:
         type: number
       network_fee:
@@ -888,6 +890,8 @@ definitions:
         enum:
         - wallet
         - external
+        - wallet-to-wallet
+        - wallet-to-external
         type: string
       wallet_address:
         type: string
@@ -1513,6 +1517,25 @@ definitions:
     type: object
   models.BigFloat:
     type: object
+  models.ChangeHistory:
+    properties:
+      business_id:
+        type: string
+      comment:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      object_id:
+        type: string
+      object_ref:
+        type: string
+      status:
+        type: string
+      submitted_by:
+        type: string
+    type: object
   models.CreateEntityWithSharesDto:
     properties:
       address:
@@ -1657,6 +1680,8 @@ definitions:
     type: object
   models.FeeBreakdown:
     properties:
+      currency:
+        $ref: '#/definitions/constants.Currency'
       fee:
         type: number
       provider:
@@ -1774,6 +1799,10 @@ definitions:
         type: string
       from_network:
         type: string
+      history:
+        items:
+          $ref: '#/definitions/models.ChangeHistory'
+        type: array
       id:
         type: string
       mode:
@@ -3095,7 +3124,7 @@ paths:
       tags:
       - Fee
   /v1/fee/instant-fx:
-    patch:
+    get:
       consumes:
       - application/json
       description: Gets an Instant FX Transaction Fee
@@ -4116,6 +4145,37 @@ paths:
             additionalProperties: true
             type: object
       summary: Gets Single Transaction
+      tags:
+      - Transaction
+  /v1/transaction/{id}/receipt:
+    get:
+      consumes:
+      - application/json
+      description: Gets Transaction Receipt
+      parameters:
+      - description: Transaction Id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Transaction Receipt
       tags:
       - Transaction
   /v1/transaction/analytics:
