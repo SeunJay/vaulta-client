@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/big"
+	"strings"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -241,6 +242,8 @@ func (c *Core) sendInstantFXRequestedSlackAlert(user *models.User, business *mod
 	fromAmountString := helpers.FormatMoney(fromCurrency, fromAmountFloat, constants.Currency(fromCurrency).HasMinor())
 	toAmountString := helpers.FormatMoney(toCurrency, toAmountFloat, constants.Currency(toCurrency).HasMinor())
 
+	transferOption := strings.Split(txn.TransactionType, "-")[0]
+
 	var message string
 	// construct the message
 	if txn.Source == constants.TransactionSourceAccount && *txn.Destination == constants.TransactionDestinationExternalWallet {
@@ -252,7 +255,7 @@ func (c *Core) sendInstantFXRequestedSlackAlert(user *models.User, business *mod
 		receiverNetwork := *txn.ToNetwork
 
 		// Olawale OLADAPO (olawale@usevaulta.com) with super-admin role has just requested an instant fx transaction of NGN 5,000 to 5 USDC, from account (AccountName: Tunde Dada,  AccountNumber: 001893238938, BankAccount: GTBank) to wallet details (Wallet Adddress; 0xu8wjw9d9... - Network: TRC20) for business (Olawale Global & Sons) with email - olawale@usevaulta.com
-		action := fmt.Sprintf("requested an instant fx transaction from %s to %s, from account (%s - %s - %s) to wallet (%s - %s)", fromAmountString, toAmountString, senderAccountName, senderAccountNumber, senderBankName, receiverWalletAddress, receiverNetwork)
+		action := fmt.Sprintf("requested an instant fx transaction from %s to %s, from account (%s - %s - %s) to wallet (%s - %s), via %s option,", fromAmountString, toAmountString, senderAccountName, senderAccountNumber, senderBankName, receiverWalletAddress, receiverNetwork, transferOption)
 		message = fmt.Sprintf("%s", c.getUserEventDetails(user, business, action))
 	}
 	if txn.Source == constants.TransactionSourceCryptoWallet && *txn.Destination == constants.TransactionDestinationBeneficiary {
@@ -264,8 +267,8 @@ func (c *Core) sendInstantFXRequestedSlackAlert(user *models.User, business *mod
 		receiverAccountName := *txn.ToAccountName
 		receiverAccountNumber := *txn.ToAccountNumber
 		receiverBankName := *txn.ToBankName
-		// Olawale OLADAPO (olawale@usevaulta.com) with super-admin role has just requested an instant fx transaction of USDC 10  to NGN 5,000, from Wallet Adddress; 0xu8wjw9d9... - Network: TRC20 to account (AccountName: Tunde Dada,  AccountNumber: 001893238938, BankAccount: GTBank) for business (Olawale Global & Sons) with email - olawale@usevaulta.com
-		action := fmt.Sprintf("requested an instant fx transaction of %s to %s, from wallet (%s - %s) to account (%s - %s - %s)", fromAmountString, toAmountString, senderWalletAddress, senderNetwork, receiverAccountName, receiverAccountNumber, receiverBankName)
+		// Olawale OLADAPO (olawale@usevaulta.com) with super-admin role has just requested an instant fx transaction of USDC 10  to NGN 5,000, from Wallet Adddress; 0xu8wjw9d9... - Network: TRC20 to account (AccountName: Tunde Dada,  AccountNumber: 001893238938, BankAccount: GTBank), via deposit/balance option for business (Olawale Global & Sons) with email - olawale@usevaulta.com
+		action := fmt.Sprintf("requested an instant fx transaction of %s to %s, from wallet (%s - %s) to account (%s - %s - %s), via %s option,", fromAmountString, toAmountString, senderWalletAddress, senderNetwork, receiverAccountName, receiverAccountNumber, receiverBankName, transferOption)
 		message = fmt.Sprintf("%s", c.getUserEventDetails(user, business, action))
 	}
 

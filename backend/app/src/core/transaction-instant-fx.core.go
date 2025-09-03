@@ -144,7 +144,7 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 			debitTransaction.FromAmount = debitTransaction.ToAmount
 			debitTransaction.FromCurrency = debitTransaction.ToCurrency
 			if err = c.processSendPayout(ctx, debitTransaction, debitAccount, beneficiary); err != nil {
-				c.log.Error("failed to processSendPayout: ", err)
+				c.log.Error("failed to processSendPayout: %v", err)
 				return response.ServerError(err)
 			}
 
@@ -338,7 +338,7 @@ func (c *Core) handleFireblocksWalletToExternalCompletedInstantFX(ctx context.Co
 			if strings.Contains(debitTransaction.TransactionType, string(constant.InstantFXString)) {
 				if breakdown.Provider == constants.ProviderFireblocks {
 					provider = constants.ProviderAnchor // since fee currency is NGN
-					networkFeeConverted := calculateConversionAmountInstantFX(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
+					networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
 					feeAmountFloat = models.BigFloat{Float: networkFeeConverted}
 				}
 			}
@@ -384,7 +384,7 @@ func (c *Core) handleFireblocksWalletToExternalCompletedInstantFX(ctx context.Co
 		// send debit transaction notification
 		go func() {
 			if err = c.sendCryptoTransactionNotification(ctx, debitTransaction, sourceWallet.BalanceId, data.Source.Name); err != nil {
-				c.log.Debug("unable to send debit transaction notification: ", err)
+				c.log.Debug("unable to send debit transaction notification: %v", err)
 				return
 			}
 		}()
@@ -440,7 +440,7 @@ func (c *Core) handleProcessPayoutInstantFX(ctx context.Context, existingTransac
 	}
 	// process transaction based on beneficiary payment method
 	if err = c.processSendPayout(ctx, existingTransaction, debitAccount, beneficiary); err != nil {
-		c.log.Error("failed to processSendPayout: ", err)
+		c.log.Error("failed to processSendPayout: %v", err)
 		return response.ServerError(err)
 	}
 
@@ -769,7 +769,7 @@ func (c *Core) convertAmountToNGNInstantFX(ctx context.Context, amount *big.Floa
 		return nil, err
 	}
 
-	return calculateConversionAmountInstantFX(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
+	return calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
 }
 
 // convertFeeToNGN converts transaction fee to NGN
@@ -791,40 +791,7 @@ func (c *Core) convertFeeToNGNInstantFX(ctx context.Context, fee float64, feeCur
 		return 0, err
 	}
 
-	convertedFee := calculateConversionAmountInstantFX(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
+	convertedFee := calculateConversionAmount(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
 	convertedFeeFloat, _ := convertedFee.Float64()
 	return convertedFeeFloat, nil
-}
-
-func calculateConversionAmountInstantFX(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
-	var toAmount = helpers.CreateNewBigFloat(0)
-	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
-	if fromCurrency == toCurrency {
-		return fromAmount
-	}
-	// create toAmount based on exchange rate
-	if fromCurrency.ToString() == rate.RateCurrency {
-		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
-	}
-	if toCurrency.ToString() == rate.RateCurrency {
-		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
-	}
-	return toAmount
-}
-
-func convertAmountToFeeCurrency(rate *models.SystemRate, fromAmount *big.Float, amountCurrency, feeCurrency constants.Currency) *big.Float {
-	var toAmount = helpers.CreateNewBigFloat(0)
-	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
-	if amountCurrency == feeCurrency {
-		return fromAmount
-	}
-	// create toAmount based on exchange rate
-	if amountCurrency.ToString() == rate.RateCurrency && amountCurrency.ToString() != rate.FeeCurrency {
-		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
-	}
-
-	if feeCurrency.ToString() == rate.RateCurrency && feeCurrency.ToString() == rate.FeeCurrency {
-		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
-	}
-	return toAmount
 }

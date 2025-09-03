@@ -1,11 +1,5 @@
 package core
 
-import (
-	"backend.app/src/common/message"
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/models"
-)
-
 /*// SendSinglePayoutInstantFX method used to complete single payout to an account of same currency
 func (c *Core) SendSinglePayoutInstantFX(ctx context.Context, data *dtos.SinglePayOutDto, user *models.User, source *models.AuditSource) *response.Response {
 	// verify 2fa first
@@ -271,20 +265,3 @@ func (c *Core) processPayoutSuccessfulSendSinglePayoutInstantFX(ctx context.Cont
 	return response.Success(constant.Success, nil)
 }
 */
-
-func (c *Core) validateSourceAccountInstantFX(account *models.Account, currency string) error {
-	if account.Status == constants.AccountStatusPND.ToString() {
-		return message.ErrAccountRestricted
-	}
-	if account.Status != constants.AccountStatusActive.ToString() {
-		return message.ErrAccountNotActive
-	}
-	if account.DefaultAccountDetails == nil {
-		return message.ErrAccountDetailNotFound
-	}
-	// validate currency with account currency
-	if account.Currency != currency {
-		return message.ErrCurrencyMismatch
-	}
-	return nil
-}

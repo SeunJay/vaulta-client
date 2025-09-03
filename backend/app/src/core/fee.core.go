@@ -2,18 +2,18 @@ package core
 
 import (
 	"context"
-	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"math/big"
 	"strconv"
 
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/models"
-	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
 
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/response"
 )
 
 // GetTransactionFee returns the total transaction fee for a currency based on a transaction type, and an optional amount value
@@ -235,7 +235,7 @@ func (c *Core) getTotalInternalTransactionFees(ctx context.Context, token consta
 }
 
 // lite function to get wallet transfer fee - wallet to wallet ot to external
-func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, currency constants.Currency, destination models.FireblocksTransactionDestination) (*dtos.CryptoTransactionFeeResponseDto, error) {
+func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalletProviderReference string, internalFees float64, legacyAssetId string, inputAmount float64, currency constants.Currency, destination models.FireblocksTransactionDestination, transactionType constants.TransactionType) (*dtos.CryptoTransactionFeeResponseDto, error) {
 	amount := models.BigFloat{Float: helpers.CreateNewBigFloat(inputAmount)}
 	estimatedFee, err := c.fireblocksService.EstimateTransactionFee(ctx, models.CreateVaultTransactionRequest{
 		AssetID: legacyAssetId,
@@ -251,6 +251,11 @@ func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalle
 	}
 
 	networkFee, _ := strconv.ParseFloat(estimatedFee.Low.NetworkFee, 64)
+
+	// !!!: when using a deposit option for instant fx, network fees will be double
+	if transactionType == constants.TransactionTypeDepositInstantFX {
+		networkFee *= 2
+	}
 	fee := dtos.CryptoTransactionFeeResponseDto{
 		Fee:        internalFees,
 		NetworkFee: networkFee,

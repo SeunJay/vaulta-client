@@ -96,6 +96,11 @@ func (h *Handler) GetInstantFXTransactionFee(c *gin.Context) {
 		c.JSON(result.Code, result)
 		return
 	}
+	if inputErrors := input.Validate(); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
 
 	result := h.core.GetInstantFxFee(c, &input)
 	c.JSON(result.Code, result)

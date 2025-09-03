@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/big"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -12,6 +13,7 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -124,7 +126,7 @@ func (c *Core) processSourceTransfer(ctx context.Context, rate *models.SystemRat
 func (c *Core) validateSourceBalances(ctx context.Context, instantFXEntity *dtos.InstantFXEntityDto, amount models.BigFloat) error {
 	// validate source balance if using balance funding
 	if instantFXEntity.TransactionType != constants.TransactionTypeBalanceInstantFX {
-		return message.ErrInvalidTransferFundingSource(instantFXEntity.TransactionType.ToString())
+		return nil // we're not validating transaction types other than balance-instant-fx
 	}
 
 	sourceBalance, err := c.findAndVerifyBalance(ctx, instantFXEntity.Source.Balance.Id, 10)
@@ -144,6 +146,20 @@ func (c *Core) validateSourceBalances(ctx context.Context, instantFXEntity *dtos
 // buildBaseTransactionData builds the base transaction object
 func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto, calc *dtos.TransferCalculation) (*models.Transaction, error) {
 	externalTrxRef := helpers.GenerateTransactionReference(8, instantFXEntity.TransactionType.GetTag())
+
+	// setting the expiry time of the transaction
+	transactionExpiresAt := func(lockDuration *string) *time.Time {
+		if lockDuration != nil {
+			duration, err := time.ParseDuration(*rate.LockDuration)
+			if err != nil {
+				c.log.Debug("unable to parse system rate lock duration: %v", err)
+				return nil
+			}
+			// add the duration to the current time
+			return helpers.PointerTime(time.Now().UTC().Add(duration))
+		}
+		return nil
+	}
 
 	return &models.Transaction{
 		Id:                        uuid.New(),
@@ -191,9 +207,9 @@ func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity
 		FromBankAddress:           instantFXEntity.Source.BankAddress,
 		AgreedRate:                &rate.SystemRate,
 		RateCurrency:              &rate.RateCurrency,
-		//ExpiresAt:                 rate.ExpiresAt,
-		FromAddress: instantFXEntity.Source.WalletAddress,
-		ToAddress:   instantFXEntity.Destination.WalletAddress,
+		ExpiresAt:                 transactionExpiresAt(rate.LockDuration),
+		FromAddress:               instantFXEntity.Source.WalletAddress,
+		ToAddress:                 instantFXEntity.Destination.WalletAddress,
 	}, nil
 }
 
@@ -201,7 +217,7 @@ func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity
 func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto) (*dtos.TransferCalculation, error) {
 	// calculate equivalent amount in destination currency
 	fromAmountBigFloat := instantFXEntity.FromAmount
-	equivalentToAmount := calculateConversionAmountInstantFX(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
+	equivalentToAmount := calculateConversionAmount(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 
 	// get total fees from exchange rate - already converted to from currency though
@@ -242,13 +258,14 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 			c.log.Error("crypto asset id is required")
 			return nil, message.ErrSomethingWentWrong
 		}
-		feesResponse, err = c.getCryptoWalletTransferFee(ctx, fireblocksVaultaProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, equivalentToAmountFloat, instantFXEntity.ToCurrency, *fireblocksDestination)
+
+		feesResponse, err = c.getCryptoWalletTransferFee(ctx, fireblocksVaultaProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, equivalentToAmountFloat, instantFXEntity.ToCurrency, *fireblocksDestination, instantFXEntity.TransactionType)
 		if err != nil {
 			return nil, err
 		}
 
 		networkFee = helpers.CreateNewBigFloat(feesResponse.NetworkFee)
-		networkFeeConverted = calculateConversionAmountInstantFX(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), instantFXEntity.ToCurrency, instantFXEntity.FromCurrency)
+		networkFeeConverted = calculateConversionAmount(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), instantFXEntity.ToCurrency, instantFXEntity.FromCurrency)
 
 		feeBreakdowns = append(feeBreakdowns, models.FeeBreakdown{
 			Provider: getProviderForCurrency(instantFXEntity.ToCurrency),
@@ -264,7 +281,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 		feesResponse, err = c.getCryptoWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, equivalentToAmountFloat, instantFXEntity.FromCurrency, models.FireblocksTransactionDestination{
 			Id:   fireblocksVaultaProviderReference,
 			Type: models.PeerTypeVaultAccount,
-		})
+		}, instantFXEntity.TransactionType)
 		if err != nil {
 			return nil, err
 		}
@@ -351,7 +368,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 			c.log.Debug("get account failed: %v", err)
 			return nil, err
 		}
-		err = c.validateSourceAccountInstantFX(account, data.FromCurrency.ToString())
+		err = c.validateSourceAccount(account, data.FromCurrency.ToString())
 		if err != nil {
 			return nil, err
 		}
@@ -457,9 +474,56 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	if err != nil {
 		return response.ServerError(err)
 	}
+
+	var (
+		destination     models.FireblocksTransactionDestination
+		isCryptoRelated bool
+		cryptoCurrency  constants.Currency
+		cryptoNetwork   *constants.Network
+		transactionType = constants.TransactionTypeBalanceInstantFX
+	)
+
 	// get fees
 	feeAmount := getTransactionFeesFromExchangeRate(big.NewFloat(data.Amount), data.FromCurrency, rate)
 	feeFloat, _ := feeAmount.Fee.Float64()
+
+	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeDeposit {
+		transactionType = constants.TransactionTypeDepositInstantFX
+	}
+	if err = data.FromCurrency.IsCryptoAndSupported(data.FromNetwork); err == nil {
+		cryptoCurrency = data.FromCurrency
+		cryptoNetwork = data.FromNetwork
+		isCryptoRelated = true
+	}
+
+	if err = data.ToCurrency.IsCryptoAndSupported(data.ToNetwork); err == nil {
+		cryptoCurrency = data.ToCurrency
+		cryptoNetwork = data.ToNetwork
+		isCryptoRelated = true
+	}
+
+	if isCryptoRelated {
+		assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, cryptoCurrency.ToString(), cryptoNetwork.String())
+		if err != nil {
+			return response.ServerError(err)
+		}
+		providerReference := c.Config.FireblocksVaultaProviderReference
+		destination = models.FireblocksTransactionDestination{
+			Id:   providerReference,
+			Type: models.PeerTypeVaultAccount,
+		}
+		feesResponse, err := c.getCryptoWalletTransferFee(ctx, providerReference, 0, assetDetails.LegacyId, data.Amount, cryptoCurrency, destination, transactionType)
+		if err != nil {
+			return response.ServerError(err)
+		}
+		// convert network fee to from currency
+		networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), feesResponse.Currency, data.FromCurrency)
+		networkFeeConvertedFloat, _ := networkFeeConverted.Float64()
+
+		// add the converted network fee
+		feeFloat += networkFeeConvertedFloat
+	}
+
 	instantFxFee := &dtos.InstantFxFeeDto{
 		FromAmount:   data.Amount,
 		FromCurrency: data.FromCurrency,
@@ -468,4 +532,132 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	}
 
 	return response.Success(constants.TransactionFeeSuccessfullyFetched, instantFxFee)
+}
+
+func (c *Core) sendInstantFXTransactionNotification(ctx context.Context, txn *models.Transaction, sourceBalanceId uuid.UUID, template constant.NotificationTemplate) error {
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": txn.BusinessId})
+	if err != nil {
+		return err
+	}
+
+	balance, err := c.getBalanceIfRequired(ctx, sourceBalanceId)
+	if err != nil {
+		return err
+	}
+
+	content := buildNotificationContent(txn, business.CompanyName, balance)
+	hashUrl := models.BuildBlockChainExplorerURL(c.Config.AppEnv, txn.TxnHash, constants.Network(*txn.FromNetwork))
+	if hashUrl != nil {
+		content["hashUrl"] = *hashUrl
+	}
+
+	addTransactionDetailsToNotificationContent(content, txn)
+
+	emailUser := &models.NotificationUser{
+		Email: business.Email,
+	}
+
+	return c.SendNotification(ctx, emailUser, template, content)
+}
+
+func (c *Core) getBalanceIfRequired(ctx context.Context, sourceBalanceId uuid.UUID) (*models.Balance, error) {
+	if sourceBalanceId == uuid.Nil {
+		return nil, nil
+	}
+	return c.repo.GetBalanceById(ctx, sourceBalanceId)
+}
+
+func buildNotificationContent(txn *models.Transaction, companyName string, balance *models.Balance) helpers.Map {
+	content := helpers.Map{
+		"fromAmount":   helpers.FormatMoney(txn.FromCurrency, txn.FromAmount.Float, constants.Currency(txn.FromCurrency).HasMinor()),
+		"toAmount":     helpers.FormatMoney(txn.ToCurrency, txn.ToAmount.Float, constants.Currency(txn.ToCurrency).HasMinor()),
+		"type":         constants.TransactionType(txn.TransactionType).GetMappedString(),
+		"narration":    txn.Narration,
+		"feeAmount":    helpers.FormatMoney(txn.FeeCurrency, helpers.CreateNewBigFloat(txn.Fee), constants.Currency(txn.FeeCurrency).HasMinor()),
+		"mode":         txn.Mode,
+		"status":       txn.Status,
+		"companyName":  companyName,
+		"subject":      fmt.Sprintf("%s-%s Instant FX Transaction Notification", txn.FromCurrency, txn.ToCurrency),
+		"txnTime":      helpers.FormatTime(txn.CreatedAt, "Africa/Lagos"),
+		"exchangeRate": helpers.FormatMoney(*txn.RateCurrency, helpers.CreateNewBigFloat(*txn.AgreedRate), constants.Currency(*txn.RateCurrency).HasMinor()),
+	}
+
+	if balance != nil {
+		content["current_balance"] = helpers.FormatMoney(txn.FromCurrency, balance.AvailableBalance.Float, constants.Currency(txn.FromCurrency).HasMinor())
+	}
+
+	return content
+}
+
+func addTransactionDetailsToNotificationContent(content helpers.Map, txn *models.Transaction) helpers.Map {
+	content["transactionType"] = txn.TransactionType
+
+	// to wallet details
+	if txn.ToAddress != nil {
+		content["toAddress"] = *txn.ToAddress
+	}
+	if txn.ToNetwork != nil {
+		content["toNetwork"] = *txn.ToNetwork
+	}
+
+	// from wallet details
+	if txn.FromAddress != nil {
+		content["fromAddress"] = *txn.FromAddress
+	}
+	if txn.FromNetwork != nil {
+		content["fromNetwork"] = *txn.FromNetwork
+	}
+
+	// from account details
+	if txn.FromAccountName != nil {
+		content["fromAccountName"] = *txn.FromAccountName
+	}
+	if txn.FromAccountNumber != nil {
+		content["fromAccountNumber"] = *txn.FromAccountNumber
+	}
+	if txn.FromBankName != nil {
+		content["fromBankName"] = *txn.FromBankName
+	}
+	if txn.FromBankAddress != nil {
+		content["fromBankAddress"] = *txn.FromBankAddress
+	}
+
+	// to account details
+	if txn.ToAccountName != nil {
+		content["toAccountName"] = *txn.ToAccountName
+	}
+	if txn.ToAccountNumber != nil {
+		content["toAccountNumber"] = *txn.ToAccountNumber
+	}
+	if txn.ToBankName != nil {
+		content["toBankName"] = *txn.ToBankName
+	}
+	if txn.ToBankAddress != nil {
+		content["toBankAddress"] = *txn.ToBankAddress
+	}
+
+	// others
+	content["reference"] = txn.Reference
+	if txn.FailureReason != nil {
+		content["failureReason"] = *txn.FailureReason
+	}
+
+	return content
+}
+
+func (c *Core) validateSourceAccount(account *models.Account, currency string) error {
+	if account.Status == constants.AccountStatusPND.ToString() {
+		return message.ErrAccountRestricted
+	}
+	if account.Status != constants.AccountStatusActive.ToString() {
+		return message.ErrAccountNotActive
+	}
+	if account.DefaultAccountDetails == nil {
+		return message.ErrAccountDetailNotFound
+	}
+	// validate currency with account currency
+	if account.Currency != currency {
+		return message.ErrCurrencyMismatch
+	}
+	return nil
 }
