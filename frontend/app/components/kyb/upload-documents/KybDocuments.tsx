@@ -36,17 +36,12 @@ const documentsList = [
     { name: "Proof of Business Address", key: "proof-of-business-address" },
     { name: "Financial Statement", key: "financial-statement" },
     { name: "Business Source of Funds", key: "source-of-funds" },
-    // {
-    //     name: "Tax Identification Number (TIN)",
-    //     key: "tax-identification-number",
-    // },
     {
         name: "Shareholding Structure",
         key: "shareholding-holding-structure",
     },
     { name: "AML/CFT Policy", key: "anti-money-laundering" },
     { name: "Wolfsberg Questionnaire", key: "wolfsberg-questionnaire" },
-    // { name: "Attestation Compliance", key: "attestation" },
 ];
 
 const KybDocuments = ({ updateEditMode }: Props) => {

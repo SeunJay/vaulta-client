@@ -1,3 +1,4 @@
+import axios from "axios";
 import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { clsx, type ClassValue } from "clsx";
@@ -82,6 +83,23 @@ export const fetchFileFromUrl = async (url: string) => {
     } catch (error) {
         console.error("Error fetching file:", error);
         return null;
+    }
+};
+
+export const downloadFile = async (fileUrl: string) => {
+    if (!fileUrl) return;
+    try {
+        const response = await axios.get(fileUrl, { responseType: "blob" });
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileUrl.split("/").pop() || "downloaded-file";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+    } catch (error) {
+        console.error("Error downloading file:", error);
     }
 };
 
