@@ -34,4 +34,10 @@ func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		anchor.POST("/customers/documents", handler.HandleAnchorDocumentWebhook)
 		anchor.POST("/customers/identification-approved", handler.HandleAnchorCustomerIdentificationWebhook)
 	}
+
+	// fire blocks webhooks
+	wema := webhook.Group("/wema")
+	{
+		wema.POST("/payments", handler.HandleWemaPaymentWebhook)
+	}
 }

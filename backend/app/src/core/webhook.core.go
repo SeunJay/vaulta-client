@@ -44,6 +44,7 @@ func (c *Core) handleVerificationInputsCompleted(ctx context.Context, event *dto
 	return response.BadRequest(message.ErrInvalidFlowId)
 }
 
+// handleVerificationCompleted handles the verification completed step
 func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
 
 	if event.FlowId == c.Config.MetaMapBioVerificationFlowId {
@@ -59,6 +60,7 @@ func (c *Core) handleVerificationCompleted(ctx context.Context, event *dtos.Meta
 	return response.BadRequest(message.ErrInvalidFlowId)
 }
 
+// handleVerificationExpired handles the verification expired step
 func (c *Core) handleVerificationExpired(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response {
 
 	if event.FlowId == c.Config.MetaMapBioVerificationFlowId {
@@ -74,6 +76,7 @@ func (c *Core) handleVerificationExpired(ctx context.Context, event *dtos.MetaMa
 	return response.BadRequest(message.ErrInvalidFlowId)
 }
 
+// HandleVirtualNuban handles virtual nuban webhook
 func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirtualNubanDto) *response.Response {
 	if event.Data.Type == banking.AnchorEventTypeVirtualNubanOpened.ToString() {
 		return c.processAnchorVirtualNubanCreated(ctx, event)
@@ -82,6 +85,7 @@ func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirt
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
+// HandleAnchorPayments handles anchor payment webhook
 func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
 	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
 	if event.Data.Type == banking.AnchorEventTypePaymentSettled.ToString() {
@@ -91,6 +95,7 @@ func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.AnchorPa
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
+// HandleAnchorCustomers handles anchor customer identification webhook
 func (c *Core) HandleAnchorCustomers(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response {
 	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
 	if event.Data.Type == banking.AnchorEventTypeCustomerIdAwaitingDoc.ToString() {
@@ -103,6 +108,7 @@ func (c *Core) HandleAnchorCustomers(ctx context.Context, event *banking.AnchorC
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
+// HandleAnchorDocuments handles anchor document verification webhook
 func (c *Core) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentVerificationDto) *response.Response {
 	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
 	if event.Data.Type == banking.AnchorEventTypeDocumentApproved.ToString() {
@@ -113,4 +119,10 @@ func (c *Core) HandleAnchorDocuments(ctx context.Context, event *banking.AnchorD
 	}
 
 	return response.BadRequest(message.ErrEventTypeNotSupported)
+}
+
+// HandleWemaPayments handles wema payment webhook
+func (c *Core) HandleWemaPayments(ctx context.Context, event *banking.WemaTransactionWebhookDto) *response.Response {
+	c.log.Debug(">>>>>>>> WEMA PAYMENT DATA : %v", event)
+	return c.processWemaPaymentReceived(ctx, event)
 }

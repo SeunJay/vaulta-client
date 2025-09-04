@@ -271,6 +271,7 @@ func (h *Handler) HandleAnchorPaymentsWebhook(c *gin.Context) {
 }
 
 // ANCHOR PAYOUT
+// HandleAnchorPayoutWebhook handles anchor payout webhook
 func (h *Handler) HandleAnchorPayoutWebhook(c *gin.Context) {
 	if !h.isFromAnchor(c) {
 		result := response.BadRequest(message.ErrInvalidRequest, constants.HttpStatusInvalidInput)
@@ -290,6 +291,7 @@ func (h *Handler) HandleAnchorPayoutWebhook(c *gin.Context) {
 }
 
 // ANCHOR CUSTOMER IDENTIFICATION
+// HandleAnchorCustomerIdentificationWebhook handles anchor customer identification webhook
 func (h *Handler) HandleAnchorCustomerIdentificationWebhook(c *gin.Context) {
 	if !h.isFromAnchor(c) {
 		result := response.BadRequest(message.ErrInvalidRequest, constants.HttpStatusInvalidInput)
@@ -313,6 +315,7 @@ func (h *Handler) isFromAnchor(c *gin.Context) bool {
 }
 
 // ANCHOR DOCUMENT
+// HandleAnchorDocumentWebhook handles anchor document verification webhook
 func (h *Handler) HandleAnchorDocumentWebhook(c *gin.Context) {
 	if !h.isFromAnchor(c) {
 		result := response.BadRequest(message.ErrInvalidRequest, constants.HttpStatusInvalidInput)
@@ -328,5 +331,20 @@ func (h *Handler) HandleAnchorDocumentWebhook(c *gin.Context) {
 	}
 	result := h.core.HandleAnchorDocuments(c, &input)
 	h.log.Debug(">>>>>>>> CUSTOMER DOCUMENT WEBHOOK RESULT : %v", result)
+	c.JSON(result.Code, result)
+}
+
+// WEMA
+// HandleWemaPaymentWebhook handles wema payment webhook
+func (h *Handler) HandleWemaPaymentWebhook(c *gin.Context) {
+	var input banking.WemaTransactionWebhookDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	result := h.core.HandleWemaPayments(c, &input)
+	h.log.Debug(">>>>>>>> WEMA PAYMENT WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
 }

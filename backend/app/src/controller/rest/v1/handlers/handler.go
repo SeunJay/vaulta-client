@@ -148,6 +148,7 @@ type Operations interface {
 	HandleAnchorPayoutWebhook(c *gin.Context)
 	HandleAnchorCustomerIdentificationWebhook(c *gin.Context)
 	HandleAnchorDocumentWebhook(c *gin.Context)
+	HandleWemaPaymentWebhook(c *gin.Context)
 }
 
 func NewHandler(db *database.Database, config *config.ConfigType, log *logger.Logger) Operations {
