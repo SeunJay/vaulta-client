@@ -35,6 +35,8 @@ const (
 	NotificationTemplateCryptoTransactionTransfer       NotificationTemplate = "transaction.crypto-transfer"
 	NotificationTemplateSlackNexusEvents                NotificationTemplate = "slack.nexus-events"
 	NotificationTemplateInitiateReset2FA                NotificationTemplate = "settings.initiate-reset-2fa"
+	NotificationTemplateInstantFXTransactionCompleted   NotificationTemplate = "transaction.instant-fx-completed"
+	NotificationTemplateInstantFXTransactionFailed      NotificationTemplate = "transaction.instant-fx-failed"
 
 	NotificationTemplateBiometricsVerificationSent NotificationTemplate = "kyb.biometrics-verification-sent"
 
@@ -67,6 +69,8 @@ func (n NotificationTemplate) GetMap() map[NotificationTemplate][]NotificationCh
 		NotificationTemplateCryptoTransactionTransfer:       {NotificationChannelEmail},
 		NotificationTemplateTransactionSwapCurrency:         {NotificationChannelEmail},
 		NotificationTemplateInitiateReset2FA:                {NotificationChannelEmail},
+		NotificationTemplateInstantFXTransactionFailed:      {NotificationChannelEmail},
+		NotificationTemplateInstantFXTransactionCompleted:   {NotificationChannelEmail},
 	}
 }
 

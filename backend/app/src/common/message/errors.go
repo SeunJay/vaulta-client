@@ -194,6 +194,7 @@ var (
 	ErrExchangeRateExpired                     = errors.New("rate expired. please fetch a new rate")
 	ErrSourceAndDestinationCannotBeTheSame     = errors.New("source and destination cannot be the same")
 	ErrInvalidRequest                          = errors.New("invalid request")
+	ErrTransactionExpired                      = errors.New("transaction has expired. please initiate a new transaction")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation

@@ -22,6 +22,7 @@ import (
 	"backend.app/src/services/twofaservice"
 	"backend.app/src/services/upload"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
+	internalConfig "github.com/Vaulta-Inc/go-internals/config"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	api "github.com/Vaulta-Inc/go-internals/integrations/fireblocks"
 	"github.com/Vaulta-Inc/go-internals/integrations/metamap"
@@ -185,6 +186,18 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		log.Fatal("failed to initialize fireblocks service: %v", err)
 	}
 
+	internalConfig := &internalConfig.Config{
+		MetaMapBaseUrl:      config.MetamapBaseUrl,
+		MetaMapClientId:     config.MetamapClientId,
+		MetaMapClientSecret: config.MetamapClientSecret,
+		Base64SecretKey:     config.Base64SecretKey,
+		BvnWebhookUrl:       config.MetaMapBvnWebhookUrl,
+		AnchorSecretKey:     config.AnchorSecretKey,
+		AnchorBaseUrl:       config.AnchorBaseUrl,
+		Redis:               redis,
+		Log:                 log,
+	}
+
 	c := Core{
 		twoFAService:  twoFAService,
 		repo:          repos,
@@ -204,16 +217,8 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		cron:              gocron.NewScheduler(time.UTC),
 		log:               log,
 		slack:             slack.NewSlack(config, log),
-		banking: *banking.NewBanking(&banking.Config{
-			AnchorSecretKey: config.AnchorSecretKey,
-			AnchorBaseUrl:   config.AnchorBaseUrl,
-		}),
-		metaMap: metamap.NewMetamap(&metamap.MetaMapConfig{
-			BaseUrl:         config.MetamapBaseUrl,
-			ClientId:        config.MetamapClientId,
-			ClientSecret:    config.MetamapClientSecret,
-			Base64SecretKey: config.Base64SecretKey,
-		}, log, redis),
+		banking:           *banking.NewBanking(internalConfig),
+		metaMap:           metamap.NewMetamap(internalConfig),
 	}
 	op := Operations(&c)
 

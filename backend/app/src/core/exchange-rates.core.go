@@ -53,7 +53,7 @@ func (c *Core) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *respo
 }
 
 func getTransactionFeesFromExchangeRate(amount *big.Float, amountCurrency constants.Currency, rate *models.SystemRate) *dtos.FeeWithCurrency {
-	// if amount currency and fee currency an not same, convert amount
+	// if amount currency and fee currency are not same, convert amount
 	amountConverted := convertAmountToFeeCurrency(rate, amount, constants.Currency(rate.FromCurrency), constants.Currency(rate.FeeCurrency))
 	feeAmount := helpers.CreateNewBigFloat(0)
 
@@ -91,10 +91,27 @@ func getTransactionFeesFromExchangeRate(amount *big.Float, amountCurrency consta
 		feeAmount = helpers.CreateNewBigFloat(rate.FeeCap)
 	}
 
-	feeAmount = calculateConversionAmountInstantFX(rate, feeAmount, constants.Currency(rate.FeeCurrency), amountCurrency)
+	feeAmount = calculateConversionAmount(rate, feeAmount, constants.Currency(rate.FeeCurrency), amountCurrency)
 
 	return &dtos.FeeWithCurrency{
 		Fee:      feeAmount,
 		Currency: amountCurrency,
 	}
+}
+
+func convertAmountToFeeCurrency(rate *models.SystemRate, fromAmount *big.Float, amountCurrency, feeCurrency constants.Currency) *big.Float {
+	var toAmount = helpers.CreateNewBigFloat(0)
+	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
+	if amountCurrency == feeCurrency {
+		return fromAmount
+	}
+	// create toAmount based on exchange rate
+	if amountCurrency.ToString() == rate.RateCurrency && amountCurrency.ToString() != rate.FeeCurrency {
+		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
+	}
+
+	if feeCurrency.ToString() == rate.RateCurrency && feeCurrency.ToString() == rate.FeeCurrency {
+		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
+	}
+	return toAmount
 }

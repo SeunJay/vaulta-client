@@ -14,55 +14,56 @@ const documents = [
         type: KybDocuments.CertificateOfIncorporation,
         label: "Certificate Of Incorporation",
         isRequired: true,
+        isDownload: false,
     },
     {
         type: KybDocuments.RegulatoryLicenseOfOperation,
         label: "Regulatory License of Operation",
         isRequired: false,
+        isDownload: false,
     },
     {
         type: KybDocuments.CertificateCopyOfMemorandum,
         label: "Certificate Copy Of Memorandum",
         isRequired: false,
+        isDownload: false,
     },
     {
         type: KybDocuments.ProofOfBusinessAddress,
         label: "Proof Of Business Address",
         isRequired: true,
+        isDownload: false,
     },
     {
         type: KybDocuments.ShareholdingStructure,
         label: "Shareholding Structure",
         isRequired: false,
+        isDownload: false,
     },
     {
         type: KybDocuments.FinancialStatement,
         label: "Financial Statement",
         isRequired: false,
+        isDownload: false,
     },
     {
         type: KybDocuments.SourceOfFunds,
         label: "Source Of Funds",
         isRequired: false,
+        isDownload: false,
     },
-    // {
-    //     type: KybDocuments.TaxIdentificationNumber,
-    //     label: "Tax Identification Number",
-    // },
     {
         type: KybDocuments.AntiMoneyLaundering,
         label: "Anti Money Laundering Policy",
         isRequired: false,
+        isDownload: false,
     },
     {
         type: KybDocuments.WolfsbergQuestionnaire,
         label: "Wolfsberg Questionnaire",
         isRequired: true,
+        isDownload: true,
     },
-    // {
-    //     type: KybDocuments.Attestation,
-    //     label: "Attestation",
-    // },
 ];
 
 const EditUploadedDocuments = ({ updateEditMode }: Props) => {
@@ -80,7 +81,7 @@ const EditUploadedDocuments = ({ updateEditMode }: Props) => {
             </button>
 
             <div className="mt-4 flex flex-col gap-5.5">
-                {documents.map(({ type, label, isRequired }, i) => (
+                {documents.map(({ type, label, isRequired, isDownload }, i) => (
                     <CustomFileInput
                         id={type}
                         key={type}
@@ -89,6 +90,7 @@ const EditUploadedDocuments = ({ updateEditMode }: Props) => {
                         fileUrl={docTypeToUrlMap[type] || ""}
                         uploadSignoffStatus={uploadSignoffStatus}
                         isRequired={isRequired}
+                        isDownload={isDownload}
                     />
                 ))}
             </div>
