@@ -35,8 +35,9 @@ func (h *Handler) HandleFireBlockTransaction(c *gin.Context) {
 	if input.Type == "TRANSACTION_STATUS_UPDATED" {
 		result := h.core.HandleFireBlockTransaction(c, input)
 		c.JSON(result.Code, result)
+		return
 	}
-	c.JSON(http.StatusOK, true)
+	c.JSON(http.StatusBadRequest, response.BadRequest(message.ErrEventTypeNotSupported))
 }
 
 func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {

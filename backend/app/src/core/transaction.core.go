@@ -1049,7 +1049,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	}
 
 	// check if transaction has expired
-	if txn.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+	if txn.ExpiresAt != nil && txn.ExpiresAt.Sub(time.Now().UTC()) < 0 {
 		c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow transaction has expired")
 		c.log.Debug("transaction has expired")
 
@@ -1076,7 +1076,14 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 
 	// send to anchor
 	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow: sending to anchor")
-	return c.handleInstantFXSendToAccount(ctx, txn)
+	err = c.handleInstantFXSendToAccount(ctx, txn)
+	if err != nil {
+		c.log.Debug("handleInstantFXSendToAccount failed: %+v", err)
+		return err
+	}
+
+	// update transaction status to pending
+	return c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{Status: constants.TransactionStatusPending.ToString()})
 }
 
 // receive crypto from user
