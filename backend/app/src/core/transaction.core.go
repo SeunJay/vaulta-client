@@ -99,7 +99,9 @@ func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos
 	}
 
 	// when it is external sources to wallet transfer
-	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
+	// we're catering for a wallet address outside our fireblocks workspace being registered as one of the external accounts on vaulta's system.
+	// when this same wallet sends funds to any other the crypto wallets on our fireblocks' workplace, the source type will be INTERNAL_WALLET, hence this update. -- 05-SEP-2025
+	if (data.Source.Type == "UNKNOWN" || data.Source.Type == "INTERNAL_WALLET") && data.Destination.Type == "VAULT_ACCOUNT" {
 		resp := c.handleFireblocksExternalToWalletCompleted(ctx, data)
 		if resp.Error != nil {
 			c.log.Error("handleFireblocksExternalToWalletCompleted error: %v", resp.Error)
