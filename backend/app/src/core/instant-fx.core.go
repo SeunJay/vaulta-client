@@ -44,6 +44,18 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 		return response.ServerError(err)
 	}
 
+	// check if there's an existing instant fx transaction with awaiting deposit status with same amount
+	if instantFXEntity.TransactionType == constants.TransactionTypeDepositInstantFX {
+		amount := models.BigFloat{Float: instantFXEntity.FromAmount}
+		existingTxn, err := c.repo.GetTransaction(ctx, helpers.Map{"source_id": instantFXEntity.Source.Id, "from_amount": amount, "status": constants.TransactionStatusAwaitingDeposit})
+		if err != nil {
+			return response.ServerError(err)
+		}
+		if existingTxn != nil {
+			return response.ServerError(message.ErrPendingTransactionWithSameAmountAwaitingDeposit)
+		}
+	}
+
 	// check that exchange rate has not expired. we will be using this to determine the lifespan of the new transaction
 	filters := helpers.Map{"from_currency": instantFXEntity.Source.Currency, "to_currency": instantFXEntity.Destination.Currency}
 	/*// if exchange_rate was passed, use it

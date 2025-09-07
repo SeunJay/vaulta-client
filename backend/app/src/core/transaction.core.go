@@ -1028,7 +1028,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	}
 
 	c.log.Debug("got here into processCryptoToAccountInstantFXDepositNewFlow")
-	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "business_id": destinationWallet.BusinessId, "status": constant.TransactionStatusAwaitingDeposit})
+	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"source_id": destinationWallet.Id, "from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit})
 	if err != nil {
 		return err
 	}
