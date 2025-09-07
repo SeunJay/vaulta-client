@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math/big"
 	"time"
@@ -48,7 +49,7 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	if instantFXEntity.TransactionType == constants.TransactionTypeDepositInstantFX {
 		amount := models.BigFloat{Float: instantFXEntity.FromAmount}
 		existingTxn, err := c.repo.GetTransaction(ctx, helpers.Map{"source_id": instantFXEntity.Source.Id, "from_amount": amount, "status": constants.TransactionStatusAwaitingDeposit})
-		if err != nil {
+		if err != nil && !errors.Is(err, message.ErrTransactionNotFound) {
 			return response.ServerError(err)
 		}
 		if existingTxn != nil {
@@ -229,6 +230,7 @@ func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity
 func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto) (*dtos.TransferCalculation, error) {
 	// calculate equivalent amount in destination currency
 	fromAmountBigFloat := instantFXEntity.FromAmount
+	fromAmountBigFloatFloat, _ := fromAmountBigFloat.Float64()
 	equivalentToAmount := calculateConversionAmount(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 
@@ -290,7 +292,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 			c.log.Error("crypto asset id is required")
 			return nil, message.ErrSomethingWentWrong
 		}
-		feesResponse, err = c.getCryptoWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, equivalentToAmountFloat, instantFXEntity.FromCurrency, models.FireblocksTransactionDestination{
+		feesResponse, err = c.getCryptoWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, fromAmountBigFloatFloat, instantFXEntity.FromCurrency, models.FireblocksTransactionDestination{
 			Id:   fireblocksVaultaProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		}, instantFXEntity.TransactionType)
@@ -315,8 +317,13 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	// amount to be deducted
 	totalDeductibleAmount := models.BigFloat{Float: helpers.SumBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)}
 
+	// total equivalent amount == fromAmount - fee, then converted if need be.
+	totalEquivalentToAmount := helpers.SubtractBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)
+	// let's convert if need be
+	totalEquivalentToAmountConverted := calculateConversionAmount(rate, totalEquivalentToAmount, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
+
 	calc := &dtos.TransferCalculation{
-		TotalEquivalentToAmount:       models.BigFloat{Float: equivalentToAmount},
+		TotalEquivalentToAmount:       models.BigFloat{Float: totalEquivalentToAmountConverted},
 		AmountBigFloat:                models.BigFloat{Float: fromAmountBigFloat},
 		TotalDeductibleAmount:         totalDeductibleAmount,
 		TotalFeeConverted:             equivalentTotalFeeConverted,

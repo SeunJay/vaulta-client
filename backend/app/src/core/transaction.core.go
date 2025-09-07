@@ -1068,7 +1068,9 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 
 	// credit business' lockedAmount/lien
 	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow: crediting to lien")
-	_, err = c.CreditToLien(ctx, sourceWallet.BalanceId, txn, txn.FromAmount)
+	// we're crediting received amount minus fee to lien
+	amountBalance := helpers.SubtractBigFloat(txn.FromAmount.Float, helpers.CreateNewBigFloat(txn.Fee).SetPrec(64))
+	_, err = c.CreditToLien(ctx, sourceWallet.BalanceId, txn, models.BigFloat{Float: amountBalance})
 	if err != nil {
 		c.log.Debug("unable to credit to lien: %+v", err)
 		return err
