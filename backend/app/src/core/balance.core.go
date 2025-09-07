@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"math/big"
-	"strings"
 	"time"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -307,7 +306,7 @@ func (c *Core) ReverseLienToBalance(ctx context.Context, balanceId uuid.UUID, tx
 
 func (c *Core) DebitLienToGl(ctx context.Context, balanceId uuid.UUID, txn *models.Transaction, glSplit []models.GlAccountSplit) (*models.BalanceTxnResponse, error) {
 	totalAmount := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee).SetPrec(64))
-	if strings.Contains(txn.TransactionType, "instant-fx") {
+	if txn.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
 		totalAmount = txn.FromAmount.Float
 	}
 
