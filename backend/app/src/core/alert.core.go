@@ -136,6 +136,12 @@ func (c *Core) sendCryptoToAccountSlackAlert(ctx context.Context, txn *models.Tr
 	// from amount
 	fromAmountFloat := txn.FromAmount.Float
 	fromCurrency := txn.FromCurrency
+
+	if txn.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
+		// fromAmount == txn.FromAmount - txn.Fee
+		fromAmountFloat = helpers.SubtractBigFloat(fromAmountFloat, helpers.CreateNewBigFloat(txn.Fee))
+	}
+
 	fromAmountString := helpers.FormatMoney(fromCurrency, fromAmountFloat, constants.Currency(fromCurrency).HasMinor())
 
 	// to amount
@@ -239,6 +245,12 @@ func (c *Core) sendInstantFXRequestedSlackAlert(user *models.User, business *mod
 	toAmountFloat := txn.ToAmount.Float
 	fromCurrency := txn.FromCurrency
 	toCurrency := txn.ToCurrency
+
+	if txn.TransactionType == constants.TransactionTypeDepositInstantFX.ToString() {
+		// fromAmount == txn.FromAmount - txn.Fee
+		fromAmountFloat = helpers.SubtractBigFloat(fromAmountFloat, helpers.CreateNewBigFloat(txn.Fee))
+	}
+
 	fromAmountString := helpers.FormatMoney(fromCurrency, fromAmountFloat, constants.Currency(fromCurrency).HasMinor())
 	toAmountString := helpers.FormatMoney(toCurrency, toAmountFloat, constants.Currency(toCurrency).HasMinor())
 

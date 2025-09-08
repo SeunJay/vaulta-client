@@ -3556,15 +3556,15 @@
                 "NumOfTransactions76To100"
             ]
         },
-        "constant.TransferFundingSourceType": {
+        "constant.SourceType": {
             "type": "string",
             "enum": [
                 "balance",
                 "deposit"
             ],
             "x-enum-varnames": [
-                "TransferFundingSourceTypeBalance",
-                "TransferFundingSourceTypeDeposit"
+                "SourceTypeBalance",
+                "SourceTypeDeposit"
             ]
         },
         "constant.Turnover": {
@@ -3839,13 +3839,15 @@
                 "fireblocks",
                 "vaulta",
                 "anchor",
-                "cbn"
+                "cbn",
+                "wema"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
                 "ProviderVaulta",
                 "ProviderAnchor",
-                "ProviderCBN"
+                "ProviderCBN",
+                "ProviderWema"
             ]
         },
         "constants.Title": {
@@ -4663,6 +4665,7 @@
             "required": [
                 "amount",
                 "from_currency",
+                "source_type",
                 "to_currency"
             ],
             "properties": {
@@ -4672,8 +4675,17 @@
                 "from_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
+                "from_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "source_type": {
+                    "$ref": "#/definitions/constant.SourceType"
+                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "to_network": {
+                    "$ref": "#/definitions/constants.Network"
                 }
             }
         },
@@ -4706,8 +4718,8 @@
                 "narration",
                 "source",
                 "source_id",
+                "source_type",
                 "to_currency",
-                "transfer_funding_source_type",
                 "two_fa_code"
             ],
             "properties": {
@@ -4738,17 +4750,16 @@
                 "source_id": {
                     "type": "string"
                 },
+                "source_type": {
+                    "$ref": "#/definitions/constant.SourceType"
+                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
                 },
-                "transfer_funding_source_type": {
-                    "$ref": "#/definitions/constant.TransferFundingSourceType"
-                },
                 "two_fa_code": {
-                    "description": "ExchangeRateId            *uuid.UUID                         `json:\"exchange_rate_id\" validate:\"omitempty,uuid\"`",
                     "type": "string"
                 }
             }

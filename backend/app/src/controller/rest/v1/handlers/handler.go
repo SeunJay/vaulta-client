@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"strconv"
 
 	"backend.app/config"
@@ -184,4 +185,12 @@ func getPagingInfo(c *gin.Context) models.APIPagingDto {
 	paging.Limit = limit
 	paging.Page = page
 	return paging
+}
+
+func getNetwork(network string) *constants.Network {
+	if network == "" {
+		return nil
+	}
+	tmp := constants.Network(network)
+	return &tmp
 }

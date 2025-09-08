@@ -1028,7 +1028,8 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	}
 
 	c.log.Debug("got here into processCryptoToAccountInstantFXDepositNewFlow")
-	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"source_id": destinationWallet.Id, "from_amount": amount, "status": constant.TransactionStatusAwaitingDeposit})
+	// we're searching for amounts up to the precision level set, here we compare amounts up to 2 dp
+	txn, err := c.repo.GetTransactionCompareAmounts(ctx, helpers.Map{"source_id": destinationWallet.Id, "status": constant.TransactionStatusAwaitingDeposit}, "from_amount", amount, 2)
 	if err != nil {
 		return err
 	}
