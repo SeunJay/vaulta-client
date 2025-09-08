@@ -214,6 +214,32 @@ func (r *Repo) GetTransaction(ctx context.Context, filter map[string]interface{}
 	return &transaction, nil
 }
 
+// GetTransactionCompareAmounts gets a single transaction by the set field(s)
+// Supports rounding-based search for amount column (e.g., "from_amount")
+func (r *Repo) GetTransactionCompareAmounts(ctx context.Context, filter map[string]interface{}, amountField string, amount models.BigFloat, precisionLevel int) (*models.Transaction, error) {
+	var transaction models.Transaction
+	db := r.Repo.BusinessDb.WithContext(ctx)
+
+	// apply normal filters from map
+	for key, value := range filter {
+		db = db.Where(key+" = ?", value)
+	}
+
+	db = db.Where(fmt.Sprintf("ROUND(%s::numeric, ?) = ROUND(?, ?)", amountField), precisionLevel, amount, precisionLevel)
+	db = db.First(&transaction)
+	if db.Error != nil {
+		r.log.Error("Basic::GetTransactionCompareAmounts error: %v, (%v)", "record not found", db.Error)
+		return &transaction, errors.New("something went wrong")
+	}
+
+	// means no record was found
+	if transaction.Id == uuid.Nil {
+		return nil, message.ErrTransactionNotFound
+	}
+
+	return &transaction, nil
+}
+
 func (r *Repo) GetTransactions(ctx context.Context, filter map[string]any) ([]*models.Transaction, error) {
 	var transactions []*models.Transaction
 	db := r.Repo.BusinessDb.WithContext(ctx).Model(&models.Transaction{}).Where(filter).Find(&transactions)
