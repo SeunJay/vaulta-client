@@ -1,20 +1,20 @@
 package constant
 
-type TransferFundingSourceType string
+type TransferSourceType string
 
 const (
-	TransferFundingSourceTypeBalance TransferFundingSourceType = "balance"
-	TransferFundingSourceTypeDeposit TransferFundingSourceType = "deposit"
+	TransferSourceTypeBalance TransferSourceType = "balance"
+	TransferSourceTypeDeposit TransferSourceType = "deposit"
 )
 
-func (t TransferFundingSourceType) String() string {
+func (t TransferSourceType) String() string {
 	return string(t)
 }
 
-func (t TransferFundingSourceType) IsValid() bool {
+func (t TransferSourceType) IsValid() bool {
 	switch t {
-	case TransferFundingSourceTypeDeposit,
-		TransferFundingSourceTypeBalance:
+	case TransferSourceTypeDeposit,
+		TransferSourceTypeBalance:
 		return true
 	}
 	return false

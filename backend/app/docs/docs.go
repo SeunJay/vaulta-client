@@ -3568,15 +3568,15 @@ const docTemplate = `{
                 "NumOfTransactions76To100"
             ]
         },
-        "constant.TransferFundingSourceType": {
+        "constant.TransferSourceType": {
             "type": "string",
             "enum": [
                 "balance",
                 "deposit"
             ],
             "x-enum-varnames": [
-                "TransferFundingSourceTypeBalance",
-                "TransferFundingSourceTypeDeposit"
+                "TransferSourceTypeBalance",
+                "TransferSourceTypeDeposit"
             ]
         },
         "constant.Turnover": {
@@ -4678,7 +4678,7 @@ const docTemplate = `{
                 "amount",
                 "from_currency",
                 "to_currency",
-                "transfer_funding_source_type"
+                "transfer_source_type"
             ],
             "properties": {
                 "amount": {
@@ -4696,8 +4696,8 @@ const docTemplate = `{
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
                 },
-                "transfer_funding_source_type": {
-                    "$ref": "#/definitions/constant.TransferFundingSourceType"
+                "transfer_source_type": {
+                    "$ref": "#/definitions/constant.TransferSourceType"
                 }
             }
         },
@@ -4731,7 +4731,7 @@ const docTemplate = `{
                 "source",
                 "source_id",
                 "to_currency",
-                "transfer_funding_source_type",
+                "transfer_source_type",
                 "two_fa_code"
             ],
             "properties": {
@@ -4768,8 +4768,8 @@ const docTemplate = `{
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
                 },
-                "transfer_funding_source_type": {
-                    "$ref": "#/definitions/constant.TransferFundingSourceType"
+                "transfer_source_type": {
+                    "$ref": "#/definitions/constant.TransferSourceType"
                 },
                 "two_fa_code": {
                     "type": "string"

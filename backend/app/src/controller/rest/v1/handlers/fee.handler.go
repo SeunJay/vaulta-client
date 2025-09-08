@@ -80,20 +80,12 @@ func (h *Handler) GetCryptoTransferFee(c *gin.Context) {
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/fee/instant-fx [get]
 func (h *Handler) GetInstantFXTransactionFee(c *gin.Context) {
-	getNetwork := func(network string) *constants.Network {
-		if network == "" {
-			return nil
-		}
-		tmp := constants.Network(network)
-		return &tmp
-	}
-
 	var input = dtos.GetInstantFxFeeDto{
-		FromCurrency:              constants.Currency(c.Query("from_currency")),
-		FromNetwork:               getNetwork(c.Query("from_network")),
-		ToCurrency:                constants.Currency(c.Query("to_currency")),
-		ToNetwork:                 getNetwork(c.Query("to_network")),
-		TransferFundingSourceType: constant.TransferFundingSourceType(c.Query("transfer_funding_source_type")),
+		FromCurrency:       constants.Currency(c.Query("from_currency")),
+		FromNetwork:        getNetwork(c.Query("from_network")),
+		ToCurrency:         constants.Currency(c.Query("to_currency")),
+		ToNetwork:          getNetwork(c.Query("to_network")),
+		TransferSourceType: constant.TransferSourceType(c.Query("transfer_source_type")),
 	}
 
 	amount, err := strconv.ParseFloat(c.Query("amount"), 64)

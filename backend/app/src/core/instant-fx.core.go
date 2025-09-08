@@ -318,14 +318,8 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	totalDeductibleAmount := models.BigFloat{Float: helpers.SumBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)}
 
 	if instantFXEntity.TransactionType == constants.TransactionTypeDepositInstantFX {
-		// fromAMount will be = sentAmount + fee
+		// totalFromAmount will be = fromAmount + fee
 		fromAmountBigFloat = helpers.SumBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)
-
-		// equivalent toAmount = fromAmount - totalFee for deposit instant-fx
-		toAmountBalance := helpers.SubtractBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)
-		//equivalentToAmount = toAmountBalance
-		equivalentToAmount = calculateConversionAmount(rate, toAmountBalance, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
-		equivalentToAmountFloat, _ = equivalentToAmount.Float64()
 	}
 
 	calc := &dtos.TransferCalculation{
@@ -382,7 +376,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		Narration:       data.Narration,
 		TransactionType: constants.TransactionTypeDepositInstantFX,
 	}
-	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeBalance {
+	if data.TransferSourceType == constant.TransferSourceTypeBalance {
 		entityDto.TransactionType = constants.TransactionTypeBalanceInstantFX
 	}
 	switch data.Source {
@@ -512,7 +506,7 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	feeAmount := getTransactionFeesFromExchangeRate(big.NewFloat(data.Amount), data.FromCurrency, rate)
 	feeFloat, _ := feeAmount.Fee.Float64()
 
-	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeDeposit {
+	if data.TransferSourceType == constant.TransferSourceTypeDeposit {
 		transactionType = constants.TransactionTypeDepositInstantFX
 	}
 	if err = data.FromCurrency.IsCryptoAndSupported(data.FromNetwork); err == nil {
