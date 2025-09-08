@@ -55,14 +55,14 @@ definitions:
     - NumOfTransactions26To50
     - NumOfTransactions51To75
     - NumOfTransactions76To100
-  constant.TransferSourceType:
+  constant.SourceType:
     enum:
     - balance
     - deposit
     type: string
     x-enum-varnames:
-    - TransferSourceTypeBalance
-    - TransferSourceTypeDeposit
+    - SourceTypeBalance
+    - SourceTypeDeposit
   constant.Turnover:
     enum:
     - 0-$49k
@@ -912,17 +912,17 @@ definitions:
         $ref: '#/definitions/constants.Currency'
       from_network:
         $ref: '#/definitions/constants.Network'
+      source_type:
+        $ref: '#/definitions/constant.SourceType'
       to_currency:
         $ref: '#/definitions/constants.Currency'
       to_network:
         $ref: '#/definitions/constants.Network'
-      transfer_source_type:
-        $ref: '#/definitions/constant.TransferSourceType'
     required:
     - amount
     - from_currency
+    - source_type
     - to_currency
-    - transfer_source_type
     type: object
   dtos.GetTransactionFeeDto:
     properties:
@@ -958,12 +958,12 @@ definitions:
         $ref: '#/definitions/constants.TransactionSource'
       source_id:
         type: string
+      source_type:
+        $ref: '#/definitions/constant.SourceType'
       to_currency:
         $ref: '#/definitions/constants.Currency'
       to_network:
         $ref: '#/definitions/constants.Network'
-      transfer_source_type:
-        $ref: '#/definitions/constant.TransferSourceType'
       two_fa_code:
         type: string
     required:
@@ -974,8 +974,8 @@ definitions:
     - narration
     - source
     - source_id
+    - source_type
     - to_currency
-    - transfer_source_type
     - two_fa_code
     type: object
   dtos.InviteUserDto:

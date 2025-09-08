@@ -28,12 +28,12 @@ type (
 	}
 
 	GetInstantFxFeeDto struct {
-		FromCurrency       constants.Currency          `json:"from_currency" validate:"required,is_enum"`
-		FromNetwork        *constants.Network          `json:"from_network" validate:"omitempty,is_enum"`
-		ToCurrency         constants.Currency          `json:"to_currency" validate:"required,is_enum"`
-		ToNetwork          *constants.Network          `json:"to_network" validate:"omitempty,is_enum"`
-		Amount             float64                     `json:"amount"  validate:"required,is_amount"`
-		TransferSourceType constant.TransferSourceType `json:"transfer_source_type" validate:"required,is_enum"`
+		FromCurrency constants.Currency  `json:"from_currency" validate:"required,is_enum"`
+		FromNetwork  *constants.Network  `json:"from_network" validate:"omitempty,is_enum"`
+		ToCurrency   constants.Currency  `json:"to_currency" validate:"required,is_enum"`
+		ToNetwork    *constants.Network  `json:"to_network" validate:"omitempty,is_enum"`
+		Amount       float64             `json:"amount"  validate:"required,is_amount"`
+		SourceType   constant.SourceType `json:"source_type" validate:"required,is_enum"`
 	}
 
 	InstantFxFeeDto struct {

@@ -3568,15 +3568,15 @@ const docTemplate = `{
                 "NumOfTransactions76To100"
             ]
         },
-        "constant.TransferSourceType": {
+        "constant.SourceType": {
             "type": "string",
             "enum": [
                 "balance",
                 "deposit"
             ],
             "x-enum-varnames": [
-                "TransferSourceTypeBalance",
-                "TransferSourceTypeDeposit"
+                "SourceTypeBalance",
+                "SourceTypeDeposit"
             ]
         },
         "constant.Turnover": {
@@ -4677,8 +4677,8 @@ const docTemplate = `{
             "required": [
                 "amount",
                 "from_currency",
-                "to_currency",
-                "transfer_source_type"
+                "source_type",
+                "to_currency"
             ],
             "properties": {
                 "amount": {
@@ -4690,14 +4690,14 @@ const docTemplate = `{
                 "from_network": {
                     "$ref": "#/definitions/constants.Network"
                 },
+                "source_type": {
+                    "$ref": "#/definitions/constant.SourceType"
+                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
-                },
-                "transfer_source_type": {
-                    "$ref": "#/definitions/constant.TransferSourceType"
                 }
             }
         },
@@ -4730,8 +4730,8 @@ const docTemplate = `{
                 "narration",
                 "source",
                 "source_id",
+                "source_type",
                 "to_currency",
-                "transfer_source_type",
                 "two_fa_code"
             ],
             "properties": {
@@ -4762,14 +4762,14 @@ const docTemplate = `{
                 "source_id": {
                     "type": "string"
                 },
+                "source_type": {
+                    "$ref": "#/definitions/constant.SourceType"
+                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
-                },
-                "transfer_source_type": {
-                    "$ref": "#/definitions/constant.TransferSourceType"
                 },
                 "two_fa_code": {
                     "type": "string"

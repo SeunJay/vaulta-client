@@ -81,11 +81,11 @@ func (h *Handler) GetCryptoTransferFee(c *gin.Context) {
 // @Router /v1/fee/instant-fx [get]
 func (h *Handler) GetInstantFXTransactionFee(c *gin.Context) {
 	var input = dtos.GetInstantFxFeeDto{
-		FromCurrency:       constants.Currency(c.Query("from_currency")),
-		FromNetwork:        getNetwork(c.Query("from_network")),
-		ToCurrency:         constants.Currency(c.Query("to_currency")),
-		ToNetwork:          getNetwork(c.Query("to_network")),
-		TransferSourceType: constant.TransferSourceType(c.Query("transfer_source_type")),
+		FromCurrency: constants.Currency(c.Query("from_currency")),
+		FromNetwork:  getNetwork(c.Query("from_network")),
+		ToCurrency:   constants.Currency(c.Query("to_currency")),
+		ToNetwork:    getNetwork(c.Query("to_network")),
+		SourceType:   constant.SourceType(c.Query("source_type")),
 	}
 
 	amount, err := strconv.ParseFloat(c.Query("amount"), 64)
