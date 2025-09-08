@@ -3851,13 +3851,15 @@ const docTemplate = `{
                 "fireblocks",
                 "vaulta",
                 "anchor",
-                "cbn"
+                "cbn",
+                "wema"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
                 "ProviderVaulta",
                 "ProviderAnchor",
-                "ProviderCBN"
+                "ProviderCBN",
+                "ProviderWema"
             ]
         },
         "constants.Title": {
@@ -4675,7 +4677,8 @@ const docTemplate = `{
             "required": [
                 "amount",
                 "from_currency",
-                "to_currency"
+                "to_currency",
+                "transfer_funding_source_type"
             ],
             "properties": {
                 "amount": {
@@ -4684,8 +4687,17 @@ const docTemplate = `{
                 "from_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
+                "from_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "to_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "transfer_funding_source_type": {
+                    "$ref": "#/definitions/constant.TransferFundingSourceType"
                 }
             }
         },
@@ -4760,7 +4772,6 @@ const docTemplate = `{
                     "$ref": "#/definitions/constant.TransferFundingSourceType"
                 },
                 "two_fa_code": {
-                    "description": "ExchangeRateId            *uuid.UUID                         ` + "`" + `json:\"exchange_rate_id\" validate:\"omitempty,uuid\"` + "`" + `",
                     "type": "string"
                 }
             }

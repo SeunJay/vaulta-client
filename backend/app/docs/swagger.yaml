@@ -299,12 +299,14 @@ definitions:
     - vaulta
     - anchor
     - cbn
+    - wema
     type: string
     x-enum-varnames:
     - ProviderFireblocks
     - ProviderVaulta
     - ProviderAnchor
     - ProviderCBN
+    - ProviderWema
   constants.Title:
     enum:
     - mr
@@ -908,12 +910,19 @@ definitions:
         type: number
       from_currency:
         $ref: '#/definitions/constants.Currency'
+      from_network:
+        $ref: '#/definitions/constants.Network'
       to_currency:
         $ref: '#/definitions/constants.Currency'
+      to_network:
+        $ref: '#/definitions/constants.Network'
+      transfer_funding_source_type:
+        $ref: '#/definitions/constant.TransferFundingSourceType'
     required:
     - amount
     - from_currency
     - to_currency
+    - transfer_funding_source_type
     type: object
   dtos.GetTransactionFeeDto:
     properties:
@@ -956,8 +965,6 @@ definitions:
       transfer_funding_source_type:
         $ref: '#/definitions/constant.TransferFundingSourceType'
       two_fa_code:
-        description: ExchangeRateId            *uuid.UUID                         `json:"exchange_rate_id"
-          validate:"omitempty,uuid"`
         type: string
     required:
     - destination

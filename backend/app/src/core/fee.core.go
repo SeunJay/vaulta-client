@@ -250,7 +250,7 @@ func (c *Core) getCryptoWalletTransferFee(ctx context.Context, sourceCryptoWalle
 		return nil, err
 	}
 
-	networkFee, _ := strconv.ParseFloat(estimatedFee.Low.NetworkFee, 64)
+	networkFee, _ := strconv.ParseFloat(estimatedFee.High.NetworkFee, 64) // little markup as profit
 
 	// !!!: when using a deposit option for instant fx, network fees will be double
 	if transactionType == constants.TransactionTypeDepositInstantFX {

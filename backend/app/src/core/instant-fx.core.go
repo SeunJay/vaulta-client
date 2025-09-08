@@ -53,7 +53,7 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 			return response.ServerError(err)
 		}
 		if existingTxn != nil {
-			return response.ServerError(message.ErrPendingTransactionWithSameAmountAwaitingDeposit)
+			return response.BadRequest(message.ErrPendingTransactionWithSameAmountAwaitingDeposit)
 		}
 	}
 
@@ -234,7 +234,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	equivalentToAmount := calculateConversionAmount(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 
-	// get total fees from exchange rate - already converted to from currency though
+	// get total fees from exchange rate - already converted to fromCurrency though
 	feeAmountWithCurrency := getTransactionFeesFromExchangeRate(fromAmountBigFloat, instantFXEntity.FromCurrency, rate)
 	feeAmountFloat, _ := feeAmountWithCurrency.Fee.Float64()
 
@@ -317,13 +317,19 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	// amount to be deducted
 	totalDeductibleAmount := models.BigFloat{Float: helpers.SumBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)}
 
-	// total equivalent amount == fromAmount - fee, then converted if need be.
-	totalEquivalentToAmount := helpers.SubtractBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)
-	// let's convert if need be
-	totalEquivalentToAmountConverted := calculateConversionAmount(rate, totalEquivalentToAmount, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
+	if instantFXEntity.TransactionType == constants.TransactionTypeDepositInstantFX {
+		// fromAMount will be = sentAmount + fee
+		fromAmountBigFloat = helpers.SumBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)
+
+		// equivalent toAmount = fromAmount - totalFee for deposit instant-fx
+		toAmountBalance := helpers.SubtractBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)
+		//equivalentToAmount = toAmountBalance
+		equivalentToAmount = calculateConversionAmount(rate, toAmountBalance, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
+		equivalentToAmountFloat, _ = equivalentToAmount.Float64()
+	}
 
 	calc := &dtos.TransferCalculation{
-		TotalEquivalentToAmount:       models.BigFloat{Float: totalEquivalentToAmountConverted},
+		TotalEquivalentToAmount:       models.BigFloat{Float: equivalentToAmount},
 		AmountBigFloat:                models.BigFloat{Float: fromAmountBigFloat},
 		TotalDeductibleAmount:         totalDeductibleAmount,
 		TotalFeeConverted:             equivalentTotalFeeConverted,
