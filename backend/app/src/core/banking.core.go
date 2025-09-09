@@ -162,7 +162,10 @@ func (c *Core) GetAllBanks(ctx context.Context) *response.Response {
 	}
 
 	// add to redis
-	c.redisService.JsonSetArray(ctx, constant.RedisKeyBankingAllBanks.ToString(), banks)
+	err = c.redisService.JsonSetArray(ctx, constant.RedisKeyBankingAllBanks.ToString(), banks)
+	if err != nil {
+		c.log.Error("error storing banks in redis: %v", err)
+	}
 
 	return response.Success(constant.BanksFetchedSuccessfully, banks)
 }
