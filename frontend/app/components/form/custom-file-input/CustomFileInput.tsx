@@ -142,7 +142,7 @@ const CustomFileInput = ({
                         <button
                             onClick={() =>
                                 downloadFile(
-                                    "https://v-wolfsberg-questionniare.s3.us-east-1.amazonaws.com/Wolfsberg+Questionniare++Form_Institution.docx",
+                                    "https://vaulta-public.s3.us-east-1.amazonaws.com/documents/wolfsberg_questionniare.docx",
                                 )
                             }
                             className="flex w-auto cursor-pointer items-center gap-0.5 rounded-[5px] px-1 text-[14px] text-[#535862]"
