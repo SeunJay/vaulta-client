@@ -10,6 +10,9 @@ export interface InstantFXFeePayload {
     amount: number;
     from_currency: string;
     to_currency: string;
+    from_network: string;
+    to_network: string;
+    source_type: string;
 }
 
 export interface CryptoFeePayload {
