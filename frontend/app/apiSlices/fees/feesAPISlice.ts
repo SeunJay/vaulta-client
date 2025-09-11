@@ -40,9 +40,16 @@ export const feesAPISlice = apiService
                 FetchInstantFXFeeResponse,
                 InstantFXFeePayload
             >({
-                query: ({ from_currency, to_currency, amount }) => ({
+                query: ({
+                    from_currency,
+                    to_currency,
+                    amount,
+                    to_network,
+                    from_network,
+                    source_type,
+                }) => ({
                     method: "GET",
-                    url: `/fee/instant-fx?from_currency=${from_currency}&to_currency=${to_currency}&amount=${amount}`,
+                    url: `/fee/instant-fx?from_currency=${from_currency}&to_currency=${to_currency}&from_network=${from_network}&to_network=${to_network}&source_type=${source_type}&amount=${amount}`,
                 }),
                 providesTags: ["Fees"],
             }),

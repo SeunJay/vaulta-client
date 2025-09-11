@@ -78,6 +78,9 @@ const TransferDetails = () => {
                     : parseFloat(senderAmount),
             from_currency: senderAccount.currencyCode,
             to_currency: receiverAccount.currencyCode,
+            from_network: senderAccount.network,
+            to_network: receiverAccount.network,
+            source_type: "balance",
         },
         {
             skip:
@@ -305,7 +308,7 @@ const TransferDetails = () => {
                         <Tooltip>
                             <div className="flex items-center justify-between">
                                 <TooltipTrigger asChild>
-                                    <div className="gap-[4px] text-[12px] m-0 flex cursor-pointer items-center font-normal text-[#535862] dark:text-white">
+                                    <div className="m-0 flex cursor-pointer items-center gap-[4px] text-[12px] font-normal text-[#535862] dark:text-white">
                                         <InfoIcon
                                             strokeColor="#D5D7DA"
                                             width="14"
