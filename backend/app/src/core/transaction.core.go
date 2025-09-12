@@ -945,16 +945,28 @@ func (c *Core) getCachedExchangeRate(ctx context.Context, fromCurrency, toCurren
 func calculateConversionAmount(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
 	var toAmount = helpers.CreateNewBigFloat(0)
 	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
+
 	if fromCurrency == toCurrency {
 		return fromAmount
 	}
+
+	if constants.Currency(rate.RateCurrency).HasMinor() {
+		exchangeRate = helpers.DivideBigFloat(exchangeRate, helpers.CreateNewBigFloat(100)) // converting to major
+	}
+
 	// create toAmount based on exchange rate
 	if fromCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
 	}
+
 	if toCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
 	}
+
+	if !toCurrency.HasMinor() { // we're not going to minor units
+		toAmount = helpers.DivideBigFloat(toAmount, helpers.CreateNewBigFloat(100))
+	}
+
 	return toAmount
 }
 
