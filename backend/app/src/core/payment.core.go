@@ -21,15 +21,21 @@ import (
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
+// processAnchorPaymentReceived processes the Anchor payment received event
 func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
-	return c.processAccountFunding(ctx, event, constants.ProviderAnchor.String()) // anchor account funding
+	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderAnchor.String()) // anchor account funding
 }
 
-func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorPaymentEventDto, provider string) *response.Response {
-	data := event.Data
-	c.sendAccountFundingSlackAlert(ctx, &data, provider)
+// processGlobusPaymentReceived processes the Globus payment received event
+func (c *Core) processGlobusPaymentReceived(ctx context.Context, event *banking.GlobusTransactionWebhookDto) *response.Response {
+	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderGlobus.String()) // Globus account funding
+}
+
+// processAccountFunding processes account funding events from different providers
+func (c *Core) processAccountFunding(ctx context.Context, data *banking.AccountFundingObject, provider string) *response.Response {
+	c.sendAccountFundingSlackAlert(ctx, data, provider)
 	// get account
-	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "virtual_account_id": data.Attributes.Payment.VirtualNuban.AccountId})
+	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "virtual_account_id": data.AccountId})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -39,7 +45,7 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 		return response.ServerError(err)
 	}
 	// check transaction
-	existingProcessorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Attributes.Payment.PaymentId})
+	existingProcessorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.ProviderReference})
 	if err != nil && err != message.ErrProcessorDataNotFound {
 		return response.ServerError(err)
 	}
@@ -48,11 +54,11 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 	}
 	txnType := constants.TransactionTypeAccountFunding
 
-	amountFloat := big.NewFloat(data.Attributes.Payment.Amount)
+	amountFloat := big.NewFloat(data.Amount)
 	amount := models.BigFloat{Float: amountFloat}
-	currency := data.Attributes.Payment.Currency
+	currency := data.Currency
 	// get fee
-	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Attributes.Payment.Amount, nil)
+	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Amount, nil)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -87,17 +93,17 @@ func (c *Core) processAccountFunding(ctx context.Context, event *banking.AnchorP
 		ToAmount:          settledAmount,
 		ToCurrency:        currency,
 		FeeCurrency:       currency,
-		Narration:         &data.Attributes.Payment.Narration,
-		FromAccountName:   &data.Attributes.Payment.CounterParty.AccountName,
-		FromAccountNumber: &data.Attributes.Payment.CounterParty.AccountNumber,
-		FromBankName:      &data.Attributes.Payment.CounterParty.Bank.Name,
+		Narration:         &data.Narration,
+		FromAccountName:   &data.FromAccountName,
+		FromAccountNumber: &data.FromAccountNumber,
+		FromBankName:      &data.FromBankName,
 	}
 	// build processor data
 	processorData := &models.ProcessorData{
 		Object:       "transaction",
 		ObjectRef:    newTransaction.Id,
-		Processor:    constants.ProviderFireblocks.String(),
-		ProcessorRef: data.Attributes.Payment.PaymentId,
+		Processor:    provider,
+		ProcessorRef: data.ProviderReference,
 	}
 
 	// get gl account

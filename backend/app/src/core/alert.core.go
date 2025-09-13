@@ -15,26 +15,24 @@ import (
 )
 
 // sendAccountFundingSlackAlert sends a slack alert for account funding events
-func (c *Core) sendAccountFundingSlackAlert(ctx context.Context, data *banking.AnchorPaymentEventData, provider string) error {
+func (c *Core) sendAccountFundingSlackAlert(ctx context.Context, data *banking.AccountFundingObject, provider string) error {
 	// check if it exists in redis
-	redisKey := fmt.Sprintf("%s:%s", constant.RedisKeyAccountFundingSlackAlert, data.Attributes.Payment.PaymentId)
+	redisKey := fmt.Sprintf("%s:%s", constant.RedisKeyAccountFundingSlackAlert, data.ProviderReference)
 	if c.redisService.KeyExists(ctx, redisKey) {
 		c.log.Debug(">>>>> SKIPPING SLACK ALERT: %s", redisKey)
 		return nil
 	}
 
-	amountFloat := big.NewFloat(data.Attributes.Payment.Amount)
-	currency := data.Attributes.Payment.Currency
+	amountFloat := big.NewFloat(data.Amount)
+	currency := data.Currency
 	amountString := helpers.FormatMoney(currency, amountFloat, constants.Currency(currency).HasMinor())
 
-	sender := data.Attributes.Payment.CounterParty
-	senderAccountName := sender.AccountName
-	senderAccountNumber := sender.AccountNumber
-	senderBankName := sender.Bank.Name
-	receiver := data.Attributes.Payment.VirtualNuban
+	senderAccountName := data.FromAccountName
+	senderAccountNumber := data.FromAccountNumber
+	senderBankName := data.FromBankName
 
-	receiverAccountName := receiver.AccountName
-	receiverAccountNumber := receiver.AccountNumber
+	receiverAccountName := data.ToAccountName
+	receiverAccountNumber := data.ToAccountNumber
 
 	// there has been an inflow of N200.00 from  account (Ibrahim Dada - 017873645 - GTB) into account (Jamiu Micheal - 09378732 - Stanbic IBTC), which is domiciled with anchor
 	message := fmt.Sprintf("There has been an inflow of %s from account (%s - %s - %s) into account (%s - %s), which is domiciled with %s", amountString, senderAccountName, senderAccountNumber, senderBankName, receiverAccountName, receiverAccountNumber, provider)
