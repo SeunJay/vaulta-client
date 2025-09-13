@@ -1,8 +1,9 @@
 package handlers
 
 import (
-	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"strconv"
+
+	"github.com/Vaulta-Inc/go-internals/common/constants"
 
 	"backend.app/config"
 	"backend.app/database"
@@ -143,7 +144,7 @@ type Operations interface {
 	HandleMetaMapTaxNumberVerification(c *gin.Context)
 	HandleMetaMapBvnVerification(c *gin.Context)
 	HandleAnchorVirtualNubanWebhook(c *gin.Context)
-
+	HandleGlobusPaymentsWebhook(c *gin.Context)
 	HandleFireBlockTransaction(c *gin.Context)
 	HandleAnchorPaymentsWebhook(c *gin.Context)
 	HandleAnchorPayoutWebhook(c *gin.Context)

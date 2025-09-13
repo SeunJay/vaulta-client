@@ -34,4 +34,9 @@ func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		anchor.POST("/customers/documents", handler.HandleAnchorDocumentWebhook)
 		anchor.POST("/customers/identification-approved", handler.HandleAnchorCustomerIdentificationWebhook)
 	}
+	// globus webhooks
+	globus := webhook.Group("/globus")
+	{
+		globus.POST("/transactions", handler.HandleGlobusPaymentsWebhook)
+	}
 }
