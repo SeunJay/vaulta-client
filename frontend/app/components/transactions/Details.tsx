@@ -4,16 +4,25 @@ import React, { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { useFetchOneTransactionQuery } from "@/apiSlices/transactions/transactionsAPISlice";
+import {
+    useFetchOneTransactionQuery,
+    useLazyDownloadTransactionReceiptQuery,
+} from "@/apiSlices/transactions/transactionsAPISlice";
 import DetailsInfoContent from "./_partial/DetailsInfoContent";
 import ArrowLeftIcon from "../svg_components/ArrowLeftIcon";
 import TransactionHistory from "./TransactionHistory";
+import { toast } from "react-toastify";
+import { APIStatus } from "@/types";
+import { downloadFile } from "@/lib/utils";
 
 const Details = () => {
     const params = useParams();
     const id = params.id as string;
     const [activeTab, setActiveTab] = useState("details");
     const router = useRouter();
+
+    const [triggerDownload, { isLoading }] =
+        useLazyDownloadTransactionReceiptQuery();
 
     const { data, isFetching } = useFetchOneTransactionQuery(
         {
@@ -25,6 +34,22 @@ const Details = () => {
     );
 
     const transactionType = data?.data.transaction_type || "";
+    const transactionStatus = data?.data.status || "";
+
+    const handleDownload = async () => {
+        try {
+            const response = await triggerDownload({ id });
+            if (response.data?.status === APIStatus.Success) {
+                const pdfFile = response.data?.data.receipt;
+
+                await downloadFile(pdfFile);
+            }
+        } catch (error: any) {
+            toast.error(error.data.message, {
+                position: "top-left",
+            });
+        }
+    };
 
     return (
         <div className="h-auto w-full flex-col gap-[32px]">
@@ -45,14 +70,16 @@ const Details = () => {
                     </div>
                 )}
 
-                <Button
-                    variant="ghost"
-                    className="flex h-[40px] w-[272px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right text-[14px] font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
-                    type="button"
-                    onClick={() => {}}
-                >
-                    Download Receipt
-                </Button>
+                {transactionStatus.toLowerCase() === "success" && (
+                    <Button
+                        variant="ghost"
+                        className="flex h-[40px] w-[272px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right text-[14px] font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                        type="button"
+                        onClick={handleDownload}
+                    >
+                        {isLoading ? "loading..." : "Download Receipt"}
+                    </Button>
+                )}
             </div>
 
             {transactionType === "instant fx" ? (
@@ -93,10 +120,12 @@ const Details = () => {
                     </TabsContent>
                 </Tabs>
             ) : (
-                <DetailsInfoContent
-                    isFetching={isFetching}
-                    transaction={data}
-                />
+                <div className="mt-3">
+                    <DetailsInfoContent
+                        isFetching={isFetching}
+                        transaction={data}
+                    />
+                </div>
             )}
         </div>
     );
