@@ -15,7 +15,6 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -296,26 +295,30 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	return creditResult
 }
 
-func (c *Core) handleInstantFXSendToAccount(ctx context.Context, debitTransaction *models.Transaction) error {
-	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *debitTransaction.DestinationId, "business_id": debitTransaction.BusinessId, "currency": debitTransaction.ToCurrency})
+func (c *Core) handleInstantFXSendToAccount(ctx context.Context, txn *models.Transaction) error {
+	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *txn.DestinationId, "business_id": txn.BusinessId, "currency": txn.ToCurrency})
 	if err != nil {
 		return err
 	}
+	// get destination provider from redis cache
+	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeyTransactionDestinationProvider, txn.ToCurrency, txn.Id.String())
+	provider := c.redisService.GetValue(ctx, key)
+
+	switch {
+	case txn.ToCurrency == constants.CurrencyNGN.ToString() && provider == "":
+		provider = constants.ProviderAnchor.String() // default to anchor
+	}
 
 	// ON SUCCESS - if it does, check that we have sufficient balance on anchor for the TO_AMOUNT on transactions object
-	err = c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
+	err = c.validateProviderBalance(ctx, "", txn.ToAmount, constants.Provider(provider))
 	if err != nil {
 		c.log.Error("failed to validateProviderBalance: %v", err)
 		return err
 	}
-	debitAccount := &models.AccountDetail{
-		SettlementAccountId: c.Config.AnchorVaultaMasterAccount,
-		AccountType:         string(banking.AnchorAccountTypeDepositAccount),
-	}
 
 	// process transaction based on beneficiary payment method
 	// ON SUCCESS - if it is, initiate anchor payout transaction - from main to beneficiary account
-	if err = c.processSendPayout(ctx, debitTransaction, debitAccount, beneficiary); err != nil {
+	if err = c.processSendAccountPayout(ctx, txn, provider, beneficiary); err != nil {
 		c.log.Error("failed to processSendPayout: %v", err)
 		return err
 	}
@@ -1087,8 +1090,8 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 		return err
 	}
 
-	// send to anchor
-	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow: sending to anchor")
+	// send to account provider
+	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow: sending to account provider")
 	err = c.handleInstantFXSendToAccount(ctx, txn)
 	if err != nil {
 		c.log.Debug("handleInstantFXSendToAccount failed: %+v", err)

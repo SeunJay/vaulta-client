@@ -1,8 +1,9 @@
 package core
 
 import (
-	"backend.app/src/common/message"
 	"context"
+
+	"backend.app/src/common/message"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
@@ -11,11 +12,11 @@ import (
 )
 
 // validateProviderBalance validates provider balance
-func (c *Core) validateProviderBalance(ctx context.Context, providerId, assetId string, amount models.BigFloat, provider constants.Provider) error {
+func (c *Core) validateProviderBalance(ctx context.Context, assetId string, amount models.BigFloat, provider constants.Provider) error {
 	var numericBalance models.BigFloat
 	switch provider {
 	case constants.ProviderFireblocks:
-		vaultAssetBalance, err := c.fireblocksService.GetVaultAssetBalance(ctx, providerId, assetId, uuid.NewString())
+		vaultAssetBalance, err := c.fireblocksService.GetVaultAssetBalance(ctx, c.Config.FireblocksVaultaProviderReference, assetId, uuid.NewString())
 		if err != nil {
 			return err
 		}
@@ -24,11 +25,17 @@ func (c *Core) validateProviderBalance(ctx context.Context, providerId, assetId 
 		numericBalance = models.BigFloat{Float: helpers.GetBigFloatFromString(vaultAssetBalance.Available)}
 
 	case constants.ProviderAnchor:
-		anchorBalance, err := c.banking.Anchor.GetBalance(providerId)
+		anchorBalance, err := c.banking.Anchor.GetBalance(c.Config.AnchorVaultaMasterAccount)
 		if err != nil {
 			return err
 		}
 		numericBalance = models.BigFloat{Float: helpers.CreateNewBigFloat(float64(anchorBalance.AvailableBalance))}
+	case constants.ProviderGlobus:
+		globusBalance, err := c.banking.Globus.BalanceEnquiry(ctx, c.Config.GlobusVaultaAccount)
+		if err != nil {
+			return err
+		}
+		numericBalance = models.BigFloat{Float: helpers.CreateNewBigFloat(float64(globusBalance.Result.Balance * 100))} // convert to kobo
 	default:
 		c.log.Error("provider not supported: ", provider)
 		return message.ErrSomethingWentWrong
