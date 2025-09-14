@@ -196,6 +196,7 @@ var (
 	ErrInvalidRequest                                  = errors.New("invalid request")
 	ErrTransactionExpired                              = errors.New("transaction has expired. please initiate a new transaction")
 	ErrPendingTransactionWithSameAmountAwaitingDeposit = errors.New("there is a pending transaction with this amount awaiting deposit. kindly conclude it")
+	ErrProviderNotSupported                            = errors.New("provider not supported")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation

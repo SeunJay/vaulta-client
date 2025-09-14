@@ -197,36 +197,95 @@ func (c *Core) getVaultaAccountDetails(currency constants.Currency) (*models.Acc
 	return &accountDetail, nil
 }
 
-func (c *Core) processSendPayout(ctx context.Context, txn *models.Transaction, account *models.AccountDetail, beneficiary *models.Beneficiary) error {
-	var provider, providerTxnId string
+func (c *Core) processSendAccountPayout(ctx context.Context, txn *models.Transaction, provider string, beneficiary *models.Beneficiary) error {
 	switch *txn.PaymentMethod {
 	case constants.PaymentMethodNUBAN.IsString():
-		provider = constants.ProviderAnchor.String()
-		beneficiaryProvider, err := c.repo.GetBeneficiaryProvider(ctx, helpers.Map{"beneficiary_id": beneficiary.Id, "provider": provider})
-		if err != nil {
-			return err
-		}
-		account.AccountType = string(banking.AnchorAccountTypeDepositAccount)
-		anchorData, err := c.banking.Anchor.BankTransfer(txn, account, beneficiaryProvider)
-		if err != nil {
-			return err
-		}
-		providerTxnId = anchorData.Id
-
+		return c.processSendNubanPayout(ctx, provider, txn, beneficiary)
 	default:
 		return message.ErrPaymentMethodNotYetImplemented
+	}
+}
+
+// processSendPayout handles sending NUBAN payout based on provider
+func (c *Core) processSendNubanPayout(ctx context.Context, provider string, txn *models.Transaction, beneficiary *models.Beneficiary) error {
+	switch provider {
+	case constants.ProviderAnchor.String():
+		return c.processSendAnchorPayout(ctx, txn, beneficiary)
+	case constants.ProviderGlobus.String():
+		return c.processSendGlobusPayout(ctx, txn)
+	default:
+		return message.ErrProviderNotSupported
+	}
+}
+
+// processSendAnchorPayout handles the payout process for the Anchor provider
+func (c *Core) processSendAnchorPayout(ctx context.Context, txn *models.Transaction, beneficiary *models.Beneficiary) error {
+	beneficiaryProvider, err := c.repo.GetBeneficiaryProvider(ctx, helpers.Map{"beneficiary_id": beneficiary.Id, "provider": constants.ProviderAnchor})
+	if err != nil {
+		return err
+	}
+	debitAccount := &models.AccountDetail{
+		SettlementAccountId: c.Config.AnchorVaultaMasterAccount,
+		AccountType:         string(banking.AnchorAccountTypeDepositAccount),
+		AccountName:         helpers.PointerString(banking.AnchorVaultaAccountName),
+		AccountNumber:       helpers.PointerString(c.Config.AnchorVaultaAccountNumber),
+		BankName:            helpers.PointerString(c.Config.AnchorVaultaBankName),
+	}
+	anchorData, err := c.banking.Anchor.BankTransfer(txn, debitAccount, beneficiaryProvider)
+	if err != nil {
+		return err
 	}
 
 	// store processor data
 	processorData := &models.ProcessorData{
 		Object:       "transaction",
 		ObjectRef:    txn.Id,
-		Processor:    provider,
-		ProcessorRef: providerTxnId,
+		Processor:    constants.ProviderAnchor.String(),
+		ProcessorRef: anchorData.Id,
 	}
 
-	_, err := c.repo.CreateProcessorData(ctx, processorData)
+	_, err = c.repo.CreateProcessorData(ctx, processorData)
 	return err
+}
+
+// processSendGlobusPayout handles the payout process for the Globus provider
+func (c *Core) processSendGlobusPayout(ctx context.Context, txn *models.Transaction) error {
+	amountFloat, _ := txn.FromAmount.GetFloat()
+	txnId := uuid.NewString()
+	// store processor data
+	processorData := &models.ProcessorData{
+		Object:       "transaction",
+		ObjectRef:    txn.Id,
+		Processor:    constants.ProviderGlobus.String(),
+		ProcessorRef: txnId,
+	}
+
+	if _, err := c.repo.CreateProcessorData(ctx, processorData); err != nil {
+		return err
+	}
+	_, err := c.banking.Globus.SingleTransfer(ctx, &banking.GlobusSingleTransferDto{
+		SourceAccount:          c.Config.GlobusVaultaAccount,
+		SourceAccountName:      string(constants.GlobusAccountName),
+		SourceCcy:              constants.CurrencyNGN.ToString(),
+		DestinationAccount:     *txn.ToAccountNumber,
+		DestinationAccountName: *txn.ToAccountName,
+		DestinationBankCode:    *txn.BankCode,
+		DestinationCcy:         constants.CurrencyNGN.ToString(),
+		Amount:                 amountFloat / 100,
+		TransId:                uuid.NewString(),
+		Narration:              *txn.Narration,
+		AppUser:                "tparty",                                 // !!!! TODO Clarify with the globus bank tech team
+		NipNameEnqRef:          helpers.GetNIBSSTransactionReference(""), // !!!! TODO Clarify with the globus bank tech team
+	})
+	if err != nil {
+		return err
+	}
+	// get business
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": txn.BusinessId})
+	if err != nil {
+		return err
+	}
+	return c.completeAccountPayoutSuccessful(ctx, txn, constants.ProviderGlobus.String(), business)
 }
 
 func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {
@@ -274,11 +333,19 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		return response.BadRequest(message.ErrInvalidTransaction)
 	}
 
-	amount := txn.FromAmount
+	if err = c.completeAccountPayoutSuccessful(ctx, txn, provider, business); err != nil {
+		return response.ServerError(err)
+	}
 
+	return response.Success(constant.Success, nil)
+}
+
+// completeAccountPayoutSuccessful method used to complete account payout transaction
+func (c *Core) completeAccountPayoutSuccessful(ctx context.Context, txn *models.Transaction, provider string, business *models.Business) error {
+	amount := txn.FromAmount
 	sourceBalance, err := c.getSourceBalance(ctx, txn)
 	if err != nil {
-		return response.ServerError(err)
+		return err
 	}
 	fromCurrency := txn.FromCurrency
 	// get GL account
@@ -288,7 +355,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		"slug":     fmt.Sprintf("%s-main", strings.ToLower(fromCurrency)),
 	})
 	if err != nil {
-		return response.ServerError(err)
+		return err
 	}
 
 	// get GL account
@@ -298,7 +365,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		"slug":     fmt.Sprintf("%s-fees", strings.ToLower(txn.FeeCurrency)),
 	})
 	if err != nil {
-		return response.ServerError(err)
+		return err
 	}
 
 	glSplit := []models.GlAccountSplit{
@@ -313,7 +380,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 	}
 	// debit lien to GL
 	if _, err := c.DebitLienToGl(ctx, sourceBalance.Id, txn, glSplit); err != nil {
-		return response.ServerError(err)
+		return err
 	}
 
 	// update transaction
@@ -321,7 +388,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		Status:      constants.TransactionStatusSuccess.ToString(),
 		CompletedAt: helpers.PointerTime(time.Now().UTC()),
 	}); err != nil {
-		return response.ServerError(err)
+		return err
 	}
 	// create txn history data
 	changeHistory := &models.ChangeHistory{
@@ -342,8 +409,10 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 		c.log.Debug(">>> processPayoutSuccessful: Clear Receipt Cache Error :%v", err)
 	}
 	// send debit transaction notification
-	if err = c.sendTransactionPayOutNotification(ctx, txn, sourceBalance.Id, business); err != nil {
-		c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
+	if txn.TransactionType == constants.TransactionTypeAccountPayout.ToString() {
+		if err = c.sendTransactionPayOutNotification(ctx, txn, sourceBalance.Id, business); err != nil {
+			c.log.Debug(">>>>>>>> sendTransactionPayOutNotification error >>>> %v", err)
+		}
 	}
 
 	// check if this is deposit instant fx of crypto to account
@@ -353,8 +422,7 @@ func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEve
 			c.log.Debug(">>>>> ERROR HANDLING CRYPTO TO ACCOUNT INSTANT FX DEPOSIT FLOW: %v", err)
 		}
 	}
-
-	return response.Success(constant.Success, nil)
+	return nil
 }
 
 // handleCryptoToAccountInstantFXFinalFlow handles crypto wallet to account instant-fx transactions
@@ -414,6 +482,7 @@ func (c *Core) handleCryptoToAccountInstantFXFinalDepositFlow(ctx context.Contex
 	return nil
 }
 
+// getSourceBalance retrieves the source balance for a transaction
 func (c *Core) getSourceBalance(ctx context.Context, txn *models.Transaction) (*models.Balance, error) {
 	var balance *models.Balance
 	// check txn type
