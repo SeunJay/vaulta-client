@@ -45,7 +45,7 @@ type (
 	}
 )
 
-func (ext *CreateExternalWalletDto) Validate() error {
+func (c *CreateExternalWalletDto) Validate() error {
 	// validate wallet address
-	return helpers.ValidateWalletAddress(ext.WalletAddress, ext.Token, ext.Network)
+	return helpers.ValidateWalletAddress(c.WalletAddress, c.Token, c.Network)
 }
