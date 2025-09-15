@@ -28,11 +28,6 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 		return response.BadRequest(message.ErrBusinessNotActive)
 	}
 
-	// assert that only supported crypto tokens and networks are allowed
-	if err = data.Token.IsCryptoAndSupported(&data.Network); err != nil {
-		return response.BadRequest(err)
-	}
-
 	slug := helpers.ToSlug(data.WalletName)
 
 	externalWallet, err := c.repo.GetExternalWallet(ctx, helpers.Map{"slug": slug})
@@ -45,7 +40,6 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 
 	// find asset details in supported assets
 	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), data.Network.String())
-	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
 	if err != nil {
 		return response.BadRequest(err)
 	}

@@ -3852,14 +3852,16 @@ const docTemplate = `{
                 "vaulta",
                 "anchor",
                 "cbn",
-                "wema"
+                "wema",
+                "globus"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
                 "ProviderVaulta",
                 "ProviderAnchor",
                 "ProviderCBN",
-                "ProviderWema"
+                "ProviderWema",
+                "ProviderGlobus"
             ]
         },
         "constants.Title": {

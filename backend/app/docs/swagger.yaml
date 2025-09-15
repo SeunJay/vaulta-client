@@ -300,6 +300,7 @@ definitions:
     - anchor
     - cbn
     - wema
+    - globus
     type: string
     x-enum-varnames:
     - ProviderFireblocks
@@ -307,6 +308,7 @@ definitions:
     - ProviderAnchor
     - ProviderCBN
     - ProviderWema
+    - ProviderGlobus
   constants.Title:
     enum:
     - mr
