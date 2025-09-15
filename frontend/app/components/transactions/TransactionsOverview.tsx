@@ -77,6 +77,7 @@ const TransactionsOverview = () => {
             mode,
             startDate: startDate || "",
             endDate: endDate || "",
+            channel: "app",
         },
     });
 

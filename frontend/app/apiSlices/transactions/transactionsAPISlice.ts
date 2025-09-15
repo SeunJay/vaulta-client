@@ -222,7 +222,7 @@ export const transactionsAPISlice = apiService
                         : Number(response.data.to_amount);
 
                     const to_amount = formatCash(
-                        currencyNameToSymbol[feeCurrency],
+                        currencyNameToSymbol[response.data.to_currency],
                         toAmount,
                     ) as string;
 
