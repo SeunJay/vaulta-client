@@ -34,6 +34,11 @@ func (h *Handler) CreateExternalWallet(c *gin.Context) {
 		c.JSON(result.Code, result)
 		return
 	}
+	if inputErrors := input.Validate(); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
 	user := c.MustGet("authUser").(*models.User)
 	result := h.core.CreateExternalWallet(c, &input, user, getSource(c))
 	c.JSON(result.Code, result)
