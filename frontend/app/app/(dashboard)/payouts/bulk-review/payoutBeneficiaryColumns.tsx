@@ -3,10 +3,12 @@ import { Button } from "@/components/ui/button";
 import { BulkPayoutBeneficiary } from "@/redux/payout/payoutSlice";
 import EditIcon from "@/components/svg_components/EditIcon";
 import DeleteIcon from "@/components/svg_components/DeleteIcon";
+import EyeIcon from "@/components/svg_components/EyeIcon";
 
 interface Params {
     onRemoveBeneficiary: (id: string) => void;
     onEditBeneficiary: (id: string) => void;
+    handleFilePreview: (file: File) => void;
 }
 
 const renderHeader = (
@@ -25,6 +27,7 @@ const renderHeader = (
 export const getPayoutBeneficiaryColumns = ({
     onRemoveBeneficiary,
     onEditBeneficiary,
+    handleFilePreview,
 }: Params): ColumnDef<BulkPayoutBeneficiary>[] => [
     {
         accessorKey: "name",
@@ -78,6 +81,27 @@ export const getPayoutBeneficiaryColumns = ({
             return (
                 <div className="w-auto text-[14px] font-normal text-[#535862] uppercase">
                     {row.getValue("formattedAmount")}
+                </div>
+            );
+        },
+    },
+    {
+        accessorKey: "invoice",
+        header: ({ column }) => renderHeader("Invoice", column),
+        cell: ({ row }) => {
+            const invoice = row.getValue("invoice") as File | null;
+            return (
+                <div className="w-auto text-[14px] font-medium text-[#A15C07]">
+                    {invoice ? (
+                        <button
+                            className="flex cursor-pointer items-center gap-2"
+                            onClick={() => handleFilePreview(invoice)}
+                        >
+                            Preview <EyeIcon strokeColor="#EAAA08" />
+                        </button>
+                    ) : (
+                        "-"
+                    )}
                 </div>
             );
         },

@@ -24,6 +24,7 @@ import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import UpdatePayoutModal from "@/components/modals/payouts/UpdatePayoutModal";
 import BulkPayoutConfirmation from "@/components/payouts/_partial/BulkPayoutConfirmation";
 import BeneficiaryModal from "@/components/modals/beneficiaries/BeneficiaryModal";
+import DocumentPreviewModal from "@/components/modals/kyb/bio-verification/DocumentPreviewModal";
 
 const BulkPayoutReview = () => {
     const router = useRouter();
@@ -32,6 +33,9 @@ const BulkPayoutReview = () => {
     const [beneficiaryId, setBeneficiaryId] = useState("");
     const [groupName, setGroupName] = useState("");
     const [isConfirmation, setIsPayoutConfirmation] = useState(false);
+    const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+    const [fileExtension, setFileExtension] = useState("");
+    const [fileUrl, setFileUrl] = useState("");
     const [openAddPayoutModal, setOpenAddPayoutModal] = useState(false);
     const [confirmRemovalModal, setConfirmRemovalModal] = useState(false);
     const [removeBeneficiaryModal, setRemoveBeneficiaryModal] = useState(false);
@@ -54,6 +58,10 @@ const BulkPayoutReview = () => {
             router.push("/payouts");
         }
     }, [beneficiaries]);
+
+    const handlePreviewModalVisibility = (status: boolean) => {
+        setIsPreviewModalOpen(status);
+    };
 
     const handleRemoveBeneficiaryModal = (status: boolean) => {
         setRemoveBeneficiaryModal(status);
@@ -96,14 +104,30 @@ const BulkPayoutReview = () => {
         setIsPayoutConfirmation(status);
     };
 
+    const handleFilePreview = (file: File) => {
+        const fileUrl = URL.createObjectURL(file);
+        const extension = file.name.split(".").pop();
+        setFileExtension(extension || "");
+        setFileUrl(fileUrl);
+        setIsPreviewModalOpen(true);
+    };
+
     const columns = getPayoutBeneficiaryColumns({
         onRemoveBeneficiary,
         onEditBeneficiary,
+        handleFilePreview,
     });
 
     return (
         <div className="no-scrollbar mx-auto mt-[100px] mb-[32px] h-[calc(100vh-150px)] w-[90%] overflow-auto md:w-[95%] lg:h-[calc(100vh-150px)] lg:w-full xl:mt-[0px]">
             <ProtectedRoute>
+                <DocumentPreviewModal
+                    name={"Invoice"}
+                    isOpen={isPreviewModalOpen}
+                    fileExtension={fileExtension}
+                    url={fileUrl}
+                    handleModalVisibility={handlePreviewModalVisibility}
+                />
                 <BeneficiaryModal
                     isOpen={addBeneficiaryModalOpen}
                     currencyCode={currencyCode}

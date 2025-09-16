@@ -58,11 +58,11 @@ const BulkPayoutConfirmation = ({
                 }}
             />
             <InfoSummaryCard heading="Payout Confirmation">
-                <div className="flex w-auto flex-col items-center justify-center md:gap-2 text-[#181D27] dark:text-white">
+                <div className="flex w-auto flex-col items-center justify-center text-[#181D27] md:gap-2 dark:text-white">
                     <h2 className="m-0 text-[14px] font-normal">
                         You are about to make a transfer of
                     </h2>
-                    <h1 className="text-[20px] md:text-[24px] font-semibold">
+                    <h1 className="text-[20px] font-semibold md:text-[24px]">
                         {formattedTotalTransactionAmount}
                     </h1>
                 </div>
@@ -74,7 +74,7 @@ const BulkPayoutConfirmation = ({
                 />
                 <InfoSummary
                     heading="Group Name"
-                    value={`${beneficiaries.length}`}
+                    value={`Bulk Payout`}
                     isLengthy={false}
                 />
 
