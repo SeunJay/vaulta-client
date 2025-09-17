@@ -14,6 +14,8 @@ import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import InfoSummary from "@/components/ui/info-summary/InfoSummary";
 import Image from "next/image";
 import { countryNameToFlagMap } from "@/constants/maps";
+import useAuthorizeBulkPayout from "@/hooks/payouts/useAuthorizeBulkPayout";
+import PayoutOTPModal from "@/components/modals/payouts/PayoutOTPModal";
 
 interface Props {
     balance: string;
@@ -44,8 +46,27 @@ const BulkPayoutConfirmation = ({
     const handleConfirmModalVisibility = (status: boolean) =>
         setConfirmModal(status);
 
+    const {
+        authorizeBulkPayoutFormik,
+        handleSuccessUpdate,
+        isLoading,
+        isSuccess,
+    } = useAuthorizeBulkPayout();
+
     return (
         <section className="mx-auto w-full max-w-[640px] md:w-[50%]">
+            <PayoutOTPModal
+                isOpen={otpModal}
+                loading={isLoading}
+                isSuccessful={isSuccess}
+                handleSuccessUpdate={handleSuccessUpdate}
+                formik={authorizeBulkPayoutFormik}
+                onSubmit={authorizeBulkPayoutFormik.handleSubmit}
+                handleModalVisibility={handleModalVisibility}
+                onSuccessCallback={() => {
+                    handleConfirmModalVisibility(true);
+                }}
+            />
             <ConfirmationModal
                 isOpen={confirmModal}
                 title={`Payment Initiated`}

@@ -14,6 +14,7 @@ import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
 import {
     getBulkPayoutBeneficiaries,
     resetPayoutFields,
+    updateAccountId,
 } from "@/redux/payout/payoutSlice";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
@@ -98,6 +99,11 @@ const BulkPayout = () => {
                 },
             });
         }
+    };
+
+    const handleContinue = () => {
+        dispatch(updateAccountId(id));
+        router.push(`/payouts/bulk-review`);
     };
 
     return (
@@ -252,7 +258,7 @@ const BulkPayout = () => {
                     variant="primary"
                     className="flex h-[55px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                     disabled={beneficiaries.length === 0 && !file}
-                    onClick={() => router.push(`/payouts/bulk-review`)}
+                    onClick={handleContinue}
                 >
                     Continue
                 </Button>

@@ -18,6 +18,7 @@ export interface BulkPayoutBeneficiary {
 }
 
 interface IPayoutSlice {
+    account_id: string;
     beneficiaries: BulkPayoutBeneficiary[];
     totalAmount: number;
     token: string;
@@ -36,6 +37,7 @@ interface IEditBeneficiariesPayload {
 }
 
 const initialState: IPayoutSlice = {
+    account_id: "",
     totalAmount: 0,
     beneficiaries: [],
     token: "",
@@ -45,6 +47,13 @@ export const payoutSlice = createSlice({
     name: "payout",
     initialState,
     reducers: {
+        updateAccountId: (
+            state: IPayoutSlice,
+            action: PayloadAction<string>,
+        ) => {
+            const { payload } = action;
+            state.account_id = payload;
+        },
         updatePayoutBeneficiary: (
             state: IPayoutSlice,
             action: PayloadAction<IUpdateBeneficiariesPayload>,
@@ -123,11 +132,15 @@ export const payoutSlice = createSlice({
 
 const { actions, reducer } = payoutSlice;
 export const {
+    updateAccountId,
     updatePayoutBeneficiary,
     removePayoutBeneficiary,
     resetPayoutFields,
     editPayoutBeneficiary,
 } = actions;
+
+export const getBulkPayoutAccountId = (state: RootState): string =>
+    state.payout.account_id;
 
 export const getBulkPayoutAmount = (state: RootState): number =>
     state.payout.totalAmount;
