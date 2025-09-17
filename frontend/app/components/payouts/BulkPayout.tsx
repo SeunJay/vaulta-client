@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Papa from "papaparse";
 import AccountSwitcher from "./_partial/AccountSwitcher";
-import { useAppSelector } from "@/redux/hook";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
 import { Button } from "@/components/ui/button";
 import PlusIcon from "../svg_components/PlusIcon";
@@ -11,10 +11,14 @@ import FileIcon from "../svg_components/FileIcon";
 import AddPayoutModal from "../modals/payouts/AddPayoutModal";
 import { getNameInitials, parseCurrencyString } from "@/lib/utils";
 import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
-import { getBulkPayoutBeneficiaries } from "@/redux/payout/payoutSlice";
+import {
+    getBulkPayoutBeneficiaries,
+    resetPayoutFields,
+} from "@/redux/payout/payoutSlice";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { useRouter } from "next/navigation";
+import usePrevious from "@/hooks/previous/usePrevious";
 
 interface CsvRow {
     align: string;
@@ -25,7 +29,11 @@ interface CsvRow {
 }
 
 const BulkPayout = () => {
+    const { activeAccount } = useAppSelector(getDashboardData);
+    const { currencyCode, balance, id, network, wallet_address } =
+        activeAccount;
     const router = useRouter();
+    const dispatch = useAppDispatch();
     const beneficiaries = useAppSelector(getBulkPayoutBeneficiaries);
     const isMoreThanFive = beneficiaries.length > 5;
     const remainingBeneficiaries = isMoreThanFive
@@ -38,9 +46,14 @@ const BulkPayout = () => {
         useState(false);
     const [file, setFile] = useState<File>();
     const [fileError, setFileError] = useState("");
-    const { activeAccount } = useAppSelector(getDashboardData);
-    const { currencyCode, balance, id, network, wallet_address } =
-        activeAccount;
+
+    const prevId = usePrevious(id);
+
+    useEffect(() => {
+        if (prevId && prevId !== id) {
+            dispatch(resetPayoutFields());
+        }
+    }, [id, prevId, dispatch]);
 
     const handleModalVisibility = (status: boolean) => {
         setOpenAddPayoutModal(status);
@@ -100,6 +113,7 @@ const BulkPayout = () => {
             <AddPayoutModal
                 isOpen={openAddPayoutModal}
                 currencyCode={currencyCode}
+                network={network ?? ""}
                 handleModalVisibility={handleModalVisibility}
                 balance={accountBalance}
                 handleBeneficiaryModalVisibility={

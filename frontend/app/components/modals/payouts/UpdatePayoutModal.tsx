@@ -37,7 +37,6 @@ const UpdatePayoutModal = ({
     currencyCode,
     handleModalVisibility,
     handleBeneficiaryModalVisibility,
-
     balance,
 }: Props) => {
     const dispatch = useAppDispatch();

@@ -9,6 +9,8 @@ export interface BulkPayoutBeneficiary {
     routing_number: string;
     amount: number;
     formattedAmount: string;
+    account_number: string;
+    network: string;
     remarks: string;
     currency: string;
     invoice?: File | null;

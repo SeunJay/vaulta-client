@@ -6,8 +6,7 @@ import CloseIcon from "@/components/svg_components/CloseIcon";
 import useAddPayoutController from "./useAddPayout";
 import BeneficiaryDropdown from "@/components/accounts/_partial/BeneficiaryDropdown";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
-import { useAppDispatch, useAppSelector } from "@/redux/hook";
-import { getDestinationAcct } from "@/redux/fx/fxSlice";
+import { useAppDispatch } from "@/redux/hook";
 import FileInput from "@/components/form/input/FileInput";
 import Input from "@/components/form/input/InputField";
 import AmountInputField from "@/components/form/input/AmountInputField";
@@ -19,6 +18,7 @@ interface Props {
     isOpen: boolean;
     isDisabled?: boolean;
     currencyCode: string;
+    network: string;
     balance: number;
     handleModalVisibility: (status: boolean) => void;
     handleBeneficiaryModalVisibility: (status: boolean) => void;
@@ -31,7 +31,7 @@ const AddPayoutModal = ({
     currencyCode,
     handleModalVisibility,
     handleBeneficiaryModalVisibility,
-
+    network,
     balance,
 }: Props) => {
     const dispatch = useAppDispatch();
@@ -39,7 +39,6 @@ const AddPayoutModal = ({
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
     const [addBeneficiaryModalOpen, setAddBeneficiaryModalOpen] =
         useState(false);
-    const { network } = useAppSelector(getDestinationAcct);
     let { beneficiaries } = useFetchAllBeneficiaries();
 
     const { addPayoutForm } = useAddPayoutController({
@@ -66,6 +65,8 @@ const AddPayoutModal = ({
         addPayoutForm.setFieldValue("beneficiary", beneficiary);
     };
 
+    // console.log(beneficiaries)
+
     const handleAdd = () => {
         const beneficiaryInfo = beneficiaries.find(
             b => b.id === selectedBeneficiary,
@@ -85,6 +86,8 @@ const AddPayoutModal = ({
             remarks: addPayoutForm.values.remarks,
             invoice: addPayoutForm.values.invoice || null,
             backgroundColor: "",
+            network,
+            account_number: beneficiaryInfo.account_number,
         };
 
         dispatch(

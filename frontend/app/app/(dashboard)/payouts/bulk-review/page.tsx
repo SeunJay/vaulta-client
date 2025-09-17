@@ -139,6 +139,7 @@ const BulkPayoutReview = () => {
                 <AddPayoutModal
                     isOpen={openAddPayoutModal}
                     currencyCode={currencyCode}
+                    network={network ?? ""}
                     handleModalVisibility={handleModalVisibility}
                     balance={accountBalance}
                     handleBeneficiaryModalVisibility={

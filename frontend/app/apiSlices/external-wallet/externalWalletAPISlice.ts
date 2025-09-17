@@ -73,10 +73,11 @@ export const externalWalletAPISlice = apiService
                         response.data.external_wallets.map(account => ({
                             id: account.id,
                             account_name: account.wallet_name,
-                            account_number: truncateText(
-                                account.wallet_address,
-                                20,
-                            ),
+                            // account_number: truncateText(
+                            //     account.wallet_address,
+                            //     20,
+                            // ),
+                            account_number: account.wallet_address,
                             address: "",
                             bank_address: "",
                             bank_code: "",
