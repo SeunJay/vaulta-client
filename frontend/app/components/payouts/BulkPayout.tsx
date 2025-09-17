@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Papa from "papaparse";
 import AccountSwitcher from "./_partial/AccountSwitcher";
 import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
@@ -14,6 +15,14 @@ import { getBulkPayoutBeneficiaries } from "@/redux/payout/payoutSlice";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { useRouter } from "next/navigation";
+
+interface CsvRow {
+    align: string;
+    choice: string;
+    time: string;
+    coherence: string;
+    firing_rate: string;
+}
 
 const BulkPayout = () => {
     const router = useRouter();
@@ -64,6 +73,17 @@ const BulkPayout = () => {
         const file = e.target.files?.[0];
         if (file) {
             setFile(file);
+
+            Papa.parse<CsvRow>(file, {
+                header: true, // Treat first row as headers
+                skipEmptyLines: true,
+                complete: results => {
+                    console.log(results.data);
+                },
+                error: err => {
+                    console.error("Error parsing CSV:", err);
+                },
+            });
         }
     };
 
@@ -193,7 +213,7 @@ const BulkPayout = () => {
                         type="file"
                         className="h-0 w-0"
                         onChange={e => handleFileChange(e)}
-                        // accept=".csv,text/csv"
+                        accept=".csv,text/csv"
                     />
                     {file ? "Replace File" : "Browse File"}
                 </label>
