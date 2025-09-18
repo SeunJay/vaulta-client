@@ -2,8 +2,10 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"math/big"
 	"strconv"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -11,7 +13,6 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -189,8 +190,8 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 	}
 
 	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), sourceCryptoWallet.Network)
-	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), sourceCryptoWallet.Network)
+	key := fmt.Sprintf("%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()))
+	assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, data.Token, constants.Network(sourceCryptoWallet.Network))
 	if err != nil {
 		return response.BadRequest(err)
 	}

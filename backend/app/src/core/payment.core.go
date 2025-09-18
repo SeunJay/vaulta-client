@@ -7,8 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
-
 	"github.com/google/uuid"
 
 	"backend.app/src/common/constant"
@@ -229,8 +227,8 @@ func (c *Core) CryptoWalletToWalletTransfer(ctx context.Context, data *dtos.Cryp
 	}
 
 	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), sourceCryptoWallet.Network)
-	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), sourceCryptoWallet.Network)
+	key := fmt.Sprintf("%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()))
+	assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, data.Token, constants.Network(sourceCryptoWallet.Network))
 	if err != nil {
 		return response.BadRequest(err)
 	}
@@ -403,8 +401,8 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	}
 
 	// find asset details in supported assets, if not available, fail fast
-	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), data.Network.String())
-	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	key := fmt.Sprintf("%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()))
+	assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, data.Token, data.Network)
 	if err != nil {
 		return response.BadRequest(err)
 	}
