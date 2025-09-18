@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 	"math/big"
 	"strings"
 	"time"
@@ -333,7 +334,11 @@ func (c *Core) handleFireblocksWalletToExternalCompletedInstantFX(ctx context.Co
 			if strings.Contains(debitTransaction.TransactionType, string(constant.InstantFXString)) {
 				if breakdown.Provider == constants.ProviderFireblocks {
 					provider = constants.ProviderAnchor // since fee currency is NGN
-					networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
+					conversionRateDto := &converterservice.ConversionRateDto{
+						Currency: rate.RateCurrency,
+						Rate:     rate.SystemRate,
+					}
+					networkFeeConverted := converterservice.CalculateConversionAmount(conversionRateDto, helpers.CreateNewBigFloat(breakdown.Fee), constants.Currency(debitTransaction.ToCurrency), constants.Currency(debitTransaction.FromCurrency))
 					feeAmountFloat = models.BigFloat{Float: networkFeeConverted}
 				}
 			}
@@ -754,12 +759,16 @@ func (c *Core) convertAmountToNGNInstantFX(ctx context.Context, amount *big.Floa
 	}
 
 	// get cached exchange rate
-	exchangeRate, err := c.getCachedExchangeRate(ctx, fromCurrency, ngnCurrency, cache)
+	rate, err := c.getCachedExchangeRate(ctx, fromCurrency, ngnCurrency, cache)
 	if err != nil {
 		return nil, err
 	}
 
-	return calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
+	conversionRateDto := &converterservice.ConversionRateDto{
+		Currency: rate.RateCurrency,
+		Rate:     rate.SystemRate,
+	}
+	return converterservice.CalculateConversionAmount(conversionRateDto, amount, constants.Currency(fromCurrency), constants.CurrencyNGN), nil
 }
 
 // convertFeeToNGN converts transaction fee to NGN
@@ -776,12 +785,16 @@ func (c *Core) convertFeeToNGNInstantFX(ctx context.Context, fee float64, feeCur
 		convertFromCurrency = transactionCurrency
 	}
 
-	exchangeRate, err := c.getCachedExchangeRate(ctx, convertFromCurrency, ngnCurrency, cache)
+	rate, err := c.getCachedExchangeRate(ctx, convertFromCurrency, ngnCurrency, cache)
 	if err != nil {
 		return 0, err
 	}
 
-	convertedFee := calculateConversionAmount(exchangeRate, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
+	conversionRateDto := &converterservice.ConversionRateDto{
+		Currency: rate.RateCurrency,
+		Rate:     rate.SystemRate,
+	}
+	convertedFee := converterservice.CalculateConversionAmount(conversionRateDto, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
 	convertedFeeFloat, _ := convertedFee.Float64()
 	return convertedFeeFloat, nil
 }
