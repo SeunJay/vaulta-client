@@ -181,22 +181,26 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 
 	twoFAService := twofaservice.NewTwoFAService(config, log)
 
-	// initialize fireblocks
-	fireblocksService, err := api.NewFireblocks(config.FireblocksBaseURL, config.FireblocksPrivateKeyBase64, config.FireblocksApiKey, config.AppEnv)
-	if err != nil {
-		log.Fatal("failed to initialize fireblocks service: %v", err)
+	internalConfig := &internalConfig.Config{
+		MetaMapBaseUrl:             config.MetamapBaseUrl,
+		MetaMapClientId:            config.MetamapClientId,
+		MetaMapClientSecret:        config.MetamapClientSecret,
+		Base64SecretKey:            config.Base64SecretKey,
+		BvnWebhookUrl:              config.MetaMapBvnWebhookUrl,
+		AnchorSecretKey:            config.AnchorSecretKey,
+		AnchorBaseUrl:              config.AnchorBaseUrl,
+		FireblocksBaseUrl:          config.FireblocksBaseURL,
+		FireblocksPrivateKeyBase64: config.FireblocksPrivateKeyBase64,
+		FireblocksApiKey:           config.FireblocksApiKey,
+		AppEnv:                     config.AppEnv,
+		Redis:                      redis,
+		Log:                        log,
 	}
 
-	internalConfig := &internalConfig.Config{
-		MetaMapBaseUrl:      config.MetamapBaseUrl,
-		MetaMapClientId:     config.MetamapClientId,
-		MetaMapClientSecret: config.MetamapClientSecret,
-		Base64SecretKey:     config.Base64SecretKey,
-		BvnWebhookUrl:       config.MetaMapBvnWebhookUrl,
-		AnchorSecretKey:     config.AnchorSecretKey,
-		AnchorBaseUrl:       config.AnchorBaseUrl,
-		Redis:               redis,
-		Log:                 log,
+	// initialize fireblocks
+	fireblocksService, err := api.NewFireblocks(internalConfig)
+	if err != nil {
+		log.Fatal("failed to initialize fireblocks service: %v", err)
 	}
 
 	c := Core{

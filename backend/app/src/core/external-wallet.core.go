@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -39,7 +39,8 @@ func (c *Core) CreateExternalWallet(ctx context.Context, data *dtos.CreateExtern
 	}
 
 	// find asset details in supported assets
-	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), data.Network.String())
+	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()), constants.ProviderFireblocks.String())
+	assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, data.Token, data.Network)
 	if err != nil {
 		return response.BadRequest(err)
 	}
