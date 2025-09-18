@@ -47,7 +47,7 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	}
 
 	// find asset details in supported assets
-	key := fmt.Sprintf("%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()))
+	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()), constants.ProviderFireblocks.String())
 	assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, data.Token, data.Network)
 	if err != nil {
 		return response.BadRequest(err)

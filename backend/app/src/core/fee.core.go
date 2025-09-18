@@ -190,7 +190,7 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 	}
 
 	// find asset details in supported assets, if not available, fail fast
-	key := fmt.Sprintf("%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()))
+	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()), constants.ProviderFireblocks.String())
 	assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, data.Token, constants.Network(sourceCryptoWallet.Network))
 	if err != nil {
 		return response.BadRequest(err)

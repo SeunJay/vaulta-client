@@ -522,7 +522,7 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	}
 
 	if isCryptoRelated {
-		key := fmt.Sprintf("%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(cryptoCurrency.ToString()))
+		key := fmt.Sprintf("%s:%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(cryptoCurrency.ToString()), constants.ProviderFireblocks.String())
 		assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, cryptoCurrency, *cryptoNetwork)
 		if err != nil {
 			return response.ServerError(err)
