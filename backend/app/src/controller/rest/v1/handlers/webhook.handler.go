@@ -22,6 +22,7 @@ import (
 	"backend.app/src/dtos"
 )
 
+// HandleFireBlockTransaction handles the fireblocks transaction webhook
 func (h *Handler) HandleFireBlockTransaction(c *gin.Context) {
 	input, err := h.verifyFireBlocksTransactions(c)
 	if err != nil {
@@ -35,10 +36,12 @@ func (h *Handler) HandleFireBlockTransaction(c *gin.Context) {
 	if input.Type == "TRANSACTION_STATUS_UPDATED" {
 		result := h.core.HandleFireBlockTransaction(c, input)
 		c.JSON(result.Code, result)
+		return
 	}
-	c.JSON(http.StatusOK, true)
+	c.JSON(http.StatusBadRequest, response.BadRequest(message.ErrEventTypeNotSupported))
 }
 
+// HandleMetaMapBiometricsVerification handles the metamap biometrics verification webhook
 func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {
@@ -52,6 +55,7 @@ func (h *Handler) HandleMetaMapBiometricsVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
+// HandleMetaMapIncNumberVerification handles the metamap inc number verification webhook
 func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
 	input, err := h.verifyMetaMapIncNumberVerification(c)
 	if err != nil {
@@ -64,6 +68,7 @@ func (h *Handler) HandleMetaMapIncNumberVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
+// verifyMetaMapIncNumberVerification verifies the metamap inc number webhook request
 func (h *Handler) verifyMetaMapIncNumberVerification(c *gin.Context) (*dtos.MetaMapCompanyInfo, error) {
 	signature := c.GetHeader("x-signature")
 	body := c.Copy().Request.Body
@@ -87,6 +92,7 @@ func (h *Handler) verifyMetaMapIncNumberVerification(c *gin.Context) (*dtos.Meta
 	return &reqBody, nil
 }
 
+// HandleMetaMapBvnVerification handles the metamap bvn verification webhook
 func (h *Handler) HandleMetaMapBvnVerification(c *gin.Context) {
 	input, err := h.verifyMetaMapBVNVerification(c)
 	if err != nil {
@@ -101,6 +107,7 @@ func (h *Handler) HandleMetaMapBvnVerification(c *gin.Context) {
 
 }
 
+// verifyMetaMapBVNVerification verifies the metamap bvn webhook request
 func (h *Handler) verifyMetaMapBVNVerification(c *gin.Context) (*dtos.MetaMapBvnVerificationDto, error) {
 	signature := c.GetHeader("x-signature")
 	body := c.Copy().Request.Body
@@ -124,6 +131,7 @@ func (h *Handler) verifyMetaMapBVNVerification(c *gin.Context) (*dtos.MetaMapBvn
 	return &reqBody, nil
 }
 
+// HandleMetaMapTaxNumberVerification handles the metamap tax number verification webhook
 func (h *Handler) HandleMetaMapTaxNumberVerification(c *gin.Context) {
 	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {
@@ -136,6 +144,7 @@ func (h *Handler) HandleMetaMapTaxNumberVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
+// HandleMetaMapDirectorVerification handles the metamap director verification webhook
 func (h *Handler) HandleMetaMapDirectorVerification(c *gin.Context) {
 	input, err := h.verifyMetaMapVerification(c)
 	if err != nil {
@@ -148,6 +157,7 @@ func (h *Handler) HandleMetaMapDirectorVerification(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
+// verifyMetaMapVerification verifies the metamap webhook request
 func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerificationDto, error) {
 	signature := c.GetHeader("x-signature")
 	body := c.Copy().Request.Body
@@ -171,6 +181,7 @@ func (h *Handler) verifyMetaMapVerification(c *gin.Context) (*dtos.MetaMapVerifi
 	return &reqBody, nil
 }
 
+// verifyFireBlocksTransactions verifies the fireblocks webhook request
 func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocksTransactionEventDto, error) {
 	signature := c.GetHeader("fireblocks-signature")
 	signatureByte, err := base64.StdEncoding.DecodeString(signature)
@@ -215,6 +226,7 @@ func (h *Handler) verifyFireBlocksTransactions(c *gin.Context) (*dtos.FireBlocks
 }
 
 // Anchor NUBAN
+// HandleAnchorVirtualNubanWebhook handles the anchor virtual nuban webhooks
 func (h *Handler) HandleAnchorVirtualNubanWebhook(c *gin.Context) {
 	input, err := h.verifyAnchorVirtualNubanRequest(c)
 	if err != nil {
@@ -228,6 +240,7 @@ func (h *Handler) HandleAnchorVirtualNubanWebhook(c *gin.Context) {
 	c.JSON(result.Code, result)
 }
 
+// verifyAnchorVirtualNubanRequest verifies the anchor virtual nuban webhook request
 func (h *Handler) verifyAnchorVirtualNubanRequest(c *gin.Context) (*banking.AnchorVirtualNubanDto, error) {
 	signature := c.GetHeader("x-anchor-signature")
 	body := c.Copy().Request.Body
@@ -250,6 +263,7 @@ func (h *Handler) verifyAnchorVirtualNubanRequest(c *gin.Context) (*banking.Anch
 }
 
 // Anchor Account Funding
+// HandleAnchorPaymentsWebhook handles the anchor payment webhooks
 func (h *Handler) HandleAnchorPaymentsWebhook(c *gin.Context) {
 	if !h.isFromAnchor(c) {
 		result := response.BadRequest(message.ErrInvalidRequest, constants.HttpStatusInvalidInput)
@@ -271,7 +285,8 @@ func (h *Handler) HandleAnchorPaymentsWebhook(c *gin.Context) {
 }
 
 // ANCHOR PAYOUT
-// HandleAnchorPayoutWebhook handles anchor payout webhook
+
+// HandleAnchorPayoutWebhook handles the anchor payout webhooks
 func (h *Handler) HandleAnchorPayoutWebhook(c *gin.Context) {
 	if !h.isFromAnchor(c) {
 		result := response.BadRequest(message.ErrInvalidRequest, constants.HttpStatusInvalidInput)
@@ -291,7 +306,8 @@ func (h *Handler) HandleAnchorPayoutWebhook(c *gin.Context) {
 }
 
 // ANCHOR CUSTOMER IDENTIFICATION
-// HandleAnchorCustomerIdentificationWebhook handles anchor customer identification webhook
+
+// HandleAnchorCustomerIdentificationWebhook handles the anchor customer identification webhooks
 func (h *Handler) HandleAnchorCustomerIdentificationWebhook(c *gin.Context) {
 	if !h.isFromAnchor(c) {
 		result := response.BadRequest(message.ErrInvalidRequest, constants.HttpStatusInvalidInput)
@@ -346,5 +362,21 @@ func (h *Handler) HandleWemaPaymentWebhook(c *gin.Context) {
 	}
 	result := h.core.HandleWemaPayments(c, &input)
 	h.log.Debug(">>>>>>>> WEMA PAYMENT WEBHOOK RESULT : %v", result)
+	c.JSON(result.Code, result)
+}
+
+// GLOBUS BANK
+// HandleGlobusPaymentsWebhook handles the globus payment webhooks
+func (h *Handler) HandleGlobusPaymentsWebhook(c *gin.Context) {
+	var input banking.GlobusTransactionWebhookDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	result := h.core.HandleGlobusPayments(c, &input)
+	h.log.Debug(">>>>>>>> PAYMENT WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
 }

@@ -85,7 +85,7 @@ func (c *Core) HandleVirtualNuban(ctx context.Context, event *banking.AnchorVirt
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
-// HandleAnchorPayments handles anchor payment webhook
+// HandleAnchorPayments handles the anchor payment webhooks
 func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
 	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
 	if event.Data.Type == banking.AnchorEventTypePaymentSettled.ToString() {
@@ -95,7 +95,11 @@ func (c *Core) HandleAnchorPayments(ctx context.Context, event *banking.AnchorPa
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
-// HandleAnchorCustomers handles anchor customer identification webhook
+func (c *Core) HandleGlobusPayments(ctx context.Context, event *banking.GlobusTransactionWebhookDto) *response.Response {
+	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event)
+	return c.processGlobusPaymentReceived(ctx, event)
+}
+
 func (c *Core) HandleAnchorCustomers(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response {
 	c.log.Debug(">>>>>>>> EVENT TYPE : %v", event.Data)
 	if event.Data.Type == banking.AnchorEventTypeCustomerIdAwaitingDoc.ToString() {

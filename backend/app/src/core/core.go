@@ -171,6 +171,7 @@ type Operations interface {
 	HandleAnchorCustomers(ctx context.Context, event *banking.AnchorCustomerIdentification) *response.Response
 	HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentVerificationDto) *response.Response
 	HandleWemaPayments(ctx context.Context, event *banking.WemaTransactionWebhookDto) *response.Response
+	HandleGlobusPayments(ctx context.Context, event *banking.GlobusTransactionWebhookDto) *response.Response
 }
 
 func New(db *database.Database, config *config.ConfigType, middleware *middleware.Middleware, log *logger.Logger) Operations {

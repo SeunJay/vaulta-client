@@ -15,7 +15,6 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -99,7 +98,9 @@ func (c *Core) handleFireblocksCompletedTransfer(ctx context.Context, data *dtos
 	}
 
 	// when it is external sources to wallet transfer
-	if data.Source.Type == "UNKNOWN" && data.Destination.Type == "VAULT_ACCOUNT" {
+	// we're catering for a wallet address outside our fireblocks workspace being registered as one of the external accounts on vaulta's system.
+	// when this same wallet sends funds to any other the crypto wallets on our fireblocks' workplace, the source type will be INTERNAL_WALLET, hence this update. -- 05-SEP-2025
+	if (data.Source.Type == "UNKNOWN" || data.Source.Type == "INTERNAL_WALLET") && data.Destination.Type == "VAULT_ACCOUNT" {
 		resp := c.handleFireblocksExternalToWalletCompleted(ctx, data)
 		if resp.Error != nil {
 			c.log.Error("handleFireblocksExternalToWalletCompleted error: %v", resp.Error)
@@ -294,26 +295,30 @@ func (c *Core) handleFireblocksWalletToWalletCompleted(ctx context.Context, data
 	return creditResult
 }
 
-func (c *Core) handleInstantFXSendToAccount(ctx context.Context, debitTransaction *models.Transaction) error {
-	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *debitTransaction.DestinationId, "business_id": debitTransaction.BusinessId, "currency": debitTransaction.ToCurrency})
+func (c *Core) handleInstantFXSendToAccount(ctx context.Context, txn *models.Transaction) error {
+	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *txn.DestinationId, "business_id": txn.BusinessId, "currency": txn.ToCurrency})
 	if err != nil {
 		return err
 	}
+	// get destination provider from redis cache
+	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeyTransactionDestinationProvider, txn.ToCurrency, txn.Id.String())
+	provider := c.redisService.GetValue(ctx, key)
+
+	switch {
+	case txn.ToCurrency == constants.CurrencyNGN.ToString() && provider == "":
+		provider = constants.ProviderAnchor.String() // default to anchor
+	}
 
 	// ON SUCCESS - if it does, check that we have sufficient balance on anchor for the TO_AMOUNT on transactions object
-	err = c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
+	err = c.validateProviderBalance(ctx, "", txn.ToAmount, constants.Provider(provider))
 	if err != nil {
 		c.log.Error("failed to validateProviderBalance: %v", err)
 		return err
 	}
-	debitAccount := &models.AccountDetail{
-		SettlementAccountId: c.Config.AnchorVaultaMasterAccount,
-		AccountType:         string(banking.AnchorAccountTypeDepositAccount),
-	}
 
 	// process transaction based on beneficiary payment method
 	// ON SUCCESS - if it is, initiate anchor payout transaction - from main to beneficiary account
-	if err = c.processSendPayout(ctx, debitTransaction, debitAccount, beneficiary); err != nil {
+	if err = c.processSendAccountPayout(ctx, txn, provider, beneficiary); err != nil {
 		c.log.Error("failed to processSendPayout: %v", err)
 		return err
 	}
@@ -943,16 +948,28 @@ func (c *Core) getCachedExchangeRate(ctx context.Context, fromCurrency, toCurren
 func calculateConversionAmount(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
 	var toAmount = helpers.CreateNewBigFloat(0)
 	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
+
 	if fromCurrency == toCurrency {
 		return fromAmount
 	}
+
+	if constants.Currency(rate.RateCurrency).HasMinor() {
+		exchangeRate = helpers.DivideBigFloat(exchangeRate, helpers.CreateNewBigFloat(100)) // converting to major
+	}
+
 	// create toAmount based on exchange rate
 	if fromCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
 	}
+
 	if toCurrency.ToString() == rate.RateCurrency {
 		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
 	}
+
+	if !toCurrency.HasMinor() { // we're not going to minor units
+		toAmount = helpers.DivideBigFloat(toAmount, helpers.CreateNewBigFloat(100))
+	}
+
 	return toAmount
 }
 
@@ -1026,7 +1043,8 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	}
 
 	c.log.Debug("got here into processCryptoToAccountInstantFXDepositNewFlow")
-	txn, err := c.repo.GetTransaction(ctx, helpers.Map{"from_amount": amount, "business_id": destinationWallet.BusinessId, "status": constant.TransactionStatusAwaitingDeposit})
+	// we're searching for amounts up to the precision level set, here we compare amounts up to 2 dp
+	txn, err := c.repo.GetTransactionCompareAmounts(ctx, helpers.Map{"source_id": destinationWallet.Id, "status": constant.TransactionStatusAwaitingDeposit}, "from_amount", amount, 2)
 	if err != nil {
 		return err
 	}
@@ -1047,7 +1065,7 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 	}
 
 	// check if transaction has expired
-	if txn.ExpiresAt.Sub(time.Now().UTC()) < 0 {
+	if txn.ExpiresAt != nil && txn.ExpiresAt.Sub(time.Now().UTC()) < 0 {
 		c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow transaction has expired")
 		c.log.Debug("transaction has expired")
 
@@ -1072,9 +1090,16 @@ func (c *Core) processCryptoToAccountInstantFXDepositNewFlow(ctx context.Context
 		return err
 	}
 
-	// send to anchor
-	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow: sending to anchor")
-	return c.handleInstantFXSendToAccount(ctx, txn)
+	// send to account provider
+	c.log.Debug("processCryptoToAccountInstantFXDepositNewFlow: sending to account provider")
+	err = c.handleInstantFXSendToAccount(ctx, txn)
+	if err != nil {
+		c.log.Debug("handleInstantFXSendToAccount failed: %+v", err)
+		return err
+	}
+
+	// update transaction status to pending
+	return c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{Status: constants.TransactionStatusPending.ToString()})
 }
 
 // receive crypto from user

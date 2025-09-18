@@ -40,4 +40,10 @@ func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	{
 		wema.POST("/payments", handler.HandleWemaPaymentWebhook)
 	}
+	// globus webhooks
+	globus := webhook.Group("/globus")
+	{
+		globus.POST("/transactions", handler.HandleGlobusPaymentsWebhook)
+
+	}
 }

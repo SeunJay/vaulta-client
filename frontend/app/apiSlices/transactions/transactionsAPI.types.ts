@@ -205,3 +205,9 @@ export interface FormattedTransactionAnalyticsResponse {
         currency: string;
     };
 }
+
+export interface FetchTransactionReceiptResponse extends BaseAPIResponse {
+    data: {
+        receipt: string;
+    };
+}

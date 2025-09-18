@@ -138,9 +138,9 @@ func (c *Core) businessHasDirectorWithBvn(ctx context.Context, business *models.
 func (c *Core) GetAllBanks(ctx context.Context) *response.Response {
 	var banks []*models.BankInfo
 	// check on redis
-	storedBanks, _ := c.redisService.JsonGet(ctx, constant.RedisKeyBankingAllBanks.ToString())
-	if storedBanks != nil {
-		s := []byte(storedBanks.(string))
+	storedBanks := c.redisService.GetValue(ctx, constant.RedisKeyBankingAllBanks.ToString())
+	if storedBanks != "" {
+		s := []byte(storedBanks)
 		json.Unmarshal(s, &banks)
 
 		// return stored banks

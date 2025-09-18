@@ -65,6 +65,10 @@ type ConfigType struct {
 	AnchorVaultaVirtualAccountId      string `validate:"required"`
 	AnchorVaultaAccountNumber         string `validate:"required"`
 	AnchorVaultaBankName              string `validate:"required"`
+	GlobusBaseUrl                     string `validate:"required"`
+	GlobusClientId                    string `validate:"required"`
+	GlobusClientSecret                string `validate:"required"`
+	GlobusVaultaAccount               string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -129,6 +133,10 @@ func GetConfig() *ConfigType {
 		AnchorVaultaVirtualAccountId:      os.Getenv("ANCHOR_VAULTA_VIRTUAL_ACC_ID"),
 		AnchorVaultaAccountNumber:         os.Getenv("ANCHOR_VAULTA_ACC_NUMBER"),
 		AnchorVaultaBankName:              os.Getenv("ANCHOR_VAULTA_ACC_BANK_NAME"),
+		GlobusBaseUrl:                     os.Getenv("GLOBUS_BASE_URL"),
+		GlobusClientId:                    os.Getenv("GLOBUS_CLIENT_ID"),
+		GlobusClientSecret:                os.Getenv("GLOBUS_CLIENT_SECRET"),
+		GlobusVaultaAccount:               os.Getenv("GLOBUS_VAULTA_ACCOUNT"),
 	}
 
 	validate := validator.New()

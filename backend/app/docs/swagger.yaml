@@ -55,14 +55,14 @@ definitions:
     - NumOfTransactions26To50
     - NumOfTransactions51To75
     - NumOfTransactions76To100
-  constant.TransferFundingSourceType:
+  constant.SourceType:
     enum:
     - balance
     - deposit
     type: string
     x-enum-varnames:
-    - TransferFundingSourceTypeBalance
-    - TransferFundingSourceTypeDeposit
+    - SourceTypeBalance
+    - SourceTypeDeposit
   constant.Turnover:
     enum:
     - 0-$49k
@@ -299,12 +299,16 @@ definitions:
     - vaulta
     - anchor
     - cbn
+    - wema
+    - globus
     type: string
     x-enum-varnames:
     - ProviderFireblocks
     - ProviderVaulta
     - ProviderAnchor
     - ProviderCBN
+    - ProviderWema
+    - ProviderGlobus
   constants.Title:
     enum:
     - mr
@@ -908,11 +912,18 @@ definitions:
         type: number
       from_currency:
         $ref: '#/definitions/constants.Currency'
+      from_network:
+        $ref: '#/definitions/constants.Network'
+      source_type:
+        $ref: '#/definitions/constant.SourceType'
       to_currency:
         $ref: '#/definitions/constants.Currency'
+      to_network:
+        $ref: '#/definitions/constants.Network'
     required:
     - amount
     - from_currency
+    - source_type
     - to_currency
     type: object
   dtos.GetTransactionFeeDto:
@@ -949,15 +960,13 @@ definitions:
         $ref: '#/definitions/constants.TransactionSource'
       source_id:
         type: string
+      source_type:
+        $ref: '#/definitions/constant.SourceType'
       to_currency:
         $ref: '#/definitions/constants.Currency'
       to_network:
         $ref: '#/definitions/constants.Network'
-      transfer_funding_source_type:
-        $ref: '#/definitions/constant.TransferFundingSourceType'
       two_fa_code:
-        description: ExchangeRateId            *uuid.UUID                         `json:"exchange_rate_id"
-          validate:"omitempty,uuid"`
         type: string
     required:
     - destination
@@ -967,8 +976,8 @@ definitions:
     - narration
     - source
     - source_id
+    - source_type
     - to_currency
-    - transfer_funding_source_type
     - two_fa_code
     type: object
   dtos.InviteUserDto:

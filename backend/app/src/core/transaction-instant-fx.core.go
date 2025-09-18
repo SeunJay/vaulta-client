@@ -15,7 +15,6 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -125,14 +124,10 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 				return response.ServerError(message.ErrSomethingWentWrong)
 			}
 
-			err = c.validateProviderBalance(ctx, c.Config.AnchorVaultaMasterAccount, "", debitTransaction.ToAmount, constants.ProviderAnchor)
+			err = c.validateProviderBalance(ctx, "", debitTransaction.ToAmount, constants.ProviderAnchor)
 			if err != nil {
 				c.log.Error("failed to validateProviderBalance: %v", err)
 				return response.ServerError(err)
-			}
-			debitAccount := &models.AccountDetail{
-				VirtualAccountId: c.Config.AnchorVaultaMasterAccount,
-				AccountType:      string(banking.AnchorAccountTypeDepositAccount),
 			}
 
 			beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *debitTransaction.DestinationId, "business_id": debitTransaction.BusinessId, "currency": debitTransaction.ToCurrency})
@@ -143,8 +138,8 @@ func (c *Core) handleFireblocksWalletToWalletCompletedInstantFX(ctx context.Cont
 			// we need to flip the from_amount and currency with to_amount and currency
 			debitTransaction.FromAmount = debitTransaction.ToAmount
 			debitTransaction.FromCurrency = debitTransaction.ToCurrency
-			if err = c.processSendPayout(ctx, debitTransaction, debitAccount, beneficiary); err != nil {
-				c.log.Error("failed to processSendPayout: %v", err)
+			if err = c.processSendAccountPayout(ctx, debitTransaction, constants.ProviderAnchor.String(), beneficiary); err != nil {
+				c.log.Error("failed to processSendAccountPayout: %v", err)
 				return response.ServerError(err)
 			}
 
@@ -423,15 +418,10 @@ func (c *Core) handleFireblocksExternalToWalletCompletedInstantFX(ctx context.Co
 }
 
 func (c *Core) handleProcessPayoutInstantFX(ctx context.Context, existingTransaction *models.Transaction) *response.Response {
-	anchorMasterAccount := c.Config.AnchorVaultaMasterAccount
-	err := c.validateProviderBalance(ctx, anchorMasterAccount, "", existingTransaction.ToAmount, constants.ProviderAnchor)
+	err := c.validateProviderBalance(ctx, "", existingTransaction.ToAmount, constants.ProviderAnchor)
 	if err != nil {
 		c.log.Error("validateProviderBalance failed: %v", err)
 		return response.ServerError(err)
-	}
-	debitAccount := &models.AccountDetail{
-		VirtualAccountId: anchorMasterAccount,
-		AccountType:      string(banking.AnchorAccountTypeDepositAccount),
 	}
 
 	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": *existingTransaction.DestinationId, "business_id": existingTransaction.BusinessId, "currency": existingTransaction.ToCurrency})
@@ -439,7 +429,7 @@ func (c *Core) handleProcessPayoutInstantFX(ctx context.Context, existingTransac
 		return response.ServerError(err)
 	}
 	// process transaction based on beneficiary payment method
-	if err = c.processSendPayout(ctx, existingTransaction, debitAccount, beneficiary); err != nil {
+	if err = c.processSendAccountPayout(ctx, existingTransaction, constants.ProviderAnchor.String(), beneficiary); err != nil {
 		c.log.Error("failed to processSendPayout: %v", err)
 		return response.ServerError(err)
 	}

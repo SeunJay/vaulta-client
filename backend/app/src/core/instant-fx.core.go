@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math/big"
 	"time"
@@ -42,6 +43,18 @@ func (c *Core) InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, u
 	if err != nil {
 		c.log.Debug("get instant fx entity failed: %v", err)
 		return response.ServerError(err)
+	}
+
+	// check if there's an existing instant fx transaction with awaiting deposit status with same amount
+	if instantFXEntity.TransactionType == constants.TransactionTypeDepositInstantFX {
+		amount := models.BigFloat{Float: instantFXEntity.FromAmount}
+		existingTxn, err := c.repo.GetTransaction(ctx, helpers.Map{"source_id": instantFXEntity.Source.Id, "from_amount": amount, "status": constants.TransactionStatusAwaitingDeposit})
+		if err != nil && !errors.Is(err, message.ErrTransactionNotFound) {
+			return response.ServerError(err)
+		}
+		if existingTxn != nil {
+			return response.BadRequest(message.ErrPendingTransactionWithSameAmountAwaitingDeposit)
+		}
 	}
 
 	// check that exchange rate has not expired. we will be using this to determine the lifespan of the new transaction
@@ -217,10 +230,11 @@ func (c *Core) buildBaseTransactionData(rate *models.SystemRate, instantFXEntity
 func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.SystemRate, instantFXEntity *dtos.InstantFXEntityDto) (*dtos.TransferCalculation, error) {
 	// calculate equivalent amount in destination currency
 	fromAmountBigFloat := instantFXEntity.FromAmount
+	fromAmountBigFloatFloat, _ := fromAmountBigFloat.Float64()
 	equivalentToAmount := calculateConversionAmount(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 
-	// get total fees from exchange rate - already converted to from currency though
+	// get total fees from exchange rate - already converted to fromCurrency though
 	feeAmountWithCurrency := getTransactionFeesFromExchangeRate(fromAmountBigFloat, instantFXEntity.FromCurrency, rate)
 	feeAmountFloat, _ := feeAmountWithCurrency.Fee.Float64()
 
@@ -278,7 +292,7 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 			c.log.Error("crypto asset id is required")
 			return nil, message.ErrSomethingWentWrong
 		}
-		feesResponse, err = c.getCryptoWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, equivalentToAmountFloat, instantFXEntity.FromCurrency, models.FireblocksTransactionDestination{
+		feesResponse, err = c.getCryptoWalletTransferFee(ctx, *instantFXEntity.Source.ProviderReference, feeAmountFloat, *instantFXEntity.CryptoAssetId, fromAmountBigFloatFloat, instantFXEntity.FromCurrency, models.FireblocksTransactionDestination{
 			Id:   fireblocksVaultaProviderReference,
 			Type: models.PeerTypeVaultAccount,
 		}, instantFXEntity.TransactionType)
@@ -302,6 +316,11 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 
 	// amount to be deducted
 	totalDeductibleAmount := models.BigFloat{Float: helpers.SumBigFloat(fromAmountBigFloat, equivalentTotalFeeConverted)}
+
+	if instantFXEntity.TransactionType == constants.TransactionTypeDepositInstantFX {
+		// totalFromAmount will be = fromAmount + fee
+		fromAmountBigFloat = totalDeductibleAmount.Float
+	}
 
 	calc := &dtos.TransferCalculation{
 		TotalEquivalentToAmount:       models.BigFloat{Float: equivalentToAmount},
@@ -357,7 +376,7 @@ func (c *Core) getInstantFXEntity(ctx context.Context, data *dtos.InstantFXDto, 
 		Narration:       data.Narration,
 		TransactionType: constants.TransactionTypeDepositInstantFX,
 	}
-	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeBalance {
+	if data.SourceType == constant.SourceTypeBalance {
 		entityDto.TransactionType = constants.TransactionTypeBalanceInstantFX
 	}
 	switch data.Source {
@@ -487,7 +506,7 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	feeAmount := getTransactionFeesFromExchangeRate(big.NewFloat(data.Amount), data.FromCurrency, rate)
 	feeFloat, _ := feeAmount.Fee.Float64()
 
-	if data.TransferFundingSourceType == constant.TransferFundingSourceTypeDeposit {
+	if data.SourceType == constant.SourceTypeDeposit {
 		transactionType = constants.TransactionTypeDepositInstantFX
 	}
 	if err = data.FromCurrency.IsCryptoAndSupported(data.FromNetwork); err == nil {

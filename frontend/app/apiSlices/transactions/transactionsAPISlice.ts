@@ -2,6 +2,7 @@ import { apiService } from "../index";
 import {
     AllTransactionsParams,
     FetchTransactionAnalyticsResponse,
+    FetchTransactionReceiptResponse,
     fetchTransactionResponse,
     fetchTransactionsResponse,
     FormattedTransactionAnalyticsResponse,
@@ -221,7 +222,7 @@ export const transactionsAPISlice = apiService
                         : Number(response.data.to_amount);
 
                     const to_amount = formatCash(
-                        currencyNameToSymbol[feeCurrency],
+                        currencyNameToSymbol[response.data.to_currency],
                         toAmount,
                     ) as string;
 
@@ -334,6 +335,16 @@ export const transactionsAPISlice = apiService
                     };
                 },
             }),
+            downloadTransactionReceipt: build.query<
+                FetchTransactionReceiptResponse,
+                { id: string }
+            >({
+                query: data => ({
+                    method: "GET",
+                    url: `/transaction/${data.id}/receipt`,
+                }),
+                providesTags: ["Transactions"],
+            }),
         }),
     });
 
@@ -341,4 +352,5 @@ export const {
     useFetchTransactionsQuery,
     useFetchOneTransactionQuery,
     useFetchTransactionsAnalyticsQuery,
+    useLazyDownloadTransactionReceiptQuery,
 } = transactionsAPISlice;

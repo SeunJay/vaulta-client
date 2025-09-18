@@ -419,6 +419,20 @@ func (mr *MockOperationsMockRecorder) GetExternalWallets(ctx, user, query interf
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetExternalWallets", reflect.TypeOf((*MockOperations)(nil).GetExternalWallets), ctx, user, query)
 }
 
+// GetInstantFxFee mocks base method.
+func (m *MockOperations) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetInstantFxFee", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetInstantFxFee indicates an expected call of GetInstantFxFee.
+func (mr *MockOperationsMockRecorder) GetInstantFxFee(ctx, data interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetInstantFxFee", reflect.TypeOf((*MockOperations)(nil).GetInstantFxFee), ctx, data)
+}
+
 // GetLatestRate mocks base method.
 func (m *MockOperations) GetLatestRate(ctx context.Context, data *dtos.GetRatesDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -545,6 +559,20 @@ func (mr *MockOperationsMockRecorder) GetTransactionFee(ctx, data interface{}) *
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionFee", reflect.TypeOf((*MockOperations)(nil).GetTransactionFee), ctx, data)
 }
 
+// GetTransactionReceipt mocks base method.
+func (m *MockOperations) GetTransactionReceipt(ctx context.Context, transactionId uuid.UUID, user *models.User) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetTransactionReceipt", ctx, transactionId, user)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// GetTransactionReceipt indicates an expected call of GetTransactionReceipt.
+func (mr *MockOperationsMockRecorder) GetTransactionReceipt(ctx, transactionId, user interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionReceipt", reflect.TypeOf((*MockOperations)(nil).GetTransactionReceipt), ctx, transactionId, user)
+}
+
 // GetTransactionsAnalytics mocks base method.
 func (m *MockOperations) GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, baseCurrency constants.Currency, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -627,6 +655,20 @@ func (m *MockOperations) HandleFireBlockTransaction(ctx context.Context, event *
 func (mr *MockOperationsMockRecorder) HandleFireBlockTransaction(ctx, event interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleFireBlockTransaction", reflect.TypeOf((*MockOperations)(nil).HandleFireBlockTransaction), ctx, event)
+}
+
+// HandleGlobusPayments mocks base method.
+func (m *MockOperations) HandleGlobusPayments(ctx context.Context, event *banking.GlobusTransactionWebhookDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleGlobusPayments", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleGlobusPayments indicates an expected call of HandleGlobusPayments.
+func (mr *MockOperationsMockRecorder) HandleGlobusPayments(ctx, event interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleGlobusPayments", reflect.TypeOf((*MockOperations)(nil).HandleGlobusPayments), ctx, event)
 }
 
 // HandleMetaMapBvnVerification mocks base method.
@@ -1089,20 +1131,6 @@ func (m *MockOperations) SwapCurrency(ctx context.Context, data *dtos.CurrencySw
 func (mr *MockOperationsMockRecorder) SwapCurrency(ctx, data, user, source interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SwapCurrency", reflect.TypeOf((*MockOperations)(nil).SwapCurrency), ctx, data, user, source)
-}
-
-// TestDebitBalance mocks base method.
-func (m *MockOperations) TestDebitBalance(ctx context.Context, data *dtos.TransferDto, user *models.User) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "TestDebitBalance", ctx, data, user)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// TestDebitBalance indicates an expected call of TestDebitBalance.
-func (mr *MockOperationsMockRecorder) TestDebitBalance(ctx, data, user interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TestDebitBalance", reflect.TypeOf((*MockOperations)(nil).TestDebitBalance), ctx, data, user)
 }
 
 // UpdateBeneficiary mocks base method.

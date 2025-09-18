@@ -3,6 +3,8 @@ package handlers
 import (
 	"strconv"
 
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+
 	"backend.app/config"
 	"backend.app/database"
 
@@ -142,7 +144,7 @@ type Operations interface {
 	HandleMetaMapTaxNumberVerification(c *gin.Context)
 	HandleMetaMapBvnVerification(c *gin.Context)
 	HandleAnchorVirtualNubanWebhook(c *gin.Context)
-
+	HandleGlobusPaymentsWebhook(c *gin.Context)
 	HandleFireBlockTransaction(c *gin.Context)
 	HandleAnchorPaymentsWebhook(c *gin.Context)
 	HandleAnchorPayoutWebhook(c *gin.Context)
@@ -185,4 +187,12 @@ func getPagingInfo(c *gin.Context) models.APIPagingDto {
 	paging.Limit = limit
 	paging.Page = page
 	return paging
+}
+
+func getNetwork(network string) *constants.Network {
+	if network == "" {
+		return nil
+	}
+	tmp := constants.Network(network)
+	return &tmp
 }

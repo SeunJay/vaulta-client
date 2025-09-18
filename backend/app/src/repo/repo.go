@@ -174,6 +174,7 @@ type Operations interface {
 	CreateTransaction(ctx context.Context, transaction *models.Transaction) (*models.Transaction, error)
 	GetAllTransactions(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.TransactionsResponse, error)
 	GetTransaction(ctx context.Context, filter map[string]interface{}) (*models.Transaction, error)
+	GetTransactionCompareAmounts(ctx context.Context, filter map[string]interface{}, amountField string, amount models.BigFloat, precisionLevel int) (*models.Transaction, error)
 	UpdateTransactionByID(ctx context.Context, id uuid.UUID, txn *models.Transaction) error
 	CreateTransactionWithProcessorData(ctx context.Context, transaction *models.Transaction, processorData *models.ProcessorData) (*models.Transaction, error)
 	GetTransactionsByFilter(ctx context.Context, filter map[string]interface{}, query *models.APIPagingDto) (transactions []*models.Transaction, totalCount int64, err error)

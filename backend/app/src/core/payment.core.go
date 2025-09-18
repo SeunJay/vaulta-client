@@ -31,6 +31,11 @@ func (c *Core) processWemaPaymentReceived(ctx context.Context, event *banking.We
 	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderWema.String()) // Wema account funding
 }
 
+// processGlobusPaymentReceived processes the Globus payment received event
+func (c *Core) processGlobusPaymentReceived(ctx context.Context, event *banking.GlobusTransactionWebhookDto) *response.Response {
+	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderGlobus.String()) // Globus account funding
+}
+
 // processAccountFunding processes account funding events from different providers
 func (c *Core) processAccountFunding(ctx context.Context, data *banking.AccountFundingObject, provider string) *response.Response {
 	c.sendAccountFundingSlackAlert(ctx, data, provider)

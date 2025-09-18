@@ -3567,15 +3567,15 @@ const docTemplate = `{
                 "NumOfTransactions76To100"
             ]
         },
-        "constant.TransferFundingSourceType": {
+        "constant.SourceType": {
             "type": "string",
             "enum": [
                 "balance",
                 "deposit"
             ],
             "x-enum-varnames": [
-                "TransferFundingSourceTypeBalance",
-                "TransferFundingSourceTypeDeposit"
+                "SourceTypeBalance",
+                "SourceTypeDeposit"
             ]
         },
         "constant.Turnover": {
@@ -3850,13 +3850,17 @@ const docTemplate = `{
                 "fireblocks",
                 "vaulta",
                 "anchor",
-                "cbn"
+                "cbn",
+                "wema",
+                "globus"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
                 "ProviderVaulta",
                 "ProviderAnchor",
-                "ProviderCBN"
+                "ProviderCBN",
+                "ProviderWema",
+                "ProviderGlobus"
             ]
         },
         "constants.Title": {
@@ -4674,6 +4678,7 @@ const docTemplate = `{
             "required": [
                 "amount",
                 "from_currency",
+                "source_type",
                 "to_currency"
             ],
             "properties": {
@@ -4683,8 +4688,17 @@ const docTemplate = `{
                 "from_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
+                "from_network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "source_type": {
+                    "$ref": "#/definitions/constant.SourceType"
+                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "to_network": {
+                    "$ref": "#/definitions/constants.Network"
                 }
             }
         },
@@ -4717,8 +4731,8 @@ const docTemplate = `{
                 "narration",
                 "source",
                 "source_id",
+                "source_type",
                 "to_currency",
-                "transfer_funding_source_type",
                 "two_fa_code"
             ],
             "properties": {
@@ -4749,17 +4763,16 @@ const docTemplate = `{
                 "source_id": {
                     "type": "string"
                 },
+                "source_type": {
+                    "$ref": "#/definitions/constant.SourceType"
+                },
                 "to_currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
                 },
-                "transfer_funding_source_type": {
-                    "$ref": "#/definitions/constant.TransferFundingSourceType"
-                },
                 "two_fa_code": {
-                    "description": "ExchangeRateId            *uuid.UUID                         ` + "`" + `json:\"exchange_rate_id\" validate:\"omitempty,uuid\"` + "`" + `",
                     "type": "string"
                 }
             }

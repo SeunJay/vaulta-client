@@ -1,9 +1,11 @@
 package handlers
 
 import (
-	"github.com/gin-gonic/gin"
 	"strconv"
 
+	"github.com/gin-gonic/gin"
+
+	"backend.app/src/common/constant"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -80,7 +82,10 @@ func (h *Handler) GetCryptoTransferFee(c *gin.Context) {
 func (h *Handler) GetInstantFXTransactionFee(c *gin.Context) {
 	var input = dtos.GetInstantFxFeeDto{
 		FromCurrency: constants.Currency(c.Query("from_currency")),
+		FromNetwork:  getNetwork(c.Query("from_network")),
 		ToCurrency:   constants.Currency(c.Query("to_currency")),
+		ToNetwork:    getNetwork(c.Query("to_network")),
+		SourceType:   constant.SourceType(c.Query("source_type")),
 	}
 
 	amount, err := strconv.ParseFloat(c.Query("amount"), 64)

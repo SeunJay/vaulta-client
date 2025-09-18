@@ -819,6 +819,21 @@ func (mr *MockOperationsMockRecorder) GetBusinessProvider(ctx, filter interface{
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBusinessProvider", reflect.TypeOf((*MockOperations)(nil).GetBusinessProvider), ctx, filter)
 }
 
+// GetChangeHistory mocks base method.
+func (m *MockOperations) GetChangeHistory(ctx context.Context, filter map[string]any) ([]*models.ChangeHistory, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetChangeHistory", ctx, filter)
+	ret0, _ := ret[0].([]*models.ChangeHistory)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetChangeHistory indicates an expected call of GetChangeHistory.
+func (mr *MockOperationsMockRecorder) GetChangeHistory(ctx, filter interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetChangeHistory", reflect.TypeOf((*MockOperations)(nil).GetChangeHistory), ctx, filter)
+}
+
 // GetCryptoWallet mocks base method.
 func (m *MockOperations) GetCryptoWallet(ctx context.Context, filter map[string]interface{}) (*models.CryptoWallet, error) {
 	m.ctrl.T.Helper()
@@ -1117,6 +1132,21 @@ func (m *MockOperations) GetTransaction(ctx context.Context, filter map[string]i
 func (mr *MockOperationsMockRecorder) GetTransaction(ctx, filter interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransaction", reflect.TypeOf((*MockOperations)(nil).GetTransaction), ctx, filter)
+}
+
+// GetTransactionCompareAmounts mocks base method.
+func (m *MockOperations) GetTransactionCompareAmounts(ctx context.Context, filter map[string]interface{}, amountField string, amount models.BigFloat, precisionLevel int) (*models.Transaction, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetTransactionCompareAmounts", ctx, filter, amountField, amount, precisionLevel)
+	ret0, _ := ret[0].(*models.Transaction)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetTransactionCompareAmounts indicates an expected call of GetTransactionCompareAmounts.
+func (mr *MockOperationsMockRecorder) GetTransactionCompareAmounts(ctx, filter, amountField, amount, precisionLevel interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTransactionCompareAmounts", reflect.TypeOf((*MockOperations)(nil).GetTransactionCompareAmounts), ctx, filter, amountField, amount, precisionLevel)
 }
 
 // GetTransactionsByFilter mocks base method.
