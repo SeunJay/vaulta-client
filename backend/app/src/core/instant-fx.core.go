@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 	"math/big"
 	"strings"
 	"time"
@@ -231,7 +232,12 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	// calculate equivalent amount in destination currency
 	fromAmountBigFloat := instantFXEntity.FromAmount
 	fromAmountBigFloatFloat, _ := fromAmountBigFloat.Float64()
-	equivalentToAmount := calculateConversionAmount(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
+
+	conversionRateDto := &converterservice.ConversionRateDto{
+		Currency: rate.RateCurrency,
+		Rate:     rate.SystemRate,
+	}
+	equivalentToAmount := converterservice.CalculateConversionAmount(conversionRateDto, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 
 	// get total fees from exchange rate - already converted to fromCurrency though
@@ -279,7 +285,8 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 		}
 
 		networkFee = helpers.CreateNewBigFloat(feesResponse.NetworkFee)
-		networkFeeConverted = calculateConversionAmount(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), instantFXEntity.ToCurrency, instantFXEntity.FromCurrency)
+
+		networkFeeConverted = converterservice.CalculateConversionAmount(conversionRateDto, helpers.CreateNewBigFloat(feesResponse.NetworkFee), instantFXEntity.ToCurrency, instantFXEntity.FromCurrency)
 
 		feeBreakdowns = append(feeBreakdowns, models.FeeBreakdown{
 			Provider: getProviderForCurrency(instantFXEntity.ToCurrency),
@@ -537,7 +544,11 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 			return response.ServerError(err)
 		}
 		// convert network fee to from currency
-		networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), feesResponse.Currency, data.FromCurrency)
+		conversionRateDto := &converterservice.ConversionRateDto{
+			Currency: rate.RateCurrency,
+			Rate:     rate.SystemRate,
+		}
+		networkFeeConverted := converterservice.CalculateConversionAmount(conversionRateDto, helpers.CreateNewBigFloat(feesResponse.NetworkFee), feesResponse.Currency, data.FromCurrency)
 		networkFeeConvertedFloat, _ := networkFeeConverted.Float64()
 
 		// add the converted network fee
