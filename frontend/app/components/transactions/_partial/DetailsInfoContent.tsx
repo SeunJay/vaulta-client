@@ -97,6 +97,12 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                 heading={`Total ${transaction.data.mode === "credit" ? "Credited" : "Debited"}`}
                                 value={transaction.data.total_debited}
                             />
+                            {isFX && (
+                                <InfoSummary
+                                    heading="Sent to beneficiary"
+                                    value={transaction.data.to_amount}
+                                />
+                            )}
                             <InfoSummary
                                 heading="Created at"
                                 value={`${transaction.data.created_at.split("*")[0]}, ${transaction.data.created_at.split("*")[1]}`}

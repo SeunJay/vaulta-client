@@ -1,6 +1,7 @@
 package dtos
 
 import (
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"time"
 
 	"github.com/google/uuid"
@@ -43,3 +44,8 @@ type (
 		PageInfo        models.PagingInfo            `json:"paging"`
 	}
 )
+
+func (c *CreateExternalWalletDto) Validate() error {
+	// validate wallet address
+	return helpers.ValidateWalletAddress(c.WalletAddress, c.Token, c.Network)
+}
