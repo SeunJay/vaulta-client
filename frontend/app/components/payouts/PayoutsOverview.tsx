@@ -15,7 +15,9 @@ const PayoutsOverview = () => {
         <section className="flex h-auto w-full flex-col">
             <div className="mt-0 h-full md:mt-[20px] xl:mt-[15px]">
                 <div className="mx-auto flex h-full max-w-[640px] flex-col gap-[30px]">
-                    <div className="flex w-full flex-1 flex-col gap-[24px] md:px-[24px]">
+                    <SinglePayout />
+
+                    {/* <div className="flex w-full flex-1 flex-col gap-[24px] md:px-[24px]">
                         <Tabs
                             value={activeTab}
                             onValueChange={handleActiveTabChange}
@@ -49,7 +51,7 @@ const PayoutsOverview = () => {
                                 <BulkPayout />
                             </TabsContent>
                         </Tabs>
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </section>
