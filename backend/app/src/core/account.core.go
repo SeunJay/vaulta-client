@@ -46,21 +46,20 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	account = &models.Account{
 		BusinessId: user.BusinessId,
 		Currency:   data.Currency.ToString(),
-		Status:     constants.AccountStatusPending.ToString(),
 	}
 	// handle currency
 	switch data.Currency {
 	case constants.CurrencyNGN:
-	case constants.CurrencyUSD:
+		account.Status = constants.AccountStatusActive.ToString()
 		//accountDetail, err = c.createNGNAccount(ctx, business)
+	case constants.CurrencyUSD:
+		account.Status = constants.AccountStatusActive.ToString()
 	default:
 		return response.ServerError(message.ErrCurrencyNotYetImplemented)
 	}
-	account.Status = constants.AccountStatusActive.ToString()
 	// if err != nil {
 	// 	return response.ServerError(err)
 	// }
-
 	// create an internal ledger for this account
 	balanceId, err := c.createBalance(ctx, data.Currency, data.Currency.HasMinor(), user, source)
 	if err != nil {
