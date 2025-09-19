@@ -46,20 +46,20 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	account = &models.Account{
 		BusinessId: user.BusinessId,
 		Currency:   data.Currency.ToString(),
-		Status:     constants.AccountStatusPending.ToString(),
 	}
 	// handle currency
 	switch data.Currency {
 	case constants.CurrencyNGN:
 		account.Status = constants.AccountStatusActive.ToString()
 		//accountDetail, err = c.createNGNAccount(ctx, business)
+	case constants.CurrencyUSD:
+		account.Status = constants.AccountStatusActive.ToString()
 	default:
 		return response.ServerError(message.ErrCurrencyNotYetImplemented)
 	}
 	// if err != nil {
 	// 	return response.ServerError(err)
 	// }
-
 	// create an internal ledger for this account
 	balanceId, err := c.createBalance(ctx, data.Currency, data.Currency.HasMinor(), user, source)
 	if err != nil {
@@ -97,7 +97,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	return response.Success(constants.AccountSuccessfullyCreated, account)
 }
 
-// CreateAccount creates a new account for a business
+// CreateAccountRequest creates a new account request for a business
 func (c *Core) CreateAccountRequest(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
 	// check if business id exists on record
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
