@@ -51,11 +51,12 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	// handle currency
 	switch data.Currency {
 	case constants.CurrencyNGN:
-		account.Status = constants.AccountStatusActive.ToString()
+	case constants.CurrencyUSD:
 		//accountDetail, err = c.createNGNAccount(ctx, business)
 	default:
 		return response.ServerError(message.ErrCurrencyNotYetImplemented)
 	}
+	account.Status = constants.AccountStatusActive.ToString()
 	// if err != nil {
 	// 	return response.ServerError(err)
 	// }
@@ -97,7 +98,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	return response.Success(constants.AccountSuccessfullyCreated, account)
 }
 
-// CreateAccount creates a new account for a business
+// CreateAccountRequest creates a new account request for a business
 func (c *Core) CreateAccountRequest(ctx context.Context, data *dtos.CreateAccountDto, user *models.User, source *models.AuditSource) *response.Response {
 	// check if business id exists on record
 	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
