@@ -65,8 +65,6 @@ const AddPayoutModal = ({
         addPayoutForm.setFieldValue("beneficiary", beneficiary);
     };
 
-    // console.log(beneficiaries)
-
     const handleAdd = () => {
         const beneficiaryInfo = beneficiaries.find(
             b => b.id === selectedBeneficiary,
@@ -77,6 +75,7 @@ const AddPayoutModal = ({
 
         const bulkPayoutBeneficiary = {
             id: beneficiaryInfo.id,
+            customId: beneficiaryInfo.customId,
             name: `${beneficiaryInfo.account_name.split("*")[0].trim()}*${beneficiaryInfo.account_number}*${beneficiaryInfo.bank_name}`,
             payment_method: beneficiaryInfo.payment_method,
             routing_number: beneficiaryInfo.routing_number || "-",

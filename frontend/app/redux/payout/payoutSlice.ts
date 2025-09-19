@@ -4,6 +4,7 @@ import { hexColors } from "@/constants";
 
 export interface BulkPayoutBeneficiary {
     id: string;
+    customId: string;
     name: string;
     payment_method: string;
     routing_number: string;
@@ -30,6 +31,7 @@ interface IUpdateBeneficiariesPayload {
 
 interface IEditBeneficiariesPayload {
     id: string;
+    customId: string;
     amount: number;
     formattedAmount: string;
     remarks: string;
@@ -54,14 +56,25 @@ export const payoutSlice = createSlice({
             const { payload } = action;
             state.account_id = payload;
         },
+        updateBulkBeneficiaries: (
+            state: IPayoutSlice,
+            action: PayloadAction<BulkPayoutBeneficiary[]>,
+        ) => {
+            const { payload } = action;
+            state.beneficiaries = payload;
+            state.totalAmount = payload.reduce(
+                (acc, beneficiary) => (acc += beneficiary.amount),
+                0,
+            );
+        },
         updatePayoutBeneficiary: (
             state: IPayoutSlice,
             action: PayloadAction<IUpdateBeneficiariesPayload>,
         ) => {
             const { payload } = action;
-            const id = payload.beneficiary.id;
+            const id = payload.beneficiary.customId;
             const exists = state.beneficiaries.find(
-                beneficiary => beneficiary.id === id,
+                beneficiary => beneficiary.customId === id,
             );
             if (!exists) {
                 state.beneficiaries.push(payload.beneficiary);
@@ -79,9 +92,9 @@ export const payoutSlice = createSlice({
             action: PayloadAction<IEditBeneficiariesPayload>,
         ) => {
             const { payload } = action;
-            const id = payload.id;
+            const id = payload.customId;
             const exists = state.beneficiaries.find(
-                beneficiary => beneficiary.id === id,
+                beneficiary => beneficiary.customId === id,
             );
             if (!exists) return;
             state.totalAmount -= exists.amount;
@@ -114,11 +127,11 @@ export const payoutSlice = createSlice({
             const { payload } = action;
             const id = payload;
             const exists = state.beneficiaries.find(
-                beneficiary => beneficiary.id === id,
+                beneficiary => beneficiary.customId === id,
             );
             if (!exists) return;
             state.beneficiaries = state.beneficiaries.filter(
-                beneficiary => beneficiary.id !== id,
+                beneficiary => beneficiary.customId !== id,
             );
             state.totalAmount -= exists.amount;
             state.beneficiaries = state.beneficiaries.map((beneficiary, i) => ({
@@ -137,6 +150,7 @@ export const {
     removePayoutBeneficiary,
     resetPayoutFields,
     editPayoutBeneficiary,
+    updateBulkBeneficiaries,
 } = actions;
 
 export const getBulkPayoutAccountId = (state: RootState): string =>

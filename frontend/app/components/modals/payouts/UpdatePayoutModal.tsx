@@ -39,6 +39,7 @@ const UpdatePayoutModal = ({
     handleBeneficiaryModalVisibility,
     balance,
 }: Props) => {
+    console.log(id, " id");
     const dispatch = useAppDispatch();
     const symbol = currencyNameToSymbol[currencyCode] || "";
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
@@ -77,13 +78,14 @@ const UpdatePayoutModal = ({
     };
 
     const handleUpdate = () => {
-        const beneficiaryInfo = beneficiaries.find(b => b.id === id);
+        const beneficiaryInfo = beneficiaries.find(b => b.customId === id);
         if (!beneficiaryInfo) return;
 
         const currencySign = currencyNameToSymbol[beneficiaryInfo.currency];
 
         const bulkPayoutBeneficiary = {
             id: beneficiaryInfo.id,
+            customId: beneficiaryInfo.customId,
             name: `${beneficiaryInfo.account_name.split("*")[0].trim()}*${beneficiaryInfo.account_number}*${beneficiaryInfo.bank_name}`,
             payment_method: beneficiaryInfo.payment_method,
             routing_number: beneficiaryInfo.routing_number || "-",
@@ -100,6 +102,7 @@ const UpdatePayoutModal = ({
         updatePayoutForm.resetForm();
         setSelectedBeneficiary("");
     };
+
     return (
         <CustomBaseModal
             isOpen={isOpen}
@@ -110,7 +113,7 @@ const UpdatePayoutModal = ({
             <div className="flex items-center justify-between">
                 <div className="flex flex-col gap-1">
                     <h2 className="text-[16px] font-semibold text-[#181D27] dark:text-white">
-                        Add Payout
+                        Edit Payout
                     </h2>
                     <p className="m-0 text-[14px] text-[#535862]">
                         Define the details of your payout
@@ -134,7 +137,9 @@ const UpdatePayoutModal = ({
 
                     <BeneficiaryDropdown
                         name="beneficiary"
-                        selectedBeneficiary={selectedBeneficiary}
+                        selectedBeneficiary={
+                            updatePayoutForm.values.beneficiary
+                        }
                         beneficiaries={beneficiaries}
                         currencyCode={currencyCode}
                         onChange={updatePayoutForm.handleChange}

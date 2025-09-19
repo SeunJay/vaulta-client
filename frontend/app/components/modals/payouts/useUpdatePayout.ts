@@ -35,10 +35,8 @@ const SUPPORTED_FORMATS = [
 
 const getValidationSchema = (balance: number) =>
     Yup.object().shape({
-        beneficiary: Yup.string().required("Beneficiary is required"),
-        remarks: Yup.string()
-            .required("Remark is required")
-            .min(3, "Remark is too short"),
+        beneficiary: Yup.string(),
+        remarks: Yup.string().min(3, "Remark is too short"),
         amount: Yup.string()
             // .required("Amount is required")
             .test(
@@ -79,7 +77,7 @@ const useUpdatePayoutController = ({ id, balance }: Params) => {
     const beneficiaries = useAppSelector(getBulkPayoutBeneficiaries);
 
     const beneficiaryInfo = useMemo(() => {
-        const exists = beneficiaries.find(b => b.id === id);
+        const exists = beneficiaries.find(b => b.customId === id);
         if (!exists) return initialValues;
 
         return {
@@ -99,7 +97,6 @@ const useUpdatePayoutController = ({ id, balance }: Params) => {
             remarks: beneficiaryInfo?.remarks,
             invoice: beneficiaryInfo?.invoice,
         },
-        // initialValues,
         validationSchema: getValidationSchema(balance),
         enableReinitialize: true,
         onSubmit: async values => {},

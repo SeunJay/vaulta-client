@@ -1,4 +1,5 @@
 import OrangeIcon from "@/components/svg_components/OrangeIcon";
+import { downloadFile } from "@/lib/utils";
 import React from "react";
 
 const BulkPayoutPrompt = () => {
@@ -19,9 +20,16 @@ const BulkPayoutPrompt = () => {
                     <div className="flex flex-col gap-0.5">
                         <span className="">
                             1. Click to{" "}
-                            <span className="mr-1 cursor-pointer text-[#A15C07]">
+                            <button
+                                onClick={() =>
+                                    downloadFile(
+                                        "https://vaulta-public.s3.us-east-1.amazonaws.com/documents/nuban-transfers-template.xlsx",
+                                    )
+                                }
+                                className="mr-1 cursor-pointer text-[#A15C07]"
+                            >
                                 Download
-                            </span>
+                            </button>
                             the template for the beneficiary information.
                         </span>
                         <span>

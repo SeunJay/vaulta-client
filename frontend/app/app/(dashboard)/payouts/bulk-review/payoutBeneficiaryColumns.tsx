@@ -118,14 +118,14 @@ export const getPayoutBeneficiaryColumns = ({
             >
                 <button
                     className="cursor-pointer"
-                    onClick={() => onEditBeneficiary(row.original.id)}
+                    onClick={() => onEditBeneficiary(row.original.customId)}
                 >
                     <EditIcon />
                 </button>
 
                 <button
                     className="cursor-pointer"
-                    onClick={() => onRemoveBeneficiary(row.original.id)}
+                    onClick={() => onRemoveBeneficiary(row.original.customId)}
                 >
                     <DeleteIcon strokeColor="#A4A7AE" />
                 </button>

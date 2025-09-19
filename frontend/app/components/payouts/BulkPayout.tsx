@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import Papa from "papaparse";
+import * as XLSX from "xlsx";
+import { v4 as uuidv4 } from "uuid";
 import AccountSwitcher from "./_partial/AccountSwitcher";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
@@ -15,18 +16,23 @@ import {
     getBulkPayoutBeneficiaries,
     resetPayoutFields,
     updateAccountId,
+    updateBulkBeneficiaries,
 } from "@/redux/payout/payoutSlice";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { useRouter } from "next/navigation";
 import usePrevious from "@/hooks/previous/usePrevious";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import formatCash from "@/lib/formatCash";
 
 interface CsvRow {
-    align: string;
-    choice: string;
-    time: string;
-    coherence: string;
-    firing_rate: string;
+    "Recipient Name": string;
+    "Account Number": string;
+    Amount: number;
+    "Recipient Bank": string;
+    "Bank Code": string;
+    Description: string;
+    Narration: string;
 }
 
 const BulkPayout = () => {
@@ -71,7 +77,7 @@ const BulkPayout = () => {
     const accountBalance = parseCurrencyString(balance);
 
     const checkFileSize = (e: React.ChangeEvent<HTMLInputElement>): boolean => {
-        const size = 1000000;
+        const size = 5000000;
         const selectedFile = e.target.files !== null ? e.target.files[0] : null;
 
         if (selectedFile !== null && selectedFile.size > size) {
@@ -88,16 +94,50 @@ const BulkPayout = () => {
         if (file) {
             setFile(file);
 
-            Papa.parse<CsvRow>(file, {
-                header: true, // Treat first row as headers
-                skipEmptyLines: true,
-                complete: results => {
-                    console.log(results.data);
-                },
-                error: err => {
-                    console.error("Error parsing CSV:", err);
-                },
-            });
+            const reader = new FileReader();
+
+            reader.onload = e => {
+                const binaryData = e.target?.result;
+                if (!binaryData) return;
+
+                // Read the file into a workbook
+                const workbook = XLSX.read(binaryData, { type: "binary" });
+
+                // Get the first worksheet
+                const sheetName = workbook.SheetNames[0];
+                const sheet = workbook.Sheets[sheetName];
+
+                // Convert sheet to JSON
+                const parsedData: CsvRow[] = XLSX.utils.sheet_to_json(sheet);
+                const filteredData = parsedData.filter(
+                    row => Object.keys(row).length > 4, // keep only non-empty rows
+                );
+
+                const currencySign = currencyNameToSymbol[currencyCode];
+
+                const bulkPayoutBeneficiaries = filteredData.map(
+                    beneficiaryInfo => {
+                        return {
+                            id: "",
+                            customId: uuidv4(),
+                            name: `${beneficiaryInfo["Recipient Name"]}*${beneficiaryInfo["Account Number"]}*${beneficiaryInfo["Recipient Bank"]}`,
+                            payment_method: "-",
+                            routing_number: "-",
+                            amount: beneficiaryInfo.Amount,
+                            formattedAmount: `${formatCash(currencySign, beneficiaryInfo.Amount)}`,
+                            currency: currencyCode,
+                            remarks: beneficiaryInfo.Narration,
+                            backgroundColor: "",
+                            network: "",
+                            account_number: beneficiaryInfo["Account Number"],
+                        };
+                    },
+                );
+
+                dispatch(updateBulkBeneficiaries(bulkPayoutBeneficiaries));
+            };
+
+            reader.readAsArrayBuffer(file);
         }
     };
 
@@ -163,7 +203,7 @@ const BulkPayout = () => {
                                     const name = beneficiary.name.split("*")[0];
                                     return (
                                         <span
-                                            key={beneficiary.id}
+                                            key={index}
                                             className={`flex h-[32px] w-[32px] items-center justify-center rounded-full border-2 border-white text-[12px] font-semibold text-white ${index !== 0 ? "-ml-1.5" : ""}`}
                                             style={{
                                                 backgroundColor:
@@ -233,7 +273,7 @@ const BulkPayout = () => {
                         type="file"
                         className="h-0 w-0"
                         onChange={e => handleFileChange(e)}
-                        accept=".csv,text/csv"
+                        accept=".csv,text/csv,.xlsx"
                     />
                     {file ? "Replace File" : "Browse File"}
                 </label>
