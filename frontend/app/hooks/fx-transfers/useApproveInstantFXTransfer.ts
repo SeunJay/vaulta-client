@@ -83,7 +83,7 @@ const useApproveInstantFXTransfer = ({
                 to_currency,
                 narration,
                 two_fa_code: values.token,
-                transfer_funding_source_type,
+                source_type: transfer_funding_source_type,
                 from_amount,
             };
 

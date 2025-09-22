@@ -1,5 +1,6 @@
 import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
+import { v4 as uuidv4 } from "uuid";
 import {
     CryptoBeneficiaryPayload,
     FetchExternalWalletsResponse,
@@ -73,10 +74,11 @@ export const externalWalletAPISlice = apiService
                         response.data.external_wallets.map(account => ({
                             id: account.id,
                             account_name: account.wallet_name,
-                            account_number: truncateText(
-                                account.wallet_address,
-                                20,
-                            ),
+                            // account_number: truncateText(
+                            //     account.wallet_address,
+                            //     20,
+                            // ),
+                            account_number: account.wallet_address,
                             address: "",
                             bank_address: "",
                             bank_code: "",
@@ -103,6 +105,7 @@ export const externalWalletAPISlice = apiService
                         cryptoBeneficiaries,
                     ).map(beneficiary => ({
                         ...beneficiary,
+                        customId: uuidv4(),
                         account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
                     }));
 

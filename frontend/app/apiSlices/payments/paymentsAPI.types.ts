@@ -43,6 +43,6 @@ export interface InstantFXPayload {
     source_id: string;
     to_currency: string;
     to_network?: string;
-    transfer_funding_source_type: string;
+    source_type: string;
     two_fa_code: string;
 }

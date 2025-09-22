@@ -167,6 +167,7 @@ export const assignBackgroundColors = (
 ): FormattedBeneficiary[] =>
     beneficiaries.map((b, i) => ({
         ...b,
+        customId: '',
         backgroundColor: hexColors[i % hexColors.length],
     }));
 

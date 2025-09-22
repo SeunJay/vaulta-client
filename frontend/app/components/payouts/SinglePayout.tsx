@@ -140,7 +140,7 @@ const SinglePayout = () => {
     };
 
     return (
-        <section className="auto flex w-full flex-col gap-[24px]">
+        <section className="flex w-full flex-col gap-[24px]">
             {renderConfirmModal()}
             <BeneficiaryModal
                 isOpen={addBeneficiaryModalOpen}
