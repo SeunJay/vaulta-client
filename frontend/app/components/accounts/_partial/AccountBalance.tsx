@@ -12,9 +12,18 @@ interface Props {
     currencyCode: string;
     balance: string;
     network: string;
+    isDetailsAvailable: boolean;
 }
 
-const AccountBalance = ({ id, currencyCode, balance, network }: Props) => {
+const cryptoCurrencies = ["USDC", "USDT"];
+
+const AccountBalance = ({
+    id,
+    currencyCode,
+    balance,
+    network,
+    isDetailsAvailable,
+}: Props) => {
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
         useState(false);
     const [modalVisible, setModalVisible] = useState(false);
@@ -91,16 +100,31 @@ const AccountBalance = ({ id, currencyCode, balance, network }: Props) => {
                     </h2>
                 )}
 
-                <button
-                    className="flex h-[22px] w-[90px] cursor-pointer items-center justify-center rounded-[16px] border border-[#E9EAEB] dark:border-[#373A41]"
-                    onClick={() => {
-                        setModalVisible(true);
-                    }}
-                >
-                    <span className="text-[12px] font-medium text-[#414651]">
-                        View Details
-                    </span>
-                </button>
+                {!cryptoCurrencies.includes(currencyCode) ? (
+                    isDetailsAvailable && (
+                        <button
+                            className="flex h-[22px] w-[90px] cursor-pointer items-center justify-center rounded-[16px] border border-[#E9EAEB] dark:border-[#373A41]"
+                            onClick={() => {
+                                setModalVisible(true);
+                            }}
+                        >
+                            <span className="text-[12px] font-medium text-[#414651]">
+                                View Details
+                            </span>
+                        </button>
+                    )
+                ) : (
+                    <button
+                        className="flex h-[22px] w-[90px] cursor-pointer items-center justify-center rounded-[16px] border border-[#E9EAEB] dark:border-[#373A41]"
+                        onClick={() => {
+                            setModalVisible(true);
+                        }}
+                    >
+                        <span className="text-[12px] font-medium text-[#414651]">
+                            View Details
+                        </span>
+                    </button>
+                )}
             </div>
         </div>
     );
