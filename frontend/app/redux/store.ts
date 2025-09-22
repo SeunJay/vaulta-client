@@ -9,6 +9,7 @@ import dashboardReducer from "../redux/dashboard/dashboardSlice";
 import fxReducer from "../redux/fx/fxSlice";
 import settingsReducer from "../redux/settings/settingsSlice";
 import swapReducer from "../redux/swap/swapSlice";
+import payoutReducer from "../redux/payout/payoutSlice";
 import { apiService } from "@/apiSlices";
 
 const reducers = combineReducers({
@@ -19,6 +20,7 @@ const reducers = combineReducers({
     fx: fxReducer,
     settings: settingsReducer,
     swap: swapReducer,
+    payout: payoutReducer,
 });
 
 const persistConfig = {

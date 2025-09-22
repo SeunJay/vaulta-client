@@ -188,7 +188,7 @@ const BeneficiaryModal = ({
             isOpen={isOpen}
             onClickAway={() => {}}
             modalClassName="bg-[white] p-[30px] w-full dark:border-[#373A41]"
-            modalContentClassName="w-full md:max-w-[480px]   pb-[40px] p-[20px] z-[200px]  rounded-[15px]"
+            modalContentClassName="w-full md:max-w-[480px] pb-[40px] p-[20px] z-[200px] rounded-[15px]"
         >
             <div className="flex items-center justify-between">
                 <h2 className="text-[16px] font-semibold text-[#181D27] dark:text-white">

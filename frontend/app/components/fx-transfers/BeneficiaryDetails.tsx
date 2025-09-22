@@ -35,14 +35,27 @@ import {
 } from "@/redux/fx/fxSlice";
 import useFetchAllBeneficiaries from "@/hooks/beneficiaries/useFetchAllBeneficiaries";
 import { parseCurrencyString } from "@/lib/utils";
+import useApproveInstantFXTransfer from "@/hooks/fx-transfers/useApproveInstantFXTransfer";
+import OTPModal from "../modals/auth/OTPModal";
+import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
+import SuccessIcon from "../svg_components/SuccessIcon";
+import { resetFxFully } from "@/redux/util";
 
 const cryptoCurrencies = ["USDT", "USDC"];
 
 const BeneficiaryDetailsForm = () => {
     const dispatch = useAppDispatch();
+    const [otpModalOpen, setOtpModal] = useState(false);
+    const [confirmModal, setConfirmModal] = useState(false);
     const fxPaymentMethod = useAppSelector(getFXPaymentMethod);
     const selectedBeneficiaryId = useAppSelector(getSelectedBeneficiaryId);
-    const { currencyCode, balance, amount } = useAppSelector(getSourceAcct);
+    const {
+        currencyCode,
+        balance,
+        amount,
+        id: source_id,
+        network: from_network,
+    } = useAppSelector(getSourceAcct);
     const { currencyCode: receiverCurrencyCode } =
         useAppSelector(getDestinationAcct);
 
@@ -50,6 +63,8 @@ const BeneficiaryDetailsForm = () => {
         currencyCode: to_currency,
         amount: to_amount,
         network,
+        id: destination_id,
+        network: to_network,
     } = useAppSelector(getDestinationAcct);
 
     let { beneficiaries } = useFetchAllBeneficiaries();
@@ -91,6 +106,13 @@ const BeneficiaryDetailsForm = () => {
         instantFXForm.setFieldValue("payment_method", method);
     };
 
+    const handleOtpModalVisibility = (status: boolean) => {
+        setOtpModal(status);
+    };
+
+    const handleConfirmModalVisibility = (status: boolean) =>
+        setConfirmModal(status);
+
     beneficiaries = useMemo(() => {
         return cryptoCurrencies.includes(receiverCurrencyCode)
             ? beneficiaries.filter(
@@ -117,7 +139,38 @@ const BeneficiaryDetailsForm = () => {
     const handleBeneficiaryModalVisibility = (status: boolean) =>
         setAddBeneficiaryModalOpen(status);
 
-    const proceedToNextPage = () => {
+    const {
+        approveInstantFXTransfer,
+        isApprovalSuccessful,
+        approvalLoading,
+        handleSuccessUpdate,
+    } = useApproveInstantFXTransfer({
+        source_id,
+        destination_id: instantFXForm.values.beneficiary,
+        paymentMethod,
+        from_network,
+        to_network,
+        from_currency: currencyCode,
+        to_currency: receiverCurrencyCode,
+        narration: instantFXForm.values.remarks,
+        from_amount:
+            currencyCode === "NGN"
+                ? parseFloat(amount) * 100
+                : parseFloat(amount),
+        transfer_funding_source_type: "deposit",
+    });
+
+    useEffect(() => {
+        if (isApprovalSuccessful) {
+            setConfirmModal(true);
+        }
+    }, [isApprovalSuccessful]);
+
+    const proceedToNextPage = async () => {
+        if (paymentMethod === "bank" || paymentMethod === "asset") {
+            setOtpModal(true);
+            return;
+        }
         dispatch(
             updateDestinationAcct({
                 id: instantFXForm.values.beneficiary,
@@ -134,6 +187,27 @@ const BeneficiaryDetailsForm = () => {
 
     return (
         <main className="mx-auto flex max-w-[600px] flex-col gap-[24px] px-[24px]">
+            <OTPModal
+                isOpen={otpModalOpen}
+                loading={approvalLoading}
+                isSuccessful={isApprovalSuccessful}
+                handleSuccessUpdate={handleSuccessUpdate}
+                formik={approveInstantFXTransfer}
+                onSubmit={approveInstantFXTransfer.handleSubmit}
+                handleModalVisibility={handleOtpModalVisibility}
+            />
+            <ConfirmationModal
+                isOpen={confirmModal}
+                title={`Payment Initiated`}
+                description={`Your transfer is being processed`}
+                iconBgColor="#DCFAE6"
+                Icon={SuccessIcon}
+                handleModalVisibility={handleConfirmModalVisibility}
+                callback={() => {
+                    resetFxFully();
+                    router.push("/dashboard");
+                }}
+            />
             <BeneficiaryModal
                 isOpen={addBeneficiaryModalOpen}
                 currencyCode={receiverCurrencyCode}

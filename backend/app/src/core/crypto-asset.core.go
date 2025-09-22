@@ -2,16 +2,13 @@ package core
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"math/big"
 	"strings"
 
 	"github.com/google/uuid"
 
-	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -48,25 +45,13 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	}
 
 	// find asset details in supported assets
-	assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, data.Token.ToString(), data.Network.String())
-	//assetDetails, err := c.findSupportedAsset(ctx, data.Token.ToString(), data.Network.String())
+	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Token.ToString()), constants.ProviderFireblocks.String())
+	assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, data.Token, data.Network)
 	if err != nil {
 		return response.BadRequest(err)
 	}
 
-	// create vault account and wallet
-	vaultAccount, err := c.createVaultAccount(ctx, business.CompanyName)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	// create a vault wallet based on the request
-	if err = c.createWalletIfNotExists(ctx, vaultAccount.Id, assetDetails.LegacyId); err != nil {
-		return response.ServerError(err)
-	}
-
-	// we want to ensure businesses create only one deposit address per wallet, at least for now
-	depositAddress, err := c.getOrCreateDepositAddress(ctx, vaultAccount.Id, assetDetails.LegacyId, business)
+	walletDetails, err := c.fireblocksService.GenerateCryptoWallet(ctx, assetDetails, business.CompanyName, business.Id.String())
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -79,7 +64,7 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	c.log.Debug(">>>>> CREATED BALANCE-ID FOR CRYPTO WALLET: %s", balanceId)
 
 	// build and save a crypto wallet object
-	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, balanceId, user, vaultAccount.Id, *assetDetails, depositAddress, data.Network.String())
+	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, balanceId, user, walletDetails, data.Network.String())
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -163,163 +148,18 @@ func parseCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.Crypt
 	}
 }
 
-// findSupportedAsset finds asset details from supported assets
-func (c *Core) findSupportedAssetSelf(ctx context.Context, token, network string) (*models.AssetDetails, error) {
-	// only call fireblocks when it's prod
-	if c.Config.AppEnv != "prod" {
-		assetId, err := constants.GetCrytpoAssetId(constants.Currency(token), constants.Network(network))
-		if err != nil {
-			return nil, err
-		}
-		return &models.AssetDetails{
-			LegacyId:      assetId,
-			DisplaySymbol: token,
-		}, nil
-	}
-
-	// attempt getting from redis
-	assetDetails, err := c.getSupportedCryptoAssetIdsFromRedis(ctx, token, network)
-	if err == nil {
-		return assetDetails, nil
-	}
-	c.log.Debug("error getting asset details from redis: %v", err)
-
-	// if all else failed, call fireblocks
-	deprecated := false
-	supportedAssetsPaginated, err := c.fireblocksService.GetSupportedAssetsPaginated(ctx, &models.GetPagedSupportedAssetsRequest{
-		Symbol:     &token,
-		Deprecated: &deprecated, // we only want to deal with non-deprecated assets
-	}, uuid.NewString())
-	if err != nil {
-		return nil, err
-	}
-
-	// let's build a map for a faster lookup
-	assetByStandards := make(map[string]interface{})
-	for _, asset := range supportedAssetsPaginated.Data {
-		for _, standard := range asset.Onchain.Standards {
-			assetByStandards[standard] = asset
-		}
-	}
-
-	// get the record that matches the token and network type from supported assets list
-	details, found := assetByStandards[network]
-	if !found {
-		// we don't want to continue when the asset is not supported
-		return nil, message.ErrCryptoAssetNotSupported
-	}
-
-	// cast to models.AssetDetails
-	asstDetails, ok := details.(models.AssetDetails)
-	if !ok {
-		return nil, message.ErrCryptoAssetNotSupported
-	}
-
-	// set value on redis
-	err = c.redisService.JsonSet(ctx, fmt.Sprintf("%s:%s", constant.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(token)), assetByStandards)
-	if err != nil {
-		c.log.Debug("error setting asset details on redis: %v", err)
-	}
-
-	return &asstDetails, nil
-}
-
-func (c *Core) getSupportedCryptoAssetIdsFromRedis(ctx context.Context, token string, network string) (*models.AssetDetails, error) {
-	// attempt to get from redis
-	jsonGet, err := c.redisService.JsonGet(ctx, fmt.Sprintf("%s:%s", constant.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(token)))
-	if err != nil {
-		c.log.Debug("json get failed: %v", err)
-		return nil, err
-	}
-	if jsonGet == nil {
-		return nil, message.ErrCryptoAssetNotSupported
-	}
-	s := []byte(jsonGet.(string))
-	assetByStandards := make(map[string]models.AssetDetails)
-	err = json.Unmarshal(s, &assetByStandards)
-	if err != nil {
-		return nil, err
-	}
-
-	// get the record that matches the token and network type from supported assets list
-	assetDetails, found := assetByStandards[network]
-	if !found {
-		// we don't want to continue when the asset is not supported
-		c.log.Debug("asset not found: %v", err)
-		return nil, message.ErrCryptoAssetNotSupported
-	}
-	return &assetDetails, nil
-}
-
-// createVaultAccount creates a vault account on fireblocks
-func (c *Core) createVaultAccount(ctx context.Context, companyName string) (*models.VaultAccount, error) {
-	vaultAccount, err := c.fireblocksService.CreateVaultAccount(ctx, models.CreateVaultAccountRequest{
-		Name: companyName,
-	}, uuid.NewString())
-	return vaultAccount, err
-}
-
-// createWalletIfNotExists creates a wallet if it doesn't exist, on fireblocks
-func (c *Core) createWalletIfNotExists(ctx context.Context, vaultAccountId, assetId string) error {
-	_, err := c.fireblocksService.CreateVaultWallet(ctx, vaultAccountId, assetId, models.CreateVaultWalletRequest{}, uuid.NewString())
-	if err != nil && !errors.Is(err, message.ErrAssetWalletAlreadyExists) {
-		return err
-	}
-	// wallet already exists, continue
-	return nil
-}
-
-// getOrCreateDepositAddress gets or creates a deposit address on fireblocks
-func (c *Core) getOrCreateDepositAddress(ctx context.Context, vaultAccountId, assetId string, business *models.Business) (*models.DepositAddress, error) {
-	assetDepositAddresses, err := c.fireblocksService.GetAssetDepositAddressesPaginated(ctx, vaultAccountId, assetId, nil, uuid.NewString())
-	if err != nil {
-		return nil, err
-	}
-
-	var depositAddress models.DepositAddress
-
-	// if no existing deposit address, we create one
-	if len(assetDepositAddresses.Addresses) == 0 {
-		newAddress, err := c.fireblocksService.CreateAssetDepositAddress(ctx, vaultAccountId, assetId, models.CreateAssetDepositAddressRequest{
-			Description:   business.CompanyName,
-			CustomerRefId: business.Id.String(),
-		}, uuid.NewString())
-		if err != nil {
-			return nil, err
-		}
-
-		depositAddress = models.DepositAddress{
-			Address:           newAddress.Address,
-			LegacyAddress:     newAddress.LegacyAddress,
-			EnterpriseAddress: newAddress.EnterpriseAddress,
-			Bip44AddressIndex: newAddress.Bip44AddressIndex,
-		}
-	} else {
-		// we expect there to be ONLY one deposit address in this wallet
-		depositAddress = assetDepositAddresses.Addresses[0]
-	}
-
-	return &depositAddress, nil
-}
-
 // buildAndSaveCryptoWallet builds and saves a crypto wallet
-func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, balanceId *uuid.UUID, user *models.User, providerReference string, assetDetails models.AssetDetails, depositAddress *models.DepositAddress, network string) (*models.CryptoWallet, error) {
-
-	var legacyAddress *string
-	if depositAddress.LegacyAddress != "" {
-		legacyAddress = &depositAddress.LegacyAddress
-	}
-
+func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, balanceId *uuid.UUID, user *models.User, walletDetails *models.GenerateCryptoWalletResponse, network string) (*models.CryptoWallet, error) {
 	cryptoWallet := &models.CryptoWallet{
 		BusinessId:        user.BusinessId,
 		BalanceId:         *balanceId,
-		ProviderReference: providerReference,
-		AssetId:           assetDetails.LegacyId,
-		Provider:          constants.ProviderFireblocks.String(),
-		WalletAddress:     depositAddress.Address,
-		LegacyAddress:     legacyAddress,
-		DisplayName:       assetDetails.DisplayName,
-		DisplaySymbol:     assetDetails.DisplaySymbol,
+		ProviderReference: walletDetails.ProviderReference,
+		AssetId:           walletDetails.AssetId,
+		Provider:          walletDetails.Provider,
+		WalletAddress:     walletDetails.WalletAddress,
+		LegacyAddress:     walletDetails.LegacyAddress,
+		DisplayName:       walletDetails.DisplayName,
+		DisplaySymbol:     walletDetails.DisplaySymbol,
 		Network:           network,
 		Status:            constants.CryptoWalletStatusActive.String(),
 	}

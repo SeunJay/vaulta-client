@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 	"math/big"
 
 	"github.com/Vaulta-Inc/go-internals/common/constants"
@@ -91,7 +92,11 @@ func getTransactionFeesFromExchangeRate(amount *big.Float, amountCurrency consta
 		feeAmount = helpers.CreateNewBigFloat(rate.FeeCap)
 	}
 
-	feeAmount = calculateConversionAmount(rate, feeAmount, constants.Currency(rate.FeeCurrency), amountCurrency)
+	conversionRateDto := &converterservice.ConversionRateDto{
+		Currency: rate.RateCurrency,
+		Rate:     rate.SystemRate,
+	}
+	feeAmount = converterservice.CalculateConversionAmount(conversionRateDto, feeAmount, constants.Currency(rate.FeeCurrency), amountCurrency)
 
 	return &dtos.FeeWithCurrency{
 		Fee:      feeAmount,

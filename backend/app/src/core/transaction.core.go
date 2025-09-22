@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 	"math/big"
 	"strings"
 	"time"
@@ -914,12 +915,16 @@ func (c *Core) convertAmountToBaseCurrency(ctx context.Context, amount *big.Floa
 	}
 
 	// get cached exchange rate
-	exchangeRate, err := c.getCachedExchangeRate(ctx, fromCurrency, baseCurrency.ToString(), cache)
+	rate, err := c.getCachedExchangeRate(ctx, fromCurrency, baseCurrency.ToString(), cache)
 	if err != nil {
 		return nil, err
 	}
 
-	convertedAmount := calculateConversionAmount(exchangeRate, amount, constants.Currency(fromCurrency), baseCurrency)
+	conversionRateDto := &converterservice.ConversionRateDto{
+		Currency: rate.RateCurrency,
+		Rate:     rate.SystemRate,
+	}
+	convertedAmount := converterservice.CalculateConversionAmount(conversionRateDto, amount, constants.Currency(fromCurrency), baseCurrency)
 	return convertedAmount, nil
 }
 
@@ -943,34 +948,6 @@ func (c *Core) getCachedExchangeRate(ctx context.Context, fromCurrency, toCurren
 	// let's cache the result
 	cache[cacheKey] = exchangeRate
 	return exchangeRate, nil
-}
-
-func calculateConversionAmount(rate *models.SystemRate, fromAmount *big.Float, fromCurrency, toCurrency constants.Currency) *big.Float {
-	var toAmount = helpers.CreateNewBigFloat(0)
-	exchangeRate := helpers.CreateNewBigFloat(rate.SystemRate)
-
-	if fromCurrency == toCurrency {
-		return fromAmount
-	}
-
-	if constants.Currency(rate.RateCurrency).HasMinor() {
-		exchangeRate = helpers.DivideBigFloat(exchangeRate, helpers.CreateNewBigFloat(100)) // converting to major
-	}
-
-	// create toAmount based on exchange rate
-	if fromCurrency.ToString() == rate.RateCurrency {
-		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
-	}
-
-	if toCurrency.ToString() == rate.RateCurrency {
-		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
-	}
-
-	if !toCurrency.HasMinor() { // we're not going to minor units
-		toAmount = helpers.DivideBigFloat(toAmount, helpers.CreateNewBigFloat(100))
-	}
-
-	return toAmount
 }
 
 // processCryptoToAccountInstantFXDepositFlow handles crypto wallet to account instant-fx transactions

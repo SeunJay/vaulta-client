@@ -1,5 +1,6 @@
 import { apiService } from "../index";
 import { BaseAPIResponse } from "@/types";
+import { v4 as uuidv4 } from "uuid";
 import {
     BeneficiariesParams,
     BeneficiaryPayload,
@@ -88,6 +89,7 @@ export const beneficiaryAPISlice = apiService
                         response.data.beneficiaries,
                     ).map(beneficiary => ({
                         ...beneficiary,
+                        customId: uuidv4(),
                         account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
                         network: "",
                         country: countryCodeToNameMap[beneficiary.country],

@@ -72,6 +72,7 @@ export interface FetchBeneficiariesResponse extends BaseAPIResponse {
 }
 
 export interface FormattedBeneficiary extends Beneficiary {
+    customId: string;
     backgroundColor: string;
 }
 

@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 	"math/big"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -14,7 +16,6 @@ import (
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/common/helpers/service"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 )
@@ -231,7 +232,12 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 	// calculate equivalent amount in destination currency
 	fromAmountBigFloat := instantFXEntity.FromAmount
 	fromAmountBigFloatFloat, _ := fromAmountBigFloat.Float64()
-	equivalentToAmount := calculateConversionAmount(rate, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
+
+	conversionRateDto := &converterservice.ConversionRateDto{
+		Currency: rate.RateCurrency,
+		Rate:     rate.SystemRate,
+	}
+	equivalentToAmount := converterservice.CalculateConversionAmount(conversionRateDto, fromAmountBigFloat, instantFXEntity.FromCurrency, instantFXEntity.ToCurrency)
 	equivalentToAmountFloat, _ := equivalentToAmount.Float64()
 
 	// get total fees from exchange rate - already converted to fromCurrency though
@@ -279,7 +285,8 @@ func (c *Core) calculateTransferAmounts(ctx context.Context, rate *models.System
 		}
 
 		networkFee = helpers.CreateNewBigFloat(feesResponse.NetworkFee)
-		networkFeeConverted = calculateConversionAmount(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), instantFXEntity.ToCurrency, instantFXEntity.FromCurrency)
+
+		networkFeeConverted = converterservice.CalculateConversionAmount(conversionRateDto, helpers.CreateNewBigFloat(feesResponse.NetworkFee), instantFXEntity.ToCurrency, instantFXEntity.FromCurrency)
 
 		feeBreakdowns = append(feeBreakdowns, models.FeeBreakdown{
 			Provider: getProviderForCurrency(instantFXEntity.ToCurrency),
@@ -522,7 +529,8 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 	}
 
 	if isCryptoRelated {
-		assetDetails, err := service.FindSupportedAsset(ctx, c.Config.AppEnv, c.log, c.redisService, c.fireblocksService, cryptoCurrency.ToString(), cryptoNetwork.String())
+		key := fmt.Sprintf("%s:%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(cryptoCurrency.ToString()), constants.ProviderFireblocks.String())
+		assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, cryptoCurrency, *cryptoNetwork)
 		if err != nil {
 			return response.ServerError(err)
 		}
@@ -536,7 +544,11 @@ func (c *Core) GetInstantFxFee(ctx context.Context, data *dtos.GetInstantFxFeeDt
 			return response.ServerError(err)
 		}
 		// convert network fee to from currency
-		networkFeeConverted := calculateConversionAmount(rate, helpers.CreateNewBigFloat(feesResponse.NetworkFee), feesResponse.Currency, data.FromCurrency)
+		conversionRateDto := &converterservice.ConversionRateDto{
+			Currency: rate.RateCurrency,
+			Rate:     rate.SystemRate,
+		}
+		networkFeeConverted := converterservice.CalculateConversionAmount(conversionRateDto, helpers.CreateNewBigFloat(feesResponse.NetworkFee), feesResponse.Currency, data.FromCurrency)
 		networkFeeConvertedFloat, _ := networkFeeConverted.Float64()
 
 		// add the converted network fee
