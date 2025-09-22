@@ -79,9 +79,7 @@ const useLoginFormController = () => {
                 ) {
                     router.push("/welcome");
                 } else {
-                    router.push(
-                        authRedirectPath ? authRedirectPath : "/dashboard",
-                    );
+                    router.push("/dashboard");
                 }
             } catch (error: any) {
                 setIsLoading(false);
