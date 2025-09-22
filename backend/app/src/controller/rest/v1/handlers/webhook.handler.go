@@ -353,13 +353,22 @@ func (h *Handler) HandleAnchorDocumentWebhook(c *gin.Context) {
 // WEMA
 // HandleWemaPaymentWebhook handles wema payment webhook
 func (h *Handler) HandleWemaPaymentWebhook(c *gin.Context) {
-	var input banking.WemaTransactionWebhookDto
-	// bind input
-	if err := c.BindJSON(&input); err != nil {
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	if err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
+	h.log.Debug(">>>>>>>> WEMA PAYMENT WEBHOOK REQUEST : %v", buf.String())
+	var input banking.WemaTransactionWebhookDto
+	if err = json.Unmarshal([]byte(buf.String()), &input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
 	result := h.core.HandleWemaPayments(c, &input)
 	h.log.Debug(">>>>>>>> WEMA PAYMENT WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
