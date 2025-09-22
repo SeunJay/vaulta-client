@@ -1,6 +1,7 @@
 package dtos
 
 import (
+	"mime/multipart"
 	"time"
 
 	"github.com/google/uuid"
@@ -25,12 +26,13 @@ type (
 	}
 
 	CryptoWalletToExternalWalletTransferDto struct {
-		ExternalWalletId uuid.UUID          `json:"external_wallet_id" validate:"required"`
-		Token            constants.Currency `json:"token" validate:"required,is_enum"`
-		Network          constants.Network  `json:"network" validate:"required,is_enum"`
-		Amount           float64            `json:"amount" validate:"required"`
-		Narration        string             `json:"narration" validate:"required"`
-		TwoFACode        string             `json:"two_fa_code" validate:"required,len=6"`
+		ExternalWalletId uuid.UUID             `form:"external_wallet_id" validate:"required"`
+		Token            constants.Currency    `form:"token" validate:"required,is_enum"`
+		Network          constants.Network     `form:"network" validate:"required,is_enum"`
+		Amount           float64               `form:"amount" validate:"required"`
+		Narration        string                `form:"narration" validate:"required"`
+		TwoFACode        string                `form:"two_fa_code" validate:"required,len=6"`
+		Invoice          *multipart.FileHeader `form:"invoice" validate:"omitempty,is_file"`
 	}
 
 	CryptoWalletResponseDto struct {

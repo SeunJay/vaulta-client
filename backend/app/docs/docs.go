@@ -4472,6 +4472,9 @@ const docTemplate = `{
                 "external_wallet_id": {
                     "type": "string"
                 },
+                "invoice": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
                 "narration": {
                     "type": "string"
                 },

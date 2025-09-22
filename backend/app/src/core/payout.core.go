@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/big"
+	"mime/multipart"
 	"strings"
 	"time"
 
@@ -169,25 +170,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 
 	// upload invoice if provided
 	if data.Invoice != nil {
-		attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
-		formattedTimeZone := helpers.FormatTimeZone(constant.DefaultTimeZone)
-
-		address := fmt.Sprintf("businesses/%s/transaction-invoices/%s-%s-%s", business.Slug, txn.Reference, formattedTimeZone, uuid.New().String())
-		uploadedInvoice, err := c.uploadDocument(int64(constants.MaxFileSize), address, data.Invoice, attachmentKinds)
-		if err != nil {
-			return response.ServerError(err)
-		}
-		// create a new document entry
-		newDocument := &models.Document{
-			BusinessId:   business.Id,
-			DocumentType: constants.DocumentKindTransactionInvoice.String(),
-			Url:          uploadedInvoice.Url,
-			Object:       helpers.PointerString("transaction"),
-			ObjectId:     &txn.Id,
-		}
-
-		_, err = c.repo.CreateDocument(ctx, newDocument)
-		if err != nil {
+		if err = c.handleTransactionInvoiceUpload(ctx, business, txn, data.Invoice); err != nil {
 			return response.ServerError(err)
 		}
 	}
@@ -205,6 +188,30 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 
 	return response.Success(constant.PayoutSuccessfullyCreated, txn)
+}
+
+func (c *Core) handleTransactionInvoiceUpload(ctx context.Context, business *models.Business, txn *models.Transaction, document *multipart.FileHeader) error {
+	if document == nil {
+		return nil
+	}
+
+	attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
+	formattedTimeZone := helpers.FormatTimeZone(constant.DefaultTimeZone)
+
+	address := fmt.Sprintf("businesses/%s/transaction-invoices/%s-%s-%s", business.Slug, txn.Reference, formattedTimeZone, uuid.New().String())
+	uploadedInvoice, err := c.uploadDocument(int64(constants.MaxFileSize), address, document, attachmentKinds)
+	if err != nil {
+		return err
+	}
+	// create a new document entry
+	_, err = c.repo.CreateDocument(ctx, &models.Document{
+		BusinessId:   business.Id,
+		DocumentType: constants.DocumentKindTransactionInvoice.String(),
+		Url:          uploadedInvoice.Url,
+		Object:       helpers.PointerString("transaction"),
+		ObjectId:     &txn.Id,
+	})
+	return err
 }
 
 func (c *Core) getVaultaAccountDetails(currency constants.Currency) (*models.AccountDetail, error) {
