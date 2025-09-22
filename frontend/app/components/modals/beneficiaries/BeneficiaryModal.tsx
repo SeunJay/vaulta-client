@@ -62,7 +62,7 @@ const BeneficiaryModal = ({
         if (currencyCode) {
             addBeneficiaryForm.setFieldValue("currency", currencyCode);
         } else {
-            addBeneficiaryForm.setFieldValue("currency", "NGN");
+            addBeneficiaryForm.setFieldValue("currency", "USD");
         }
     }, [currencyCode]);
 
@@ -108,7 +108,7 @@ const BeneficiaryModal = ({
     useEffect(() => {
         addBeneficiaryForm.setFieldValue(
             "payment_method",
-            currencyCodeToPaymentMethodMap[currencyCode || "NGN"],
+            currencyCodeToPaymentMethodMap[currencyCode || "USD"],
         );
     }, [currencyCode]);
 
@@ -124,7 +124,9 @@ const BeneficiaryModal = ({
         const updatedCurrencies =
             countryNameToSupportedCurrenciesMap[selectedCountry];
 
-        setCurrencies(updatedCurrencies ?? []);
+        setCurrencies(
+            updatedCurrencies ?? countryNameToSupportedCurrenciesMap["USD"],
+        );
     }, [addBeneficiaryForm.values.country]);
 
     const renderPaymentMethodTab = () => {
@@ -408,6 +410,10 @@ const BeneficiaryModal = ({
                                                       ?.country?.length > 0
                                                 : false
                                         }
+                                        // disabled={
+                                        //     addBeneficiaryForm.values
+                                        //         .country === "Nigeria"
+                                        // }
                                     />
                                 </div>
 

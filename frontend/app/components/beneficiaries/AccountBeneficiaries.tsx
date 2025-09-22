@@ -103,7 +103,7 @@ const AccountBeneficiaries = () => {
             {renderDetailsModal()}
             <BeneficiaryModal
                 isOpen={modals.add}
-                currencyCode={""}
+                currencyCode={"USD"}
                 handleModalVisibility={val => toggleModal("add", val)}
                 handleConfirmModalVisibility={val =>
                     toggleModal("confirmAdd", val)

@@ -133,6 +133,7 @@ export default function BeneficiaryDropdown({
                                 className="flex cursor-pointer items-center gap-[8px]"
                                 onClick={() => {
                                     handleBeneficiaryModalVisibility(true);
+                                    setOpen(false);
                                 }}
                             >
                                 <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41]">
