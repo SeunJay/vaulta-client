@@ -4,7 +4,7 @@ alter table "documents"
     add "object" varchar default null;
 
 alter table "documents"
-    add "object_ref" uuid default null;
+    add "object_id" uuid default null;
 -- +goose StatementEnd
 
 -- +goose Down
@@ -13,5 +13,5 @@ alter table "documents"
     drop object;
 
 alter table "documents"
-    drop object_ref;
+    drop object_id;
 -- +goose StatementEnd

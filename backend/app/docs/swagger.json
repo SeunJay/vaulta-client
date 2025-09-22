@@ -5171,6 +5171,9 @@
                 "currency": {
                     "$ref": "#/definitions/constants.Currency"
                 },
+                "invoice": {
+                    "$ref": "#/definitions/multipart.FileHeader"
+                },
                 "narration": {
                     "type": "string",
                     "maxLength": 50,

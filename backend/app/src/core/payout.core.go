@@ -162,7 +162,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		})
 		// clear receipt cache
 		if clearCacheErr := c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); clearCacheErr != nil {
-			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", err)
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", clearCacheErr)
 		}
 		return response.ServerError(err)
 	}
@@ -183,7 +183,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 			DocumentType: constants.DocumentKindTransactionInvoice.String(),
 			Url:          uploadedInvoice.Url,
 			Object:       helpers.PointerString("transaction"),
-			ObjectRef:    &txn.Id,
+			ObjectId:     &txn.Id,
 		}
 
 		_, err = c.repo.CreateDocument(ctx, newDocument)
