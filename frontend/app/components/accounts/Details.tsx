@@ -28,7 +28,7 @@ const Details = () => {
 
     const router = useRouter();
     const { activeAccount } = useAppSelector(getDashboardData);
-    const { id, currencyCode, balance, network } = activeAccount;
+    const { id, currencyCode, balance, network, details } = activeAccount;
 
     const symbol = currencyNameToSymbol[currencyCode];
     const swapCurrencyFields = useAppSelector(getSwapCurrencyFields);
@@ -121,6 +121,7 @@ const Details = () => {
                     currencyCode={currencyCode}
                     balance={balance}
                     network={network ?? ""}
+                    isDetailsAvailable={Boolean(details)}
                 />
 
                 <div className="flex w-full items-center gap-[16px] md:mx-0 md:w-[290px]">
@@ -145,7 +146,7 @@ const Details = () => {
                 </div>
             </section>
 
-            <DetailsAnalytics currency={currencyCode} source_id={id}/>
+            <DetailsAnalytics currency={currencyCode} source_id={id} />
 
             <DetailsTransactions account_id={id} />
         </div>

@@ -18,7 +18,7 @@ const SwapCurrencyModal = ({
             isOpen={isOpen}
             onClickAway={() => handleModalVisibility(false)}
             modalClassName="bg-[white] p-[20px] w-full dark:border-[#373A41]"
-            modalContentClassName="w-full md:max-w-[480px] p-[20px] rounded-[15px]"
+            modalContentClassName="w-full md:max-w-[500px] p-[20px] rounded-[15px]"
         >
             <div className="flex flex-col gap-[16px] dark:border-[#373A41]">
                 <div className="flex flex-col gap-[4px]">

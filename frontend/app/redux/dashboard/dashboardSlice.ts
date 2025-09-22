@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store";
+import { AccountDetails } from "@/apiSlices/accounts/accountsAPI.types";
 
 interface IDashboardSlice {
     activeAccount: {
@@ -8,6 +9,7 @@ interface IDashboardSlice {
         balance: string;
         network: string;
         wallet_address: string;
+        details: AccountDetails | null | undefined;
     };
 }
 
@@ -17,6 +19,7 @@ interface IUpdateActiveAccountPayload {
     balance: string;
     network: string;
     wallet_address: string;
+    details: AccountDetails | null | undefined;
 }
 
 const initialState: IDashboardSlice = {
@@ -26,6 +29,7 @@ const initialState: IDashboardSlice = {
         balance: "",
         network: "",
         wallet_address: "",
+        details: null,
     },
 };
 
@@ -43,6 +47,7 @@ export const dashboardSlice = createSlice({
             state.activeAccount.id = payload.id;
             state.activeAccount.network = payload.network;
             state.activeAccount.wallet_address = payload.wallet_address;
+            state.activeAccount.details = payload.details;
         },
     },
 });

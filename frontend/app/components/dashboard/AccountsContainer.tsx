@@ -88,6 +88,7 @@ const AccountsContainer = ({ allAccounts, isLoading }: Props) => {
                                                 network: acct?.network ?? "",
                                                 wallet_address:
                                                     acct?.wallet_address ?? "",
+                                                details: acct.details,
                                             }),
                                         );
                                     }}
