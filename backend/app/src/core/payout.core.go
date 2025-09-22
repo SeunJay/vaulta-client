@@ -157,10 +157,12 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	// debit to lien
 	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, txn, models.BigFloat{Float: totalAmount}); err != nil {
 		// fail txn
-		c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+		if updateTxnErr := c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
 			Status:        string(constants.TransactionStatusFailed),
 			FailureReason: helpers.PointerString(err.Error()),
-		})
+		}); updateTxnErr != nil {
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: update transaction error :%v", updateTxnErr)
+		}
 		// clear receipt cache
 		if clearCacheErr := c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); clearCacheErr != nil {
 			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", clearCacheErr)
