@@ -153,7 +153,7 @@ const UserProfile = () => {
                 onSuccessCallback={() => setResetTwoFAModalOpen(true)}
             />
             <ProfileCard>
-                <div className="flex w-full items-center gap-[20px]">
+                <div className="flex w-full items-center gap-[10px] md:gap-[20px]">
                     <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#E9EAEB] p-[4px]">
                         <span className="flex h-[64px] w-[64px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5]">
                             <h2 className="text-[30px] font-semibold text-[#717680]">
