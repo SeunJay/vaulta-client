@@ -18,8 +18,8 @@ type TransferDto struct {
 }
 
 type SinglePayOutDto struct {
-	AccountId     string                `form:"account_id" validate:"required"`
-	BeneficiaryId string                `form:"beneficiary_id" validate:"required"`
+	AccountId     string                `form:"account_id" validate:"required,uuid"`
+	BeneficiaryId string                `form:"beneficiary_id" validate:"required,uuid"`
 	Amount        float64               `form:"amount" validate:"required,numeric"`
 	Currency      constants.Currency    `form:"currency" validate:"required,is_enum"`
 	Narration     string                `form:"narration" validate:"required,min=3,max=50"`

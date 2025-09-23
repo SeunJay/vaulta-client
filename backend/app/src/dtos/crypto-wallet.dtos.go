@@ -26,7 +26,7 @@ type (
 	}
 
 	CryptoWalletToExternalWalletTransferDto struct {
-		ExternalWalletId string                `form:"external_wallet_id" validate:"uuid"`
+		ExternalWalletId string                `form:"external_wallet_id" validate:"required,uuid"`
 		Token            constants.Currency    `form:"token" validate:"required,is_enum"`
 		Network          constants.Network     `form:"network" validate:"required,is_enum"`
 		Amount           float64               `form:"amount" validate:"required"`
