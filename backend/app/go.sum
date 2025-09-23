@@ -26,10 +26,8 @@ github.com/PuerkitoBio/purell v1.1.1 h1:WEQqlqaGbrPkxLJWfBwQmfEAE1Z7ONdDLqrN38tN
 github.com/PuerkitoBio/purell v1.1.1/go.mod h1:c11w/QuzBsJSee3cPx9rAFu61PvFxuPbtSwDGJws/X0=
 github.com/PuerkitoBio/urlesc v0.0.0-20170810143723-de5bf2ad4578 h1:d+Bc7a5rLufV/sSk/8dngufqelfh6jnri85riMAaF/M=
 github.com/PuerkitoBio/urlesc v0.0.0-20170810143723-de5bf2ad4578/go.mod h1:uGdkoq3SwY9Y+13GIhn11/XLaGBb4BfwItxLd5jeuXE=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250918094901-8634b1d440dd h1:saS7dw6mSVeAHQJHbEe0QqK5duirNAK+B8ackwzQFU8=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250918094901-8634b1d440dd/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250922082643-100f41d71a85 h1:oqccPMdOrw4Ma0ANVSFYP0LatzqqlrcttsiGHAXoOBs=
-github.com/Vaulta-Inc/go-internals v0.0.0-20250922082643-100f41d71a85/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250923080046-288af0b5081f h1:hJA7J17Xx20b9jdzBqWnWVvMhMc7GOxZLQwQj9XBx8U=
+github.com/Vaulta-Inc/go-internals v0.0.0-20250923080046-288af0b5081f/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
 github.com/aead/siphash v1.0.1/go.mod h1:Nywa3cDsYNNK3gaciGTWPwHt0wlpNV15vwmswBAUSII=
 github.com/aws/aws-sdk-go v1.51.11 h1:El5VypsMIz7sFwAAj/j06JX9UGs4KAbAIEaZ57bNY4s=
 github.com/aws/aws-sdk-go v1.51.11/go.mod h1:LF8svs817+Nz+DmiMQKTO3ubZ/6IaTpq3TjupRn3Eqk=

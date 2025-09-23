@@ -4,12 +4,14 @@ import (
 	"context"
 	"fmt"
 	"math/big"
+	"mime/multipart"
 	"strings"
 	"time"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"backend.app/src/dtos"
+	"backend.app/src/services/upload"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/google/uuid"
@@ -60,7 +62,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	// get transaction type
 	txnType := constants.TransactionTypeAccountPayout
 	// get fee
-	fees, err := c.calculateTransactionFees(ctx, constants.Currency(data.Currency), txnType, data.Amount, nil)
+	fees, err := c.calculateTransactionFees(ctx, data.Currency, txnType, data.Amount, nil)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -155,16 +157,26 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	// debit to lien
 	if _, err = c.DebitBalanceToLien(ctx, account.BalanceId, txn, models.BigFloat{Float: totalAmount}); err != nil {
 		// fail txn
-		c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
+		if updateTxnErr := c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
 			Status:        string(constants.TransactionStatusFailed),
 			FailureReason: helpers.PointerString(err.Error()),
-		})
+		}); updateTxnErr != nil {
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: update transaction error :%v", updateTxnErr)
+		}
 		// clear receipt cache
-		if err = c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); err != nil {
-			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", err)
+		if clearCacheErr := c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); clearCacheErr != nil {
+			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", clearCacheErr)
 		}
 		return response.ServerError(err)
 	}
+
+	// upload invoice if provided
+	if data.Invoice != nil {
+		if err = c.handleTransactionInvoiceUpload(ctx, business, txn, data.Invoice); err != nil {
+			return response.ServerError(err)
+		}
+	}
+
 	// process transaction based on beneficiary payment method
 	// if err = c.processSendPayout(ctx, txn, accountDetails, beneficiary); err != nil {
 	// 	return response.ServerError(err)
@@ -178,6 +190,30 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 
 	return response.Success(constant.PayoutSuccessfullyCreated, txn)
+}
+
+func (c *Core) handleTransactionInvoiceUpload(ctx context.Context, business *models.Business, txn *models.Transaction, document *multipart.FileHeader) error {
+	if document == nil {
+		return nil
+	}
+
+	attachmentKinds := []upload.AttachmentKind{upload.AttachmentKindImagePNG, upload.AttachmentKindImageJPEG, upload.AttachmentKindImageJPG, upload.AttachmentKindPDF}
+	formattedTimeZone := helpers.FormatTimeZone(constant.DefaultTimeZone)
+
+	address := fmt.Sprintf("businesses/%s/transaction-invoices/%s-%s-%s", business.Slug, txn.Reference, formattedTimeZone, uuid.New().String())
+	uploadedInvoice, err := c.uploadDocument(int64(constants.MaxFileSize), address, document, attachmentKinds)
+	if err != nil {
+		return err
+	}
+	// create a new document entry
+	_, err = c.repo.CreateDocument(ctx, &models.Document{
+		BusinessId:   business.Id,
+		DocumentType: constants.DocumentKindTransactionInvoice.String(),
+		Url:          uploadedInvoice.Url,
+		Object:       helpers.PointerString("transaction"),
+		ObjectId:     &txn.Id,
+	})
+	return err
 }
 
 func (c *Core) getVaultaAccountDetails(currency constants.Currency) (*models.AccountDetail, error) {
