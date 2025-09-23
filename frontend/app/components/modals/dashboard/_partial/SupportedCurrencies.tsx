@@ -9,7 +9,7 @@ import { useCreateAccountMutation } from "@/apiSlices/accounts/accountAPISlice";
 import { toast } from "react-toastify";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 
-const supportedCurrencies = ["NGN"];
+const supportedCurrencies = ["NGN", "USD"];
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;

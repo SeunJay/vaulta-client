@@ -20,10 +20,12 @@ import (
 // GetTransactionFee returns the total transaction fee for a currency based on a transaction type, and an optional amount value
 func (c *Core) getTransactionFee(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount float64, provider *constants.Provider) (*models.AmountFeeResponse, error) {
 	transactionFees, err := c.calculateTransactionFees(ctx, currency, transactionType, amount, provider)
-	if err != nil {
+	if err != nil && err != message.ErrTransactionFeeNotFound {
 		return nil, err
 	}
-
+	if len(transactionFees) < 1 {
+		return &models.AmountFeeResponse{}, nil
+	}
 	var totalFees float64
 
 	for _, fee := range transactionFees {

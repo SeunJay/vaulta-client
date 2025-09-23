@@ -156,7 +156,8 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
     useEffect(() => {
         const isSenderAmountPositive = Number(senderAmount) > 0;
         const isBalanceSufficient =
-            parseCurrencyString(senderAccount.balance) > Number(senderAmount);
+            parseCurrencyString(senderAccount.balance) >=
+            parseFloat(senderAmount);
         const isDifferentCurrency =
             senderAccount.currencyCode !== receiverAccount.currencyCode;
 

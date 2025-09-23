@@ -182,16 +182,16 @@ func (c *Core) getCurrencyFXContentData(txn *models.Transaction, content helpers
 	if txn.Source == constants.TransactionSourceCryptoWallet {
 		content["source"] = "Wallet"
 	}
-	if *txn.Destination == constants.TransactionSourceAccount {
+	if txn.Destination != nil && *txn.Destination == constants.TransactionSourceAccount {
 		content["destination"] = "Account"
 	}
-	if *txn.Destination == constants.TransactionSourceCryptoWallet {
+	if txn.Destination != nil && *txn.Destination == constants.TransactionSourceCryptoWallet {
 		content["destination"] = "Wallet"
 	}
-	if *txn.Destination == constants.TransactionDestinationExternalWallet {
+	if txn.Destination != nil && *txn.Destination == constants.TransactionDestinationExternalWallet {
 		content["destination"] = "Wallet"
 	}
-	if *txn.Destination == constants.TransactionDestinationBeneficiary {
+	if txn.Destination != nil && *txn.Destination == constants.TransactionDestinationBeneficiary {
 		content["destination"] = "Account"
 	}
 

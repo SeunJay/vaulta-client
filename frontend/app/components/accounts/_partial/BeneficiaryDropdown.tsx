@@ -46,6 +46,7 @@ interface Props {
     containerRef?: React.RefObject<HTMLElement | null>;
     hint?: string; // Optional hint text
     error?: boolean | string;
+    isDisabled?: boolean;
 }
 
 export default function BeneficiaryDropdown({
@@ -59,8 +60,14 @@ export default function BeneficiaryDropdown({
     hint,
     handleBeneficiaryModalVisibility,
     beneficiaryFormik,
+    isDisabled = false,
 }: Props) {
     const [open, setOpen] = useState(false);
+
+    const toggleOpen = (status: boolean) => {
+        if (isDisabled) return;
+        setOpen(status);
+    };
 
     useEffect(() => {
         if (selectedBeneficiary && beneficiaryFormik) {
@@ -73,7 +80,7 @@ export default function BeneficiaryDropdown({
 
     return (
         <div className="relative w-full">
-            <Popover open={open} onOpenChange={setOpen}>
+            <Popover open={open} onOpenChange={toggleOpen}>
                 <PopoverTrigger asChild className="cursor-pointer">
                     <Button
                         variant="ghost"
@@ -118,7 +125,7 @@ export default function BeneficiaryDropdown({
                 <PopoverContent
                     forceMount
                     sideOffset={4}
-                    className="max-h-auto left-0 z-[100px] w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0 dark:bg-[#181D27]"
+                    className="max-h-auto left-0 z-9999 w-fit min-w-[var(--radix-popover-trigger-width)] overflow-y-auto p-0 dark:bg-[#181D27]"
                 >
                     <Command className="w-full" value={selectedBeneficiary}>
                         <div className="flex items-center justify-between border border-[#E9EAEB] p-[12px] dark:border-[#373A41] dark:bg-[#0C0E12]">
@@ -126,6 +133,7 @@ export default function BeneficiaryDropdown({
                                 className="flex cursor-pointer items-center gap-[8px]"
                                 onClick={() => {
                                     handleBeneficiaryModalVisibility(true);
+                                    setOpen(false);
                                 }}
                             >
                                 <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41]">

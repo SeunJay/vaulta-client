@@ -26,6 +26,12 @@ export const countryNameToSupportedCurrenciesMap: Record<string, Option[]> = {
         { label: "GBP", value: "GBP" },
         { label: "EUR", value: "EUR" },
     ],
+    undefined: [
+        { label: "NGN", value: "NGN" },
+        { label: "USD", value: "USD" },
+        { label: "GBP", value: "GBP" },
+        { label: "EUR", value: "EUR" },
+    ],
 };
 
 export const transactionsTypeMap: Record<string, string> = {

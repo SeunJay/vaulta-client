@@ -17,6 +17,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/integrations/banking"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 )
 
 // processAnchorPaymentReceived processes the Anchor payment received event
@@ -935,16 +936,11 @@ func (c *Core) getToAmountFromRate(ctx context.Context, fromAmount *big.Float, f
 	if err != nil {
 		return nil, nil, err
 	}
-	var toAmount *big.Float
-	exchangeRate := big.NewFloat(currentRate.SystemRate)
-	// create toAmount based on exchange rate
-	if fromCurrency.ToString() == currentRate.RateCurrency {
-		toAmount = helpers.DivideBigFloat(fromAmount, exchangeRate)
+	conversionRateDto := &converterservice.ConversionRateDto{
+		Currency: currentRate.RateCurrency,
+		Rate:     currentRate.SystemRate,
 	}
-	if toCurrency.ToString() == currentRate.RateCurrency {
-		//toAmount = float64(fromAmount) * exchangeRate
-		toAmount = helpers.MultiplyBigFloat(fromAmount, exchangeRate)
-	}
+	toAmount := converterservice.CalculateConversionAmount(conversionRateDto, fromAmount, constants.Currency(fromCurrency), constants.Currency(toCurrency))
 
 	return toAmount, currentRate, nil
 }

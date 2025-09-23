@@ -43,6 +43,8 @@ interface ICustomTableProps<T extends object> {
     handleCursorChange: (cursor: string) => void;
     onSelectItem: (item: T) => void;
     isShowControls?: boolean;
+    headerPadding?: string;
+    hideOnMobile?: boolean;
 }
 
 const CustomTable = <T extends object>({
@@ -60,6 +62,8 @@ const CustomTable = <T extends object>({
     resource,
     searchTerm,
     isShowControls = true,
+    hideOnMobile = true,
+    headerPadding = "px-6",
 }: ICustomTableProps<T>) => {
     const [sorting, setSorting] = React.useState<SortingState>([]);
     const [columnFilters, setColumnFilters] =
@@ -121,7 +125,7 @@ const CustomTable = <T extends object>({
                 </div>
             ) : (
                 <>
-                    <Table className="mt-2 hidden h-full rounded-4xl border md:table dark:border-[#373A41]">
+                    <Table className="mt-2 h-full rounded-4xl border md:table dark:border-[#373A41]">
                         <TableHeader className="w-full bg-[#f6f6f6] dark:bg-[#181D27]">
                             {table.getHeaderGroups().map(headerGroup => (
                                 <TableRow
@@ -132,7 +136,7 @@ const CustomTable = <T extends object>({
                                         return (
                                             <TableHead
                                                 key={header.id}
-                                                className="!px-6"
+                                                className={headerPadding}
                                             >
                                                 {header.isPlaceholder
                                                     ? null
@@ -179,7 +183,9 @@ const CustomTable = <T extends object>({
                 </>
             )}
             {data.length !== 0 ? (
-                <div className="mt-4 hidden items-center justify-end space-x-2 py-4 lg:flex">
+                <div
+                    className={`mt-4 ${hideOnMobile ? "hidden" : ""} items-center justify-end space-x-2 py-4 lg:flex`}
+                >
                     {isRowSelection && (
                         <div className="text-muted-foreground flex-1 text-sm">
                             {table.getFilteredSelectedRowModel().rows.length} of{" "}
