@@ -10,11 +10,17 @@ const ExchangeRatesContainer = () => {
     const [referenceCurrencyCode, setReferenceCurrencyCode] = useState("USDT");
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
 
-    const { isFetching, latestRate, exchangeRates, relativeTime, ratesRange } =
-        useExchangeRates({
-            from_currency: referenceCurrencyCode,
-            to_currency: selectedCurrency,
-        });
+    const {
+        isFetching,
+        latestRate,
+        exchangeRates,
+        relativeTime,
+        ratesRange,
+        rate_currency,
+    } = useExchangeRates({
+        from_currency: referenceCurrencyCode,
+        to_currency: selectedCurrency,
+    });
 
     const handleReferenceCodeUpdate = (currencyCode: string) => {
         setReferenceCurrencyCode(currencyCode);
@@ -27,12 +33,12 @@ const ExchangeRatesContainer = () => {
     const formattedRateText = useMemo(() => {
         if (!latestRate || latestRate === 0) return "";
 
-        if (latestRate < 1) {
-            const inverse = (1 / latestRate).toFixed(2);
-            return `${inverse} ${referenceCurrencyCode} = 1 ${selectedCurrency}`;
-        }
+        const exchangeRateText =
+            selectedCurrency === rate_currency
+                ? `1 ${referenceCurrencyCode} = ${formatCash("", latestRate)} ${selectedCurrency}`
+                : `${formatCash("", latestRate)} ${referenceCurrencyCode} = 1 ${selectedCurrency}`;
 
-        return `1 ${referenceCurrencyCode} = ${formatCash("", latestRate, true, 2)} ${selectedCurrency}`;
+        return exchangeRateText;
     }, [latestRate, referenceCurrencyCode, selectedCurrency]);
 
     return (

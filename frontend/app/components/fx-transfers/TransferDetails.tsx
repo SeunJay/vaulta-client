@@ -129,7 +129,7 @@ const TransferDetails = () => {
         }
     }, [senderAmount, senderAccount.balance]);
 
-    const { latestRate } = useExchangeRates({
+    const { latestRate, rate_currency } = useExchangeRates({
         from_currency: senderAccount.currencyCode,
         to_currency: receiverAccount.currencyCode,
     });
@@ -137,12 +137,12 @@ const TransferDetails = () => {
     const formattedRateText = useMemo(() => {
         if (!latestRate || latestRate === 0) return "";
 
-        if (latestRate < 1) {
-            const inverse = (1 / latestRate).toFixed(2);
-            return `${inverse} ${senderAccount.currencyCode} = 1 ${receiverAccount.currencyCode}`;
-        }
+        const exchangeRateText =
+            receiverAccount.currencyCode === rate_currency
+                ? `1 ${senderAccount.currencyCode} = ${formatCash("", latestRate)} ${receiverAccount.currencyCode}`
+                : `${formatCash("", latestRate)} ${senderAccount.currencyCode} = 1 ${receiverAccount.currencyCode}`;
 
-        return `1 ${senderAccount.currencyCode} = ${formatCash("", latestRate, true, 2)} ${receiverAccount.currencyCode}`;
+        return exchangeRateText;
     }, [latestRate, senderAccount.currencyCode, receiverAccount.currencyCode]);
 
     // Sync opposite amount when rate or edited amount changes

@@ -49,6 +49,9 @@ export const graphData = [
 ];
 
 function generateTicks(min: number, max: number, count: number): number[] {
+    if (min === max) {
+        return [min, max + 1];
+    }
     const step = (max - min) / count;
     const ticks = [];
 

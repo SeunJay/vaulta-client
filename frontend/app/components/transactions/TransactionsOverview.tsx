@@ -129,14 +129,15 @@ const TransactionsOverview = () => {
                     />
                 </FilterPopover>
 
-                <div className="flex items-center justify-between gap-[10px] md:w-[488px]">
+                {/* md:w-[488px] */}
+                <div className="flex items-center justify-between gap-[10px]">
                     {/* md:!w-[320px] */}
                     <SearchBar
                         onSearch={handleSearch}
                         placeholder="Search account name or reference number"
                         className="md:!w-[350px]"
                     />
-                    <div
+                    {/* <div
                         className="flex h-[38px] w-[118px] cursor-pointer items-center gap-[6px] rounded-[8px] border border-[#D5D7DA] p-[8px] dark:border-[#22262F]"
                         role="button"
                         onClick={() => setDownloadModal(true)}
@@ -145,7 +146,7 @@ const TransactionsOverview = () => {
                         <span className="text-[14px] leading-[20px] text-[#414651] dark:text-white">
                             Download
                         </span>
-                    </div>
+                    </div> */}
                 </div>
             </div>
             <div className="lg:hidden">

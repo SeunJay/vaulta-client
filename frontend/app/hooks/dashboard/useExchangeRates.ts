@@ -52,13 +52,14 @@ const useExchangeRates = ({
         const fromCurrency = latestExchangeRatesResponse.data.from_currency;
         const toCurrency = latestExchangeRatesResponse.data.to_currency;
 
-        if (rateCurrency === fromCurrency) {
-            amount = 100 / exchangeRate;
-        }
+        // if (rateCurrency === fromCurrency) {
+        //     amount = exchangeRate;
+        // }
 
-        if (rateCurrency === toCurrency) {
-            amount = rateMinorStatus ? exchangeRate / 100 : exchangeRate;
-        }
+        // if (rateCurrency === toCurrency) {
+        //     amount = rateMinorStatus ? exchangeRate / 100 : exchangeRate;
+        // }
+        amount = rateMinorStatus ? exchangeRate / 100 : exchangeRate;
 
         return amount;
     }, [latestExchangeRatesResponse]);
