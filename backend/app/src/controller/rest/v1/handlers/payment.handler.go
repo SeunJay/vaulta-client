@@ -51,7 +51,7 @@ func (h *Handler) CryptoWalletToWalletTransfer(c *gin.Context) {
 func (h *Handler) CryptoWalletToExternalWalletTransfer(c *gin.Context) {
 	var input dtos.CryptoWalletToExternalWalletTransferDto
 	// bind input
-	if err := c.BindJSON(&input); err != nil {
+	if err := c.Bind(&input); err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
