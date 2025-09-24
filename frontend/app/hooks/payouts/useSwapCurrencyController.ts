@@ -91,10 +91,9 @@ const useSwapCurrencyController = ({ senderBalance, ...rest }: Params) => {
                 source,
                 destination,
                 ...values,
-                from_amount:
-                    values.from_currency === "NGN"
-                        ? values.from_amount * 100
-                        : values.from_amount,
+                from_amount: !cryptoCurrencies.includes(values.from_currency)
+                    ? values.from_amount * 100
+                    : values.from_amount,
                 narration: "Swap",
             };
 
