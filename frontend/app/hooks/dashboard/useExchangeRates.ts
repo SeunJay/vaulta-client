@@ -53,7 +53,7 @@ const useExchangeRates = ({
         const toCurrency = latestExchangeRatesResponse.data.to_currency;
 
         // if (rateCurrency === fromCurrency) {
-        //     amount = exchangeRate;
+        //     amount = 100 / exchangeRate;
         // }
 
         // if (rateCurrency === toCurrency) {
