@@ -169,21 +169,11 @@ export const transactionsAPISlice = apiService
                             ? exchangeRate / 100
                             : exchangeRate;
 
-                    // if (exchangeRate < 1) {
-                    //     formattedRateText = `${formatCash("", 1 / exchangeRate)} ${response.data.from_currency} = 1 ${response.data.to_currency}`;
-                    // } else {
-                    //     formattedRateText = `1 ${response.data.from_currency} = ${formatCash("", exchangeRate)} ${response.data.to_currency}`;
-
-                    // }
-
                     formattedRateText =
                         response.data.to_currency === rateCurrency
                             ? `1 ${response.data.from_currency} = ${formatCash("", exchangeRate)} ${response.data.to_currency}`
                             : `${formatCash("", exchangeRate)} ${response.data.from_currency} = 1 ${response.data.to_currency}`;
-                    const formattedExchangeRate = formatCash(
-                        currencyNameToSymbol[rateCurrency],
-                        exchangeRate,
-                    ) as string;
+
                     let fee = response.data.fee || 0;
                     fee = response.data.fee_currency_has_minor
                         ? fee / 100
