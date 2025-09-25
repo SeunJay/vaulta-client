@@ -301,6 +301,9 @@ definitions:
     - cbn
     - wema
     - globus
+    - parkfest
+    - verto-fx
+    - duplo
     type: string
     x-enum-varnames:
     - ProviderFireblocks
@@ -309,6 +312,9 @@ definitions:
     - ProviderCBN
     - ProviderWema
     - ProviderGlobus
+    - ProviderParkFest
+    - ProviderVertoFx
+    - ProviderDuplo
   constants.Title:
     enum:
     - mr
