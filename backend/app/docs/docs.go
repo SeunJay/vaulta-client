@@ -3853,7 +3853,10 @@ const docTemplate = `{
                 "anchor",
                 "cbn",
                 "wema",
-                "globus"
+                "globus",
+                "parkfest",
+                "verto-fx",
+                "duplo"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
@@ -3861,7 +3864,10 @@ const docTemplate = `{
                 "ProviderAnchor",
                 "ProviderCBN",
                 "ProviderWema",
-                "ProviderGlobus"
+                "ProviderGlobus",
+                "ProviderParkFest",
+                "ProviderVertoFx",
+                "ProviderDuplo"
             ]
         },
         "constants.Title": {

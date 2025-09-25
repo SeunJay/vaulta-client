@@ -3841,7 +3841,10 @@
                 "anchor",
                 "cbn",
                 "wema",
-                "globus"
+                "globus",
+                "parkfest",
+                "verto-fx",
+                "duplo"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
@@ -3849,7 +3852,10 @@
                 "ProviderAnchor",
                 "ProviderCBN",
                 "ProviderWema",
-                "ProviderGlobus"
+                "ProviderGlobus",
+                "ProviderParkFest",
+                "ProviderVertoFx",
+                "ProviderDuplo"
             ]
         },
         "constants.Title": {
