@@ -162,11 +162,24 @@ export const transactionsAPISlice = apiService
                     const isCredit = response.data.mode === "credit";
                     const rateCurrency = response.data.exchange_rate_currency;
                     let exchangeRate = response.data.exchange_rate || 0;
+                    let formattedRateText = "";
 
                     exchangeRate =
                         rateCurrency === "NGN"
                             ? exchangeRate / 100
                             : exchangeRate;
+
+                    // if (exchangeRate < 1) {
+                    //     formattedRateText = `${formatCash("", 1 / exchangeRate)} ${response.data.from_currency} = 1 ${response.data.to_currency}`;
+                    // } else {
+                    //     formattedRateText = `1 ${response.data.from_currency} = ${formatCash("", exchangeRate)} ${response.data.to_currency}`;
+
+                    // }
+
+                    formattedRateText =
+                        response.data.to_currency === rateCurrency
+                            ? `1 ${response.data.from_currency} = ${formatCash("", exchangeRate)} ${response.data.to_currency}`
+                            : `${formatCash("", exchangeRate)} ${response.data.from_currency} = 1 ${response.data.to_currency}`;
                     const formattedExchangeRate = formatCash(
                         currencyNameToSymbol[rateCurrency],
                         exchangeRate,
@@ -267,7 +280,8 @@ export const transactionsAPISlice = apiService
                         transactionAmount: formattedTransactionAmount,
                         from_amount,
                         to_amount,
-                        exchange_rate: formattedExchangeRate,
+                        exchange_rate: formattedRateText,
+                        currencyPair: `${response.data.from_currency} -> ${response.data.to_currency}`,
                         created_at: `${formattedDate}*${formattedTime}`,
                         completed_at: `${formattedCompletedDate}*${formattedCompletedTime}`,
                     };
