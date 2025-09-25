@@ -4,7 +4,10 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAppDispatch } from "@/redux/hook";
-import { updateBusinessInfoActiveTab, updateKybEditMode } from "@/redux/kyb/kybSlice";
+import {
+    updateBusinessInfoActiveTab,
+    updateKybEditMode,
+} from "@/redux/kyb/kybSlice";
 import SearchableSelect from "@/components/form/input/SearchableSelect";
 import { countries } from "@/constants";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
@@ -262,6 +265,7 @@ const EntityAddressForm = () => {
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Operational Address
+                                <span className="text-red-500">*</span>{" "}
                             </Label>
 
                             <Input
