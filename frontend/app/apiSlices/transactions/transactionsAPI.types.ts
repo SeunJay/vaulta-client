@@ -182,6 +182,7 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         to_account_number: string;
         to_bank_name: string;
         exchange_rate: string;
+        currencyPair: string;
         completed_at: string;
     };
 }

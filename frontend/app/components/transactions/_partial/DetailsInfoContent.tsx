@@ -99,7 +99,7 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                             />
                             {isFX && (
                                 <InfoSummary
-                                    heading="Sent to beneficiary"
+                                    heading={`${transactionType.toLowerCase() === "currency swap" ? "Swapped to" : "Sent to beneficiary"}`}
                                     value={transaction.data.to_amount}
                                 />
                             )}
@@ -124,11 +124,18 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                 isLengthy={false}
                             />
                             {isFX ? (
-                                <InfoSummary
-                                    heading="Exchange Rate"
-                                    value={transaction.data.exchange_rate}
-                                    isLengthy={false}
-                                />
+                                <>
+                                    <InfoSummary
+                                        heading="Currency"
+                                        value={transaction.data.currencyPair}
+                                        isLengthy={false}
+                                    />
+                                    <InfoSummary
+                                        heading="Exchange Rate"
+                                        value={transaction.data.exchange_rate}
+                                        isLengthy={false}
+                                    />
+                                </>
                             ) : null}
 
                             <InfoSummary
