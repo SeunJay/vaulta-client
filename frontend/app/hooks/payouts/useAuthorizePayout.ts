@@ -1,8 +1,4 @@
 import {
-    CryptoPaymentPayload,
-    InternalPaymentPayload,
-} from "@/apiSlices/payments/paymentsAPI.types";
-import {
     useCryptoWalletToExternalWalletPaymentMutation,
     useSinglePayoutMutation,
 } from "@/apiSlices/payments/paymentsAPISlice";
@@ -59,6 +55,8 @@ const validationSchema = Yup.object().shape({
         .max(6, "OTP must be 6 characters"),
 });
 
+const cryptoCurrencies = ["USDT", "USDC"];
+
 const useAuthorizePayout = ({
     account_id,
     wallet_id,
@@ -97,23 +95,25 @@ const useAuthorizePayout = ({
         onSubmit: async values => {
             const isCryptoPayout =
                 currencyCode === "USDT" || currencyCode === "USDC";
+            const formData = new FormData();
 
             try {
                 setApprovalLoading(true);
 
                 if (isCryptoPayout) {
-                    const payload = {
-                        amount: parseFloat(values.amount),
-                        narration,
-                        token: values.token,
-                        two_fa_code: values.two_fa_code,
-                        network: values.network,
-                        external_wallet_id: values.external_wallet_id,
-                    } as CryptoPaymentPayload;
+                    formData.append("amount", values.amount);
+                    formData.append("network", values.network);
+                    formData.append("token", values.token);
+                    formData.append(
+                        "external_wallet_id",
+                        values.external_wallet_id,
+                    );
+                    formData.append("narration", narration);
+                    formData.append("two_fa_code", values.two_fa_code);
 
                     const response =
                         await cryptoWalletToExternalWalletPayment(
-                            payload,
+                            formData,
                         ).unwrap();
                     if (response.status === APIStatus.Success) {
                         setApprovalLoading(false);
@@ -121,19 +121,18 @@ const useAuthorizePayout = ({
                         setIsApprovalSuccessful(true);
                     }
                 } else {
-                    const payload = {
-                        amount:
-                            currencyCode === "NGN"
-                                ? parseFloat(values.amount) * 100
-                                : parseFloat(values.amount),
-                        two_fa_code: values.two_fa_code,
-                        currency: currencyCode,
-                        account_id: values.account_id,
-                        beneficiary_id: wallet_id,
-                        narration,
-                    };
+                    const amount = !cryptoCurrencies.includes(currencyCode)
+                        ? parseFloat(values.amount) * 100
+                        : parseFloat(values.amount);
 
-                    const response = await singlePayout(payload).unwrap();
+                    formData.append("amount", amount.toString());
+                    formData.append("currency", currencyCode);
+                    formData.append("account_id", values.account_id);
+                    formData.append("beneficiary_id", wallet_id);
+                    formData.append("narration", narration);
+                    formData.append("two_fa_code", values.two_fa_code);
+
+                    const response = await singlePayout(formData).unwrap();
                     if (response.status === APIStatus.Success) {
                         setApprovalLoading(false);
 
