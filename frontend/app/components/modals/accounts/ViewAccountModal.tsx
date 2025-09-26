@@ -52,6 +52,7 @@ const ViewAccountModal = ({
                                 <InfoSummary
                                     heading="Account Name"
                                     value={data?.data.account_name ?? ""}
+                                    textLimit={25}
                                     isCopy
                                 />
                                 <InfoSummary
