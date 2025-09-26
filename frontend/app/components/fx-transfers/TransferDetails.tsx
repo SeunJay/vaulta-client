@@ -150,7 +150,11 @@ const TransferDetails = () => {
         if (!latestRate || latestRate <= 0) return;
 
         if (lastEdited === "sender") {
-            setReceiverAmount((Number(senderAmount) * latestRate).toFixed(2));
+            const receiverAmount =
+                receiverAccount.currencyCode !== rate_currency
+                    ? (Number(senderAmount) * (1 / latestRate)).toFixed(2)
+                    : (Number(senderAmount) * latestRate).toFixed(2);
+            setReceiverAmount(receiverAmount);
         } else {
             setSenderAmount((Number(receiverAmount) / latestRate).toFixed(2));
         }
