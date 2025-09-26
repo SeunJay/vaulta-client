@@ -1,11 +1,6 @@
 import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
-import {
-    CryptoPaymentPayload,
-    InstantFXPayload,
-    InternalPaymentPayload,
-    SwapCurrencyPayload,
-} from "./paymentsAPI.types";
+import { InstantFXPayload, SwapCurrencyPayload } from "./paymentsAPI.types";
 
 export const paymentsAPISlice = apiService
     .enhanceEndpoints({
@@ -15,23 +10,22 @@ export const paymentsAPISlice = apiService
         endpoints: build => ({
             cryptoWalletToExternalWalletPayment: build.mutation<
                 BaseAPIResponse,
-                CryptoPaymentPayload
+                FormData
             >({
                 query: data => ({
                     method: "POST",
                     url: "/payments/crypto/wallet-to-external",
-                    data: { ...data },
+                    data,
+                    headers: { "Content-Type": "multipart/form-data" },
                 }),
                 invalidatesTags: ["Transactions"],
             }),
-            singlePayout: build.mutation<
-                BaseAPIResponse,
-                InternalPaymentPayload
-            >({
+            singlePayout: build.mutation<BaseAPIResponse, FormData>({
                 query: data => ({
                     method: "POST",
                     url: "/payments/account/single-payout",
-                    data: { ...data },
+                    data,
+                    headers: { "Content-Type": "multipart/form-data" },
                 }),
                 invalidatesTags: ["Transactions"],
             }),
