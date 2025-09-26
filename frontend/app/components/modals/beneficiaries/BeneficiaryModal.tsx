@@ -457,7 +457,7 @@ const BeneficiaryModal = ({
                         "crypto" && (
                         <div className="flex flex-col gap-[8px]">
                             <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
-                                Bank account Details
+                                Bank Account Details
                             </h2>
                             {renderPaymentMethodTab()}
                         </div>
@@ -469,7 +469,7 @@ const BeneficiaryModal = ({
                         <>
                             <section className="flex flex-col gap-[8px]">
                                 <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
-                                    Beneficiary Address
+                                    Beneficiary Details
                                 </h2>
 
                                 <div className="flex flex-col gap-[8px] md:gap-[20px]">

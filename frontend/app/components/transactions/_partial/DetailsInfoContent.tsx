@@ -75,7 +75,9 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                 <span
                                     className={`h-[7px] w-[7px] rounded-full ${transactionDotClassMap[transactionStatus]}`}
                                 ></span>
-                                {transactionStatus}
+                                {transactionStatus === "pending-approval"
+                                    ? "Processing"
+                                    : transactionStatus}
                             </div>
                         </div>
                     </div>
@@ -531,6 +533,36 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                                             }
                                                             isLengthy={false}
                                                         />
+                                                        {transaction.data
+                                                            .to_currency ===
+                                                            "USD" && (
+                                                            <>
+                                                                <InfoSummary
+                                                                    heading="Currency"
+                                                                    value={
+                                                                        transaction
+                                                                            .data
+                                                                            ?.to_currency ||
+                                                                        ""
+                                                                    }
+                                                                    isLengthy={
+                                                                        false
+                                                                    }
+                                                                />
+                                                                <InfoSummary
+                                                                    heading="Routing Number"
+                                                                    value={
+                                                                        transaction
+                                                                            .data
+                                                                            ?.routing_number ||
+                                                                        ""
+                                                                    }
+                                                                    isLengthy={
+                                                                        false
+                                                                    }
+                                                                />
+                                                            </>
+                                                        )}
                                                     </>
                                                 )}
                                             </>

@@ -270,6 +270,7 @@ export const transactionsAPISlice = apiService
                         transactionAmount: formattedTransactionAmount,
                         from_amount,
                         to_amount,
+                        routing_number: response.data.routing_number,
                         exchange_rate: formattedRateText,
                         currencyPair: `${response.data.from_currency} -> ${response.data.to_currency}`,
                         created_at: `${formattedDate}*${formattedTime}`,
