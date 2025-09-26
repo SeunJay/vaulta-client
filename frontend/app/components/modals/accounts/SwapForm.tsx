@@ -53,10 +53,26 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
         [activeAccount],
     );
 
+    const otherDifferentAccount = allAccounts.find(
+        account => account.currency !== activeAccount.currencyCode,
+    );
+
+    const initialSecondAccount: FXAccount = useMemo(
+        () => ({
+            id: otherDifferentAccount ? otherDifferentAccount.id : "",
+            currencyCode: otherDifferentAccount
+                ? otherDifferentAccount.currency
+                : "",
+            balance: otherDifferentAccount ? otherDifferentAccount.balance : "",
+            network: otherDifferentAccount ? otherDifferentAccount.network : "",
+        }),
+        [activeAccount],
+    );
+
     const [senderAccount, setSenderAccount] =
         useState<FXAccount>(initialAccount);
     const [receiverAccount, setReceiverAccount] =
-        useState<FXAccount>(initialAccount);
+        useState<FXAccount>(initialSecondAccount);
     const [senderAmount, setSenderAmount] = useState("0");
     const [receiverAmount, setReceiverAmount] = useState("0");
 

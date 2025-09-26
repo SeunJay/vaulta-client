@@ -100,6 +100,7 @@ export interface fetchTransactionResponse extends BaseAPIResponse {
         to_network: string;
         transaction_type: string;
         payment_method: string;
+        routing_number: string;
         txn_hash: string;
         updated_at: string;
         completed_at: string;
@@ -178,6 +179,7 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         from_account_name: string;
         from_account_number: string;
         from_bank_name: string;
+        routing_number: string;
         to_account_name: string;
         to_account_number: string;
         to_bank_name: string;

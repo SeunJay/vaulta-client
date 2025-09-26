@@ -4,6 +4,7 @@ import storage from "redux-persist/lib/storage";
 import { persistReducer, persistStore } from "redux-persist";
 
 import authReducer from "../redux/auth/authSlice";
+import accountReducer from "../redux/accounts/accountsSlice";
 import kybReducer from "../redux/kyb/kybSlice";
 import dashboardReducer from "../redux/dashboard/dashboardSlice";
 import fxReducer from "../redux/fx/fxSlice";
@@ -15,6 +16,7 @@ import { apiService } from "@/apiSlices";
 const reducers = combineReducers({
     [apiService.reducerPath]: apiService.reducer,
     auth: authReducer,
+    accounts: accountReducer,
     kyb: kybReducer,
     dashboard: dashboardReducer,
     fx: fxReducer,
