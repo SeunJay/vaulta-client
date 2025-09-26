@@ -22,22 +22,23 @@ import (
 
 // processAnchorPaymentReceived processes the Anchor payment received event
 func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
-	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderAnchor.String()) // anchor account funding
+	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderAnchor) // anchor account funding
 }
 
 // processWemaPaymentReceived processes the Wema payment received event
 func (c *Core) processWemaPaymentReceived(ctx context.Context, event *banking.WemaTransactionWebhookDto) *response.Response {
-	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderWema.String()) // Wema account funding
+	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderWema) // Wema account funding
 }
 
 // processGlobusPaymentReceived processes the Globus payment received event
 func (c *Core) processGlobusPaymentReceived(ctx context.Context, event *banking.GlobusTransactionWebhookDto) *response.Response {
-	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderGlobus.String()) // Globus account funding
+	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderGlobus) // Globus account funding
 }
 
 // processAccountFunding processes account funding events from different providers
-func (c *Core) processAccountFunding(ctx context.Context, data *banking.AccountFundingObject, provider string) *response.Response {
-	c.sendAccountFundingSlackAlert(ctx, data, provider)
+func (c *Core) processAccountFunding(ctx context.Context, data *banking.AccountFundingObject, provider constants.Provider) *response.Response {
+	c.sendAccountFundingSlackAlert(ctx, data, provider.String())
+	fmt.Println(data)
 	// get account
 	accountDetails, err := c.repo.GetAccountDetail(ctx, helpers.Map{"provider": provider, "virtual_account_id": data.AccountId})
 	if err != nil {
@@ -62,7 +63,7 @@ func (c *Core) processAccountFunding(ctx context.Context, data *banking.AccountF
 	amount := models.BigFloat{Float: amountFloat}
 	currency := data.Currency
 	// get fee
-	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Amount, nil)
+	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Amount, &provider)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -106,7 +107,7 @@ func (c *Core) processAccountFunding(ctx context.Context, data *banking.AccountF
 	processorData := &models.ProcessorData{
 		Object:       "transaction",
 		ObjectRef:    newTransaction.Id,
-		Processor:    provider,
+		Processor:    provider.String(),
 		ProcessorRef: data.ProviderReference,
 	}
 
