@@ -193,6 +193,8 @@ export const transactionStatusClassMap: Record<string, string> = {
         "border-[#FEEE95] bg-[#FEFBE8] dark:bg-[#4E1D09] text-[#A15C07] dark:text-[#FEC84B] dark:border-[#93370D]",
     "pending-approval":
         "border-[#FEEE95] bg-[#FEFBE8] dark:bg-[#4E1D09] text-[#A15C07] dark:text-[#FEC84B] dark:border-[#93370D]",
+    "awaiting-deposit":
+        "border-[#FEEE95] bg-[#FEFBE8] dark:bg-[#4E1D09] text-[#A15C07] dark:text-[#FEC84B] dark:border-[#93370D]",
 };
 
 export const transactionDotClassMap: Record<string, string> = {
@@ -202,4 +204,5 @@ export const transactionDotClassMap: Record<string, string> = {
     processing: "bg-[#EAAA08]",
     pending: "bg-[#EAAA08]",
     "pending-approval": "bg-[#EAAA08]",
+    "awaiting-deposit": "bg-[#EAAA08]",
 };

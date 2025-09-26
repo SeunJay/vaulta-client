@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 	"math/big"
 	"strings"
 	"time"
@@ -18,6 +17,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
+	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 )
 
 // GetAllTransactions gets multiple transactions with pagination
@@ -45,12 +45,22 @@ func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, business
 		return response.ServerError(err)
 	}
 
+	var invoiceUrl *string
+	// get transaction invoice if it exists
+	if document, err := c.repo.GetDocument(ctx, helpers.Map{
+		"document_type": constants.DocumentKindTransactionInvoice.String(),
+		"object":        "transaction",
+		"object_id":     transaction.Id,
+	}); err == nil && document != nil && document.Id != uuid.Nil {
+		invoiceUrl = &document.Url
+	}
+
 	historyData, err := c.repo.GetChangeHistory(ctx, helpers.Map{"business_id": businessId, "object_ref": "transaction", "object_id": transaction.Id})
 	if err != nil {
 		return response.ServerError(err)
 	}
 	transaction.History = historyData
-	return response.Success(constants.TransactionSuccessfullyFetched, models.ParseToTransactionDto(c.Config.AppEnv, transaction))
+	return response.Success(constants.TransactionSuccessfullyFetched, models.ParseToTransactionDto(c.Config.AppEnv, transaction, invoiceUrl))
 }
 
 // HandleFireBlockTransaction handles the fire blocks transactions

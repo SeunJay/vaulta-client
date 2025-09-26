@@ -28,6 +28,11 @@ const currencies = [
         label: "Nigerian Naira",
     },
     {
+        code: "USD",
+        symbol: "$",
+        label: "Dollars",
+    },
+    {
         code: "USDT",
         symbol: "$",
         label: "USDT",

@@ -9,7 +9,8 @@ const Settings = () => {
 
     return (
         <div className="flex h-auto w-full flex-col gap-[32px]">
-            <Tabs
+            <UserProfile />
+            {/* <Tabs
                 value={activeTab}
                 onValueChange={setActiveTab}
                 className="mt-0 w-full gap-0 md:mt-0"
@@ -38,7 +39,7 @@ const Settings = () => {
                     value="user-management"
                     className="mt-[30px] w-full"
                 ></TabsContent>
-            </Tabs>
+            </Tabs> */}
         </div>
     );
 };

@@ -301,6 +301,9 @@ definitions:
     - cbn
     - wema
     - globus
+    - parkfest
+    - verto-fx
+    - duplo
     type: string
     x-enum-varnames:
     - ProviderFireblocks
@@ -309,6 +312,9 @@ definitions:
     - ProviderCBN
     - ProviderWema
     - ProviderGlobus
+    - ProviderParkFest
+    - ProviderVertoFx
+    - ProviderDuplo
   constants.Title:
     enum:
     - mr
@@ -755,6 +761,8 @@ definitions:
         type: number
       external_wallet_id:
         type: string
+      invoice:
+        $ref: '#/definitions/multipart.FileHeader'
       narration:
         type: string
       network:
@@ -1268,6 +1276,8 @@ definitions:
         type: string
       currency:
         $ref: '#/definitions/constants.Currency'
+      invoice:
+        $ref: '#/definitions/multipart.FileHeader'
       narration:
         maxLength: 50
         minLength: 3

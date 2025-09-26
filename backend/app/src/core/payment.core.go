@@ -577,6 +577,13 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		c.log.Debug(">>>>> Error creating change history ; %v", err)
 	}
 
+	// upload invoice if provided
+	if data.Invoice != nil {
+		if err = c.handleTransactionInvoiceUpload(ctx, sourceBusiness, transaction, data.Invoice); err != nil {
+			return response.ServerError(err)
+		}
+	}
+
 	if err = c.sendCryptoPayoutRequestSlackAlert(user, transaction, sourceBusiness.CompanyName); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING ACCOUNT REQUEST ALERT: %v", err)
 	}

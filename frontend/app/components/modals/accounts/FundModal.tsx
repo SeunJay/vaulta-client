@@ -16,6 +16,8 @@ interface Props {
     onOtpModalTrigger: () => void;
 }
 
+const cryptoCurrencies = ["USDT", "USDC"];
+
 const FundModal = ({
     isOpen,
     handleModalVisibility,
@@ -80,7 +82,9 @@ const FundModal = ({
                                 value="asset-transfer"
                                 className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
                             >
-                                Asset Transfer
+                                {!cryptoCurrencies.includes(currencyCode)
+                                    ? "Bank Transfer"
+                                    : "Asset Transfer"}
                             </TabsTrigger>
                             <TabsTrigger
                                 value="swap"

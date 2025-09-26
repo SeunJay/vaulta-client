@@ -3841,7 +3841,10 @@
                 "anchor",
                 "cbn",
                 "wema",
-                "globus"
+                "globus",
+                "parkfest",
+                "verto-fx",
+                "duplo"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
@@ -3849,7 +3852,10 @@
                 "ProviderAnchor",
                 "ProviderCBN",
                 "ProviderWema",
-                "ProviderGlobus"
+                "ProviderGlobus",
+                "ProviderParkFest",
+                "ProviderVertoFx",
+                "ProviderDuplo"
             ]
         },
         "constants.Title": {
@@ -4459,6 +4465,9 @@
                 },
                 "external_wallet_id": {
                     "type": "string"
+                },
+                "invoice": {
+                    "$ref": "#/definitions/multipart.FileHeader"
                 },
                 "narration": {
                     "type": "string"
@@ -5170,6 +5179,9 @@
                 },
                 "currency": {
                     "$ref": "#/definitions/constants.Currency"
+                },
+                "invoice": {
+                    "$ref": "#/definitions/multipart.FileHeader"
                 },
                 "narration": {
                     "type": "string",

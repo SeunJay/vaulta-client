@@ -1,12 +1,14 @@
 package dtos
 
 import (
+	"math/big"
+	"mime/multipart"
+
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/google/uuid"
-	"math/big"
 )
 
 type TransferDto struct {
@@ -16,12 +18,13 @@ type TransferDto struct {
 }
 
 type SinglePayOutDto struct {
-	AccountId     uuid.UUID          `json:"account_id" validate:"required"`
-	BeneficiaryId uuid.UUID          `json:"beneficiary_id" validate:"required"`
-	Amount        float64            `json:"amount" validate:"required,numeric"`
-	Currency      constants.Currency `json:"currency" validate:"required,is_enum"`
-	Narration     string             `json:"narration" validate:"required,min=3,max=50"`
-	TwoFACode     string             `json:"two_fa_code" validate:"required,len=6"`
+	AccountId     string                `form:"account_id" validate:"required,uuid"`
+	BeneficiaryId string                `form:"beneficiary_id" validate:"required,uuid"`
+	Amount        float64               `form:"amount" validate:"required,numeric"`
+	Currency      constants.Currency    `form:"currency" validate:"required,is_enum"`
+	Narration     string                `form:"narration" validate:"required,min=3,max=50"`
+	Invoice       *multipart.FileHeader `form:"invoice" validate:"omitempty,is_file"`
+	TwoFACode     string                `form:"two_fa_code" validate:"required,len=6"`
 }
 
 type CurrencySwapDto struct {

@@ -58,6 +58,7 @@ const AccountsContainer = () => {
                                                 network: network ?? "",
                                                 wallet_address:
                                                     wallet_address ?? "",
+                                                details,
                                             }),
                                         );
                                     }}
