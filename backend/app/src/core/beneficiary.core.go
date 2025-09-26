@@ -75,18 +75,19 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 	if err != nil {
 		return response.ServerError(err)
 	}
+	if providerId != nil {
+		// create beneficiary provider
+		beneficiaryProvider := &models.BeneficiaryProvider{
+			Provider:      *provider,
+			ProviderId:    *providerId,
+			ProviderType:  constants.Provider(*provider).String(),
+			BusinessId:    newBeneficiary.BusinessId,
+			BeneficiaryId: newBeneficiary.Id,
+		}
 
-	// create beneficiary provider
-	beneficiaryProvider := &models.BeneficiaryProvider{
-		Provider:      *provider,
-		ProviderId:    *providerId,
-		ProviderType:  constants.Provider(*provider).String(),
-		BusinessId:    newBeneficiary.BusinessId,
-		BeneficiaryId: newBeneficiary.Id,
-	}
-
-	if _, err = c.repo.CreateBeneficiaryProvider(ctx, beneficiaryProvider); err != nil {
-		return response.ServerError(err)
+		if _, err = c.repo.CreateBeneficiaryProvider(ctx, beneficiaryProvider); err != nil {
+			return response.ServerError(err)
+		}
 	}
 
 	// log beneficiary created
@@ -110,7 +111,7 @@ func (c *Core) createBeneficiaryWithProvider(beneficiary *models.Beneficiary) (*
 		return &provider, &providerId, nil
 	}
 
-	return nil, nil, message.ErrPaymentMethodNotYetImplemented
+	return nil, nil, nil
 }
 
 func (c *Core) UpdateBeneficiary(ctx context.Context, beneficiaryId uuid.UUID, data *dtos.UpdateBeneficiaryDto, user *models.User, source *models.AuditSource) *response.Response {

@@ -3,7 +3,6 @@ package dtos
 import (
 	"backend.app/src/common/message"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
 )
 
 type CreateBeneficiaryDto struct {
@@ -131,9 +130,9 @@ func (c *ValidateBeneficiaryDto) IsSwift() error {
 		return message.ErrRoutingNumberRequired
 	}
 	// validate the IBAN
-	if !helpers.ValidateIban(c.AccountNumber) {
-		return message.ErrInvalidIBAN
-	}
+	// if !helpers.ValidateIban(c.AccountNumber) {
+	// 	return message.ErrInvalidIBAN
+	// }
 
 	// validate the routing number
 	if len(*c.RoutingNumber) != 9 {
@@ -182,9 +181,9 @@ func (c *ValidateBeneficiaryDto) IsSepa() error {
 	}
 
 	// validate the IBAN
-	if !helpers.ValidateIban(c.AccountNumber) {
-		return message.ErrInvalidIBAN
-	}
+	// if !helpers.ValidateIban(c.AccountNumber) {
+	// 	return message.ErrInvalidIBAN
+	// }
 	return nil
 }
 
