@@ -227,16 +227,14 @@ func (c *Core) getVaultaAccountDetails(currency constants.Currency) (*models.Acc
 		accountDetail.AccountName = helpers.PointerString(banking.AnchorVaultaAccountName)
 		accountDetail.AccountNumber = helpers.PointerString(c.Config.AnchorVaultaAccountNumber)
 		accountDetail.BankName = helpers.PointerString(c.Config.AnchorVaultaBankName)
-	case constants.CurrencyUSD:
-		accountDetail.SettlementAccountType = banking.AnchorAccountTypeDepositAccount.ToString()
-		accountDetail.SettlementAccountId = c.Config.AnchorVaultaMasterAccount
-		accountDetail.VirtualAccountId = c.Config.AnchorVaultaVirtualAccountId
-		accountDetail.AccountType = string(banking.AnchorAccountTypeDepositAccount)
-		accountDetail.AccountName = helpers.PointerString(banking.AnchorVaultaAccountName)
-		accountDetail.AccountNumber = helpers.PointerString(c.Config.AnchorVaultaAccountNumber)
-		accountDetail.BankName = helpers.PointerString(c.Config.AnchorVaultaBankName)
 	default:
-		return nil, message.ErrVaultaAccDetailsDoesNotExistForCurrency
+		accountDetail.SettlementAccountType = banking.AnchorAccountTypeDepositAccount.ToString()
+		accountDetail.SettlementAccountId = "N/A"
+		accountDetail.VirtualAccountId = "N/A"
+		accountDetail.AccountType = string(banking.AnchorAccountTypeDepositAccount)
+		accountDetail.AccountName = helpers.PointerString("N/A")
+		accountDetail.AccountNumber = helpers.PointerString("N/A")
+		accountDetail.BankName = helpers.PointerString("N/A")
 	}
 	return &accountDetail, nil
 }
