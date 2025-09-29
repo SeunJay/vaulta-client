@@ -296,6 +296,7 @@ const SinglePayout = () => {
                     account_id={id}
                     amount={singlePayoutForm.values.amount}
                     narration={singlePayoutForm.values.remarks}
+                    invoice={singlePayoutForm.values.invoice}
                     balance={balance}
                     currencyCode={currencyCode}
                     beneficiaryDetails={beneficiary}

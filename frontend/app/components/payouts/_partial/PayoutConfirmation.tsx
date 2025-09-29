@@ -22,6 +22,7 @@ interface Props {
     narration: string;
     fee: string;
     beneficiaryDetails: FormattedBeneficiary | null;
+    invoice?: File | null;
     handlePayoutConfirmation: (status: boolean) => void;
 }
 
@@ -33,6 +34,7 @@ const PayoutConfirmation = ({
     beneficiaryDetails,
     narration,
     fee,
+    invoice,
     handlePayoutConfirmation,
 }: Props) => {
     const [otpModal, setOtpModal] = useState(false);
@@ -66,6 +68,7 @@ const PayoutConfirmation = ({
         token: beneficiaryDetails?.currency || "",
         wallet_address: beneficiaryDetails?.account_number || "",
         network: beneficiaryDetails?.network || "",
+        invoice,
         currencyCode,
     });
 
