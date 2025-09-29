@@ -18,6 +18,7 @@ interface Params {
     account_id: string;
     beneficiary_id: string;
     narration: string;
+    invoice: File | null | undefined;
 }
 
 interface AuthorizePayoutFormValues {
@@ -66,6 +67,7 @@ const useAuthorizePayout = ({
     wallet_address,
     currencyCode,
     narration,
+    invoice,
 }: Params) => {
     const [approvalLoading, setApprovalLoading] = useState(false);
     const [isApprovalSuccessful, setIsApprovalSuccessful] = useState(false);
@@ -108,6 +110,7 @@ const useAuthorizePayout = ({
                         "external_wallet_id",
                         values.external_wallet_id,
                     );
+                    invoice && formData.append("invoice", invoice);
                     formData.append("narration", narration);
                     formData.append("two_fa_code", values.two_fa_code);
 
@@ -129,6 +132,7 @@ const useAuthorizePayout = ({
                     formData.append("currency", currencyCode);
                     formData.append("account_id", values.account_id);
                     formData.append("beneficiary_id", wallet_id);
+                    invoice && formData.append("invoice", invoice);
                     formData.append("narration", narration);
                     formData.append("two_fa_code", values.two_fa_code);
 

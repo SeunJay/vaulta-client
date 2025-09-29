@@ -112,6 +112,7 @@ export interface fetchTransactionResponse extends BaseAPIResponse {
         to_currency_has_minor: boolean;
         to_bank_name: string;
         hash_url: string;
+        invoice_url: string;
         exchange_rate: number;
         exchange_rate_currency: string;
         from_currency_has_minor: boolean;
@@ -182,6 +183,7 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         routing_number: string;
         to_account_name: string;
         to_account_number: string;
+        invoice_url?: string;
         to_bank_name: string;
         exchange_rate: string;
         currencyPair: string;

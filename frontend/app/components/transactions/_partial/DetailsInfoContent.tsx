@@ -11,6 +11,7 @@ import ArrowDownLeftIcon from "@/components/svg_components/ArrowDownLeftIcon";
 import ArrowUpRightIcon from "@/components/svg_components/ArrowUpRightIcon";
 import Link from "next/link";
 import { truncateText } from "@/lib/utils";
+import PreviewKybDoc from "@/components/kyb/preview-kyb-doc/PreviewKybDoc";
 
 interface Props {
     isFetching: boolean;
@@ -23,6 +24,7 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
     const transactionType = transaction?.data.transaction_type || "";
     const transactionMode = transaction?.data.mode || "";
     const transactionStatus = transaction?.data.status || "";
+    const invoiceUrl = transaction?.data.invoice_url || "";
     const isCredit = transactionMode.toLowerCase() === "credit";
     const isFX =
         transactionType.toLowerCase() === "currency swap" ||
@@ -150,6 +152,15 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                 value={transaction.data.narration}
                                 isLengthy={false}
                             />
+
+                            {invoiceUrl !== "" && (
+                                <PreviewKybDoc
+                                    name="Invoice"
+                                    value={invoiceUrl}
+                                    documentType={""}
+                                    uploadSignoffStatus={false}
+                                />
+                            )}
 
                             {cryptoCurrencies.includes(
                                 transaction.data.to_currency,
