@@ -727,6 +727,20 @@ func (mr *MockOperationsMockRecorder) HandleVirtualNuban(ctx, event interface{})
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleVirtualNuban", reflect.TypeOf((*MockOperations)(nil).HandleVirtualNuban), ctx, event)
 }
 
+// HandleWemaPayments mocks base method.
+func (m *MockOperations) HandleWemaPayments(ctx context.Context, event *banking.WemaTransactionWebhookDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleWemaPayments", ctx, event)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleWemaPayments indicates an expected call of HandleWemaPayments.
+func (mr *MockOperationsMockRecorder) HandleWemaPayments(ctx, event interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleWemaPayments", reflect.TypeOf((*MockOperations)(nil).HandleWemaPayments), ctx, event)
+}
+
 // Initiate2FA mocks base method.
 func (m *MockOperations) Initiate2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
