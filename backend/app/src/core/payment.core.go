@@ -112,9 +112,9 @@ func (c *Core) createDeposit(ctx context.Context, destination *dtos.TransactionE
 		ToAccountNumber: destination.AccountNumber,
 		ToBankName:      destination.BankName,
 		ToNetwork:       destination.Network,
+		FromNetwork:     destination.Network,
 		ToAddress:       destination.WalletAddress,
 	}
-
 	return c.repo.CreateTransaction(ctx, newTransaction)
 
 }
@@ -1062,6 +1062,15 @@ func (c *Core) getTransactionEntity(ctx context.Context, entity string, entityId
 		if account.DefaultAccountDetails != nil {
 			accountDetails := account.DefaultAccountDetails
 
+			entityDto.AccountName = accountDetails.AccountName
+			entityDto.AccountNumber = accountDetails.AccountNumber
+			entityDto.BankName = accountDetails.BankName
+			entityDto.BankAddress = accountDetails.BankAddress
+		} else {
+			accountDetails, err := c.getVaultaAccountDetails(constants.Currency(account.Currency), constants.ProviderWema)
+			if err != nil {
+				return nil, err
+			}
 			entityDto.AccountName = accountDetails.AccountName
 			entityDto.AccountNumber = accountDetails.AccountNumber
 			entityDto.BankName = accountDetails.BankName
