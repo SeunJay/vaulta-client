@@ -117,6 +117,7 @@ type Operations interface {
 	CryptoWalletToExternalWalletTransfer(ctx context.Context, data *dtos.CryptoWalletToExternalWalletTransferDto, user *models.User, source *models.AuditSource) *response.Response
 	SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, user *models.User, source *models.AuditSource) *response.Response
 	InitiateInstantFX(ctx context.Context, data *dtos.InstantFXDto, user *models.User, source *models.AuditSource) *response.Response
+	CreateDeposit(ctx context.Context, data *dtos.CreateDepositDto, user *models.User, source *models.AuditSource) *response.Response
 
 	// payout
 	HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response

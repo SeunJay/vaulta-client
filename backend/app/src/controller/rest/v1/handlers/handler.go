@@ -123,6 +123,7 @@ type Operations interface {
 	SinglePayOut(c *gin.Context)
 	InitiateInstantFXTransfer(c *gin.Context)
 	SwapCurrency(c *gin.Context)
+	CreateDeposit(c *gin.Context)
 
 	// settings
 	ChangePassword(c *gin.Context)

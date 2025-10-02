@@ -301,7 +301,7 @@ definitions:
     - cbn
     - wema
     - globus
-    - parkfest
+    - parkfirst
     - verto-fx
     - duplo
     type: string
@@ -312,7 +312,7 @@ definitions:
     - ProviderCBN
     - ProviderWema
     - ProviderGlobus
-    - ProviderParkFest
+    - ProviderParkFirst
     - ProviderVertoFx
     - ProviderDuplo
   constants.Title:
@@ -380,6 +380,7 @@ definitions:
     - deposit-instant-fx
     - balance-instant-fx
     - currency-swap
+    - force-charge
     type: string
     x-enum-varnames:
     - TransactionTypeAccountFunding
@@ -393,6 +394,7 @@ definitions:
     - TransactionTypeDepositInstantFX
     - TransactionTypeBalanceInstantFX
     - TransactionTypeCurrencySwap
+    - TransactionTypeForceCharge
   dtos.AcceptInviteDto:
     properties:
       first_name:
@@ -723,6 +725,19 @@ definitions:
     required:
     - network
     - token
+    type: object
+  dtos.CreateDepositDto:
+    properties:
+      amount:
+        type: number
+      destination:
+        $ref: '#/definitions/constants.TransactionSource'
+      source_id:
+        type: string
+    required:
+    - amount
+    - destination
+    - source_id
     type: object
   dtos.CreateExternalWalletDto:
     properties:
@@ -3958,6 +3973,38 @@ paths:
             additionalProperties: true
             type: object
       summary: Single Payout
+      tags:
+      - Payments
+  /v1/payments/create-deposit:
+    post:
+      consumes:
+      - application/json
+      description: Creates a deposit for a business
+      parameters:
+      - description: data to create a deposit
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CreateDepositDto'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: desc
+          schema:
+            $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create Deposit
       tags:
       - Payments
   /v1/payments/crypto/wallet-to-external:
