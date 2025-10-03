@@ -13,10 +13,7 @@ import Input from "@/components/form/input/InputField";
 import AmountInputField from "@/components/form/input/AmountInputField";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import formatCash from "@/lib/formatCash";
-import {
-    editPayoutBeneficiary,
-    updatePayoutBeneficiary,
-} from "@/redux/payout/payoutSlice";
+import { editPayoutBeneficiary } from "@/redux/payout/payoutSlice";
 import useUpdatePayoutController from "./useUpdatePayout";
 
 interface Props {
@@ -39,7 +36,6 @@ const UpdatePayoutModal = ({
     handleBeneficiaryModalVisibility,
     balance,
 }: Props) => {
-    console.log(id, " id");
     const dispatch = useAppDispatch();
     const symbol = currencyNameToSymbol[currencyCode] || "";
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");

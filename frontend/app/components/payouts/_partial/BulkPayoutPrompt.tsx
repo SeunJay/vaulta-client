@@ -1,8 +1,13 @@
 import OrangeIcon from "@/components/svg_components/OrangeIcon";
 import { downloadFile } from "@/lib/utils";
 import React from "react";
+import { currencyToFileUrlMap } from "./currencyToFileUrlMap";
 
-const BulkPayoutPrompt = () => {
+interface Props {
+    currency: string;
+}
+
+const BulkPayoutPrompt = ({ currency }: Props) => {
     return (
         <div className="flex w-full gap-[10px] rounded-[12px] border border-[#E9EAEB] p-[16px] md:gap-[10px]">
             <div className="flex h-[22.8px] w-[22.8px] items-center justify-center rounded-[24px] border border-[#e9ca90]">
@@ -22,9 +27,7 @@ const BulkPayoutPrompt = () => {
                             1. Click to{" "}
                             <button
                                 onClick={() =>
-                                    downloadFile(
-                                        "https://vaulta-public.s3.us-east-1.amazonaws.com/documents/nuban-transfers-template.xlsx",
-                                    )
+                                    downloadFile(currencyToFileUrlMap[currency])
                                 }
                                 className="mr-1 cursor-pointer text-[#A15C07]"
                             >

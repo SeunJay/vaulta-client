@@ -1,180 +1,132 @@
 import React from "react";
+import { FormikProps } from "formik";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import InfoSummary from "@/components/ui/info-summary/InfoSummary";
-import { useFetchOneCryptoWalletQuery } from "@/apiSlices/crypto-wallet/cryptoWalletAPISlice";
-import { useFetchOneAccountQuery } from "@/apiSlices/accounts/accountAPISlice";
+import { FormattedAccountResponse } from "@/apiSlices/accounts/accountsAPI.types";
+import { currencyFields, skeletonHeights } from "./currencyFields";
+import AmountInputField from "@/components/form/input/AmountInputField";
+import { currencyNameToSymbol } from "@/constants/currencyMaps";
 
-interface Props {
-    id: string;
-    currencyCode: string;
-    handleModalVisibility: (status: boolean) => void;
+interface BaseFormikValues {
+    amount: string;
 }
 
-const cryptoAssets = ["USDT", "USDC"];
+interface Props<T extends BaseFormikValues> {
+    currencyCode: string;
+    data: FormattedAccountResponse | undefined;
+    isFetching: boolean;
+    hasVirtualAccount: boolean;
+    handleModalVisibility: (status: boolean) => void;
+    handleCollectionAccountVisibility: (status: boolean) => void;
+    formik: FormikProps<T>;
+}
 
-const BankTransferForm = ({
-    id,
+const BankTransferForm = <T extends BaseFormikValues>({
     currencyCode,
     handleModalVisibility,
-}: Props) => {
-    const { data, isFetching } = cryptoAssets.includes(currencyCode)
-        ? useFetchOneCryptoWalletQuery({ id })
-        : useFetchOneAccountQuery({ id });
+    handleCollectionAccountVisibility,
+    data,
+    isFetching,
+    hasVirtualAccount,
+    formik,
+}: Props<T>) => {
+    const symbol = currencyNameToSymbol[currencyCode] || "";
+
+    const fields = currencyFields[currencyCode]?.(data) ?? [];
+    const skeletonHeight =
+        skeletonHeights[currencyCode] ?? skeletonHeights.default;
+
+    const handleNext = () => {
+        handleCollectionAccountVisibility(true);
+    };
+
+    const renderInfoCard = () => {
+        if (!hasVirtualAccount) {
+            return isFetching && data === undefined ? (
+                <Skeleton className={`w-full ${skeletonHeight}`} />
+            ) : null;
+        }
+
+        if (isFetching && data === undefined) {
+            return <Skeleton className={`w-full ${skeletonHeight}`} />;
+        }
+
+        if (fields.length === 0) return null;
+
+        const heading =
+            currencyCode === "USDC" || currencyCode === "USDT"
+                ? "Wallet Information"
+                : "Account Information";
+
+        return (
+            <InfoSummaryCard heading={heading}>
+                {fields.map((f, idx) => (
+                    <InfoSummary
+                        key={idx}
+                        heading={f.heading}
+                        value={f.value}
+                        isCopy={f.isCopy}
+                    />
+                ))}
+            </InfoSummaryCard>
+        );
+    };
 
     return (
         <section className="mt-[20px] flex w-full flex-col gap-[20px]">
-            {currencyCode === "NGN" && (
-                <>
-                    {isFetching && data === undefined ? (
-                        <Skeleton className="h-[150px] w-full" />
-                    ) : (
-                        <InfoSummaryCard heading=" Account Information">
-                            <InfoSummary
-                                heading="Account Name"
-                                value={data?.data.account_name ?? ""}
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Bank Name"
-                                value={data?.data.details?.bank_name ?? ""}
-                            />
-                            <InfoSummary
-                                heading="Account Number"
-                                value={data?.data.details?.account_number ?? ""}
-                                isCopy
-                            />
-                        </InfoSummaryCard>
-                    )}
-                </>
-            )}
-            {currencyCode === "USD" && (
-                <>
-                    {isFetching && data === undefined ? (
-                        <Skeleton className="h-[250px] w-full" />
-                    ) : (
-                        <InfoSummaryCard heading=" Account Information">
-                            <InfoSummary
-                                heading="Account Name"
-                                value={data?.data.account_name ?? ""}
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Bank Name"
-                                value={data?.data.details?.bank_name ?? ""}
-                            />
-                            <InfoSummary
-                                heading="Account Number"
-                                value={data?.data.details?.account_number ?? ""}
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Account Type"
-                                value={data?.data.details?.account_type ?? ""}
-                            />
-                            <InfoSummary
-                                heading="Routing Number"
-                                value="121000248"
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Swift Code"
-                                value="WFBIUS6S"
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Bank Address"
-                                value={data?.data.details?.bank_address ?? ""}
-                            />
-                        </InfoSummaryCard>
-                    )}
-                </>
-            )}
-            {currencyCode === "GBP" || currencyCode === "EUR" ? (
-                <>
-                    {isFetching && data === undefined ? (
-                        <Skeleton className="h-[250px] w-full" />
-                    ) : (
-                        <InfoSummaryCard heading=" Account Information">
-                            <InfoSummary
-                                heading="Account Name"
-                                value={data?.data.account_name ?? ""}
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Bank Name"
-                                value={data?.data.details?.bank_name ?? ""}
-                            />
-                            <InfoSummary
-                                heading="Account Number"
-                                value={data?.data.details?.account_number ?? ""}
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Virtual IBAN"
-                                value="GB29BUKB20000012345678"
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Sort code"
-                                value="121000248"
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="BIC"
-                                value="1234567899"
-                                isCopy
-                            />
-                            <InfoSummary
-                                heading="Bank Address"
-                                value={data?.data.details?.bank_address ?? ""}
-                            />
-                        </InfoSummaryCard>
-                    )}
-                </>
-            ) : null}
+            {renderInfoCard()}
 
-            {currencyCode === "USDC" || currencyCode === "USDT" ? (
-                <>
-                    {isFetching && data === undefined ? (
-                        <Skeleton className="h-[200px] w-full" />
-                    ) : (
-                        <InfoSummaryCard heading="Wallet Information">
-                            <InfoSummary
-                                heading="Network"
-                                value={data?.data.network ?? ""}
-                            />
-                            <InfoSummary
-                                heading="Token Type"
-                                value={data?.data.currency ?? ""}
-                            />
-                            <InfoSummary
-                                heading="Wallet Address"
-                                value={data?.data.wallet_address ?? ""}
-                                isCopy
-                            />
-                        </InfoSummaryCard>
-                    )}
-                </>
-            ) : null}
+            <div className="flex w-full flex-col gap-[7px]">
+                <Label className="mb-[px] text-[13px] text-[#414651]">
+                    Amount
+                </Label>
+
+                <AmountInputField
+                    name={`amount`}
+                    value={formik.values.amount}
+                    className="!h-[40px]"
+                    onValueChange={async value => {
+                        await formik.setFieldValue(`amount`, value);
+                    }}
+                    prefix={symbol}
+                />
+            </div>
+
             <div className="mx-auto mt-[12px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
                 <Button
                     variant="ghost"
-                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] px-[10px] py-[5px] font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
                     type="button"
                     onClick={() => handleModalVisibility(false)}
                 >
                     Cancel
                 </Button>
-                <Button
-                    type="button"
-                    variant={"primary"}
-                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
-                    onClick={() => handleModalVisibility(false)}
-                >
-                    Done
-                </Button>
+                {hasVirtualAccount ? (
+                    <Button
+                        type="button"
+                        variant="primary"
+                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
+                        onClick={() => handleModalVisibility(false)}
+                    >
+                        Done
+                    </Button>
+                ) : (
+                    <Button
+                        type="button"
+                        variant="primary"
+                        disabled={
+                            !formik.dirty ||
+                            Object.values(formik.errors).length > 0
+                        }
+                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
+                        onClick={() => handleNext()}
+                    >
+                        Next
+                    </Button>
+                )}
             </div>
         </section>
     );

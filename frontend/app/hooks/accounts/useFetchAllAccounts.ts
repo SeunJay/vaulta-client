@@ -3,13 +3,9 @@ import { useFetchCryptoWalletsQuery } from "@/apiSlices/crypto-wallet/cryptoWall
 import { useMemo } from "react";
 
 const useFetchAllAccounts = () => {
-    const { data, isFetching } = useFetchCryptoWalletsQuery(null, {
-        refetchOnMountOrArgChange: true,
-    });
+    const { data, isFetching } = useFetchCryptoWalletsQuery(null);
     const { data: accountsResponse, isFetching: accountsLoading } =
-        useFetchAccountsQuery(null, {
-            refetchOnMountOrArgChange: true,
-        });
+        useFetchAccountsQuery(null);
 
     const cryptoWallets = useMemo(() => data?.accounts || [], [data]);
 
