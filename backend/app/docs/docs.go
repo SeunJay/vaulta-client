@@ -3075,6 +3075,54 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/payments/create-deposit": {
+            "post": {
+                "description": "Creates a deposit for a business",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Create Deposit",
+                "parameters": [
+                    {
+                        "description": "data to create a deposit",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CreateDepositDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/payments/crypto/wallet-to-external": {
             "post": {
                 "description": "Transfers from internal crypto wallet to exteral wallets",
@@ -3853,7 +3901,7 @@ const docTemplate = `{
                 "cbn",
                 "wema",
                 "globus",
-                "parkfest",
+                "parkfirst",
                 "verto-fx",
                 "duplo"
             ],
@@ -3864,7 +3912,7 @@ const docTemplate = `{
                 "ProviderCBN",
                 "ProviderWema",
                 "ProviderGlobus",
-                "ProviderParkFest",
+                "ProviderParkFirst",
                 "ProviderVertoFx",
                 "ProviderDuplo"
             ]
@@ -3940,7 +3988,8 @@ const docTemplate = `{
                 "crypto-wallet-payout",
                 "deposit-instant-fx",
                 "balance-instant-fx",
-                "currency-swap"
+                "currency-swap",
+                "force-charge"
             ],
             "x-enum-varnames": [
                 "TransactionTypeAccountFunding",
@@ -3953,7 +4002,8 @@ const docTemplate = `{
                 "TransactionTypeCryptoWalletPayout",
                 "TransactionTypeDepositInstantFX",
                 "TransactionTypeBalanceInstantFX",
-                "TransactionTypeCurrencySwap"
+                "TransactionTypeCurrencySwap",
+                "TransactionTypeForceCharge"
             ]
         },
         "dtos.AcceptInviteDto": {
@@ -4412,6 +4462,25 @@ const docTemplate = `{
                 },
                 "token": {
                     "$ref": "#/definitions/constants.Currency"
+                }
+            }
+        },
+        "dtos.CreateDepositDto": {
+            "type": "object",
+            "required": [
+                "amount",
+                "destination",
+                "source_id"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "destination": {
+                    "$ref": "#/definitions/constants.TransactionSource"
+                },
+                "source_id": {
+                    "type": "string"
                 }
             }
         },

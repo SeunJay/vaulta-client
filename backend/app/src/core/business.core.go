@@ -275,7 +275,7 @@ func (c *Core) registerDirectorBvnVerification(ctx context.Context, director *mo
 	decisionData := models.DecisionData{
 		Decision:    decision.ToString(),
 		SubmittedAt: time.Now().UTC(),
-		SubmittedBy: fmt.Sprintf("provider"),
+		SubmittedBy: "provider",
 		Reason:      reason,
 	}
 

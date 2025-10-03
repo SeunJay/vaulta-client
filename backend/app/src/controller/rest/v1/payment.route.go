@@ -27,6 +27,10 @@ func PaymentRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		payment.POST("/swap-currency",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
 			handler.SwapCurrency)
+
+		payment.POST("/create-deposit",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleAdmin, constant.UserRoleFinance}),
+			handler.CreateDeposit)
 	}
 
 }

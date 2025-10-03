@@ -20,6 +20,105 @@ import (
 	"github.com/Vaulta-Inc/go-internals/services/converterservice"
 )
 
+// CreateDeposit creates a new deposit transaction
+func (c *Core) CreateDeposit(ctx context.Context, data *dtos.CreateDepositDto, user *models.User, source *models.AuditSource) *response.Response {
+	// check if business id exists on record
+	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+	if err != nil && err != message.ErrBusinessNotFound {
+		return response.ServerError(err)
+	}
+	if business == nil {
+		return response.BadRequest(message.ErrBusinessNotFound)
+	}
+
+	// confirm that business has been activated
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return response.BadRequest(message.ErrBusinessNotActive)
+	}
+
+	// get deposit entity
+	depositEntity, err := c.getTransactionEntity(ctx, data.Destination.ToString(), data.DestinationId, user.BusinessId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	// create new txn object
+	txn, err := c.createDeposit(ctx, depositEntity, data, business)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	// generate deposit ref
+	depositRef := helpers.GenerateUniqueReferenceId(6)
+	key := fmt.Sprintf("%s:%s", constants.RedisKeyDepositReference.ToString(), depositRef)
+	// save deposit ref to redis
+	if err = c.redisService.Set(ctx, key, txn.Id.String(), 24*time.Hour); err != nil {
+		return response.ServerError(err)
+	}
+	// send slack notification
+	if err = c.sendDepositCreatedSlackAlert(user, txn, business.CompanyName); err != nil {
+		c.log.Debug("sendDepositCreatedSlackAlert error: %v", err)
+	}
+
+	return response.Success(constant.Success, c.getDepositResponse(depositRef, txn))
+}
+
+// getDepositResponse returns the deposit response
+func (c *Core) getDepositResponse(depositReference string, txn *models.Transaction) *dtos.CreateDepositResponse {
+	response := &dtos.CreateDepositResponse{
+		DepositRef: depositReference,
+	}
+
+	if txn != nil {
+		response.AccountName = txn.ToAccountName
+		response.AccountNumber = txn.ToAccountNumber
+		response.BankName = txn.ToBankName
+		response.BankAddress = txn.ToBankAddress
+		response.Currency = constants.Currency(txn.ToCurrency)
+		response.Amount = txn.ToAmount.Float
+		response.Network = txn.ToNetwork
+		response.WalletAddress = txn.ToAddress
+	}
+
+	return response
+}
+
+func (c *Core) createDeposit(ctx context.Context, destination *dtos.TransactionEntity, data *dtos.CreateDepositDto, business *models.Business) (*models.Transaction, error) {
+
+	amountFloat := big.NewFloat(data.Amount)
+	amount := models.BigFloat{Float: amountFloat}
+	currency := destination.Currency
+
+	settledAmount := amount
+
+	// create new txn object
+	reference := helpers.GenerateTransactionReference(8, destination.TransactionType.GetTag())
+	// create transaction
+	newTransaction := &models.Transaction{
+		Id:              uuid.New(),
+		BusinessId:      business.Id,
+		Source:          destination.Source,
+		SourceId:        destination.Id,
+		Reference:       reference,
+		Channel:         constants.TransactionChannelApp.ToString(),
+		Mode:            constants.TransactionModeCredit.ToString(),
+		TransactionType: destination.TransactionType.ToString(),
+		Status:          constants.TransactionStatusPendingApproval.ToString(),
+		FromAmount:      amount,
+		FromCurrency:    currency,
+		ToAmount:        settledAmount,
+		ToCurrency:      currency,
+		FeeCurrency:     currency,
+		ToAccountName:   destination.AccountName,
+		ToAccountNumber: destination.AccountNumber,
+		ToBankName:      destination.BankName,
+		ToNetwork:       destination.Network,
+		FromNetwork:     destination.Network,
+		ToAddress:       destination.WalletAddress,
+	}
+	return c.repo.CreateTransaction(ctx, newTransaction)
+
+}
+
 // processAnchorPaymentReceived processes the Anchor payment received event
 func (c *Core) processAnchorPaymentReceived(ctx context.Context, event *banking.AnchorPaymentEventDto) *response.Response {
 	return c.processAccountFunding(ctx, event.GetAccountFundingObject(), constants.ProviderAnchor) // anchor account funding
@@ -732,7 +831,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		return response.BadRequest(message.ErrBusinessNotActive)
 	}
 
-	sourceEntity, err := c.getSwapEntity(ctx, data.Source.ToString(), data.SourceId, user.BusinessId)
+	sourceEntity, err := c.getTransactionEntity(ctx, data.Source.ToString(), data.SourceId, user.BusinessId)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -756,7 +855,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	if err != nil {
 		return response.ServerError(err)
 	}
-	destinationEntity, err := c.getSwapEntity(ctx, data.Destination.ToString(), data.DestinationId, user.BusinessId)
+	destinationEntity, err := c.getTransactionEntity(ctx, data.Destination.ToString(), data.DestinationId, user.BusinessId)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -847,7 +946,7 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	return response.Success(constant.CurrencySwapCompleted, nil)
 }
 
-func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *models.Business, txn *models.Transaction, sourceEntity, destinationEntity *dtos.SwapEntity, exchangeRate *models.SystemRate) error {
+func (c *Core) sendSwapCurrencyNotification(ctx context.Context, business *models.Business, txn *models.Transaction, sourceEntity, destinationEntity *dtos.TransactionEntity, exchangeRate *models.SystemRate) error {
 	// !!! TODO Cater for fee
 	sourceBalance, err := c.repo.GetBalanceById(ctx, sourceEntity.Balance.Id)
 	if err != nil {
@@ -946,8 +1045,8 @@ func (c *Core) getToAmountFromRate(ctx context.Context, fromAmount *big.Float, f
 	return toAmount, currentRate, nil
 }
 
-func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, businessId uuid.UUID) (*dtos.SwapEntity, error) {
-	var entityDto dtos.SwapEntity
+func (c *Core) getTransactionEntity(ctx context.Context, entity string, entityId, businessId uuid.UUID) (*dtos.TransactionEntity, error) {
+	var entityDto dtos.TransactionEntity
 
 	if entity == constants.TransactionSourceAccount.ToString() {
 		account, err := c.repo.GetAccount(ctx, helpers.Map{"id": entityId, "business_id": businessId})
@@ -958,10 +1057,20 @@ func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, busin
 		entityDto.Source = constants.TransactionSourceAccount
 		entityDto.Balance = account.Balance
 		entityDto.Currency = account.Currency
+		entityDto.TransactionType = constants.TransactionTypeAccountFunding
 
 		if account.DefaultAccountDetails != nil {
 			accountDetails := account.DefaultAccountDetails
 
+			entityDto.AccountName = accountDetails.AccountName
+			entityDto.AccountNumber = accountDetails.AccountNumber
+			entityDto.BankName = accountDetails.BankName
+			entityDto.BankAddress = accountDetails.BankAddress
+		} else {
+			accountDetails, err := c.getVaultaAccountDetails(constants.Currency(account.Currency), constants.ProviderWema)
+			if err != nil {
+				return nil, err
+			}
 			entityDto.AccountName = accountDetails.AccountName
 			entityDto.AccountNumber = accountDetails.AccountNumber
 			entityDto.BankName = accountDetails.BankName
@@ -974,6 +1083,7 @@ func (c *Core) getSwapEntity(ctx context.Context, entity string, entityId, busin
 		if err != nil {
 			return nil, err
 		}
+		entityDto.TransactionType = constants.TransactionTypeCryptoWalletFunding
 
 		entityDto.Id = wallet.Id
 		entityDto.Source = constants.TransactionSourceCryptoWallet

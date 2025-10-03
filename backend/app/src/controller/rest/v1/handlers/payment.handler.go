@@ -155,3 +155,31 @@ func (h *Handler) SwapCurrency(c *gin.Context) {
 	result := h.core.SwapCurrency(c, &input, user, getSource(c))
 	c.JSON(result.Code, result)
 }
+
+// @Tags Payments
+// @Summary Create Deposit
+// @Description Creates a deposit for a business
+// @Accept  json
+// @Produce  json
+// @Param   request   body     dtos.CreateDepositDto   true  "data to create a deposit"
+// @Success 201 {object} response.Response{} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/payments/create-deposit [post]
+func (h *Handler) CreateDeposit(c *gin.Context) {
+	var input dtos.CreateDepositDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.CreateDeposit(c, &input, user, getSource(c))
+	c.JSON(result.Code, result)
+}

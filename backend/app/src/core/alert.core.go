@@ -108,6 +108,33 @@ func (c *Core) sendAccountPayoutRequestSlackAlert(user *models.User, txn *models
 }
 
 // sendAccountFundingSlackAlert sends a slack alert for account funding events
+func (c *Core) sendDepositCreatedSlackAlert(user *models.User, txn *models.Transaction, businessName string) error {
+	amountFloat := txn.FromAmount.Float
+	currency := txn.FromCurrency
+	amountString := helpers.FormatMoney(currency, amountFloat, constants.Currency(currency).HasMinor())
+
+	// receiver details
+	receiverAccountName := txn.ToAccountName
+	receiverAccountNumber := txn.ToAccountNumber
+	receiverBankName := txn.ToBankName
+	var message string
+	switch txn.Source {
+	case constants.TransactionSourceAccount:
+		// Ajayi Wasiu (ajayi@abclimited.com) of ABC Limited has just created a deposit of N200.00 for account  (Jamiu Micheal - 09378732 - Stanbic IBTC)
+		message = fmt.Sprintf("%s %s (%s) of %s  has just created a deposit of %s for account (%s - %s - %s)", user.FirstName, user.LastName, user.Email, businessName, amountString, *receiverAccountName, *receiverAccountNumber, *receiverBankName)
+	case constants.TransactionSourceCryptoWallet:
+		// Ajayi Wasiu (ajayi@abclimited.com) of ABC Limited has just created a deposit of $200.00 for a USDC - TRC20 wallet with address 0xwu8wjw9d9...
+		message = fmt.Sprintf("%s %s (%s) of %s  has just created a deposit of %s for  %s - %s wallet with address %s", user.FirstName, user.LastName, user.Email, businessName, amountString, txn.FromCurrency, *txn.ToNetwork, *txn.ToAddress)
+	}
+
+	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	return nil
+}
+
+// sendAccountFundingSlackAlert sends a slack alert for account funding events
 func (c *Core) sendCryptoPayoutRequestSlackAlert(user *models.User, txn *models.Transaction, businessName string) error {
 	amountFloat := txn.FromAmount.Float
 	currency := txn.FromCurrency

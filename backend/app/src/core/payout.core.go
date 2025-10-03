@@ -97,7 +97,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 	accountDetails := account.DefaultAccountDetails
 	if accountDetails == nil {
-		accountDetails, err = c.getVaultaAccountDetails(data.Currency)
+		accountDetails, err = c.getVaultaAccountDetails(data.Currency, constants.ProviderAnchor)
 		if err != nil {
 			return response.ServerError(err)
 		}
@@ -216,17 +216,25 @@ func (c *Core) handleTransactionInvoiceUpload(ctx context.Context, business *mod
 	return err
 }
 
-func (c *Core) getVaultaAccountDetails(currency constants.Currency) (*models.AccountDetail, error) {
+func (c *Core) getVaultaAccountDetails(currency constants.Currency, provider constants.Provider) (*models.AccountDetail, error) {
 	var accountDetail models.AccountDetail
 	switch currency {
 	case constants.CurrencyNGN:
-		accountDetail.SettlementAccountType = banking.AnchorAccountTypeDepositAccount.ToString()
-		accountDetail.SettlementAccountId = c.Config.AnchorVaultaMasterAccount
-		accountDetail.VirtualAccountId = c.Config.AnchorVaultaVirtualAccountId
-		accountDetail.AccountType = string(banking.AnchorAccountTypeDepositAccount)
-		accountDetail.AccountName = helpers.PointerString(banking.AnchorVaultaAccountName)
-		accountDetail.AccountNumber = helpers.PointerString(c.Config.AnchorVaultaAccountNumber)
-		accountDetail.BankName = helpers.PointerString(c.Config.AnchorVaultaBankName)
+		switch provider {
+		case constants.ProviderAnchor:
+			accountDetail.SettlementAccountType = banking.AnchorAccountTypeDepositAccount.ToString()
+			accountDetail.SettlementAccountId = c.Config.AnchorVaultaMasterAccount
+			accountDetail.VirtualAccountId = c.Config.AnchorVaultaVirtualAccountId
+			accountDetail.AccountType = string(banking.AnchorAccountTypeDepositAccount)
+			accountDetail.AccountName = helpers.PointerString(banking.AnchorVaultaAccountName)
+			accountDetail.AccountNumber = helpers.PointerString(c.Config.AnchorVaultaAccountNumber)
+			accountDetail.BankName = helpers.PointerString(c.Config.AnchorVaultaBankName)
+		case constants.ProviderWema:
+			accountDetail.AccountName = helpers.PointerString(constants.WemaAccountName.ToString())
+			accountDetail.AccountNumber = helpers.PointerString(constants.WemaAccountNumber.ToString())
+			accountDetail.BankName = helpers.PointerString("Wema Bank")
+		}
+
 	default:
 		accountDetail.SettlementAccountType = banking.AnchorAccountTypeDepositAccount.ToString()
 		accountDetail.SettlementAccountId = "N/A"

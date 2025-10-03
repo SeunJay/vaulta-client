@@ -11,12 +11,34 @@ import (
 	"github.com/google/uuid"
 )
 
+// TransferDto represents the data transfer object for a transfer
 type TransferDto struct {
 	FromAmount   float64            `json:"from_amount" validate:"required,numeric"`
 	FromCurrency constants.Currency `json:"from_currency" validate:"required,is_enum"`
 	BalanceId    uuid.UUID          `json:"balance_id" validate:"required"`
 }
 
+// CreateDepositDto represents the data transfer object for creating a deposit
+type CreateDepositDto struct {
+	Destination   constants.TransactionSource `json:"destination" validate:"required,is_enum"`
+	DestinationId uuid.UUID                   `json:"source_id" validate:"required"`
+	Amount        float64                     `form:"amount" validate:"required,numeric"`
+}
+
+// CreateDepositResponse represents the response after creating a deposit
+type CreateDepositResponse struct {
+	AccountName   *string            `json:"account_name"`
+	AccountNumber *string            `json:"account_number"`
+	BankName      *string            `json:"bank_name"`
+	BankAddress   *string            `json:"bank_address"`
+	Currency      constants.Currency `json:"currency"`
+	Amount        *big.Float         `json:"amount"`
+	Network       *string            `json:"network"`
+	WalletAddress *string            `json:"wallet_address"`
+	DepositRef    string             `json:"deposit_ref"`
+}
+
+// SinglePayOutDto represents the data transfer object for a single payout
 type SinglePayOutDto struct {
 	AccountId     string                `form:"account_id" validate:"required,uuid"`
 	BeneficiaryId string                `form:"beneficiary_id" validate:"required,uuid"`
@@ -27,6 +49,7 @@ type SinglePayOutDto struct {
 	TwoFACode     string                `form:"two_fa_code" validate:"required,len=6"`
 }
 
+// CurrencySwapDto represents the data transfer object for a currency swap
 type CurrencySwapDto struct {
 	Source       constants.TransactionSource `json:"source" validate:"required,is_enum"`
 	SourceId     uuid.UUID                   `json:"source_id" validate:"required"`
@@ -43,19 +66,22 @@ type CurrencySwapDto struct {
 	TwoFACode string `json:"two_fa_code" validate:"required,len=6"`
 }
 
-type SwapEntity struct {
-	Id            uuid.UUID
-	Source        constants.TransactionSource
-	Currency      string
-	Network       *string
-	WalletAddress *string
-	Balance       *models.Balance
-	AccountName   *string
-	AccountNumber *string
-	BankName      *string
-	BankAddress   *string
+// TransactionEntity represents a transaction entity
+type TransactionEntity struct {
+	Id              uuid.UUID
+	Source          constants.TransactionSource
+	TransactionType constants.TransactionType
+	Currency        string
+	Network         *string
+	WalletAddress   *string
+	Balance         *models.Balance
+	AccountName     *string
+	AccountNumber   *string
+	BankName        *string
+	BankAddress     *string
 }
 
+// InstantFXDto represents the data transfer object for an instant foreign exchange transaction
 type InstantFXDto struct {
 	Source        constants.TransactionSource `json:"source" validate:"required,is_enum"`
 	SourceId      uuid.UUID                   `json:"source_id" validate:"required"`
@@ -71,6 +97,7 @@ type InstantFXDto struct {
 	TwoFACode     string                      `json:"two_fa_code" validate:"required,len=6"`
 }
 
+// InstantFXEntityDto represents the entity details for an instant foreign exchange transaction
 type InstantFXEntityDto struct {
 	BusinessId      uuid.UUID
 	FromAmount      *big.Float
@@ -84,6 +111,7 @@ type InstantFXEntityDto struct {
 	Destination     InstantFXEntityItemDto
 }
 
+// InstantFXEntityItemDto represents the details of either the source or destination in an instant foreign exchange transaction
 type InstantFXEntityItemDto struct {
 	Id                      uuid.UUID
 	Source                  constants.TransactionSource
@@ -124,6 +152,7 @@ type TransferCalculation struct {
 	FeeBreakdown                  []models.FeeBreakdown
 }
 
+// ValidateCurrencySwapDto validates the CurrencySwapDto
 func (c CurrencySwapDto) ValidateCurrencySwapDto() error {
 	if c.FromCurrency == c.ToCurrency {
 		return message.ErrInvalidCurrency(c.ToCurrency.ToString())
@@ -150,6 +179,7 @@ func (c CurrencySwapDto) ValidateCurrencySwapDto() error {
 	return nil
 }
 
+// ValidateInstantFXDtoDto validates the InstantFXDto
 func (fx *InstantFXDto) ValidateInstantFXDtoDto() error {
 	if fx.FromCurrency == fx.ToCurrency {
 		return message.ErrInvalidCurrency(fx.ToCurrency.ToString())
