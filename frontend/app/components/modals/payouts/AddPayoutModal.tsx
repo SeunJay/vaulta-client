@@ -87,6 +87,7 @@ const AddPayoutModal = ({
             backgroundColor: "",
             network,
             account_number: beneficiaryInfo.account_number,
+            isFromFile: false,
         };
 
         dispatch(

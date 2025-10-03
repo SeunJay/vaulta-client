@@ -109,27 +109,36 @@ export const getPayoutBeneficiaryColumns = ({
     {
         id: "actions",
         header: ({ column }) => renderHeader("Actions", column),
-        cell: ({ row }) => (
-            <div
-                className="flex cursor-pointer items-center gap-[10px] text-[14px] font-normal text-[#535862] dark:text-[#fff]"
-                onClick={e => {
-                    e.stopPropagation();
-                }}
-            >
-                <button
-                    className="cursor-pointer"
-                    onClick={() => onEditBeneficiary(row.original.customId)}
+        cell: ({ row }) => {
+            const isFromFile = row.original.isFromFile;
+            return (
+                <div
+                    className="flex cursor-pointer items-center gap-[10px] text-[14px] font-normal text-[#535862] dark:text-[#fff]"
+                    onClick={e => {
+                        e.stopPropagation();
+                    }}
                 >
-                    <EditIcon />
-                </button>
+                    <button
+                        className={`cursor-pointer ${isFromFile && "opacity-5"}`}
+                        onClick={() => {
+                            if (isFromFile) return;
+                            onEditBeneficiary(row.original.customId);
+                        }}
+                    >
+                        <EditIcon />
+                    </button>
 
-                <button
-                    className="cursor-pointer"
-                    onClick={() => onRemoveBeneficiary(row.original.customId)}
-                >
-                    <DeleteIcon strokeColor="#A4A7AE" />
-                </button>
-            </div>
-        ),
+                    <button
+                        className={`cursor-pointer ${isFromFile && "opacity-5"}`}
+                        onClick={() => {
+                            if (isFromFile) return;
+                            onRemoveBeneficiary(row.original.customId);
+                        }}
+                    >
+                        <DeleteIcon strokeColor="#A4A7AE" />
+                    </button>
+                </div>
+            );
+        },
     },
 ];

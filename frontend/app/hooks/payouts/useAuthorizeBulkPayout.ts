@@ -1,8 +1,10 @@
 import { useAppSelector } from "@/redux/hook";
 import {
+    getBeneficiariesFile,
     getBulkPayoutAccountId,
     getBulkPayoutAmount,
     getBulkPayoutBeneficiaries,
+    getBulkPayoutExternalBeneficiaries,
 } from "@/redux/payout/payoutSlice";
 import { useFormik } from "formik";
 import { useState } from "react";
@@ -25,8 +27,14 @@ const validationSchema = Yup.object().shape({
         .max(6, "OTP must be 6 characters"),
 });
 
+const cryptoCurrencies = ["USDT", "USDC"];
+
 const useAuthorizeBulkPayout = () => {
+    const beneficiariesFile = useAppSelector(getBeneficiariesFile);
     const beneficiaries = useAppSelector(getBulkPayoutBeneficiaries);
+    const externalBeneficiaries = useAppSelector(
+        getBulkPayoutExternalBeneficiaries,
+    );
     const totalAmount = useAppSelector(getBulkPayoutAmount);
     const account_id = useAppSelector(getBulkPayoutAccountId);
     const [isApprovalSuccessful, setIsApprovalSuccessful] = useState(false);
@@ -42,21 +50,25 @@ const useAuthorizeBulkPayout = () => {
             const payload = {
                 account_id,
                 two_fa_code: values.two_fa_code,
-                total_amount:
-                    beneficiaries[0].currency === "NGN"
-                        ? totalAmount * 100
-                        : totalAmount,
-                beneficiaries: beneficiaries.map(beneficiary => ({
-                    id: beneficiary.id,
-                    amount:
-                        beneficiary.currency === "NGN"
-                            ? beneficiary.amount * 100
-                            : beneficiary.amount,
-                    account_number: beneficiary.account_number,
-                    network: beneficiary.network,
-                    currency: beneficiary.currency,
-                    narration: beneficiary.remarks,
-                })),
+                externalIds: externalBeneficiaries.map(
+                    beneficiary => beneficiary.id,
+                ),
+                externalAmounts: externalBeneficiaries.map(beneficiary =>
+                    !cryptoCurrencies.includes(
+                        externalBeneficiaries[0].currency,
+                    )
+                        ? beneficiary.amount * 100
+                        : beneficiary.amount,
+                ),
+                externalNarration: externalBeneficiaries.map(
+                    beneficiary => beneficiary.remarks,
+                ),
+                total_amount: !cryptoCurrencies.includes(
+                    beneficiaries[0].currency,
+                )
+                    ? totalAmount * 100
+                    : totalAmount,
+                beneficiariesFile,
             };
 
             console.log(payload, " authorize bulk payout payload");

@@ -16,6 +16,7 @@ import {
     getBulkPayoutBeneficiaries,
     resetPayoutFields,
     updateAccountId,
+    updateBeneficiariesFile,
     updateBulkBeneficiaries,
 } from "@/redux/payout/payoutSlice";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
@@ -130,10 +131,12 @@ const BulkPayout = () => {
                             backgroundColor: "",
                             network: "",
                             account_number: beneficiaryInfo["Account Number"],
+                            isFromFile: true
                         };
                     },
                 );
 
+                dispatch(updateBeneficiariesFile(file));
                 dispatch(updateBulkBeneficiaries(bulkPayoutBeneficiaries));
             };
 
@@ -282,7 +285,7 @@ const BulkPayout = () => {
                 </small>
             </section>
 
-            <BulkPayoutPrompt />
+            <BulkPayoutPrompt currency={currencyCode} />
 
             <div className="mx-auto mt-[40px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
                 <Button

@@ -26,10 +26,13 @@ import BulkPayoutConfirmation from "@/components/payouts/_partial/BulkPayoutConf
 import BeneficiaryModal from "@/components/modals/beneficiaries/BeneficiaryModal";
 import DocumentPreviewModal from "@/components/modals/kyb/bio-verification/DocumentPreviewModal";
 
+const ITEMS_PER_PAGE = 10;
+
 const BulkPayoutReview = () => {
     const router = useRouter();
     const dispatch = useAppDispatch();
     const beneficiaries = useAppSelector(getBulkPayoutBeneficiaries);
+    const [cursor, setCursor] = useState(0);
     const [beneficiaryId, setBeneficiaryId] = useState("");
     const [groupName, setGroupName] = useState("");
     const [isConfirmation, setIsPayoutConfirmation] = useState(false);
@@ -51,7 +54,22 @@ const BulkPayoutReview = () => {
 
     const accountBalance = parseCurrencyString(balance);
 
-    const handleCursorChange = (cursor: string) => {};
+    // Slice beneficiaries based on cursor
+    const currentItems = beneficiaries.slice(cursor, cursor + ITEMS_PER_PAGE);
+
+    // Define cursors
+    const hasPrevious = cursor > 0;
+    const hasNext = cursor + ITEMS_PER_PAGE < beneficiaries.length;
+
+    const previousCursor = hasPrevious ? String(cursor - ITEMS_PER_PAGE) : "";
+    const nextCursor = hasNext ? String(cursor + ITEMS_PER_PAGE) : "";
+
+    const handleCursorChange = (cursor: string) => {
+        const parsed = parseInt(cursor, 10);
+        if (!isNaN(parsed)) {
+            setCursor(parsed);
+        }
+    };
 
     useEffect(() => {
         if (beneficiaries.length === 0) {
@@ -235,11 +253,15 @@ const BulkPayoutReview = () => {
 
                                     <CustomTable
                                         isLoading={false}
-                                        data={beneficiaries || []}
+                                        data={currentItems || []}
                                         columns={columns}
-                                        page={1}
-                                        previousCursor={""}
-                                        nextCursor={""}
+                                        page={
+                                            Math.floor(
+                                                cursor / ITEMS_PER_PAGE,
+                                            ) + 1
+                                        }
+                                        previousCursor={previousCursor}
+                                        nextCursor={nextCursor}
                                         handleCursorChange={handleCursorChange}
                                         hasNextPage={false}
                                         onSelectItem={item => {}}
