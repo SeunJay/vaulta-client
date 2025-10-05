@@ -4459,7 +4459,7 @@
             "required": [
                 "amount",
                 "destination",
-                "source_id"
+                "destination_id"
             ],
             "properties": {
                 "amount": {
@@ -4468,7 +4468,7 @@
                 "destination": {
                     "$ref": "#/definitions/constants.TransactionSource"
                 },
-                "source_id": {
+                "destination_id": {
                     "type": "string"
                 }
             }
