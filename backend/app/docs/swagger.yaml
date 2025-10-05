@@ -732,12 +732,12 @@ definitions:
         type: number
       destination:
         $ref: '#/definitions/constants.TransactionSource'
-      source_id:
+      destination_id:
         type: string
     required:
     - amount
     - destination
-    - source_id
+    - destination_id
     type: object
   dtos.CreateExternalWalletDto:
     properties:

@@ -4470,7 +4470,7 @@ const docTemplate = `{
             "required": [
                 "amount",
                 "destination",
-                "source_id"
+                "destination_id"
             ],
             "properties": {
                 "amount": {
@@ -4479,7 +4479,7 @@ const docTemplate = `{
                 "destination": {
                     "$ref": "#/definitions/constants.TransactionSource"
                 },
-                "source_id": {
+                "destination_id": {
                     "type": "string"
                 }
             }

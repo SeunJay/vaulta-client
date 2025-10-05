@@ -21,7 +21,7 @@ type TransferDto struct {
 // CreateDepositDto represents the data transfer object for creating a deposit
 type CreateDepositDto struct {
 	Destination   constants.TransactionSource `json:"destination" validate:"required,is_enum"`
-	DestinationId uuid.UUID                   `json:"source_id" validate:"required"`
+	DestinationId uuid.UUID                   `json:"destination_id" validate:"required"`
 	Amount        float64                     `form:"amount" validate:"required,numeric"`
 }
 
