@@ -1,6 +1,11 @@
 import { BaseAPIResponse } from "@/types";
 import { apiService } from "../index";
-import { InstantFXPayload, SwapCurrencyPayload } from "./paymentsAPI.types";
+import {
+    CreateDepositPayload,
+    CreateDepositResponse,
+    InstantFXPayload,
+    SwapCurrencyPayload,
+} from "./paymentsAPI.types";
 
 export const paymentsAPISlice = apiService
     .enhanceEndpoints({
@@ -45,10 +50,22 @@ export const paymentsAPISlice = apiService
                 }),
                 invalidatesTags: ["Transactions"],
             }),
+            createDeposit: build.mutation<
+                CreateDepositResponse,
+                CreateDepositPayload
+            >({
+                query: data => ({
+                    method: "POST",
+                    url: "/payments/create-deposit",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Transactions"],
+            }),
         }),
     });
 
 export const {
+    useCreateDepositMutation,
     useCryptoWalletToExternalWalletPaymentMutation,
     useSinglePayoutMutation,
     useSwapCurrencyMutation,

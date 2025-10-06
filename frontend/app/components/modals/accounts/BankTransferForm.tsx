@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { FormikProps } from "formik";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -15,33 +15,33 @@ interface BaseFormikValues {
 }
 
 interface Props<T extends BaseFormikValues> {
+    id: string;
     currencyCode: string;
     data: FormattedAccountResponse | undefined;
     isFetching: boolean;
     hasVirtualAccount: boolean;
     handleModalVisibility: (status: boolean) => void;
-    handleCollectionAccountVisibility: (status: boolean) => void;
+    isCreatingDeposit: boolean;
     formik: FormikProps<T>;
+    handleCreateDeposit: () => Promise<void>;
 }
 
 const BankTransferForm = <T extends BaseFormikValues>({
+    id,
     currencyCode,
     handleModalVisibility,
-    handleCollectionAccountVisibility,
     data,
     isFetching,
+    isCreatingDeposit,
     hasVirtualAccount,
     formik,
+    handleCreateDeposit,
 }: Props<T>) => {
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
     const fields = currencyFields[currencyCode]?.(data) ?? [];
     const skeletonHeight =
         skeletonHeights[currencyCode] ?? skeletonHeights.default;
-
-    const handleNext = () => {
-        handleCollectionAccountVisibility(true);
-    };
 
     const renderInfoCard = () => {
         if (!hasVirtualAccount) {
@@ -122,9 +122,9 @@ const BankTransferForm = <T extends BaseFormikValues>({
                             Object.values(formik.errors).length > 0
                         }
                         className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
-                        onClick={() => handleNext()}
+                        onClick={() => handleCreateDeposit()}
                     >
-                        Next
+                        {isCreatingDeposit ? "loading..." : "Create"}
                     </Button>
                 )}
             </div>
