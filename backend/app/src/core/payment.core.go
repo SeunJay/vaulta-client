@@ -1067,7 +1067,7 @@ func (c *Core) getTransactionEntity(ctx context.Context, entity string, entityId
 			entityDto.BankName = accountDetails.BankName
 			entityDto.BankAddress = accountDetails.BankAddress
 		} else {
-			accountDetails, err := c.getVaultaAccountDetails(constants.Currency(account.Currency), constants.ProviderWema)
+			accountDetails, err := c.getVaultaAccountDetails(constants.Currency(account.Currency), constants.ProviderAnchor)
 			if err != nil {
 				return nil, err
 			}
