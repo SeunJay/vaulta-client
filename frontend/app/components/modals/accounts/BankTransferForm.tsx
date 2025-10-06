@@ -104,29 +104,18 @@ const BankTransferForm = <T extends BaseFormikValues>({
                 >
                     Cancel
                 </Button>
-                {hasVirtualAccount ? (
-                    <Button
-                        type="button"
-                        variant="primary"
-                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
-                        onClick={() => handleModalVisibility(false)}
-                    >
-                        Done
-                    </Button>
-                ) : (
-                    <Button
-                        type="button"
-                        variant="primary"
-                        disabled={
-                            !formik.dirty ||
-                            Object.values(formik.errors).length > 0
-                        }
-                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
-                        onClick={() => handleCreateDeposit()}
-                    >
-                        {isCreatingDeposit ? "loading..." : "Create"}
-                    </Button>
-                )}
+
+                <Button
+                    type="button"
+                    variant="primary"
+                    disabled={
+                        !formik.dirty || Object.values(formik.errors).length > 0
+                    }
+                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
+                    onClick={() => handleCreateDeposit()}
+                >
+                    {isCreatingDeposit ? "loading..." : "Create"}
+                </Button>
             </div>
         </section>
     );

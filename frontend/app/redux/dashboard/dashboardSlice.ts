@@ -49,10 +49,11 @@ export const dashboardSlice = createSlice({
             state.activeAccount.wallet_address = payload.wallet_address;
             state.activeAccount.details = payload.details;
         },
+        resetDashboard: () => initialState,
     },
 });
 const { actions, reducer } = dashboardSlice;
-export const { updateActiveAccount } = actions;
+export const { updateActiveAccount, resetDashboard } = actions;
 
 export default reducer;
 export const getDashboardData = (state: RootState): IDashboardSlice =>

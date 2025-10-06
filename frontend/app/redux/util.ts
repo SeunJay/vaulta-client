@@ -4,6 +4,7 @@ import { store } from "./store";
 import { resetSettings } from "./settings/settingsSlice";
 import { apiService } from "@/apiSlices";
 import { resetSwap } from "./swap/swapSlice";
+import { resetDashboard } from "./dashboard/dashboardSlice";
 
 export const resetDashboardFully = async () => {
     // 1. Reset in memory
@@ -25,7 +26,7 @@ export const resetDashboardFully = async () => {
 // Helper to fully reset fx reducer
 export const resetFxFully = async () => {
     // 1. Reset in memory
-    store.dispatch(resetFX());
+    store.dispatch(resetDashboard());
 
     // 2. Remove `fx` from redux-persist storage
     const persistedState = await storage.getItem("persist:root");
