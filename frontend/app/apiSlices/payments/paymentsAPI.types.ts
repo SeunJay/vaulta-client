@@ -1,4 +1,16 @@
+import { BaseAPIResponse } from "@/types";
 import { Currency, Network, TransactionSource } from "@/types/payout";
+
+export enum TransactionSourceString {
+    Account = "account",
+    CryptoWallet = "crypto-wallet",
+}
+
+export interface CreateDepositPayload {
+    amount: number;
+    destination: TransactionSourceString;
+    destination_id: string;
+}
 
 export interface CryptoPaymentPayload {
     amount: number;
@@ -45,4 +57,15 @@ export interface InstantFXPayload {
     to_network?: string;
     source_type: string;
     two_fa_code: string;
+}
+
+export interface CreateDepositResponse extends BaseAPIResponse {
+    data: {
+        account_name: string;
+        account_number: string;
+        bank_name: string;
+        network: string;
+        wallet_address: string;
+        deposit_ref: string;
+    };
 }

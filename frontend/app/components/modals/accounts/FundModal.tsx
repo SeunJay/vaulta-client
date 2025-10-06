@@ -9,6 +9,11 @@ import { useFetchOneCryptoWalletQuery } from "@/apiSlices/crypto-wallet/cryptoWa
 import { useFetchOneAccountQuery } from "@/apiSlices/accounts/accountAPISlice";
 import { useFormik } from "formik";
 import CollectionAccount from "./CollectionAccount";
+import { useCreateDepositMutation } from "@/apiSlices/payments/paymentsAPISlice";
+import { TransactionSourceString } from "@/apiSlices/payments/paymentsAPI.types";
+import { APIStatus } from "@/types";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 interface Props {
     isOpen: boolean;
@@ -41,12 +46,22 @@ const FundModal = ({
     network,
     onOtpModalTrigger,
 }: Props) => {
+    const router = useRouter();
     const [activeTab, setActiveTab] = useState("asset-transfer");
+    const [collectionAccount, setCollectionAccount] = useState({
+        accountName: "",
+        accountNumber: "",
+        bankName: "",
+        depositRef: "",
+    });
     const [showCollectionAccount, setShowCollectionAccount] = useState(false);
 
     const { data, isFetching } = cryptoCurrencies.includes(currencyCode)
         ? useFetchOneCryptoWalletQuery({ id })
         : useFetchOneAccountQuery({ id });
+
+    const [createDeposit, { isLoading }] =
+        useCreateDepositMutation();
 
     const accountStatus = data?.data.status || "";
     const accountName = data?.data.account_name || "";
@@ -66,6 +81,32 @@ const FundModal = ({
             // Handle form submission
         },
     });
+
+    const handleCreateDeposit = async () => {
+        const payload = {
+            amount: !cryptoCurrencies.includes(currencyCode)
+                ? parseFloat(fundWalletForm.values.amount) * 100
+                : parseFloat(fundWalletForm.values.amount),
+            destination: cryptoCurrencies.includes(currencyCode)
+                ? TransactionSourceString.CryptoWallet
+                : TransactionSourceString.Account,
+            destination_id: id,
+        };
+        try {
+            const response = await createDeposit(payload).unwrap();
+            if (response.status === APIStatus.Success) {
+                setCollectionAccount({
+                    accountName: response.data.account_name,
+                    accountNumber: response.data.account_number,
+                    bankName: response.data.bank_name,
+                    depositRef: response.data.deposit_ref,
+                });
+                setShowCollectionAccount(true);
+            }
+        } catch (error: any) {
+            toast.error(error.data.message);
+        }
+    };
 
     return (
         <CustomBaseModal
@@ -139,16 +180,16 @@ const FundModal = ({
                                 className="w-full"
                             >
                                 <BankTransferForm
+                                    id={id}
                                     data={data}
                                     formik={fundWalletForm}
                                     isFetching={isFetching}
+                                    isCreatingDeposit={isLoading}
                                     currencyCode={currencyCode}
                                     hasVirtualAccount={hasVirtualAccount}
+                                    handleCreateDeposit={handleCreateDeposit}
                                     handleModalVisibility={
                                         handleModalVisibility
-                                    }
-                                    handleCollectionAccountVisibility={
-                                        handleCollectionAccountVisibility
                                     }
                                 />
                             </TabsContent>
@@ -166,7 +207,9 @@ const FundModal = ({
                 </>
             ) : (
                 <CollectionAccount
-                    callback={() => fundWalletForm.resetForm()}
+                    resetForm={() => fundWalletForm.resetForm()}
+                    callback={() => router.push("/transactions")}
+                    collectionAccount={collectionAccount}
                     handleModalVisibility={handleModalVisibility}
                     handleCollectionAccountVisibility={
                         handleCollectionAccountVisibility
