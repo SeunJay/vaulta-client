@@ -3763,13 +3763,17 @@ const docTemplate = `{
                 "NG",
                 "US",
                 "GB",
-                "EU"
+                "EU",
+                "KE",
+                "ZA"
             ],
             "x-enum-varnames": [
                 "CountryNG",
                 "CountryUS",
                 "CountryGB",
-                "CountryEU"
+                "CountryEU",
+                "CountryKE",
+                "CountryZA"
             ]
         },
         "constants.Currency": {
@@ -3780,7 +3784,9 @@ const docTemplate = `{
                 "GBP",
                 "EUR",
                 "USDT",
-                "USDC"
+                "USDC",
+                "ZAR",
+                "KES"
             ],
             "x-enum-varnames": [
                 "CurrencyNGN",
@@ -3788,7 +3794,9 @@ const docTemplate = `{
                 "CurrencyGBP",
                 "CurrencyEUR",
                 "CurrencyUSDT",
-                "CurrencyUSDC"
+                "CurrencyUSDC",
+                "CurrencyZAR",
+                "CurrencyKES"
             ]
         },
         "constants.Gender": {
@@ -3903,7 +3911,8 @@ const docTemplate = `{
                 "globus",
                 "parkfirst",
                 "verto-fx",
-                "duplo"
+                "duplo",
+                "mava-pay"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
@@ -3914,7 +3923,8 @@ const docTemplate = `{
                 "ProviderGlobus",
                 "ProviderParkFirst",
                 "ProviderVertoFx",
-                "ProviderDuplo"
+                "ProviderDuplo",
+                "ProviderMavaPay"
             ]
         },
         "constants.Title": {
