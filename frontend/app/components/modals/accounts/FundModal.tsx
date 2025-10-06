@@ -60,8 +60,7 @@ const FundModal = ({
         ? useFetchOneCryptoWalletQuery({ id })
         : useFetchOneAccountQuery({ id });
 
-    const [createDeposit, { isLoading }] =
-        useCreateDepositMutation();
+    const [createDeposit, { isLoading }] = useCreateDepositMutation();
 
     const accountStatus = data?.data.status || "";
     const accountName = data?.data.account_name || "";
@@ -93,6 +92,7 @@ const FundModal = ({
             destination_id: id,
         };
         try {
+            console.log(payload);
             const response = await createDeposit(payload).unwrap();
             if (response.status === APIStatus.Success) {
                 setCollectionAccount({
