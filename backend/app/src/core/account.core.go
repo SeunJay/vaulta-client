@@ -49,11 +49,9 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	}
 	// handle currency
 	switch data.Currency {
-	case constants.CurrencyNGN:
+	case constants.CurrencyNGN, constants.CurrencyUSD, constants.CurrencyZAR:
 		account.Status = constants.AccountStatusActive.ToString()
 		//accountDetail, err = c.createNGNAccount(ctx, business)
-	case constants.CurrencyUSD:
-		account.Status = constants.AccountStatusActive.ToString()
 	default:
 		return response.ServerError(message.ErrCurrencyNotYetImplemented)
 	}

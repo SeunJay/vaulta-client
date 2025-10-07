@@ -130,15 +130,14 @@ func (c *Core) businessHasDirectorWithBvn(ctx context.Context, business *models.
 			break
 		}
 	}
-
 	return bvnDirector, nil
 }
 
-// GetAllBanks get all nigerian banks
-func (c *Core) GetAllBanks(ctx context.Context) *response.Response {
+func (c *Core) GetAllBanksByCountry(ctx context.Context, country constants.Country) *response.Response {
 	var banks []*models.BankInfo
 	// check on redis
-	storedBanks := c.redisService.GetValue(ctx, constant.RedisKeyBankingAllBanks.ToString())
+	redisKey := constant.RedisKeyBankingAllBanksByCountryPrefix.ToString() + country.ToString()
+	storedBanks := c.redisService.GetValue(ctx, redisKey)
 	if storedBanks != "" {
 		s := []byte(storedBanks)
 		json.Unmarshal(s, &banks)
@@ -146,11 +145,39 @@ func (c *Core) GetAllBanks(ctx context.Context) *response.Response {
 		// return stored banks
 		return response.Success(constant.BanksFetchedSuccessfully, banks)
 	}
+	var err error
+	switch country {
+	case constants.CountryNG:
+		banks, err = c.getAllNGNBanks(ctx)
+	case constants.CountryZA:
+		banks, err = c.getAllZARBanks(ctx)
+	default:
+		return response.BadRequest(message.ErrCountryNotYetSupported)
+	}
+	if err != nil {
+		return response.ServerError(err)
+	}
+	return response.Success(constant.BanksFetchedSuccessfully, banks)
+
+}
+
+// GetAllBanks get all nigerian banks
+func (c *Core) getAllNGNBanks(ctx context.Context) ([]*models.BankInfo, error) {
+	var banks []*models.BankInfo
+	// check on redis
+	storedBanks := c.redisService.GetValue(ctx, constant.RedisKeyBankingAllNGNBanks.ToString())
+	if storedBanks != "" {
+		s := []byte(storedBanks)
+		json.Unmarshal(s, &banks)
+
+		// return stored banks
+		return banks, nil
+	}
 
 	// get all banks from anchor
 	anchorBanks, err := c.banking.Anchor.GetBanks()
 	if err != nil {
-		return response.ServerError(err)
+		return nil, err
 	}
 
 	for _, bank := range anchorBanks {
@@ -162,12 +189,49 @@ func (c *Core) GetAllBanks(ctx context.Context) *response.Response {
 	}
 
 	// add to redis
-	err = c.redisService.JsonSetArray(ctx, constant.RedisKeyBankingAllBanks.ToString(), banks)
+	err = c.redisService.JsonSetArray(ctx, constant.RedisKeyBankingAllNGNBanks.ToString(), banks)
 	if err != nil {
 		c.log.Error("error storing banks in redis: %v", err)
 	}
 
-	return response.Success(constant.BanksFetchedSuccessfully, banks)
+	return banks, nil
+}
+
+// getAllZARBanks get all supported south african banks
+func (c *Core) getAllZARBanks(ctx context.Context) ([]*models.BankInfo, error) {
+	var banks []*models.BankInfo
+	// check on redis
+	storedBanks := c.redisService.GetValue(ctx, constant.RedisKeyBankingAllZARBanks.ToString())
+	if storedBanks != "" {
+		s := []byte(storedBanks)
+		json.Unmarshal(s, &banks)
+
+		// return stored banks
+		return banks, nil
+	}
+
+	// get all banks from mmava pay
+	mavaPayBanks, err := c.banking.MavaPay.GetBanks(constants.CountryZA)
+	if err != nil {
+		return nil, err
+	}
+	if mavaPayBanks == nil {
+		return nil, message.ErrFailedToFetchBanks
+	}
+	for _, bank := range mavaPayBanks.ZA {
+		b := &models.BankInfo{
+			Name: bank,
+		}
+		banks = append(banks, b)
+	}
+
+	// add to redis
+	err = c.redisService.JsonSetArray(ctx, constant.RedisKeyBankingAllZARBanks.ToString(), banks)
+	if err != nil {
+		c.log.Error("error storing banks in redis: %v", err)
+	}
+
+	return banks, nil
 }
 
 // VerifyAccountNumber resolve bank name and account info for an NGN account number

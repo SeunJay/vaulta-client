@@ -190,9 +190,28 @@ func (c *Core) validateBeneficiaryDto(data *dtos.ValidateBeneficiaryDto) error {
 		err = data.IsSepa()
 	case constants.PaymentMethodFasterPayment:
 		err = data.IsFasterPayment()
+	case constants.PaymentMethodLighting:
+		// ensure bank is one of the supported banks
+		if !c.ZarBankIsSupported(context.Background(), data.BankName) {
+			return message.ErrBankNotSupported(data.BankName)
+		}
+		err = data.IsLighting()
 		// no need for a default because an enum is what is being used
 	}
 	return err
+}
+
+func (c *Core) ZarBankIsSupported(ctx context.Context, bankName string) bool {
+	supportedBanks, err := c.getAllZARBanks(ctx)
+	if err != nil {
+		return false
+	}
+	for _, bank := range supportedBanks {
+		if bank.Name == bankName {
+			return true
+		}
+	}
+	return false
 }
 
 // mapCreateBeneficiaryToValidateData maps a create beneficiary data object to a validate
@@ -214,6 +233,7 @@ func mapCreateBeneficiaryToValidateData(data *dtos.CreateBeneficiaryDto) *dtos.V
 		City:          data.City,
 		ZipCode:       data.ZipCode,
 		Email:         data.Email,
+		BankName:      data.BankName,
 	}
 }
 

@@ -65,10 +65,23 @@ type ValidateBeneficiaryDto struct {
 	City          *string
 	ZipCode       *string
 	Email         *string
+	BankName      string
 }
 
 func (c *CreateBeneficiaryDto) IsUSD() bool {
 	return false
+
+}
+
+// IsLighting is used to validate lighting payment method
+func (c *ValidateBeneficiaryDto) IsLighting() error {
+	if c.Country.ToString() != constants.CountryZA.ToString() {
+		return message.ErrInvalidCountry(c.Country.ToString())
+	}
+	if c.Currency != constants.CurrencyZAR {
+		return message.ErrInvalidCurrency(c.Currency.ToString())
+	}
+	return nil
 }
 
 // IsACHOrWire is used to validate ach or wire inputs

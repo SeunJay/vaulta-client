@@ -3878,7 +3878,8 @@
                 "swift",
                 "nuban",
                 "sepa",
-                "faster-payment"
+                "faster-payment",
+                "lightning"
             ],
             "x-enum-varnames": [
                 "PaymentMethodACH",
@@ -3886,7 +3887,8 @@
                 "PaymentMethodSwift",
                 "PaymentMethodNUBAN",
                 "PaymentMethodSEPA",
-                "PaymentMethodFasterPayment"
+                "PaymentMethodFasterPayment",
+                "PaymentMethodLighting"
             ]
         },
         "constants.Provider": {
