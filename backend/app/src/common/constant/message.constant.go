@@ -28,7 +28,8 @@ const (
 
 	AuditLogsSuccessfullyFetched = "audit logs successfully fetched"
 
-	BanksFetchedSuccessfully          = "banks fetched successfully"
+	BanksFetchedSuccessfully = "banks fetched successfully"
+
 	AccountNumberVerifiedSuccessfully = "account number verified successfully"
 
 	KybDocumentsProvided = "kyb documents provided"

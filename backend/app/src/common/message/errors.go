@@ -197,6 +197,8 @@ var (
 	ErrTransactionExpired                              = errors.New("transaction has expired. please initiate a new transaction")
 	ErrPendingTransactionWithSameAmountAwaitingDeposit = errors.New("there is a pending transaction with this amount awaiting deposit. kindly conclude it")
 	ErrProviderNotSupported                            = errors.New("provider not supported")
+	ErrCountryNotYetSupported                          = errors.New("country not yet supported")
+	ErrFailedToFetchBanks                              = errors.New("failed to fetch banks")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation
@@ -237,4 +239,9 @@ func ErrInvalidConversionCorridor(corridor string) error {
 // ErrGenerateMockAccountDetailsFailed when a generate mock account details failed for a currency by a provider
 func ErrGenerateMockAccountDetailsFailed(currency constants.Currency, provider constants.Provider) error {
 	return fmt.Errorf("failed to generate mock account details for %s by provider %s", currency.ToString(), provider.String())
+}
+
+// ErrBankNotSupported when a bank is not supported for an operation
+func ErrBankNotSupported(bankName string) error {
+	return fmt.Errorf("bank not supported: %s", bankName)
 }

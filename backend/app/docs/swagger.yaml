@@ -293,6 +293,7 @@ definitions:
     - nuban
     - sepa
     - faster-payment
+    - lightning
     type: string
     x-enum-varnames:
     - PaymentMethodACH
@@ -301,6 +302,7 @@ definitions:
     - PaymentMethodNUBAN
     - PaymentMethodSEPA
     - PaymentMethodFasterPayment
+    - PaymentMethodLighting
   constants.Provider:
     enum:
     - fireblocks

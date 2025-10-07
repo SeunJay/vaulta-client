@@ -80,7 +80,7 @@ type Operations interface {
 	RefreshTokens(ctx context.Context, user *models.User) *response.Response
 
 	// banking
-	GetAllBanks(ctx context.Context) *response.Response
+	GetAllBanksByCountry(ctx context.Context, country constants.Country) *response.Response
 	VerifyAccountNumber(ctx context.Context, data *dtos.VerifyAccountNumberDto) *response.Response
 
 	// beneficiary
@@ -197,6 +197,8 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		AppEnv:                     config.AppEnv,
 		Redis:                      redis,
 		Log:                        log,
+		MavaPayBaseUrl:             config.MavaPayBaseUrl,
+		MavaPayApiKey:              config.MavaAPIKey,
 	}
 
 	// initialize fireblocks

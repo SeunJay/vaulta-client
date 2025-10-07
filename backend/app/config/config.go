@@ -69,6 +69,8 @@ type ConfigType struct {
 	GlobusClientId                    string `validate:"required"`
 	GlobusClientSecret                string `validate:"required"`
 	GlobusVaultaAccount               string `validate:"required"`
+	MavaPayBaseUrl                    string `validate:"required"`
+	MavaAPIKey                        string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -137,6 +139,8 @@ func GetConfig() *ConfigType {
 		GlobusClientId:                    os.Getenv("GLOBUS_CLIENT_ID"),
 		GlobusClientSecret:                os.Getenv("GLOBUS_CLIENT_SECRET"),
 		GlobusVaultaAccount:               os.Getenv("GLOBUS_VAULTA_ACCOUNT"),
+		MavaPayBaseUrl:                    os.Getenv("MAVAPAY_BASE_URL"),
+		MavaAPIKey:                        os.Getenv("MAVAPAY_API_KEY"),
 	}
 
 	validate := validator.New()

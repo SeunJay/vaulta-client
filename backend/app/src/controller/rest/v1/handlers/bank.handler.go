@@ -18,7 +18,11 @@ import (
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/banks [get]
 func (h *Handler) GetAllBanks(c *gin.Context) {
-	result := h.core.GetAllBanks(c)
+	country := c.Query("country")
+	if country == "" {
+		country = constants.CountryNG.ToString()
+	}
+	result := h.core.GetAllBanksByCountry(c, constants.Country(country))
 	c.JSON(result.Code, result)
 }
 

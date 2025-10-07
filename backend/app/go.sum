@@ -34,6 +34,16 @@ github.com/Vaulta-Inc/go-internals v0.0.0-20251002092448-19fa16048fc3 h1:vHJcFW8
 github.com/Vaulta-Inc/go-internals v0.0.0-20251002092448-19fa16048fc3/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
 github.com/Vaulta-Inc/go-internals v0.0.0-20251006114016-92b6134ff53f h1:InSe9qtfoEIwAxLziwvaCnRfq1xWmMjopKEH62NPTAk=
 github.com/Vaulta-Inc/go-internals v0.0.0-20251006114016-92b6134ff53f/go.mod h1:PCDH9A1oPcit8/JP5cnfS3Pbp+VChKcO3XFcXBKJhhg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007000627-dc15dd857f8b h1:VsufbmOLvBMhn3uBbUHTN0KEOsr0wb88yUvh8yGvn6U=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007000627-dc15dd857f8b/go.mod h1:DmG0FaT0cEO/0RnnL2gtcN6oHQ76oocSXnHBfz48OLg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007093626-7dc29cc7b98c h1:qvTmU1eJpUjj2gj64Sp0TsIG6FJVPTCPh1YzmEzJ5/Y=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007093626-7dc29cc7b98c/go.mod h1:DmG0FaT0cEO/0RnnL2gtcN6oHQ76oocSXnHBfz48OLg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007100320-5bcf9905809c h1:qZHSXDfp90O6PeIr5Q6ycPfweXc8XmsmY9OhV2BAXrQ=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007100320-5bcf9905809c/go.mod h1:DmG0FaT0cEO/0RnnL2gtcN6oHQ76oocSXnHBfz48OLg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007103734-2bf08a501b42 h1:x+QB8oIC9rUjP0y0JlIMlhwfw1FfFE4SQKTBDtNWpwA=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007103734-2bf08a501b42/go.mod h1:DmG0FaT0cEO/0RnnL2gtcN6oHQ76oocSXnHBfz48OLg=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007113511-3ef9657d713a h1:wa85W0wQgI2HeaM3IqtRzyeGy8ZTu0a9odWOjH5fu5M=
+github.com/Vaulta-Inc/go-internals v0.0.0-20251007113511-3ef9657d713a/go.mod h1:DmG0FaT0cEO/0RnnL2gtcN6oHQ76oocSXnHBfz48OLg=
 github.com/aead/siphash v1.0.1/go.mod h1:Nywa3cDsYNNK3gaciGTWPwHt0wlpNV15vwmswBAUSII=
 github.com/aws/aws-sdk-go v1.51.11 h1:El5VypsMIz7sFwAAj/j06JX9UGs4KAbAIEaZ57bNY4s=
 github.com/aws/aws-sdk-go v1.51.11/go.mod h1:LF8svs817+Nz+DmiMQKTO3ubZ/6IaTpq3TjupRn3Eqk=
@@ -69,6 +79,7 @@ github.com/bytedance/sonic v1.11.3/go.mod h1:iZcSUejdk5aukTND/Eu/ivjQuEL0Cu9/rf5
 github.com/census-instrumentation/opencensus-proto v0.2.1/go.mod h1:f6KPmirojxKA12rnyqOA5BBL4O983OfeGPqjHWSTneU=
 github.com/cespare/xxhash/v2 v2.2.0 h1:DC2CZ1Ep5Y4k3ZQ899DldepgrayRUGE6BBZ/cd9Cj44=
 github.com/cespare/xxhash/v2 v2.2.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
+github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
 github.com/chenzhuoyu/base64x v0.0.0-20211019084208-fb5309c8db06/go.mod h1:DH46F32mSOjUmXrMHnKwZdA8wcEefY7UVqBKYGjpdQY=
 github.com/chenzhuoyu/base64x v0.0.0-20221115062448-fe3a3abad311/go.mod h1:b583jCggY9gE99b6G5LEC39OIiVsWj+R97kbl5odCEk=
 github.com/chenzhuoyu/base64x v0.0.0-20230717121745-296ad89f973d h1:77cEq6EriyTZ0g/qfRdp61a3Uu/AWrgIq2s0ClJV1g0=
