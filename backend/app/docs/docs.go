@@ -1747,7 +1747,7 @@ const docTemplate = `{
             }
         },
         "/v1/fee": {
-            "patch": {
+            "get": {
                 "description": "Gets a Transaction Fee",
                 "consumes": [
                     "application/json"
@@ -1759,17 +1759,6 @@ const docTemplate = `{
                     "Fee"
                 ],
                 "summary": "Get Transaction Fee",
-                "parameters": [
-                    {
-                        "description": "data to get transaction fee",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dtos.GetTransactionFeeDto"
-                        }
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "desc",
@@ -3987,37 +3976,6 @@ const docTemplate = `{
                 "TransactionDestinationExternalWallet"
             ]
         },
-        "constants.TransactionType": {
-            "type": "string",
-            "enum": [
-                "account-funding",
-                "bank-transfer",
-                "local",
-                "intl",
-                "account-payout",
-                "crypto-wallet-to-wallet",
-                "crypto-wallet-funding",
-                "crypto-wallet-payout",
-                "deposit-instant-fx",
-                "balance-instant-fx",
-                "currency-swap",
-                "force-charge"
-            ],
-            "x-enum-varnames": [
-                "TransactionTypeAccountFunding",
-                "TransactionTypeBankTransfer",
-                "TransactionTypeBankLocal",
-                "TransactionTypeBankIntl",
-                "TransactionTypeAccountPayout",
-                "TransactionTypeCryptoWalletToWallet",
-                "TransactionTypeCryptoWalletFunding",
-                "TransactionTypeCryptoWalletPayout",
-                "TransactionTypeDepositInstantFX",
-                "TransactionTypeBalanceInstantFX",
-                "TransactionTypeCurrencySwap",
-                "TransactionTypeForceCharge"
-            ]
-        },
         "dtos.AcceptInviteDto": {
             "type": "object",
             "required": [
@@ -4789,25 +4747,6 @@ const docTemplate = `{
                 },
                 "to_network": {
                     "$ref": "#/definitions/constants.Network"
-                }
-            }
-        },
-        "dtos.GetTransactionFeeDto": {
-            "type": "object",
-            "required": [
-                "amount",
-                "currency",
-                "transaction_type"
-            ],
-            "properties": {
-                "amount": {
-                    "type": "number"
-                },
-                "currency": {
-                    "$ref": "#/definitions/constants.Currency"
-                },
-                "transaction_type": {
-                    "$ref": "#/definitions/constants.TransactionType"
                 }
             }
         },
