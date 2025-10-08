@@ -15,13 +15,12 @@ export const feesAPISlice = apiService
     })
     .injectEndpoints({
         endpoints: build => ({
-            calculateFees: build.mutation<FetchFeeResponse, FeePayload>({
+            fetchFees: build.query<FetchFeeResponse, FeePayload>({
                 query: data => ({
-                    method: "PATCH",
-                    url: "/fee",
-                    data: { ...data },
+                    method: "GET",
+                    url: `/fee?amount=${data.amount}&transaction_type=${data.transaction_type}&currency=${data.currency}`,
                 }),
-                invalidatesTags: ["Fees"],
+                providesTags: ["Fees"],
             }),
 
             calculateCryptoFees: build.mutation<
@@ -69,7 +68,7 @@ export const feesAPISlice = apiService
 
 export const {
     useFetchInstantFXFeesQuery,
-    useCalculateFeesMutation,
+    useFetchFeesQuery,
     useCalculateCryptoFeesMutation,
     useCalculateInstantFXFeesMutation,
 } = feesAPISlice;
