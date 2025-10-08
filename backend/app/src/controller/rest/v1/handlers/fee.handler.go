@@ -18,13 +18,23 @@ import (
 // @Description Gets a Transaction Fee
 // @Accept  json
 // @Produce  json
-// @Param   request   body     dtos.GetTransactionFeeDto   true  "data to get transaction fee"
 // @Success 200 {string} {object} response.Response{data= models.AmountFeeResponse} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
-// @Router /v1/fee [patch]
+// @Router /v1/fee [get]
 func (h *Handler) GetTransactionFee(c *gin.Context) {
-	var input dtos.GetTransactionFeeDto
+	var input = dtos.GetTransactionFeeDto{
+		Currency:        constants.Currency(c.Query("currency")),
+		TransactionType: constants.TransactionType(c.Query("transaction_type")),
+	}
+
+	amount, err := strconv.ParseFloat(c.Query("amount"), 64)
+	if err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	input.Amount = amount
 	// bind input
 	if err := c.BindJSON(&input); err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
