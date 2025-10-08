@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { FormikProps } from "formik";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,9 @@ import { FormattedAccountResponse } from "@/apiSlices/accounts/accountsAPI.types
 import { currencyFields, skeletonHeights } from "./currencyFields";
 import AmountInputField from "@/components/form/input/AmountInputField";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { useFetchFeesQuery } from "@/apiSlices/fees/feesAPISlice";
+import formatCash from "@/lib/formatCash";
+import InfoIcon from "@/components/svg_components/InfoIcon";
 
 interface BaseFormikValues {
     amount: string;
@@ -37,11 +40,48 @@ const BankTransferForm = <T extends BaseFormikValues>({
     formik,
     handleCreateDeposit,
 }: Props<T>) => {
+    const [fee, setFee] = useState("");
+    const [totalAmount, setTotalAmount] = useState("");
     const symbol = currencyNameToSymbol[currencyCode] || "";
 
     const fields = currencyFields[currencyCode]?.(data) ?? [];
     const skeletonHeight =
         skeletonHeights[currencyCode] ?? skeletonHeights.default;
+
+    const { data: feesResponse } = useFetchFeesQuery(
+        {
+            currency: currencyCode,
+            transaction_type: "account-funding",
+            amount:
+                currencyCode === "NGN"
+                    ? parseFloat(formik.values.amount) * 100
+                    : parseFloat(formik.values.amount),
+        },
+        {
+            skip: formik.values.amount == "",
+        },
+    );
+
+    useEffect(() => {
+        if (!feesResponse) return;
+
+        if (!formik.values.amount) return setFee("");
+
+        const fee = feesResponse?.data.fee || 0;
+        const totalAmount =
+            parseFloat(formik.values.amount) +
+            (currencyCode === "NGN" ? fee / 100 : fee);
+
+        const formattedFee =
+            currencyCode === "NGN"
+                ? (formatCash("", fee / 100, true, 2) as string)
+                : (formatCash("", fee, true, 2) as string);
+
+        setFee(formattedFee);
+
+        const formattedAmount = formatCash("", totalAmount, true, 2) as string;
+        setTotalAmount(formattedAmount);
+    }, [feesResponse, formik.values.amount]);
 
     const renderInfoCard = () => {
         if (!hasVirtualAccount) {
@@ -94,6 +134,41 @@ const BankTransferForm = <T extends BaseFormikValues>({
                     prefix={symbol}
                 />
             </div>
+
+            {fee && (
+                <div className="flex flex-col gap-[8px]">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1">
+                            <InfoIcon
+                                strokeColor="#D5D7DA"
+                                width="14"
+                                height="14"
+                            />
+                            <span className="text-[12px] text-[#535862] dark:text-white">
+                                Fee
+                            </span>
+                        </div>
+
+                        <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
+                            {symbol}
+                            {fee}
+                        </span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1">
+                            <span className="text-[12px] text-[#535862] dark:text-white">
+                                Total Deposit
+                            </span>
+                        </div>
+
+                        <span className="text-[12px] font-medium text-[#181D27] dark:text-white">
+                            {symbol}
+                            {totalAmount}
+                        </span>
+                    </div>
+                </div>
+            )}
 
             <div className="mx-auto mt-[12px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
                 <Button

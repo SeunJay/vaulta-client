@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import AccountSwitcher from "./_partial/AccountSwitcher";
 import useSinglePayoutController from "./_partial/useSinglePayoutController";
 import AmountInputField from "../form/input/AmountInputField";
@@ -19,7 +19,7 @@ import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.typ
 import { parseCurrencyString } from "@/lib/utils";
 import {
     useCalculateCryptoFeesMutation,
-    useCalculateFeesMutation,
+    useFetchFeesQuery,
 } from "@/apiSlices/fees/feesAPISlice";
 import formatCash from "@/lib/formatCash";
 import { toast } from "react-toastify";
@@ -44,7 +44,6 @@ const SinglePayout = () => {
 
     let { beneficiaries } = useFetchAllBeneficiaries();
 
-    const [calculateFees, { isLoading }] = useCalculateFeesMutation();
     const [calculateCryptoFees, { isLoading: cryptoFeeLoading }] =
         useCalculateCryptoFeesMutation();
 
@@ -54,6 +53,34 @@ const SinglePayout = () => {
     const { singlePayoutForm } = useSinglePayoutController({
         balance: parseCurrencyString(balance),
     });
+
+    const { data } = useFetchFeesQuery(
+        {
+            currency: currencyCode,
+            transaction_type: "account-payout",
+            amount:
+                currencyCode === "NGN"
+                    ? parseFloat(singlePayoutForm.values.amount) * 100
+                    : parseFloat(singlePayoutForm.values.amount),
+        },
+        {
+            skip: singlePayoutForm.values.amount == "",
+        },
+    );
+
+    useEffect(() => {
+        if (!data) return;
+
+        if (!singlePayoutForm.values.amount) return setFee("");
+
+        const fee = data?.data.fee || 0;
+        const formattedFee =
+            currencyCode === "NGN"
+                ? (formatCash("", fee / 100, true, 2) as string)
+                : (formatCash("", fee, true, 2) as string);
+
+        setFee(formattedFee);
+    }, [data, singlePayoutForm.values.amount]);
 
     beneficiaries = useMemo(() => {
         return beneficiaries.filter(
@@ -101,23 +128,6 @@ const SinglePayout = () => {
                 return;
             }
 
-            const amount =
-                currencyCode === "NGN"
-                    ? parseFloat(singlePayoutForm.values.amount) * 100
-                    : parseFloat(singlePayoutForm.values.amount);
-
-            const response = await calculateFees({
-                amount,
-                currency: currencyCode,
-                transaction_type: "account-payout",
-            });
-            const fee = response.data?.data.fee || 0;
-            const formattedFee =
-                currencyCode === "NGN"
-                    ? (formatCash("", fee / 100, true, 2) as string)
-                    : (formatCash("", fee, true, 2) as string);
-
-            setFee(formattedFee);
             setIsPayoutConfirmation(true);
         } catch (error: any) {
             toast.error(error.data.message || "An unexpected error occurred");
@@ -219,7 +229,17 @@ const SinglePayout = () => {
                                 prefix={symbol}
                             />
 
-                            <span></span>
+                            {fee.length > 0 && (
+                                <p
+                                    className={`m-0 text-[14px] text-[#717680] dark:text-white ${singlePayoutForm?.errors?.amount && "mt-2"}`}
+                                >
+                                    Fee:{" "}
+                                    <span className="font-bold">
+                                        {symbol}
+                                        {fee}
+                                    </span>
+                                </p>
+                            )}
                         </div>
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
@@ -277,16 +297,13 @@ const SinglePayout = () => {
                                 className="flex h-[55px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-medium text-[#fff] md:h-[42px]"
                                 disabled={
                                     !singlePayoutForm.dirty ||
-                                    isLoading ||
                                     cryptoFeeLoading ||
                                     Object.values(singlePayoutForm.errors)
                                         .length > 0
                                 }
                                 onClick={proceedToNextPage}
                             >
-                                {isLoading || cryptoFeeLoading
-                                    ? "loading..."
-                                    : "Continue"}
+                                {cryptoFeeLoading ? "loading..." : "Continue"}
                             </Button>
                         </div>
                     </div>
