@@ -379,34 +379,6 @@ definitions:
     - TransactionSourceAccount
     - TransactionDestinationBeneficiary
     - TransactionDestinationExternalWallet
-  constants.TransactionType:
-    enum:
-    - account-funding
-    - bank-transfer
-    - local
-    - intl
-    - account-payout
-    - crypto-wallet-to-wallet
-    - crypto-wallet-funding
-    - crypto-wallet-payout
-    - deposit-instant-fx
-    - balance-instant-fx
-    - currency-swap
-    - force-charge
-    type: string
-    x-enum-varnames:
-    - TransactionTypeAccountFunding
-    - TransactionTypeBankTransfer
-    - TransactionTypeBankLocal
-    - TransactionTypeBankIntl
-    - TransactionTypeAccountPayout
-    - TransactionTypeCryptoWalletToWallet
-    - TransactionTypeCryptoWalletFunding
-    - TransactionTypeCryptoWalletPayout
-    - TransactionTypeDepositInstantFX
-    - TransactionTypeBalanceInstantFX
-    - TransactionTypeCurrencySwap
-    - TransactionTypeForceCharge
   dtos.AcceptInviteDto:
     properties:
       first_name:
@@ -960,19 +932,6 @@ definitions:
     - from_currency
     - source_type
     - to_currency
-    type: object
-  dtos.GetTransactionFeeDto:
-    properties:
-      amount:
-        type: number
-      currency:
-        $ref: '#/definitions/constants.Currency'
-      transaction_type:
-        $ref: '#/definitions/constants.TransactionType'
-    required:
-    - amount
-    - currency
-    - transaction_type
     type: object
   dtos.InstantFXDto:
     properties:
@@ -3098,17 +3057,10 @@ paths:
       tags:
       - External Wallet
   /v1/fee:
-    patch:
+    get:
       consumes:
       - application/json
       description: Gets a Transaction Fee
-      parameters:
-      - description: data to get transaction fee
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/dtos.GetTransactionFeeDto'
       produces:
       - application/json
       responses:
