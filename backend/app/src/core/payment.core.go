@@ -43,7 +43,7 @@ func (c *Core) CreateDeposit(ctx context.Context, data *dtos.CreateDepositDto, u
 	}
 
 	// create new txn object
-	txn, err := c.createDeposit(ctx, depositEntity, data, business)
+	txn, err := c.createDeposit(ctx, depositEntity, data, business, constants.ProviderAnchor)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -82,13 +82,19 @@ func (c *Core) getDepositResponse(depositReference string, txn *models.Transacti
 	return response
 }
 
-func (c *Core) createDeposit(ctx context.Context, destination *dtos.TransactionEntity, data *dtos.CreateDepositDto, business *models.Business) (*models.Transaction, error) {
+func (c *Core) createDeposit(ctx context.Context, destination *dtos.TransactionEntity, data *dtos.CreateDepositDto, business *models.Business, provider constants.Provider) (*models.Transaction, error) {
 
 	amountFloat := big.NewFloat(data.Amount)
 	amount := models.BigFloat{Float: amountFloat}
 	currency := destination.Currency
 
-	settledAmount := amount
+	// get fee
+	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), destination.TransactionType, data.Amount, &provider)
+	if err != nil {
+		return nil, err
+	}
+	settled := helpers.SubtractBigFloat(amount.Float, big.NewFloat(fees.Fee))
+	settledAmount := models.BigFloat{Float: settled}
 
 	// create new txn object
 	reference := helpers.GenerateTransactionReference(8, destination.TransactionType.GetTag())
@@ -107,6 +113,7 @@ func (c *Core) createDeposit(ctx context.Context, destination *dtos.TransactionE
 		FromCurrency:    currency,
 		ToAmount:        settledAmount,
 		ToCurrency:      currency,
+		Fee:             fees.Fee,
 		FeeCurrency:     currency,
 		ToAccountName:   destination.AccountName,
 		ToAccountNumber: destination.AccountNumber,
