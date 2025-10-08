@@ -867,6 +867,15 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 		return response.ServerError(err)
 	}
 
+	// ensure from and source currency matches
+	if destinationEntity.Currency != data.ToCurrency.ToString() {
+		return response.BadRequest(message.ErrInvalidCurrency(data.ToCurrency.ToString()))
+	}
+
+	if sourceEntity.Currency == data.ToCurrency.ToString() {
+		return response.BadRequest(message.ErrInvalidCurrency(data.ToCurrency.ToString()))
+	}
+
 	numericToAmount := models.BigFloat{Float: toAmount}
 
 	// create debit txn on source

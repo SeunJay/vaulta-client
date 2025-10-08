@@ -47,7 +47,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.ServerError(err)
 	}
 	// validate account
-	if err = account.ValidateAccountForPayout(data.Currency.ToString()); err != nil {
+	if err = account.ValidateAccountForPayout(); err != nil {
 		return response.ServerError(err)
 	}
 
@@ -62,7 +62,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	// get transaction type
 	txnType := constants.TransactionTypeAccountPayout
 	// get fee
-	fees, err := c.calculateTransactionFees(ctx, data.Currency, txnType, data.Amount, nil)
+	fees, err := c.calculateTransactionFees(ctx, constants.Currency(account.Currency), txnType, data.Amount, nil)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -73,7 +73,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		feeBreakDown = append(feeBreakDown, models.FeeBreakdown{
 			Fee:      fee.FeeAmount,
 			Provider: fee.Provider,
-			Currency: data.Currency,
+			Currency: constants.Currency(account.Currency),
 		})
 	}
 
@@ -85,19 +85,19 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		c.log.Debug("insufficient internal ledger balance: %s", accountBalance.AvailableBalance.String())
 		return response.BadRequest(message.ErrInsufficientBalance)
 	}
-	// check balance with provider
+
 	// get beneficiary
 	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId, "business_id": user.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
 	// validate beneficiary currency
-	if beneficiary.Currency != data.Currency.ToString() {
+	if beneficiary.Currency != account.Currency {
 		return response.BadRequest(message.ErrCurrencyMismatch)
 	}
 	accountDetails := account.DefaultAccountDetails
 	if accountDetails == nil {
-		accountDetails, err = c.getVaultaAccountDetails(data.Currency, constants.ProviderAnchor)
+		accountDetails, err = c.getVaultaAccountDetails(constants.Currency(account.Currency), constants.ProviderAnchor)
 		if err != nil {
 			return response.ServerError(err)
 		}
@@ -139,10 +139,10 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		Status:          constants.TransactionStatusPendingApproval.ToString(),
 
 		FromAmount:   numericAmount,
-		FromCurrency: data.Currency.ToString(),
+		FromCurrency: account.Currency,
 		ToAmount:     numericAmount,
-		ToCurrency:   data.Currency.ToString(),
-		FeeCurrency:  data.Currency.ToString(),
+		ToCurrency:   account.Currency,
+		FeeCurrency:  account.Currency,
 		Fee:          totalFee,
 		FeeBreakdown: models.FeeBreakdownData{
 			Data: feeBreakDown,
@@ -161,11 +161,11 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 			Status:        string(constants.TransactionStatusFailed),
 			FailureReason: helpers.PointerString(err.Error()),
 		}); updateTxnErr != nil {
-			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: update transaction error :%v", updateTxnErr)
+			c.log.Debug(">>> SendSinglePayout: update transaction error :%v", updateTxnErr)
 		}
 		// clear receipt cache
 		if clearCacheErr := c.clearReceiptCache(ctx, txn.BusinessId, txn.Reference); clearCacheErr != nil {
-			c.log.Debug(">>> handleFireblocksWalletToWalletCompleted: Clear Receipt Cache Error :%v", clearCacheErr)
+			c.log.Debug(">>> SendSinglePayout: Clear Receipt Cache Error :%v", clearCacheErr)
 		}
 		return response.ServerError(err)
 	}

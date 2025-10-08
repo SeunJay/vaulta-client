@@ -104,7 +104,7 @@ func (c *Core) clearReceiptCache(ctx context.Context, businessId uuid.UUID, refe
 }
 
 func (c *Core) getAccountFundingContentData(txn *models.Transaction, content helpers.Map) helpers.Map {
-	settled := helpers.SubtractBigFloat(txn.ToAmount.Float, big.NewFloat(txn.Fee))
+	settled := helpers.SubtractBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee))
 	content["senderAccountName"] = txn.FromAccountName
 	content["senderBank"] = txn.FromBankName
 	content["senderAccountNumber"] = txn.FromAccountNumber
@@ -118,7 +118,7 @@ func (c *Core) getAccountFundingContentData(txn *models.Transaction, content hel
 }
 
 func (c *Core) getCryptoWalletFundingContentData(txn *models.Transaction, content helpers.Map) helpers.Map {
-	settled := helpers.SubtractBigFloat(txn.ToAmount.Float, big.NewFloat(txn.Fee))
+	settled := helpers.SubtractBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee))
 	content["fromWalletAddress"] = txn.FromAddress
 	content["fromNetwork"] = txn.FromNetwork
 	content["asset"] = txn.FromCurrency
@@ -201,7 +201,7 @@ func (c *Core) getCurrencyFXContentData(txn *models.Transaction, content helpers
 }
 
 func (c *Core) getAccountPayoutContentData(txn *models.Transaction, content helpers.Map) helpers.Map {
-	settled := helpers.SumBigFloat(txn.ToAmount.Float, big.NewFloat(txn.Fee))
+	settled := helpers.SumBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee))
 	content["senderAccountName"] = txn.FromAccountName
 	content["senderBank"] = txn.FromBankName
 	content["type"] = "payout"
@@ -215,7 +215,7 @@ func (c *Core) getAccountPayoutContentData(txn *models.Transaction, content help
 }
 
 func (c *Core) getCryptoWalletPayoutContentData(txn *models.Transaction, content helpers.Map) helpers.Map {
-	settled := helpers.SubtractBigFloat(txn.ToAmount.Float, big.NewFloat(txn.Fee))
+	settled := helpers.SubtractBigFloat(txn.FromAmount.Float, big.NewFloat(txn.Fee))
 	content["fromWalletAddress"] = txn.FromAddress
 	content["fromNetwork"] = txn.FromNetwork
 	content["type"] = "payout"
