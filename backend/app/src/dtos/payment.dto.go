@@ -43,7 +43,6 @@ type SinglePayOutDto struct {
 	AccountId     string                `form:"account_id" validate:"required,uuid"`
 	BeneficiaryId string                `form:"beneficiary_id" validate:"required,uuid"`
 	Amount        float64               `form:"amount" validate:"required,numeric"`
-	Currency      constants.Currency    `form:"currency" validate:"required,is_enum"`
 	Narration     string                `form:"narration" validate:"required,min=3,max=50"`
 	Invoice       *multipart.FileHeader `form:"invoice" validate:"omitempty,is_file"`
 	TwoFACode     string                `form:"two_fa_code" validate:"required,len=6"`
@@ -55,11 +54,11 @@ type CurrencySwapDto struct {
 	SourceId     uuid.UUID                   `json:"source_id" validate:"required"`
 	FromAmount   float64                     `json:"from_amount" validate:"required,numeric"`
 	FromCurrency constants.Currency          `json:"from_currency" validate:"required,is_enum"`
-	FromNetwork  *constants.Network          `json:"from_network" validate:"omitempty,is_enum"`
+	FromNetwork  *constants.Network          `json:"from_network" validate:"required_if=Source crypto-wallet,omitempty,is_enum"`
 
 	Destination   constants.TransactionSource `json:"destination" validate:"required,is_enum"`
 	DestinationId uuid.UUID                   `json:"destination_id" validate:"required"`
-	ToNetwork     *constants.Network          `json:"to_network" validate:"omitempty,is_enum"`
+	ToNetwork     *constants.Network          `json:"to_network" validate:"required_if=Destination crypto-wallet,omitempty,is_enum"`
 	ToCurrency    constants.Currency          `json:"to_currency" validate:"required,is_enum"`
 
 	Narration string `json:"narration" validate:"omitempty,min=3,max=50"`

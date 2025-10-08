@@ -5255,7 +5255,6 @@ const docTemplate = `{
                 "account_id",
                 "amount",
                 "beneficiary_id",
-                "currency",
                 "narration",
                 "two_fa_code"
             ],
@@ -5268,9 +5267,6 @@ const docTemplate = `{
                 },
                 "beneficiary_id": {
                     "type": "string"
-                },
-                "currency": {
-                    "$ref": "#/definitions/constants.Currency"
                 },
                 "invoice": {
                     "$ref": "#/definitions/multipart.FileHeader"
@@ -6238,6 +6234,8 @@ var SwaggerInfo = &swag.Spec{
 	Description:      "",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
+	LeftDelim:        "{{",
+	RightDelim:       "}}",
 }
 
 func init() {
