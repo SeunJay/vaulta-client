@@ -42,7 +42,8 @@ func (c *Core) getTransactionFee(ctx context.Context, currency constants.Currenc
 }
 
 func (c *Core) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response {
-	transactionFees, err := c.getTransactionFee(ctx, data.Currency, data.TransactionType, data.Amount, nil)
+	provider := constants.ProviderAnchor
+	transactionFees, err := c.getTransactionFee(ctx, data.Currency, data.TransactionType, data.Amount, &provider)
 	if err != nil {
 		return response.ServerError(err)
 	}
