@@ -8,7 +8,7 @@ import { resetDashboard } from "./dashboard/dashboardSlice";
 
 export const resetDashboardFully = async () => {
     // 1. Reset in memory
-    store.dispatch(resetFX());
+    store.dispatch(resetDashboard());
 
     // 2. Remove `fx` from redux-persist storage
     const persistedState = await storage.getItem("persist:root");

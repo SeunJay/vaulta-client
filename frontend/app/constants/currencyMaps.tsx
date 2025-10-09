@@ -6,6 +6,7 @@ import StackedCoinsIcon from "@/components/svg_components/StackedCoinsIcon";
 import USDCIcon from "@/components/svg_components/USDCIcon";
 import USDFlagIcon from "@/components/svg_components/USDFlagIcon";
 import USDTIcon from "@/components/svg_components/USDTIcon";
+import ZARFlagIcon from "@/components/svg_components/ZARFlagIcon";
 
 export const currencyNameToSymbol: Record<string, string> = {
     NGN: "₦",
@@ -14,6 +15,7 @@ export const currencyNameToSymbol: Record<string, string> = {
     USDC: "$",
     GBP: "£",
     EUR: "€",
+    ZAR: "R",
 };
 
 export const currencyNameToCountry: Record<string, string> = {
@@ -22,6 +24,7 @@ export const currencyNameToCountry: Record<string, string> = {
     USDT: "United States",
     USDC: "United States",
     GBP: "United Kingdom",
+    ZAR: "South Africa",
 };
 
 export const fxPaymentMethodToName: Record<string, string> = {
@@ -35,6 +38,7 @@ export const fxPaymentMethodToName: Record<string, string> = {
 
 export const currencyCodeToFlag: Record<string, React.ReactNode> = {
     NGN: <NGNFlagIcon />,
+    ZAR: <ZARFlagIcon />,
     USD: <USDFlagIcon />,
     USDT: <USDTIcon width="40" height="40" />,
     USDC: <USDCIcon width="16" height="16" />,
@@ -43,6 +47,7 @@ export const currencyCodeToFlag: Record<string, React.ReactNode> = {
 
 export const accountSwitcherMap: Record<string, React.ReactNode> = {
     NGN: <NGNFlagIcon width="40" height="40" />,
+    ZAR: <ZARFlagIcon width="40" height="40" />,
     USD: <USDFlagIcon width="40" height="40" />,
     USDT: <USDTIcon width="40" height="40" />,
     USDC: <USDCIcon width="40" height="40" />,
