@@ -1,6 +1,7 @@
 import { apiService } from "../index";
 import {
     AccountNameEnquiryResponse,
+    FetchBanksParams,
     FetchBanksResponse,
     FormattedBanksResponse,
     IAccountNameEnquiryParams,
@@ -12,10 +13,10 @@ export const banksAPISlice = apiService
     })
     .injectEndpoints({
         endpoints: build => ({
-            fetchBanks: build.query<FormattedBanksResponse, null>({
-                query: () => ({
+            fetchBanks: build.query<FormattedBanksResponse, FetchBanksParams>({
+                query: ({ country }) => ({
                     method: "GET",
-                    url: "/banks",
+                    url: `/banks?country=${country}`,
                 }),
                 providesTags: ["Banks"],
                 transformResponse: (response: FetchBanksResponse) => {

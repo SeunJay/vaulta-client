@@ -12,6 +12,12 @@ export const countryNameToSupportedCurrenciesMap: Record<string, Option[]> = {
         // { label: "GBP", value: "GBP" },
         // { label: "EUR", value: "EUR" },
     ],
+    ZAR: [
+        { label: "ZAR", value: "ZAR" },
+        // { label: "USD", value: "USD" },
+        // { label: "GBP", value: "GBP" },
+        // { label: "EUR", value: "EUR" },
+    ],
     USD: [
         { label: "NGN", value: "NGN" },
         { label: "USD", value: "USD" },

@@ -55,7 +55,7 @@ const buildPayload = (
 
     const payload = {
         ...values,
-        currency: currencyCode || values.currency,
+        currency: values.currency,
         country: countryNameToCodeMap[values.country],
         account_number: values.account_number.toString(),
         routing_number: routing_number?.toString(),

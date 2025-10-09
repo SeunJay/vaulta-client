@@ -16,16 +16,14 @@ import {
     countryNameToCurrencyCodeMap,
     countryNameToSupportedCurrenciesMap,
 } from "@/constants/maps";
-import ACHSwiftTabs from "./_partial/ACHSwiftTabs";
-import LocalSwiftTabs from "./_partial/LocalSwiftTabs";
-import NGNTab from "./_partial/NGNTab";
-import SwiftTab from "./_partial/SwiftTab";
 import { currencyNameToCountry } from "@/constants/currencyMaps";
 import { useLazyFetchAccountNameQuery } from "@/apiSlices/banks/banksAPISlice";
 import { beneficiaryAddressRequiredMethods } from "./_partial/validationSchema";
 import Dropdown from "@/components/form/Dropdown";
 import CustomCurrencyDropdown from "@/components/form/CustomCurrencyDropdown";
 import useUpdateBeneficiaryController from "./_partial/useUpdateBeneficiaryController";
+import { usePaymentTabRenderer } from "./hook/usePaymentTabsRenderer";
+import { CountryCode, CurrencyCode } from "./types/payment-tabs";
 
 interface Props {
     isOpen: boolean;
@@ -130,61 +128,12 @@ const UpdateBeneficiaryModal = ({
         setCurrencies(updatedCurrencies ?? []);
     }, [updateBeneficiaryForm.values.country]);
 
-    const renderPaymentMethodTab = () => {
-        if (selectedCountry === "USD" && selectedCurrency === "USD") {
-            return (
-                <ACHSwiftTabs
-                    addBeneficiaryFormik={updateBeneficiaryForm}
-                    handlePaymentMethodChange={handlePaymentMethodChange}
-                />
-            );
-        }
-
-        if (
-            (selectedCountry === "GBP" && selectedCurrency === "USD") ||
-            (selectedCountry === "GBP" && selectedCurrency === "EUR")
-        ) {
-            return (
-                <LocalSwiftTabs
-                    addBeneficiaryFormik={updateBeneficiaryForm}
-                    handlePaymentMethodChange={handlePaymentMethodChange}
-                    tabToHide="faster-payment"
-                />
-            );
-        }
-
-        if (selectedCountry === "GBP" && selectedCurrency === "GBP") {
-            return (
-                <LocalSwiftTabs
-                    addBeneficiaryFormik={updateBeneficiaryForm}
-                    handlePaymentMethodChange={handlePaymentMethodChange}
-                />
-            );
-        }
-
-        if (selectedCountry === "NGN" && selectedCurrency === "NGN") {
-            return (
-                <NGNTab
-                    addBeneficiaryFormik={updateBeneficiaryForm}
-                    handlePaymentMethodChange={handlePaymentMethodChange}
-                />
-            );
-        }
-
-        if (
-            selectedCountry?.length > 0 &&
-            selectedCountry !== selectedCurrency
-        ) {
-            return (
-                <SwiftTab
-                    addBeneficiaryFormik={updateBeneficiaryForm}
-                    handlePaymentMethodChange={handlePaymentMethodChange}
-                />
-            );
-        }
-
-        return null;
-    };
+    const PaymentMethodTab = usePaymentTabRenderer({
+        selectedCountry: selectedCountry as CountryCode,
+        selectedCurrency: selectedCurrency as CurrencyCode,
+        addBeneficiaryForm: updateBeneficiaryForm,
+        handlePaymentMethodChange,
+    });
 
     return (
         <CustomBaseModal
@@ -429,7 +378,8 @@ const UpdateBeneficiaryModal = ({
                             <h2 className="text-[14px] font-semibold text-[#181D27] dark:text-white">
                                 Bank account Details
                             </h2>
-                            {renderPaymentMethodTab()}
+                            {/* {renderPaymentMethodTab()} */}
+                            {PaymentMethodTab}
                         </div>
                     )}
 

@@ -20,6 +20,10 @@ export interface FetchBanksResponse extends BaseAPIResponse {
     data: Bank[];
 }
 
+export interface FetchBanksParams {
+    country?: string;
+}
+
 export interface FormattedBanksResponse {
     banks: FormattedBank[];
 }

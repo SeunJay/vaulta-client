@@ -13,7 +13,7 @@ interface Props {
 }
 
 const NGNTab = ({ handlePaymentMethodChange, addBeneficiaryFormik }: Props) => {
-    const { data } = useFetchBanksQuery(null);
+    const { data } = useFetchBanksQuery({});
 
     const banks = useMemo(() => {
         if (!data) return [];
