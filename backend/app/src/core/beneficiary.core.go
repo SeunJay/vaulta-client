@@ -190,7 +190,7 @@ func (c *Core) validateBeneficiaryDto(data *dtos.ValidateBeneficiaryDto) error {
 		err = data.IsSepa()
 	case constants.PaymentMethodFasterPayment:
 		err = data.IsFasterPayment()
-	case constants.PaymentMethodLighting:
+	case constants.PaymentMethodBankTransfer:
 		// ensure bank is one of the supported banks
 		if !c.ZarBankIsSupported(context.Background(), data.BankName) {
 			return message.ErrBankNotSupported(data.BankName)

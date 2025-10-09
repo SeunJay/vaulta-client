@@ -3879,7 +3879,7 @@ const docTemplate = `{
                 "nuban",
                 "sepa",
                 "faster-payment",
-                "lightning"
+                "banktransfer"
             ],
             "x-enum-varnames": [
                 "PaymentMethodACH",
@@ -3888,7 +3888,7 @@ const docTemplate = `{
                 "PaymentMethodNUBAN",
                 "PaymentMethodSEPA",
                 "PaymentMethodFasterPayment",
-                "PaymentMethodLighting"
+                "PaymentMethodBankTransfer"
             ]
         },
         "constants.Provider": {
