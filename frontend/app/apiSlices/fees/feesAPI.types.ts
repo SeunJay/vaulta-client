@@ -31,6 +31,7 @@ export interface FetchFeeResponse extends BaseAPIResponse {
         fee: number;
         to_debit: number;
         to_credit: number;
+        currency: string;
     };
 }
 

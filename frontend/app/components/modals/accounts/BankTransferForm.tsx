@@ -67,10 +67,12 @@ const BankTransferForm = <T extends BaseFormikValues>({
 
         if (!formik.values.amount) return setFee("");
 
+        const toCredit =
+            feesResponse.data.currency === "NGN"
+                ? feesResponse.data.to_credit / 100
+                : feesResponse.data.to_credit;
+
         const fee = feesResponse?.data.fee || 0;
-        const totalAmount =
-            parseFloat(formik.values.amount) +
-            (currencyCode === "NGN" ? fee / 100 : fee);
 
         const formattedFee =
             currencyCode === "NGN"
@@ -79,7 +81,7 @@ const BankTransferForm = <T extends BaseFormikValues>({
 
         setFee(formattedFee);
 
-        const formattedAmount = formatCash("", totalAmount, true, 2) as string;
+        const formattedAmount = formatCash("", toCredit, true, 2) as string;
         setTotalAmount(formattedAmount);
     }, [feesResponse, formik.values.amount]);
 
