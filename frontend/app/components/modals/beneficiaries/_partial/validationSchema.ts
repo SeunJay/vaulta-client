@@ -70,6 +70,8 @@ export const getValidationSchema = ({}: IValidationSchema) =>
                 switch (paymentMethod[0]) {
                     case "nuban":
                         return schema.notRequired();
+                    case "banktransfer":
+                        return schema.notRequired();
                     case "crypto":
                         return schema.notRequired();
                     default:
@@ -97,6 +99,8 @@ export const getValidationSchema = ({}: IValidationSchema) =>
             switch (paymentMethod[0]) {
                 case "nuban":
                     return schema.notRequired();
+                case "banktransfer":
+                    return schema.notRequired();
                 case "crypto":
                     return schema.notRequired();
                 default:
@@ -108,6 +112,8 @@ export const getValidationSchema = ({}: IValidationSchema) =>
 
             switch (paymentMethod[0]) {
                 case "nuban":
+                    return schema.notRequired();
+                case "banktransfer":
                     return schema.notRequired();
                 case "crypto":
                     return schema.notRequired();
@@ -121,6 +127,8 @@ export const getValidationSchema = ({}: IValidationSchema) =>
             switch (paymentMethod[0]) {
                 case "nuban":
                     return schema.notRequired();
+                case "banktransfer":
+                    return schema.notRequired();
                 case "crypto":
                     return schema.notRequired();
                 default:
@@ -133,6 +141,8 @@ export const getValidationSchema = ({}: IValidationSchema) =>
             switch (paymentMethod[0]) {
                 case "nuban":
                     return schema.notRequired();
+                case "banktransfer":
+                    return schema.notRequired();
                 case "crypto":
                     return schema.notRequired();
                 default:
@@ -144,6 +154,8 @@ export const getValidationSchema = ({}: IValidationSchema) =>
 
             switch (paymentMethod[0]) {
                 case "nuban":
+                    return schema.notRequired();
+                case "banktransfer":
                     return schema.notRequired();
                 case "crypto":
                     return schema.notRequired();

@@ -33,23 +33,23 @@ const ACHSwiftTabs = ({
             onValueChange={handleTabChange}
             className="mt-0 gap-0 md:mt-0"
         >
-            <TabsList className="mt-[4px] min-h-[40px] w-fit bg-white p-1 md:m-[8px] md:mx-0 md:w-fit">
+            <TabsList className="mt-[4px] min-h-[40px] w-fit bg-white p-1 md:m-[8px] md:mx-0 md:w-fit dark:bg-[#0C0E12]">
                 <div className="mx-auto flex w-fit gap-[8px] overflow-auto md:w-full">
                     <TabsTrigger
                         value="ach"
-                        className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
+                        className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651] dark:bg-[#0C0E12] dark:data-[state=active]:border-[#EAAA08]"
                     >
                         ACH
                     </TabsTrigger>
                     <TabsTrigger
                         value="wire"
-                        className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
+                        className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651] dark:bg-[#0C0E12] dark:data-[state=active]:border-[#EAAA08]"
                     >
                         Local Wire
                     </TabsTrigger>
                     <TabsTrigger
                         value="swift"
-                        className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
+                        className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651] dark:bg-[#0C0E12] dark:data-[state=active]:border-[#EAAA08]"
                     >
                         SWIFT
                     </TabsTrigger>
