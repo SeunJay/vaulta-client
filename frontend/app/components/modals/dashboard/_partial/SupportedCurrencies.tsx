@@ -2,14 +2,12 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import SearchBar from "@/components/form/input/SearchBar";
 import Image from "next/image";
-import { countryNameToFlagMap } from "@/constants/maps";
+import { countryNameToFlagMap, supportedCurrencies } from "@/constants/maps";
 import CheckIcon from "@/components/svg_components/CheckIcon";
 import { useTheme } from "@/context/ThemeContext";
 import { useCreateAccountMutation } from "@/apiSlices/accounts/accountAPISlice";
 import { toast } from "react-toastify";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
-
-const supportedCurrencies = ["NGN", "USD"];
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;

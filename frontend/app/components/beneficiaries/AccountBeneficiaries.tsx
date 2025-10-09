@@ -19,6 +19,7 @@ import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
 import UpdateBeneficiaryModal from "../modals/beneficiaries/UpdateBeneficiaryModal";
 import ViewBeneficiaryDetailsModal from "../modals/beneficiaries/ViewBeneficiaryDetailsModal";
 import { getAccountBeneficiariesColumns } from "./_partials/AccountBeneficiariesColumns";
+import { supportedCurrencies } from "@/constants/maps";
 
 const AccountBeneficiaries = () => {
     const [beneficiaryId, setBeneficiaryId] = useState("");
@@ -161,7 +162,7 @@ const AccountBeneficiaries = () => {
                         label="Currency"
                         open={isTypeOpen}
                         onOpen={toggleTypePopover}
-                        options={["NGN", "USD"]}
+                        options={supportedCurrencies}
                         checkedStatuses={checkedTypes}
                         onToggle={toggleType}
                     />
