@@ -41,9 +41,13 @@ func (c *Core) CreateDeposit(ctx context.Context, data *dtos.CreateDepositDto, u
 	if err != nil {
 		return response.ServerError(err)
 	}
-
+	// get currency settings
+	currencySetting, err := c.getSingleCurrencySetting(ctx, constants.Currency(depositEntity.Currency))
+	if err != nil {
+		return response.ServerError(err)
+	}
 	// create new txn object
-	txn, err := c.createDeposit(ctx, depositEntity, data, business, constants.ProviderAnchor)
+	txn, err := c.createDeposit(ctx, depositEntity, data, business, currencySetting.DefaultInflowProvider)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -505,6 +509,16 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 	// assert that only supported crypto tokens are allowed
 	if err = data.Token.IsCryptoAndSupported(&data.Network); err != nil {
 		return response.BadRequest(err)
+	}
+
+	// get currency settings
+	currencySetting, err := c.getSingleCurrencySetting(ctx, data.Token)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	if data.Amount < currencySetting.MinPayoutAmount {
+		return response.BadRequest(message.ErrInsufficientPayout)
 	}
 
 	// using the token and network, search if we have the crypto wallet already created for business

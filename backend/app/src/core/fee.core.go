@@ -42,7 +42,22 @@ func (c *Core) getTransactionFee(ctx context.Context, currency constants.Currenc
 }
 
 func (c *Core) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionFeeDto) *response.Response {
-	provider := constants.ProviderAnchor
+	var (
+		provider constants.Provider
+		err      error
+	)
+	currencySetting, err := c.getSingleCurrencySetting(ctx, data.Currency)
+	if err != nil {
+		return response.ServerError(err)
+	}
+	switch data.TransactionType.IsDeposit() {
+	case true:
+		provider = currencySetting.DefaultInflowProvider
+
+	default:
+		provider = currencySetting.DefaultOutflowProvider
+	}
+
 	transactionFees, err := c.getTransactionFee(ctx, data.Currency, data.TransactionType, data.Amount, &provider)
 	if err != nil {
 		return response.ServerError(err)
