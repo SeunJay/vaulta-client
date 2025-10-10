@@ -20,8 +20,6 @@ import DetailsTransactions from "./_partial/DetailsTransactions";
 import ArrowLeftIcon from "../svg_components/ArrowLeftIcon";
 import DetailsAnalytics from "./_partial/DetailsAnalytics";
 
-const cryptoCurrencies = ["USDT", "USDC"];
-
 const Details = () => {
     const [otpModal, setOtpModal] = useState(false);
     const [fundModal, setFundModal] = useState(false);
@@ -35,8 +33,7 @@ const Details = () => {
     const symbol = currencyNameToSymbol[currencyCode];
     const swapCurrencyFields = useAppSelector(getSwapCurrencyFields);
 
-    const isNonVirtualAccount =
-        !cryptoCurrencies.includes(currencyCode) && !Boolean(details);
+    const isNonVirtualAccount = currencyCode === "ZAR" && !Boolean(details);
 
     const {
         swapCurrencyForm,
