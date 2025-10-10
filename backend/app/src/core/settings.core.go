@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -279,4 +280,55 @@ func (c *Core) send2FAResetInitiatedNotification(ctx context.Context, token, exp
 		Email: user.Email,
 	}
 	return c.SendNotification(ctx, emailUser, constant.NotificationTemplateInitiateReset2FA, content)
+}
+
+// GetCurrencySettings retrieves the currency settings from Redis
+func (c *Core) GetAllCurrencySettings(ctx context.Context) *response.Response {
+	var settings map[constants.Currency]dtos.CurrencySetting
+	// get existing settings
+	settings, err := c.getAllCurrencySettings(ctx)
+	if err != nil {
+		if err == message.ErrCurrencySettingsNotFound {
+			return response.BadRequest(message.ErrCurrencyNotFound)
+		}
+		return response.ServerError(err)
+	}
+	//settings = existingSettings
+
+	return response.Success(constant.SettingsSuccessfullyFetched, settings)
+}
+
+// GetSingleCurrencySetting retrieves a single currency setting by its code from Redis
+func (c *Core) GetSingleCurrencySetting(ctx context.Context, currencyCode constants.Currency) *response.Response {
+	var settings map[constants.Currency]dtos.CurrencySetting
+	// get existing settings
+	existingSettings, err := c.getAllCurrencySettings(ctx)
+	if err != nil {
+		if err == message.ErrCurrencySettingsNotFound {
+			return response.BadRequest(message.ErrCurrencyNotFound)
+		}
+		return response.ServerError(err)
+	}
+	settings = existingSettings
+
+	// check if currency exists
+	if setting, exists := settings[currencyCode]; exists {
+		return response.Success(constant.SettingsSuccessfullyFetched, setting)
+	} else {
+		return response.BadRequest(message.ErrCurrencyNotFound)
+	}
+}
+
+// getAllCurrencySettings retrieves all currency settings from Redis
+func (c *Core) getAllCurrencySettings(ctx context.Context) (map[constants.Currency]dtos.CurrencySetting, error) {
+	settings := make(map[constants.Currency]dtos.CurrencySetting)
+	result := c.redisService.GetValue(ctx, constants.RedisKeyCurrencySettings.ToString())
+
+	if result == "" {
+		return nil, message.ErrCurrencySettingsNotFound
+	}
+	s := []byte(result)
+	json.Unmarshal(s, &settings)
+
+	return settings, nil
 }

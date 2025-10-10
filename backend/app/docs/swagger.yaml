@@ -4111,6 +4111,62 @@ paths:
       summary: Internal Crypto Wallet To Wallet Transfer
       tags:
       - Payments
+  /v1/settings/currency:
+    get:
+      consumes:
+      - application/json
+      description: Gets all currency settings
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get All Currency Settings
+      tags:
+      - Setting
+  /v1/settings/currency/{code}:
+    get:
+      consumes:
+      - application/json
+      description: Gets a single currency setting by its code
+      parameters:
+      - description: Currency Code
+        in: path
+        name: code
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Single Currency Setting
+      tags:
+      - Setting
   /v1/transaction:
     get:
       consumes:

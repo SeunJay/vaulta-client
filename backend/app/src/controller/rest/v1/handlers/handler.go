@@ -131,6 +131,8 @@ type Operations interface {
 	Complete2FA(c *gin.Context)
 	Initiate2FAReset(c *gin.Context)
 	Complete2FAReset(c *gin.Context)
+	GetAllCurrencySettings(c *gin.Context)
+	GetSingleCurrencySetting(c *gin.Context)
 
 	// transaction
 	GetAllTransactions(c *gin.Context)
