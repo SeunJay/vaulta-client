@@ -155,6 +155,8 @@ type Operations interface {
 	Complete2FA(ctx context.Context, user *models.User, input *dtos.Confirm2FADto, source *models.AuditSource) *response.Response
 	InitiateReset2FA(ctx context.Context, user *models.User, source *models.AuditSource) *response.Response
 	Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response
+	GetAllCurrencySettings(ctx context.Context) *response.Response
+	GetSingleCurrencySetting(ctx context.Context, currencyCode constants.Currency) *response.Response
 
 	// transactions
 	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response

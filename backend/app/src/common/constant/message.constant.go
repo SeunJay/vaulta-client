@@ -84,4 +84,7 @@ const (
 	TransactionPending                        = "transaction pending"
 	TransactionNotFound                       = "transaction not found"
 	TransactionAlreadyExists                  = "transaction already exists"
+	SettingsSuccessfullyFetched               = "settings successfully fetched"
+	CurrencySettingsSuccessfullyUpdated       = "currency settings successfully updated"
+	CurrencySettingsSuccessfullySet           = "currency settings successfully set"
 )

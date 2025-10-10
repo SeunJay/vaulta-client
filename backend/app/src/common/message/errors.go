@@ -199,6 +199,9 @@ var (
 	ErrProviderNotSupported                            = errors.New("provider not supported")
 	ErrCountryNotYetSupported                          = errors.New("country not yet supported")
 	ErrFailedToFetchBanks                              = errors.New("failed to fetch banks")
+	ErrCurrencyNotFound                                = errors.New("currency not found")
+	ErrCurrencySettingsNotFound                        = errors.New("currency settings not found")
+	ErrInvalidCurrencyCode                             = errors.New("invalid currency code")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation

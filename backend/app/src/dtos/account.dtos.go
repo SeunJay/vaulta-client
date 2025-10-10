@@ -68,4 +68,8 @@ type (
 		BankCode      string `json:"bank_code"`
 		BankName      string `json:"bank_name"`
 	}
+
+	CurrencyDto struct {
+		Currency constants.Currency `json:"currency" validate:"required,is_enum"`
+	}
 )

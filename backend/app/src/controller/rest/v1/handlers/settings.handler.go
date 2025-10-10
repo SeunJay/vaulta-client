@@ -3,6 +3,7 @@ package handlers
 import (
 	"github.com/gin-gonic/gin"
 
+	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -130,5 +131,50 @@ func (h *Handler) Complete2FAReset(c *gin.Context) {
 
 	// send to core
 	result := h.core.Reset2FAWithRecoveryCode(c, &input, user, getSource(c))
+	c.JSON(result.Code, result)
+}
+
+// @Tags Setting
+// @Summary Get All Currency Settings
+// @Description Gets all currency settings
+// @Accept  json
+// @Produce  json
+// @Success 200 {string} {object} response.Response{} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/settings/currency [get]
+func (h *Handler) GetAllCurrencySettings(c *gin.Context) {
+	result := h.core.GetAllCurrencySettings(c)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Setting
+// @Summary Get Single Currency Setting
+// @Description Gets a single currency setting by its code
+// @Accept  json
+// @Produce  json
+// @Param   code   path     string   true  "Currency Code"
+// @Success 200 {string} {object} response.Response{} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/settings/currency/{code} [get]
+func (h *Handler) GetSingleCurrencySetting(c *gin.Context) {
+	currencyCode := c.Param("code")
+	if currencyCode == "" {
+		result := response.BadRequest(message.ErrInvalidCurrencyCode, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	var input dtos.CurrencyDto
+	input.Currency = constants.Currency(currencyCode)
+
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+
+	result := h.core.GetSingleCurrencySetting(c, input.Currency)
 	c.JSON(result.Code, result)
 }
