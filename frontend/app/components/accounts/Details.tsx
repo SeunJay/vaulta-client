@@ -20,6 +20,8 @@ import DetailsTransactions from "./_partial/DetailsTransactions";
 import ArrowLeftIcon from "../svg_components/ArrowLeftIcon";
 import DetailsAnalytics from "./_partial/DetailsAnalytics";
 
+const cryptoCurrencies = ["USDT", "USDC"];
+
 const Details = () => {
     const [otpModal, setOtpModal] = useState(false);
     const [fundModal, setFundModal] = useState(false);
@@ -32,6 +34,9 @@ const Details = () => {
 
     const symbol = currencyNameToSymbol[currencyCode];
     const swapCurrencyFields = useAppSelector(getSwapCurrencyFields);
+
+    const isNonVirtualAccount =
+        !cryptoCurrencies.includes(currencyCode) && !Boolean(details);
 
     const {
         swapCurrencyForm,
@@ -130,6 +135,7 @@ const Details = () => {
                         variant={"primary"}
                         className="flex h-[50px] w-[100px] cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px] md:w-[100px]"
                         onClick={() => setFundModal(true)}
+                        disabled={isNonVirtualAccount}
                     >
                         <MoneyNoteIcon />
                         Fund
