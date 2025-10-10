@@ -29,6 +29,8 @@ interface Props<T extends BaseFormikValues> {
     handleCreateDeposit: () => Promise<void>;
 }
 
+const cryptoCurrencies = ["USDT", "USDC"];
+
 const BankTransferForm = <T extends BaseFormikValues>({
     id,
     currencyCode,
@@ -52,10 +54,9 @@ const BankTransferForm = <T extends BaseFormikValues>({
         {
             currency: currencyCode,
             transaction_type: "account-funding",
-            amount:
-                currencyCode === "NGN"
-                    ? parseFloat(formik.values.amount) * 100
-                    : parseFloat(formik.values.amount),
+            amount: !cryptoCurrencies.includes(currencyCode)
+                ? parseFloat(formik.values.amount) * 100
+                : parseFloat(formik.values.amount),
         },
         {
             skip: formik.values.amount == "",
