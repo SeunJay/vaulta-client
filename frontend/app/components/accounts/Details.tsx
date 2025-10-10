@@ -33,6 +33,8 @@ const Details = () => {
     const symbol = currencyNameToSymbol[currencyCode];
     const swapCurrencyFields = useAppSelector(getSwapCurrencyFields);
 
+    const isNonVirtualAccount = currencyCode === "ZAR" && !Boolean(details);
+
     const {
         swapCurrencyForm,
         isApprovalSuccessful,
@@ -130,6 +132,7 @@ const Details = () => {
                         variant={"primary"}
                         className="flex h-[50px] w-[100px] cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px] md:w-[100px]"
                         onClick={() => setFundModal(true)}
+                        disabled={isNonVirtualAccount}
                     >
                         <MoneyNoteIcon />
                         Fund

@@ -114,7 +114,7 @@ const PayoutConfirmation = ({
                     </h1>
                 </div>
 
-                {currencyCode === "NGN" ? (
+                {currencyCode === "NGN" || currencyCode === "ZAR" ? (
                     <>
                         <InfoSummary
                             heading="Account Name"

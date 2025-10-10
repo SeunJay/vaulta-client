@@ -232,31 +232,45 @@ const DetailsInfoContent = ({ isFetching, transaction }: Props) => {
                                                             .from_currency
                                                     }
                                                 />
-                                                <InfoSummary
-                                                    heading="Account Name"
-                                                    value={
-                                                        transaction.data
-                                                            .from_account_name
-                                                    }
-                                                    isLengthy={false}
-                                                />
-                                                <InfoSummary
-                                                    heading="Account Number"
-                                                    value={
-                                                        transaction.data
-                                                            .from_account_number
-                                                    }
-                                                    isLengthy={false}
-                                                    isCopy
-                                                />
-                                                <InfoSummary
-                                                    heading="Bank Name"
-                                                    value={
-                                                        transaction.data
-                                                            .from_bank_name
-                                                    }
-                                                    isLengthy={false}
-                                                />
+                                                {transaction.data
+                                                    .from_account_name !==
+                                                    "N/A" && (
+                                                    <InfoSummary
+                                                        heading="Account Name"
+                                                        value={
+                                                            transaction.data
+                                                                .from_account_name
+                                                        }
+                                                        isLengthy={false}
+                                                    />
+                                                )}
+
+                                                {transaction.data
+                                                    .from_account_number !==
+                                                    "N/A" && (
+                                                    <InfoSummary
+                                                        heading="Account Number"
+                                                        value={
+                                                            transaction.data
+                                                                .from_account_number
+                                                        }
+                                                        isLengthy={false}
+                                                        isCopy
+                                                    />
+                                                )}
+
+                                                {transaction.data
+                                                    .from_bank_name !==
+                                                    "N/A" && (
+                                                    <InfoSummary
+                                                        heading="Bank Name"
+                                                        value={
+                                                            transaction.data
+                                                                .from_bank_name
+                                                        }
+                                                        isLengthy={false}
+                                                    />
+                                                )}
                                             </>
                                         )}
                                     </>
