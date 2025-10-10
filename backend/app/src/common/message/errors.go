@@ -109,6 +109,7 @@ var (
 	ErrInvalidBalance                                  = errors.New("invalid balance")
 	ErrInvalidSystemError                              = errors.New("system error")
 	ErrInsufficientBalance                             = errors.New("insufficient balance")
+	ErrInsufficientPayout                              = errors.New("payout less than minimum allowed amount")
 	ErrSystemError                                     = errors.New("system error")
 	ErrInvalidPasscode                                 = errors.New("invalid passcode")
 	ErrUserDoesNotExist                                = errors.New("user does not exist")

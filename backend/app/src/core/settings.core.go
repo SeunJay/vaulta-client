@@ -293,26 +293,43 @@ func (c *Core) GetAllCurrencySettings(ctx context.Context) *response.Response {
 		}
 		return response.ServerError(err)
 	}
-	return response.Success(constant.SettingsSuccessfullyFetched, settings)
+	result := make(map[constants.Currency]dtos.CurrencySettingDto, len(settings))
+	for key, setting := range settings {
+		result[key] = setting.MapToDto()
+	}
+	return response.Success(constant.SettingsSuccessfullyFetched, result)
 }
 
 // GetSingleCurrencySetting retrieves a single currency setting by its code from Redis
 func (c *Core) GetSingleCurrencySetting(ctx context.Context, currencyCode constants.Currency) *response.Response {
-	var settings map[constants.Currency]dtos.CurrencySetting
 	// get existing settings
-	settings, err := c.getAllCurrencySettings(ctx)
+	settings, err := c.getSingleCurrencySetting(ctx, currencyCode)
 	if err != nil {
 		if err == message.ErrCurrencySettingsNotFound {
 			return response.BadRequest(message.ErrCurrencyNotFound)
 		}
 		return response.ServerError(err)
 	}
+	return response.Success(constant.SettingsSuccessfullyFetched, settings.MapToDto())
+}
+
+// getSingleCurrencySetting retrieves a single currency setting by its code from Redis
+func (c *Core) getSingleCurrencySetting(ctx context.Context, currencyCode constants.Currency) (dtos.CurrencySetting, error) {
+	var settings map[constants.Currency]dtos.CurrencySetting
+	// get existing settings
+	settings, err := c.getAllCurrencySettings(ctx)
+	if err != nil {
+		if err == message.ErrCurrencySettingsNotFound {
+			return dtos.CurrencySetting{}, message.ErrCurrencyNotFound
+		}
+		return dtos.CurrencySetting{}, err
+	}
 
 	// check if currency exists
 	if setting, exists := settings[currencyCode]; exists {
-		return response.Success(constant.SettingsSuccessfullyFetched, setting)
+		return setting, nil
 	} else {
-		return response.BadRequest(message.ErrCurrencyNotFound)
+		return dtos.CurrencySetting{}, message.ErrCurrencyNotFound
 	}
 }
 
