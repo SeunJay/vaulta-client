@@ -293,8 +293,6 @@ func (c *Core) GetAllCurrencySettings(ctx context.Context) *response.Response {
 		}
 		return response.ServerError(err)
 	}
-	//settings = existingSettings
-
 	return response.Success(constant.SettingsSuccessfullyFetched, settings)
 }
 
@@ -302,14 +300,13 @@ func (c *Core) GetAllCurrencySettings(ctx context.Context) *response.Response {
 func (c *Core) GetSingleCurrencySetting(ctx context.Context, currencyCode constants.Currency) *response.Response {
 	var settings map[constants.Currency]dtos.CurrencySetting
 	// get existing settings
-	existingSettings, err := c.getAllCurrencySettings(ctx)
+	settings, err := c.getAllCurrencySettings(ctx)
 	if err != nil {
 		if err == message.ErrCurrencySettingsNotFound {
 			return response.BadRequest(message.ErrCurrencyNotFound)
 		}
 		return response.ServerError(err)
 	}
-	settings = existingSettings
 
 	// check if currency exists
 	if setting, exists := settings[currencyCode]; exists {
