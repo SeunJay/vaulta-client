@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import SearchBar from "@/components/form/input/SearchBar";
 import Image from "next/image";
-import { countryNameToFlagMap, supportedCurrencies } from "@/constants/maps";
+import { countryNameToFlagMap } from "@/constants/maps";
 import CheckIcon from "@/components/svg_components/CheckIcon";
 import { useTheme } from "@/context/ThemeContext";
 import { useCreateAccountMutation } from "@/apiSlices/accounts/accountAPISlice";
 import { toast } from "react-toastify";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;
@@ -63,6 +65,13 @@ const SupportedCurrencies = ({
     handleModalVisibility,
     handleConfirmModalVisibility,
 }: Props) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
+    const supportedCurrencies = Object.entries(currencyDetails)
+        .filter(
+            ([key, value]) =>
+                value.status === "active" && value.has_minor && key,
+        )
+        .map(([key]) => key);
     const [clickedCurrency, setClickedCurrency] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const originalCurrencies = supportedCurrencies; // ✅ no useState needed here

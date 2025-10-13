@@ -12,6 +12,8 @@ import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { useFetchFeesQuery } from "@/apiSlices/fees/feesAPISlice";
 import formatCash from "@/lib/formatCash";
 import InfoIcon from "@/components/svg_components/InfoIcon";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 interface BaseFormikValues {
     amount: string;
@@ -42,6 +44,8 @@ const BankTransferForm = <T extends BaseFormikValues>({
     formik,
     handleCreateDeposit,
 }: Props<T>) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
+
     const [fee, setFee] = useState("");
     const [totalAmount, setTotalAmount] = useState("");
     const symbol = currencyNameToSymbol[currencyCode] || "";
@@ -54,7 +58,7 @@ const BankTransferForm = <T extends BaseFormikValues>({
         {
             currency: currencyCode,
             transaction_type: "account-funding",
-            amount: !cryptoCurrencies.includes(currencyCode)
+            amount: currencyDetails[currencyCode].has_minor
                 ? parseFloat(formik.values.amount) * 100
                 : parseFloat(formik.values.amount),
         },
@@ -68,17 +72,15 @@ const BankTransferForm = <T extends BaseFormikValues>({
 
         if (!formik.values.amount) return setFee("");
 
-        const toCredit =
-            feesResponse.data.currency === "NGN"
-                ? feesResponse.data.to_credit / 100
-                : feesResponse.data.to_credit;
+        const toCredit = currencyDetails[feesResponse.data.currency].has_minor
+            ? feesResponse.data.to_credit / 100
+            : feesResponse.data.to_credit;
 
         const fee = feesResponse?.data.fee || 0;
 
-        const formattedFee =
-            currencyCode === "NGN"
-                ? (formatCash("", fee / 100, true, 2) as string)
-                : (formatCash("", fee, true, 2) as string);
+        const formattedFee = currencyDetails[currencyCode].has_minor
+            ? (formatCash("", fee / 100, true, 2) as string)
+            : (formatCash("", fee, true, 2) as string);
 
         setFee(formattedFee);
 

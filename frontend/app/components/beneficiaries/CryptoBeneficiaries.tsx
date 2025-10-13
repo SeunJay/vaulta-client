@@ -17,8 +17,14 @@ import UpdateBeneficiaryModal from "../modals/beneficiaries/UpdateBeneficiaryMod
 import ViewBeneficiaryDetailsModal from "../modals/beneficiaries/ViewBeneficiaryDetailsModal";
 import { useFetchCryptoBeneficiariesQuery } from "@/apiSlices/external-wallet/externalWalletAPISlice";
 import { getCryptoBeneficiariesColumns } from "./_partials/CryptoBeneficiariesColumns";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const CryptoBeneficiaries = () => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
+    const supportedCurrencies = Object.entries(currencyDetails)
+        .filter(([key, value]) => !value.has_minor && key)
+        .map(([key]) => key);
     const [beneficiaryId, setBeneficiaryId] = useState("");
     const [beneficiary, setBeneficiary] = useState<FormattedBeneficiary | null>(
         null,
@@ -155,7 +161,7 @@ const CryptoBeneficiaries = () => {
                         label="Currency"
                         open={isTypeOpen}
                         onOpen={toggleTypePopover}
-                        options={["USDC", "USDT"]}
+                        options={supportedCurrencies}
                         checkedStatuses={checkedTypes}
                         onToggle={toggleType}
                     />

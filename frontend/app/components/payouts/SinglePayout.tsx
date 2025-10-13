@@ -23,8 +23,10 @@ import {
 } from "@/apiSlices/fees/feesAPISlice";
 import formatCash from "@/lib/formatCash";
 import { toast } from "react-toastify";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const SinglePayout = () => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
     const [beneficiaryConfirmModal, setBeneficiaryConfirmModal] =
         useState(false);
     const [selectedBeneficiary, setSelectedBeneficiary] = useState("");
@@ -58,10 +60,9 @@ const SinglePayout = () => {
         {
             currency: currencyCode,
             transaction_type: "account-payout",
-            amount:
-                currencyCode === "NGN"
-                    ? parseFloat(singlePayoutForm.values.amount) * 100
-                    : parseFloat(singlePayoutForm.values.amount),
+            amount: currencyDetails[currencyCode].has_minor
+                ? parseFloat(singlePayoutForm.values.amount) * 100
+                : parseFloat(singlePayoutForm.values.amount),
         },
         {
             skip: singlePayoutForm.values.amount == "",
@@ -74,10 +75,9 @@ const SinglePayout = () => {
         if (!singlePayoutForm.values.amount) return setFee("");
 
         const fee = data?.data.fee || 0;
-        const formattedFee =
-            currencyCode === "NGN"
-                ? (formatCash("", fee / 100, true, 2) as string)
-                : (formatCash("", fee, true, 2) as string);
+        const formattedFee = currencyDetails[currencyCode].has_minor
+            ? (formatCash("", fee / 100, true, 2) as string)
+            : (formatCash("", fee, true, 2) as string);
 
         setFee(formattedFee);
     }, [data, singlePayoutForm.values.amount]);

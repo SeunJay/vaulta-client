@@ -13,6 +13,7 @@ import SendIcon from "@/components/svg_components/SendIcon";
 import GearIcon from "@/components/svg_components/GearIcon";
 import { useTheme } from "@/context/ThemeContext";
 import UsersIcon from "@/components/svg_components/UsersIcon";
+import { useFetchCurrencySettingsQuery } from "@/apiSlices/settings/settingsAPISlice";
 
 const AppSidebar = () => {
     const { theme } = useTheme();
@@ -29,6 +30,8 @@ const AppSidebar = () => {
     const handleClick = (path: string) => {
         router.push(path);
     };
+
+    useFetchCurrencySettingsQuery(null);
 
     const sidebarItems = [
         { name: "Dashboard", path: "/dashboard", icon: <BarChartIcon /> },

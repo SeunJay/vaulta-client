@@ -3,6 +3,9 @@ import { apiService } from "../index";
 import {
     ChangePasswordPayload,
     Complete2FASetupResponse,
+    FetchCurrencySettingsResponse,
+    FormattedCurrencyDetails,
+    FormattedCurrencySettingsResponse,
     Initial2FASetupResponse,
 } from "./settingsAPI.types";
 
@@ -60,6 +63,58 @@ export const settingsAPISlice = apiService
                 }),
                 invalidatesTags: ["Users"],
             }),
+            fetchCurrencySettings: build.query<
+                FormattedCurrencySettingsResponse,
+                null
+            >({
+                query: () => {
+                    return {
+                        url: `/settings/currency`,
+                        method: "GET",
+                    };
+                },
+                transformResponse: (
+                    response: FetchCurrencySettingsResponse,
+                ) => {
+                    let placeholder: Record<string, FormattedCurrencyDetails>;
+                    const currencyDetails = response.data;
+                    const formattedCurrencyDetails = Object.entries(
+                        currencyDetails,
+                    ).reduce(
+                        (acc, [key, value]) => {
+                            const formattedDetails: FormattedCurrencyDetails = {
+                                label: value.code,
+                                value: value.code,
+                                name: value.name,
+                                sign: value.sign,
+                                has_minor: value.has_minor,
+                                max_payout_amount: value.max_payout_amount,
+                                min_payout_amount: value.min_payout_amount,
+                                payment_methods: value.payment_methods,
+                                status: value.status,
+                            };
+                            acc[key] = formattedDetails;
+                            return acc;
+                        },
+                        {} as Record<string, FormattedCurrencyDetails>,
+                    );
+                    placeholder = formattedCurrencyDetails;
+
+                    return {
+                        message: response.message,
+                        status: response.status,
+                        data: {
+                            currencyDetails: formattedCurrencyDetails,
+                            currencies: Object.values(
+                                formattedCurrencyDetails,
+                            ).map(currency => ({
+                                label: currency.label,
+                                value: currency.value,
+                            })),
+                        },
+                    };
+                },
+            }),
         }),
     });
 
@@ -69,4 +124,5 @@ export const {
     useComplete2FAMutation,
     useInitiateReset2FAMutation,
     useReset2FAMutation,
+    useFetchCurrencySettingsQuery,
 } = settingsAPISlice;

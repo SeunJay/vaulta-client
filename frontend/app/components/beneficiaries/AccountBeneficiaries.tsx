@@ -19,9 +19,15 @@ import BeneficiaryModal from "../modals/beneficiaries/BeneficiaryModal";
 import UpdateBeneficiaryModal from "../modals/beneficiaries/UpdateBeneficiaryModal";
 import ViewBeneficiaryDetailsModal from "../modals/beneficiaries/ViewBeneficiaryDetailsModal";
 import { getAccountBeneficiariesColumns } from "./_partials/AccountBeneficiariesColumns";
-import { supportedCurrencies } from "@/constants/maps";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const AccountBeneficiaries = () => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
+    const supportedCurrencies = Object.entries(currencyDetails)
+        .filter(([key, value]) => value.has_minor && key)
+        .map(([key]) => key);
+
     const [beneficiaryId, setBeneficiaryId] = useState("");
     const [beneficiary, setBeneficiary] = useState<FormattedBeneficiary | null>(
         null,

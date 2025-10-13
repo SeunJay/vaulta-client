@@ -20,6 +20,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { countryNameToFlagMap } from "@/constants/maps";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const currencies = [
     {
@@ -67,6 +69,14 @@ export default function CurrencyDropdown({
     containerRef,
     disabled = false,
 }: Props) {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
+    const supportedCurrencies = Object.entries(currencyDetails).map(
+        ([key, value]) => ({
+            code: key,
+            symbol: value.sign,
+            label: value.name,
+        }),
+    );
     const [open, setOpen] = useState(false);
     const [amt, setAmt] = useState("1");
 
@@ -128,7 +138,7 @@ export default function CurrencyDropdown({
                         <Command className="w-full" value={selectedCurrency}>
                             <CommandInput placeholder="Search currency..." />
                             <CommandList className="max-h-[300px] overflow-y-auto">
-                                {currencies.map(currency => (
+                                {supportedCurrencies.map(currency => (
                                     <CommandItem
                                         key={currency.code}
                                         value={currency.code}
