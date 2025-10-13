@@ -128,7 +128,7 @@ const useAuthorizePayout = ({
                         setIsApprovalSuccessful(true);
                     }
                 } else {
-                    const amount = currencyDetails[currencyCode].has_minor
+                    const amount = currencyDetails[currencyCode]?.has_minor
                         ? parseFloat(values.amount) * 100
                         : parseFloat(values.amount);
 
