@@ -70,7 +70,7 @@ export default function CurrencyDropdown({
     disabled = false,
 }: Props) {
     const currencyDetails = useAppSelector(getCurrencyDetails);
-    const supportedCurrencies = Object.entries(currencyDetails).map(
+    const supportedCurrencies = Object.entries(currencyDetails ?? {})?.map(
         ([key, value]) => ({
             code: key,
             symbol: value.sign,

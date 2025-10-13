@@ -79,8 +79,8 @@ export const settingsAPISlice = apiService
                     let placeholder: Record<string, FormattedCurrencyDetails>;
                     const currencyDetails = response.data;
                     const formattedCurrencyDetails = Object.entries(
-                        currencyDetails,
-                    ).reduce(
+                        currencyDetails ?? {},
+                    )?.reduce(
                         (acc, [key, value]) => {
                             const formattedDetails: FormattedCurrencyDetails = {
                                 label: value.code,

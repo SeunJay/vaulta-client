@@ -22,7 +22,7 @@ import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const CryptoBeneficiaries = () => {
     const currencyDetails = useAppSelector(getCurrencyDetails);
-    const supportedCurrencies = Object.entries(currencyDetails)
+    const supportedCurrencies = Object.entries(currencyDetails ?? {})
         .filter(([key, value]) => !value.has_minor && key)
         .map(([key]) => key);
     const [beneficiaryId, setBeneficiaryId] = useState("");

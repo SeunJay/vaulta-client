@@ -66,7 +66,7 @@ const SupportedCurrencies = ({
     handleConfirmModalVisibility,
 }: Props) => {
     const currencyDetails = useAppSelector(getCurrencyDetails);
-    const supportedCurrencies = Object.entries(currencyDetails)
+    const supportedCurrencies = Object.entries(currencyDetails ?? {})
         .filter(
             ([key, value]) =>
                 value.status === "active" && value.has_minor && key,
