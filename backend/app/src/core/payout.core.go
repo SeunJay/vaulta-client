@@ -57,7 +57,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		return response.ServerError(err)
 	}
 
-	if data.Amount < currencySetting.MinPayoutAmount {
+	if data.Amount < currencySetting.Transactions.MinPayoutAmount {
 		return response.BadRequest(message.ErrInsufficientPayout)
 	}
 
@@ -72,7 +72,7 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	// get transaction type
 	txnType := constants.TransactionTypeAccountPayout
 	// get fee
-	fees, err := c.calculateTransactionFees(ctx, constants.Currency(account.Currency), txnType, data.Amount, &currencySetting.DefaultOutflowProvider)
+	fees, err := c.calculateTransactionFees(ctx, constants.Currency(account.Currency), txnType, data.Amount, &currencySetting.Providers.DefaultOutflow)
 	if err != nil {
 		return response.ServerError(err)
 	}

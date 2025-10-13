@@ -294,6 +294,7 @@ definitions:
     - sepa
     - faster-payment
     - banktransfer
+    - crypto
     type: string
     x-enum-varnames:
     - PaymentMethodACH
@@ -303,6 +304,7 @@ definitions:
     - PaymentMethodSEPA
     - PaymentMethodFasterPayment
     - PaymentMethodBankTransfer
+    - PaymentMethodCrypto
   constants.Provider:
     enum:
     - fireblocks

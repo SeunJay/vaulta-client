@@ -47,7 +47,7 @@ func (c *Core) CreateDeposit(ctx context.Context, data *dtos.CreateDepositDto, u
 		return response.ServerError(err)
 	}
 	// create new txn object
-	txn, err := c.createDeposit(ctx, depositEntity, data, business, currencySetting.DefaultInflowProvider)
+	txn, err := c.createDeposit(ctx, depositEntity, data, business, currencySetting.Providers.DefaultInflow)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -517,7 +517,7 @@ func (c *Core) CryptoWalletToExternalWalletTransfer(ctx context.Context, data *d
 		return response.ServerError(err)
 	}
 
-	if data.Amount < currencySetting.MinPayoutAmount {
+	if data.Amount < currencySetting.Transactions.MaxPayoutAmount {
 		return response.BadRequest(message.ErrInsufficientPayout)
 	}
 
