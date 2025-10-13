@@ -94,7 +94,7 @@ const useSwapCurrencyController = ({ senderBalance, ...rest }: Params) => {
                 source,
                 destination,
                 ...values,
-                from_amount: currencyDetails[values.from_currency].has_minor
+                from_amount: currencyDetails[values.from_currency]?.has_minor
                     ? values.from_amount * 100
                     : values.from_amount,
                 narration: "Swap",

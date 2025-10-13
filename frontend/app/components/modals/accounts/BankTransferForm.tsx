@@ -58,7 +58,7 @@ const BankTransferForm = <T extends BaseFormikValues>({
         {
             currency: currencyCode,
             transaction_type: "account-funding",
-            amount: currencyDetails[currencyCode].has_minor
+            amount: currencyDetails[currencyCode]?.has_minor
                 ? parseFloat(formik.values.amount) * 100
                 : parseFloat(formik.values.amount),
         },
@@ -72,13 +72,13 @@ const BankTransferForm = <T extends BaseFormikValues>({
 
         if (!formik.values.amount) return setFee("");
 
-        const toCredit = currencyDetails[feesResponse.data.currency].has_minor
+        const toCredit = currencyDetails[feesResponse.data.currency]?.has_minor
             ? feesResponse.data.to_credit / 100
             : feesResponse.data.to_credit;
 
         const fee = feesResponse?.data.fee || 0;
 
-        const formattedFee = currencyDetails[currencyCode].has_minor
+        const formattedFee = currencyDetails[currencyCode]?.has_minor
             ? (formatCash("", fee / 100, true, 2) as string)
             : (formatCash("", fee, true, 2) as string);
 

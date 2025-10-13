@@ -60,7 +60,7 @@ const SinglePayout = () => {
         {
             currency: currencyCode,
             transaction_type: "account-payout",
-            amount: currencyDetails[currencyCode].has_minor
+            amount: currencyDetails[currencyCode]?.has_minor
                 ? parseFloat(singlePayoutForm.values.amount) * 100
                 : parseFloat(singlePayoutForm.values.amount),
         },
@@ -75,7 +75,7 @@ const SinglePayout = () => {
         if (!singlePayoutForm.values.amount) return setFee("");
 
         const fee = data?.data.fee || 0;
-        const formattedFee = currencyDetails[currencyCode].has_minor
+        const formattedFee = currencyDetails[currencyCode]?.has_minor
             ? (formatCash("", fee / 100, true, 2) as string)
             : (formatCash("", fee, true, 2) as string);
 
