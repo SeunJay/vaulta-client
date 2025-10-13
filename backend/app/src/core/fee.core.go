@@ -52,10 +52,10 @@ func (c *Core) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionF
 	}
 	switch data.TransactionType.IsDeposit() {
 	case true:
-		provider = currencySetting.DefaultInflowProvider
+		provider = currencySetting.Providers.DefaultInflow
 
 	default:
-		provider = currencySetting.DefaultOutflowProvider
+		provider = currencySetting.Providers.DefaultOutflow
 	}
 
 	transactionFees, err := c.getTransactionFee(ctx, data.Currency, data.TransactionType, data.Amount, &provider)
