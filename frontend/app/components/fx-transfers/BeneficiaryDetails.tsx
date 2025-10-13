@@ -40,10 +40,12 @@ import OTPModal from "../modals/auth/OTPModal";
 import ConfirmationModal from "../modals/confirmation/ConfirmationModal";
 import SuccessIcon from "../svg_components/SuccessIcon";
 import { resetFxFully } from "@/redux/util";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const cryptoCurrencies = ["USDT", "USDC"];
 
 const BeneficiaryDetailsForm = () => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
     const dispatch = useAppDispatch();
     const [otpModalOpen, setOtpModal] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
@@ -153,10 +155,9 @@ const BeneficiaryDetailsForm = () => {
         from_currency: currencyCode,
         to_currency: receiverCurrencyCode,
         narration: instantFXForm.values.remarks,
-        from_amount:
-            currencyCode === "NGN"
-                ? parseFloat(amount) * 100
-                : parseFloat(amount),
+        from_amount: currencyDetails[currencyCode]?.has_minor
+            ? parseFloat(amount) * 100
+            : parseFloat(amount),
         transfer_funding_source_type: "deposit",
     });
 

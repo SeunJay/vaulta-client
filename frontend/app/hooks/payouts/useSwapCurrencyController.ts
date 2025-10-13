@@ -1,6 +1,8 @@
 import { SwapCurrencyPayload } from "@/apiSlices/payments/paymentsAPI.types";
 import { useSwapCurrencyMutation } from "@/apiSlices/payments/paymentsAPISlice";
 import { removeEmptyObjectKeys } from "@/lib/utils";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 import { APIStatus } from "@/types";
 import { TransactionSource } from "@/types/payout";
 import { useFormik } from "formik";
@@ -66,6 +68,7 @@ const getValidationSchema = (balance: number) =>
 
 const useSwapCurrencyController = ({ senderBalance, ...rest }: Params) => {
     const [isApprovalSuccessful, setIsApprovalSuccessful] = useState(false);
+    const currencyDetails = useAppSelector(getCurrencyDetails);
 
     const [swapCurrency, { isLoading }] = useSwapCurrencyMutation();
 
@@ -91,7 +94,7 @@ const useSwapCurrencyController = ({ senderBalance, ...rest }: Params) => {
                 source,
                 destination,
                 ...values,
-                from_amount: !cryptoCurrencies.includes(values.from_currency)
+                from_amount: currencyDetails[values.from_currency].has_minor
                     ? values.from_amount * 100
                     : values.from_amount,
                 narration: "Swap",

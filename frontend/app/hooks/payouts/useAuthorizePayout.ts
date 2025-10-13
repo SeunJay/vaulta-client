@@ -2,6 +2,8 @@ import {
     useCryptoWalletToExternalWalletPaymentMutation,
     useSinglePayoutMutation,
 } from "@/apiSlices/payments/paymentsAPISlice";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 import { APIStatus } from "@/types";
 import { useFormik } from "formik";
 import { useState } from "react";
@@ -69,6 +71,8 @@ const useAuthorizePayout = ({
     narration,
     invoice,
 }: Params) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
+
     const [approvalLoading, setApprovalLoading] = useState(false);
     const [isApprovalSuccessful, setIsApprovalSuccessful] = useState(false);
 
@@ -124,7 +128,7 @@ const useAuthorizePayout = ({
                         setIsApprovalSuccessful(true);
                     }
                 } else {
-                    const amount = !cryptoCurrencies.includes(currencyCode)
+                    const amount = currencyDetails[currencyCode].has_minor
                         ? parseFloat(values.amount) * 100
                         : parseFloat(values.amount);
 

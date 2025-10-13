@@ -95,7 +95,6 @@ const SupportedAssets = ({
     handleModalVisibility,
     handleConfirmModalVisibility,
 }: Props) => {
-    let compressedAsset = [];
     const { allAccounts } = useFetchAllAccounts();
     const createdAssetCurrencies = allAccounts.map(account => account.currency);
     const assets = allAccounts.filter(account => account.network !== "");
