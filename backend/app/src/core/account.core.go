@@ -49,7 +49,7 @@ func (c *Core) CreateAccount(ctx context.Context, data *dtos.CreateAccountDto, u
 	}
 	// handle currency
 	switch data.Currency {
-	case constants.CurrencyNGN, constants.CurrencyUSD, constants.CurrencyZAR:
+	case constants.CurrencyNGN, constants.CurrencyUSD, constants.CurrencyZAR, constants.CurrencyXAF, constants.CurrencyXOF:
 		account.Status = constants.AccountStatusActive.ToString()
 		//accountDetail, err = c.createNGNAccount(ctx, business)
 	default:

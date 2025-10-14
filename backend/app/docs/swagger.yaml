@@ -187,6 +187,14 @@ definitions:
     - EU
     - KE
     - ZA
+    - CM
+    - TG
+    - SN
+    - ML
+    - GN
+    - BF
+    - CI
+    - BJ
     type: string
     x-enum-varnames:
     - CountryNG
@@ -195,6 +203,14 @@ definitions:
     - CountryEU
     - CountryKE
     - CountryZA
+    - CountryCM
+    - CountryTG
+    - CountrySN
+    - CountryML
+    - CountryGN
+    - CountryBF
+    - CountryCI
+    - CountryBJ
   constants.Currency:
     enum:
     - NGN
@@ -205,6 +221,9 @@ definitions:
     - USDC
     - ZAR
     - KES
+    - XAF
+    - XOF
+    - GNF
     type: string
     x-enum-varnames:
     - CurrencyNGN
@@ -215,6 +234,9 @@ definitions:
     - CurrencyUSDC
     - CurrencyZAR
     - CurrencyKES
+    - CurrencyXAF
+    - CurrencyXOF
+    - CurrencyGNF
   constants.Gender:
     enum:
     - male
@@ -295,6 +317,7 @@ definitions:
     - faster-payment
     - banktransfer
     - crypto
+    - money-transfer
     type: string
     x-enum-varnames:
     - PaymentMethodACH
@@ -305,6 +328,7 @@ definitions:
     - PaymentMethodFasterPayment
     - PaymentMethodBankTransfer
     - PaymentMethodCrypto
+    - PaymentMethodMoneyTransfer
   constants.Provider:
     enum:
     - fireblocks
@@ -317,6 +341,7 @@ definitions:
     - verto-fx
     - duplo
     - mava-pay
+    - magma-send
     type: string
     x-enum-varnames:
     - ProviderFireblocks
@@ -329,6 +354,7 @@ definitions:
     - ProviderVertoFx
     - ProviderDuplo
     - ProviderMavaPay
+    - ProviderMagmaSend
   constants.Title:
     enum:
     - mr

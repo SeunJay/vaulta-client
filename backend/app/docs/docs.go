@@ -3837,7 +3837,15 @@ const docTemplate = `{
                 "GB",
                 "EU",
                 "KE",
-                "ZA"
+                "ZA",
+                "CM",
+                "TG",
+                "SN",
+                "ML",
+                "GN",
+                "BF",
+                "CI",
+                "BJ"
             ],
             "x-enum-varnames": [
                 "CountryNG",
@@ -3845,7 +3853,15 @@ const docTemplate = `{
                 "CountryGB",
                 "CountryEU",
                 "CountryKE",
-                "CountryZA"
+                "CountryZA",
+                "CountryCM",
+                "CountryTG",
+                "CountrySN",
+                "CountryML",
+                "CountryGN",
+                "CountryBF",
+                "CountryCI",
+                "CountryBJ"
             ]
         },
         "constants.Currency": {
@@ -3858,7 +3874,10 @@ const docTemplate = `{
                 "USDT",
                 "USDC",
                 "ZAR",
-                "KES"
+                "KES",
+                "XAF",
+                "XOF",
+                "GNF"
             ],
             "x-enum-varnames": [
                 "CurrencyNGN",
@@ -3868,7 +3887,10 @@ const docTemplate = `{
                 "CurrencyUSDT",
                 "CurrencyUSDC",
                 "CurrencyZAR",
-                "CurrencyKES"
+                "CurrencyKES",
+                "CurrencyXAF",
+                "CurrencyXOF",
+                "CurrencyGNF"
             ]
         },
         "constants.Gender": {
@@ -3963,7 +3985,8 @@ const docTemplate = `{
                 "sepa",
                 "faster-payment",
                 "banktransfer",
-                "crypto"
+                "crypto",
+                "money-transfer"
             ],
             "x-enum-varnames": [
                 "PaymentMethodACH",
@@ -3973,7 +3996,8 @@ const docTemplate = `{
                 "PaymentMethodSEPA",
                 "PaymentMethodFasterPayment",
                 "PaymentMethodBankTransfer",
-                "PaymentMethodCrypto"
+                "PaymentMethodCrypto",
+                "PaymentMethodMoneyTransfer"
             ]
         },
         "constants.Provider": {
@@ -3988,7 +4012,8 @@ const docTemplate = `{
                 "parkfirst",
                 "verto-fx",
                 "duplo",
-                "mava-pay"
+                "mava-pay",
+                "magma-send"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
@@ -4000,7 +4025,8 @@ const docTemplate = `{
                 "ProviderParkFirst",
                 "ProviderVertoFx",
                 "ProviderDuplo",
-                "ProviderMavaPay"
+                "ProviderMavaPay",
+                "ProviderMagmaSend"
             ]
         },
         "constants.Title": {
