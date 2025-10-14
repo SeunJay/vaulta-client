@@ -88,8 +88,8 @@ export const settingsAPISlice = apiService
                                 name: value.name,
                                 sign: value.sign,
                                 has_minor: value.has_minor,
-                                max_payout_amount: value.max_payout_amount,
-                                min_payout_amount: value.min_payout_amount,
+                                countries: value.countries,
+                                transactions: value.transactions,
                                 payment_methods: value.payment_methods,
                                 status: value.status,
                             };
