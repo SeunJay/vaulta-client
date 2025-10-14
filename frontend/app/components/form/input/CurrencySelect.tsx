@@ -75,8 +75,10 @@ export default function CurrencyDropdown({
             code: key,
             symbol: value.sign,
             label: value.name,
+            status: value.status,
         }),
     );
+
     const [open, setOpen] = useState(false);
     const [amt, setAmt] = useState("1");
 
