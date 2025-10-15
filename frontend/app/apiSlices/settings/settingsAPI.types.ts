@@ -19,14 +19,22 @@ export interface Complete2FASetupResponse extends BaseAPIResponse {
 
 export type CurrencyStatus = "active" | "inactive";
 
+interface CurrencyCountries {
+    name: string;
+    code: string;
+    prefix: string;
+}
+
 export interface CurrencyDetails {
     code: string;
-    countries: string[];
-    default_inflow_provider: string;
-    default_outflow_provider: string;
+    countries: CurrencyCountries[];
+    transactions: {
+        allow_deposit: boolean;
+        allow_payout: boolean;
+        min_payout_amount: number;
+        max_payout_amount: number;
+    };
     has_minor: boolean;
-    max_payout_amount: number;
-    min_payout_amount: number;
     name: string;
     payment_methods: string[];
     sign: string;
@@ -50,8 +58,13 @@ export interface FormattedCurrencyDetails {
     name: string;
     sign: string;
     has_minor: boolean;
-    max_payout_amount: number;
-    min_payout_amount: number;
+    countries: CurrencyCountries[];
+    transactions: {
+        allow_deposit: boolean;
+        allow_payout: boolean;
+        min_payout_amount: number;
+        max_payout_amount: number;
+    };
     payment_methods: string[];
     status: CurrencyStatus;
 }

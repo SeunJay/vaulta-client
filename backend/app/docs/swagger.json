@@ -3826,7 +3826,15 @@
                 "GB",
                 "EU",
                 "KE",
-                "ZA"
+                "ZA",
+                "CM",
+                "TG",
+                "SN",
+                "ML",
+                "GN",
+                "BF",
+                "CI",
+                "BJ"
             ],
             "x-enum-varnames": [
                 "CountryNG",
@@ -3834,7 +3842,15 @@
                 "CountryGB",
                 "CountryEU",
                 "CountryKE",
-                "CountryZA"
+                "CountryZA",
+                "CountryCM",
+                "CountryTG",
+                "CountrySN",
+                "CountryML",
+                "CountryGN",
+                "CountryBF",
+                "CountryCI",
+                "CountryBJ"
             ]
         },
         "constants.Currency": {
@@ -3847,7 +3863,10 @@
                 "USDT",
                 "USDC",
                 "ZAR",
-                "KES"
+                "KES",
+                "XAF",
+                "XOF",
+                "GNF"
             ],
             "x-enum-varnames": [
                 "CurrencyNGN",
@@ -3857,7 +3876,10 @@
                 "CurrencyUSDT",
                 "CurrencyUSDC",
                 "CurrencyZAR",
-                "CurrencyKES"
+                "CurrencyKES",
+                "CurrencyXAF",
+                "CurrencyXOF",
+                "CurrencyGNF"
             ]
         },
         "constants.Gender": {
@@ -3952,7 +3974,8 @@
                 "sepa",
                 "faster-payment",
                 "banktransfer",
-                "crypto"
+                "crypto",
+                "money-transfer"
             ],
             "x-enum-varnames": [
                 "PaymentMethodACH",
@@ -3962,7 +3985,8 @@
                 "PaymentMethodSEPA",
                 "PaymentMethodFasterPayment",
                 "PaymentMethodBankTransfer",
-                "PaymentMethodCrypto"
+                "PaymentMethodCrypto",
+                "PaymentMethodMoneyTransfer"
             ]
         },
         "constants.Provider": {
@@ -3977,7 +4001,8 @@
                 "parkfirst",
                 "verto-fx",
                 "duplo",
-                "mava-pay"
+                "mava-pay",
+                "magma-send"
             ],
             "x-enum-varnames": [
                 "ProviderFireblocks",
@@ -3989,7 +4014,8 @@
                 "ProviderParkFirst",
                 "ProviderVertoFx",
                 "ProviderDuplo",
-                "ProviderMavaPay"
+                "ProviderMavaPay",
+                "ProviderMagmaSend"
             ]
         },
         "constants.Title": {

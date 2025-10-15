@@ -226,6 +226,7 @@ const AccountBeneficiaries = () => {
                 }}
                 resource="Beneficiaries"
                 isShowControls={false}
+                hideOnMobile={false}
             />
         </div>
     );

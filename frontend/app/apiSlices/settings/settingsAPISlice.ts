@@ -80,20 +80,24 @@ export const settingsAPISlice = apiService
                     const currencyDetails = response.data;
                     const formattedCurrencyDetails = Object.entries(
                         currencyDetails ?? {},
-                    )?.reduce(
+                    ).reduce(
                         (acc, [key, value]) => {
-                            const formattedDetails: FormattedCurrencyDetails = {
-                                label: value.code,
-                                value: value.code,
-                                name: value.name,
-                                sign: value.sign,
-                                has_minor: value.has_minor,
-                                max_payout_amount: value.max_payout_amount,
-                                min_payout_amount: value.min_payout_amount,
-                                payment_methods: value.payment_methods,
-                                status: value.status,
-                            };
-                            acc[key] = formattedDetails;
+                            if (value.status === "active") {
+                                const formattedDetails: FormattedCurrencyDetails =
+                                    {
+                                        label: value.code,
+                                        value: value.code,
+                                        name: value.name,
+                                        sign: value.sign,
+                                        has_minor: value.has_minor,
+                                        countries: value.countries,
+                                        transactions: value.transactions,
+                                        payment_methods: value.payment_methods,
+                                        status: value.status,
+                                    };
+
+                                acc[key] = formattedDetails;
+                            }
                             return acc;
                         },
                         {} as Record<string, FormattedCurrencyDetails>,

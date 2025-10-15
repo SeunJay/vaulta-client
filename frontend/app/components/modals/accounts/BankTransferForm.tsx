@@ -45,6 +45,8 @@ const BankTransferForm = <T extends BaseFormikValues>({
     handleCreateDeposit,
 }: Props<T>) => {
     const currencyDetails = useAppSelector(getCurrencyDetails);
+    const canDoDeposit =
+        currencyDetails[currencyCode]?.transactions?.allow_deposit;
 
     const [fee, setFee] = useState("");
     const [totalAmount, setTotalAmount] = useState("");
@@ -189,7 +191,9 @@ const BankTransferForm = <T extends BaseFormikValues>({
                     type="button"
                     variant="primary"
                     disabled={
-                        !formik.dirty || Object.values(formik.errors).length > 0
+                        !canDoDeposit ||
+                        !formik.dirty ||
+                        Object.values(formik.errors).length > 0
                     }
                     className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
                     onClick={() => handleCreateDeposit()}
