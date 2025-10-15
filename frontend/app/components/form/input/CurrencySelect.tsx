@@ -70,6 +70,7 @@ export default function CurrencyDropdown({
     disabled = false,
 }: Props) {
     const currencyDetails = useAppSelector(getCurrencyDetails);
+    const sign = currencyDetails[selectedCurrency || ""]?.sign || "";
     const supportedCurrencies = Object.entries(currencyDetails ?? {})?.map(
         ([key, value]) => ({
             code: key,
@@ -82,7 +83,9 @@ export default function CurrencyDropdown({
     const [open, setOpen] = useState(false);
     const [amt, setAmt] = useState("1");
 
-    const selected = currencies.find(cur => cur.code === selectedCurrency);
+    const selected = supportedCurrencies.find(
+        cur => cur.code === selectedCurrency,
+    );
 
     return (
         <div className="w-full">
@@ -98,9 +101,7 @@ export default function CurrencyDropdown({
                             }}
                             className={`h-full w-full px-[12px] text-[13px] text-[#414651] focus:outline-none dark:text-[#fff]`}
                             autoComplete={"no"}
-                            prefix={
-                                currencyNameToSymbol[selectedCurrency || ""]
-                            }
+                            prefix={sign}
                             allowNegativeValue={false}
                             disabled={disabled}
                         />
@@ -139,7 +140,7 @@ export default function CurrencyDropdown({
                     >
                         <Command className="w-full" value={selectedCurrency}>
                             <CommandInput placeholder="Search currency..." />
-                            <CommandList className="max-h-[300px] overflow-y-auto">
+                            <CommandList className="no-scrollbar max-h-[200px] cursor-pointer overflow-y-auto">
                                 {supportedCurrencies.map(currency => (
                                     <CommandItem
                                         key={currency.code}
