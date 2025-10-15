@@ -126,7 +126,7 @@ const CustomTable = <T extends object>({
             ) : (
                 <>
                     <Table
-                        className={`mt-2 h-full ${hideOnMobile ? "hidden" : ""} rounded-4xl border md:table dark:border-[#373A41]`}
+                        className={`mt-2 h-full ${hideOnMobile ? "hidden" : "mt-5"} rounded-4xl border md:table dark:border-[#373A41]`}
                     >
                         <TableHeader className="w-full bg-[#f6f6f6] dark:bg-[#181D27]">
                             {table.getHeaderGroups().map(headerGroup => (

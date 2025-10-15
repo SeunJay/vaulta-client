@@ -15,12 +15,12 @@ const useFetchAllAccounts = () => {
     );
 
     const allAccounts = useMemo(() => {
-        const mergedAccounts = [...regularAccounts, ...cryptoWallets].map(
-            acct => ({
+        const mergedAccounts = [...regularAccounts, ...cryptoWallets]
+            .map(acct => ({
                 ...acct,
                 network: acct.network || "",
-            }),
-        );
+            }))
+            .filter(acct => acct.status === "active");
 
         return mergedAccounts;
     }, [regularAccounts, cryptoWallets]);
