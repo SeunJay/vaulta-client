@@ -32,6 +32,7 @@ interface ISearchableSelectProps {
     hint?: string; // Optional hint text
     error?: boolean | string;
     disabled?: boolean;
+    showIcon?: boolean;
 }
 
 export default function Dropdown({
@@ -44,6 +45,7 @@ export default function Dropdown({
     error,
     disabled,
     defaultSelected,
+    showIcon = true,
 }: ISearchableSelectProps) {
     const [open, setOpen] = useState(false);
 
@@ -68,15 +70,17 @@ export default function Dropdown({
                     >
                         {selectedOption ? (
                             <>
-                                {" "}
                                 <span className="flex items-center gap-[8px]">
-                                    <Image
-                                        src={`data:image/png;base64,${countryNameToFlagMap[selectedOption]}`}
-                                        alt="country flag"
-                                        width={16}
-                                        height={16}
-                                        className="h-[16px] w-[16px] rounded-full"
-                                    />
+                                    {showIcon && (
+                                        <Image
+                                            src={`data:image/png;base64,${countryNameToFlagMap[selectedOption]}`}
+                                            alt="country flag"
+                                            width={16}
+                                            height={16}
+                                            className="h-[16px] w-[16px] rounded-full"
+                                        />
+                                    )}
+
                                     {selectedOption}
                                 </span>
                             </>

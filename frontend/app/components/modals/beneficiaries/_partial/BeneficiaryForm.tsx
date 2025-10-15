@@ -14,6 +14,7 @@ import {
     supportedCurrencies,
 } from "@/constants";
 import {
+    countryNameToCodeMap,
     countryNameToCurrencyCodeMap,
     countryNameToSupportedCurrenciesMap,
 } from "@/constants/maps";
@@ -35,6 +36,8 @@ const currencyCodeToPaymentMethodMap: Record<string, string> = {
     NGN: "nuban",
     USDC: "crypto",
     USDT: "crypto",
+    XOF: "money-transfer",
+    XAF: "money-transfer",
 };
 
 const BeneficiaryForm = ({
@@ -50,6 +53,8 @@ const BeneficiaryForm = ({
         });
 
     const selectedCurrency = addBeneficiaryForm.values.currency;
+
+    console.log(addBeneficiaryForm.errors);
 
     useEffect(() => {
         if (currencyCode) {
@@ -95,13 +100,18 @@ const BeneficiaryForm = ({
 
     const paymentMethod = addBeneficiaryForm.values.payment_method;
 
+    const shouldAccountNameField =
+        paymentMethod === "crypto" ||
+        paymentMethod === "money-transfer" ||
+        paymentMethod === "bankaccount";
+
     const selectedCountry =
         countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
 
     useEffect(() => {
         addBeneficiaryForm.setFieldValue(
             "payment_method",
-            currencyCodeToPaymentMethodMap[currencyCode || "USD"],
+            currencyCodeToPaymentMethodMap[currencyCode],
         );
     }, [currencyCode]);
 
@@ -127,6 +137,10 @@ const BeneficiaryForm = ({
         selectedCurrency: selectedCurrency as CurrencyCode,
         addBeneficiaryForm,
         handlePaymentMethodChange,
+        countryCode:
+            countryNameToCodeMap[
+                addBeneficiaryForm.values.country
+            ]?.toLowerCase(),
     });
 
     return (
@@ -140,8 +154,7 @@ const BeneficiaryForm = ({
             <div className="mt-[10px] flex flex-col gap-[24px]">
                 {/*  */}
                 <section className="flex h-auto w-full flex-col gap-[20px]">
-                    {currencyCodeToPaymentMethodMap[selectedCurrency] !==
-                        "crypto" && (
+                    {!shouldAccountNameField && (
                         <div className="flex w-full flex-col gap-[7px]">
                             <Label className="mb-[px] text-[13px] text-[#414651]">
                                 Account Name
