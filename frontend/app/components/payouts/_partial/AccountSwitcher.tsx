@@ -10,10 +10,11 @@ import { countryNameToFlagMap } from "@/constants/maps";
 import ChevronDownIcon from "@/components/svg_components/ChevronDownIcon";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { Check } from "lucide-react";
-import { useAppDispatch } from "@/redux/hook";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
 import { updateActiveAccount } from "@/redux/dashboard/dashboardSlice";
 import { useTheme } from "@/context/ThemeContext";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 interface Props {
     id: string;
@@ -23,8 +24,9 @@ interface Props {
 }
 
 const AccountSwitcher = ({ id, currencyCode, balance, network }: Props) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
     const [open, setOpen] = useState(false);
-    const symbol = currencyNameToSymbol[currencyCode];
+    const symbol = currencyDetails[currencyCode]?.sign || "";
     const { allAccounts } = useFetchAllAccounts();
 
     const { theme } = useTheme();

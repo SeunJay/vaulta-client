@@ -11,8 +11,8 @@ import Image from "next/image";
 import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
 import { countryNameToFlagMap } from "@/constants/maps";
-import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { useRouter } from "next/navigation";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const BalanceCard = ({
     isLoading,
@@ -33,10 +33,11 @@ const BalanceCard = ({
     onFundAccount: () => void;
     onSwapCurrency: () => void;
 }) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
     const {
         activeAccount: { currencyCode, balance, network },
     } = useAppSelector(getDashboardData);
-    const currencySymbol = currencyNameToSymbol[currencyCode];
+    const currencySymbol = currencyDetails[currencyCode]?.sign || "";
     const router = useRouter();
 
     if (isLoading) {

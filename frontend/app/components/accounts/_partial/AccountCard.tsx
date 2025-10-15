@@ -7,6 +7,8 @@ import ViewAccountModal from "@/components/modals/accounts/ViewAccountModal";
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
 import { useTheme } from "@/context/ThemeContext";
 import { useRouter } from "next/navigation";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 interface Props {
     id: string;
@@ -31,6 +33,8 @@ const AccountCard = ({
     onClick,
     isDetailsAvailable,
 }: Props) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
+    const sign = currencyDetails[currencyCode]?.sign || "";
     const router = useRouter();
     const [clickedId, setClickedId] = useState("");
     const [isAccountBalanceVisible, setIsAccountBalanceVisible] =
@@ -105,7 +109,7 @@ const AccountCard = ({
 
                             {isAccountBalanceVisible ? (
                                 <h2 className="m-0 text-[16px] font-semibold text-[#181D27] dark:text-[#fff]">
-                                    {`${symbol}${balance}`}
+                                    {`${sign}${balance}`}
                                 </h2>
                             ) : (
                                 <h2 className="m-0 text-[16px] font-semibold text-[#181D27] dark:text-[#fff]">
