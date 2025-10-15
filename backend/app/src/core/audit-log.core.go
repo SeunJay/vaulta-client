@@ -234,3 +234,13 @@ func (c *Core) logUser2FAVerified(ctx context.Context, actor *models.User, objec
 func (c *Core) logUser2FAReset(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
 	return c.createLog(ctx, constant.AuditAction2FAReset, "user", actor, actor, objectId, source)
 }
+
+// logBusinessApiKeyCreated logs all business api key creatied actions
+func (c *Core) logBusinessApiKeyCreated(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionApiKeyCreated, "user", actor, actor, objectId, source)
+}
+
+// logBusinessApiKeyUpdate logs all business api key update actions
+func (c *Core) logBusinessApiKeyUpdate(ctx context.Context, actor *models.User, objectId uuid.UUID, source *models.AuditSource) error {
+	return c.createLog(ctx, constant.AuditActionApiKeyUpdated, "user", actor, actor, objectId, source)
+}

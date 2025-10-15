@@ -112,6 +112,21 @@ func (mr *MockOperationsMockRecorder) CreateAccountDetail(ctx, accountDetail int
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAccountDetail", reflect.TypeOf((*MockOperations)(nil).CreateAccountDetail), ctx, accountDetail)
 }
 
+// CreateApiKey mocks base method.
+func (m *MockOperations) CreateApiKey(ctx context.Context, apiKey *models.ApiKey) (*models.ApiKey, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateApiKey", ctx, apiKey)
+	ret0, _ := ret[0].(*models.ApiKey)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateApiKey indicates an expected call of CreateApiKey.
+func (mr *MockOperationsMockRecorder) CreateApiKey(ctx, apiKey interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateApiKey", reflect.TypeOf((*MockOperations)(nil).CreateApiKey), ctx, apiKey)
+}
+
 // CreateApproval mocks base method.
 func (m *MockOperations) CreateApproval(ctx context.Context, approval *models.Approval) (*models.Approval, error) {
 	m.ctrl.T.Helper()
@@ -694,6 +709,21 @@ func (mr *MockOperationsMockRecorder) GetAllUsers(ctx, query interface{}) *gomoc
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAllUsers", reflect.TypeOf((*MockOperations)(nil).GetAllUsers), ctx, query)
 }
 
+// GetApiKey mocks base method.
+func (m *MockOperations) GetApiKey(ctx context.Context, filter map[string]any) (*models.ApiKey, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetApiKey", ctx, filter)
+	ret0, _ := ret[0].(*models.ApiKey)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetApiKey indicates an expected call of GetApiKey.
+func (mr *MockOperationsMockRecorder) GetApiKey(ctx, filter interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetApiKey", reflect.TypeOf((*MockOperations)(nil).GetApiKey), ctx, filter)
+}
+
 // GetApproval mocks base method.
 func (m *MockOperations) GetApproval(ctx context.Context, filter map[string]any) (*models.Approval, error) {
 	m.ctrl.T.Helper()
@@ -1266,6 +1296,20 @@ func (m *MockOperations) UpdateAccountDetailByID(ctx context.Context, id uuid.UU
 func (mr *MockOperationsMockRecorder) UpdateAccountDetailByID(ctx, id, data interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAccountDetailByID", reflect.TypeOf((*MockOperations)(nil).UpdateAccountDetailByID), ctx, id, data)
+}
+
+// UpdateApiKeyByID mocks base method.
+func (m *MockOperations) UpdateApiKeyByID(ctx context.Context, id, entityId uuid.UUID, data map[string]interface{}) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateApiKeyByID", ctx, id, entityId, data)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateApiKeyByID indicates an expected call of UpdateApiKeyByID.
+func (mr *MockOperationsMockRecorder) UpdateApiKeyByID(ctx, id, entityId, data interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateApiKeyByID", reflect.TypeOf((*MockOperations)(nil).UpdateApiKeyByID), ctx, id, entityId, data)
 }
 
 // UpdateApprovalById mocks base method.

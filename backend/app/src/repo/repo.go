@@ -53,6 +53,11 @@ type Operations interface {
 	UpdateAccountDetailByID(ctx context.Context, id uuid.UUID, data map[string]interface{}) error
 	GetAllAccountDetails(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) (*models.AccountDetailsResponse, error)
 
+	// api-key
+	CreateApiKey(ctx context.Context, apiKey *models.ApiKey) (*models.ApiKey, error)
+	GetApiKey(ctx context.Context, filter map[string]any) (*models.ApiKey, error)
+	UpdateApiKeyByID(ctx context.Context, id, entityId uuid.UUID, data map[string]interface{}) error
+
 	// approval
 	CreateApproval(ctx context.Context, approval *models.Approval) (*models.Approval, error)
 	UpdateApprovalById(ctx context.Context, id uuid.UUID, data map[string]any) error

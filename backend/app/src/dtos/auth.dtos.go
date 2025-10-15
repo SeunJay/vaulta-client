@@ -85,3 +85,7 @@ type Reset2FADto struct {
 type TwoFADetailsResponseDto struct {
 	QRCode string `json:"qr_code"`
 }
+
+type ApiKeyResponseDto struct {
+	ApiKey string `json:"api_key"`
+}
