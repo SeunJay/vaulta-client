@@ -8,6 +8,7 @@ export enum CountryCode {
     XAF = "XAF",
     XOF = "XOF",
     BF = "BF",
+    CM = "CM",
 }
 
 export enum CurrencyCode {

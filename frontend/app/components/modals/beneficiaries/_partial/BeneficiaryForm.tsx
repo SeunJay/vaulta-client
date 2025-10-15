@@ -54,8 +54,6 @@ const BeneficiaryForm = ({
 
     const selectedCurrency = addBeneficiaryForm.values.currency;
 
-    console.log(addBeneficiaryForm.errors);
-
     useEffect(() => {
         if (currencyCode) {
             addBeneficiaryForm.setFieldValue("currency", currencyCode);
