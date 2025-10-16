@@ -3949,6 +3949,23 @@
                 "IdentityTypeDriversLicense"
             ]
         },
+        "constants.MomoProvider": {
+            "type": "string",
+            "enum": [
+                "moov",
+                "mtn",
+                "wave",
+                "orange",
+                "free"
+            ],
+            "x-enum-varnames": [
+                "MomoProviderMoov",
+                "MomoProviderMTN",
+                "MomoProviderWave",
+                "MomoProviderOrange",
+                "MomoProviderFree"
+            ]
+        },
         "constants.Network": {
             "type": "string",
             "enum": [
@@ -3975,7 +3992,8 @@
                 "faster-payment",
                 "banktransfer",
                 "crypto",
-                "money-transfer"
+                "mobile-money",
+                "bank-account"
             ],
             "x-enum-varnames": [
                 "PaymentMethodACH",
@@ -3986,7 +4004,8 @@
                 "PaymentMethodFasterPayment",
                 "PaymentMethodBankTransfer",
                 "PaymentMethodCrypto",
-                "PaymentMethodMoneyTransfer"
+                "PaymentMethodMobileMoney",
+                "PaymentMethodBankAccount"
             ]
         },
         "constants.Provider": {
@@ -4491,6 +4510,12 @@
                 },
                 "email": {
                     "type": "string"
+                },
+                "mobile_number": {
+                    "type": "string"
+                },
+                "momo_provider": {
+                    "$ref": "#/definitions/constants.MomoProvider"
                 },
                 "payment_method": {
                     "$ref": "#/definitions/constants.PaymentMethod"
@@ -5647,6 +5672,12 @@
                 },
                 "id": {
                     "type": "string"
+                },
+                "mobile_number": {
+                    "type": "string"
+                },
+                "momo_provider": {
+                    "$ref": "#/definitions/constants.MomoProvider"
                 },
                 "payment_method": {
                     "type": "string"

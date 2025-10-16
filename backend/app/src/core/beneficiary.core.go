@@ -9,6 +9,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/objects"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/google/uuid"
 )
@@ -34,8 +35,11 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 	if existingBeneficiary != nil {
 		return response.BadRequest(message.ErrBeneficiaryAlreadyExists)
 	}
-
-	validationData := mapCreateBeneficiaryToValidateData(data)
+	country, err := c.getCountryFromCurrencySettings(ctx, data.Country, data.Currency)
+	if err != nil {
+		c.log.Info("an error occurred while getting country settings : %v", err)
+	}
+	validationData := mapCreateBeneficiaryToValidateData(data, country.Prefix)
 	// validate based on payment method
 	if err = c.validateBeneficiaryDto(validationData); err != nil {
 		return response.BadRequest(err)
@@ -59,6 +63,8 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 		City:          data.City,
 		ZipCode:       data.ZipCode,
 		Email:         data.Email,
+		MomoProvider:  data.MomoProvider,
+		MobileNumber:  data.MobileNumber,
 	}
 	if data.AccountType != nil {
 		beneficiaryObject.AccountType = helpers.PointerString(data.AccountType.String())
@@ -96,7 +102,21 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 	}
 	return response.Success(constant.BeneficiaryCreatedSuccessfully, newBeneficiary)
 }
-
+func (c *Core) getCountryFromCurrencySettings(ctx context.Context, country constants.Country, currency constants.Currency) (objects.Country, error) {
+	// get currency settings
+	currencySetting, err := c.getSingleCurrencySetting(ctx, currency)
+	if err != nil {
+		return objects.Country{}, err
+	}
+	var result objects.Country
+	for _, countrySettings := range currencySetting.Countries {
+		if countrySettings.Code == country {
+			result = countrySettings
+			break
+		}
+	}
+	return result, nil
+}
 func (c *Core) createBeneficiaryWithProvider(beneficiary *models.Beneficiary) (*string, *string, error) {
 	var provider, providerId string
 	if beneficiary.PaymentMethod == constants.PaymentMethodNUBAN.IsString() {
@@ -196,6 +216,8 @@ func (c *Core) validateBeneficiaryDto(data *dtos.ValidateBeneficiaryDto) error {
 			return message.ErrBankNotSupported(data.BankName)
 		}
 		err = data.IsLighting()
+	case constants.PaymentMethodBankAccount, constants.PaymentMethodMobileMoney:
+		err = data.IsMomoOrBankAccount()
 		// no need for a default because an enum is what is being used
 	}
 	return err
@@ -216,10 +238,11 @@ func (c *Core) ZarBankIsSupported(ctx context.Context, bankName string) bool {
 
 // mapCreateBeneficiaryToValidateData maps a create beneficiary data object to a validate
 // data object
-func mapCreateBeneficiaryToValidateData(data *dtos.CreateBeneficiaryDto) *dtos.ValidateBeneficiaryDto {
-	return &dtos.ValidateBeneficiaryDto{
+func mapCreateBeneficiaryToValidateData(data *dtos.CreateBeneficiaryDto, phonePrefix string) *dtos.ValidateBeneficiaryDto {
+	dataMapped := &dtos.ValidateBeneficiaryDto{
 		Currency:      data.Currency,
 		Country:       data.Country,
+		AccountName:   data.AccountName,
 		AccountNumber: data.AccountNumber,
 		BankAddress:   data.BankAddress,
 		AccountType:   data.AccountType,
@@ -234,7 +257,12 @@ func mapCreateBeneficiaryToValidateData(data *dtos.CreateBeneficiaryDto) *dtos.V
 		ZipCode:       data.ZipCode,
 		Email:         data.Email,
 		BankName:      data.BankName,
+		MobileNumber:  data.MobileNumber,
+		MomoProvider:  data.MomoProvider,
+		PhonePrefix:   phonePrefix,
 	}
+
+	return dataMapped
 }
 
 // mapUpdateBeneficiaryToValidateData maps a update beneficiary data object to a validate
