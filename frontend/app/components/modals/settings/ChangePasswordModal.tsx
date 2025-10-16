@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import useChangePasswordController from "./useChangePasswordController";
 import CheckMarkIcon from "@/components/svg_components/CheckMarkIcon";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 export interface Props {
     isOpen: boolean;

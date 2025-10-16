@@ -14,7 +14,7 @@ import formatCash from "@/lib/formatCash";
 import InfoIcon from "@/components/svg_components/InfoIcon";
 import { useAppSelector } from "@/redux/hook";
 import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface BaseFormikValues {
     amount: string;

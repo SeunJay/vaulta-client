@@ -14,7 +14,7 @@ import {
 import { toast } from "react-toastify";
 import { useComplete2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
 import { APIStatus } from "@/types";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface Props {
     updateActiveStep: (step: string) => void;

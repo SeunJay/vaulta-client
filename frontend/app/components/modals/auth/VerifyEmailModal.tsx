@@ -19,7 +19,7 @@ import { useResendConfirmationEmailMutation } from "@/apiSlices/auth/authAPISlic
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
 import { useRouter } from "next/navigation";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface IVerifyEmailFormik {
     token: string;

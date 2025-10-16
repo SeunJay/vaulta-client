@@ -13,7 +13,7 @@ import USDCIcon from "@/components/svg_components/USDCIcon";
 import useCreateCryptoWalletController from "./useCreateCrypoWalletController";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { FormattedAccount } from "@/apiSlices/accounts/accountsAPI.types";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 const INITIAL_CRYPTO_ASSETS = [
     {

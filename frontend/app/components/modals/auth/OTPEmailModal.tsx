@@ -19,7 +19,7 @@ import { FormikProps } from "formik";
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
 import { useInitiateReset2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface BaseFormikValues {
     token: string;

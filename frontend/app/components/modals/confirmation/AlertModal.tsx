@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { DialogDescription } from "@radix-ui/react-dialog";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface ModalProps {
     isOpen: boolean;

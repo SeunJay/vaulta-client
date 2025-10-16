@@ -7,7 +7,7 @@ import useForgotPasswordController from "./useForgotPasswordController";
 import Link from "next/link";
 import ArrowLeftIcon from "../svg_components/ArrowLeftIcon";
 import KeyIcon from "../svg_components/KeyIcon";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/Spinner";
 
 const ForgotPasswordForm = () => {
     const { isLoading, forgotPasswordValues } = useForgotPasswordController();

@@ -19,7 +19,7 @@ import { updateDirectorsInfoKybEditMode } from "@/redux/kyb/kybSlice";
 import useSingleEntitySharesController from "./useSingleEntitySharesController";
 import FormFieldsLoader from "../FormFieldsLoader";
 import CustomDatepicker from "@/components/form/custom-datepicker/CustomDatepicker";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface Props {
     title: string;

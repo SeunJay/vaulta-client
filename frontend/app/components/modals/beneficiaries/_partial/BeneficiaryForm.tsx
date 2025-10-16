@@ -23,7 +23,7 @@ import CustomCountryDropdown from "@/components/form/CustomCountryDropdown";
 import { currencyNameToCountry } from "@/constants/currencyMaps";
 import { usePaymentTabRenderer } from "../hook/usePaymentTabsRenderer";
 import { CountryCode, CurrencyCode } from "../types/payment-tabs";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface Props {
     currencyCode: string;

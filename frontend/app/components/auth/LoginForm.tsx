@@ -5,7 +5,7 @@ import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/Spinner";
 
 const LoginForm = () => {
     const { isLoading, loginValues } = useLoginFormController();

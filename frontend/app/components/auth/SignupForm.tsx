@@ -15,7 +15,7 @@ import SuccessIcon from "../svg_components/SuccessIcon";
 import { Textarea } from "../ui/textarea";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/Spinner";
 
 const SignupForm = () => {
     const [selectedCountry, setSelectedCountry] = useState("");

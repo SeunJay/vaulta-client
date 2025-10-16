@@ -5,7 +5,7 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import CheckMarkIcon from "../svg_components/CheckMarkIcon";
 import useAcceptInvitationController from "./useAcceptInvitationFormController";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/Spinner";
 
 const AcceptInvitationForm = () => {
     const { isLoading, acceptInvitationForm, passwordValidator, isSuccess } =

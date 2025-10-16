@@ -27,7 +27,7 @@ import { countries } from "@/constants";
 import FileInput from "@/components/form/input/FileInput";
 import AlertIcon from "@/components/svg_components/AlertIcon";
 import AlertModal from "@/components/modals/confirmation/AlertModal";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface Props {
     title: string;
