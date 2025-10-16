@@ -46,7 +46,7 @@ func (r *Repo) GetApiKey(ctx context.Context, filter map[string]interface{}) (*m
 func (r *Repo) InvalidateLastActiveApiKey(ctx context.Context, businessID uuid.UUID) error {
 	updatedAt := time.Now().UTC()
 	update := map[string]interface{}{"updated_at": updatedAt, "status": constants.ApiKeyStatusInActive.String()}
-	db := r.Repo.BusinessDb.WithContext(ctx).Debug().
+	db := r.Repo.BusinessDb.WithContext(ctx).
 		Model(&models.ApiKey{}).
 		Where("business_id = ? AND status = ?", businessID, constants.ApiKeyStatusActive.String()).
 		UpdateColumns(update)
