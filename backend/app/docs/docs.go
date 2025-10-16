@@ -3960,6 +3960,23 @@ const docTemplate = `{
                 "IdentityTypeDriversLicense"
             ]
         },
+        "constants.MomoProvider": {
+            "type": "string",
+            "enum": [
+                "moov",
+                "mtn",
+                "wave",
+                "orange",
+                "free"
+            ],
+            "x-enum-varnames": [
+                "MomoProviderMoov",
+                "MomoProviderMTN",
+                "MomoProviderWave",
+                "MomoProviderOrange",
+                "MomoProviderFree"
+            ]
+        },
         "constants.Network": {
             "type": "string",
             "enum": [
@@ -3986,7 +4003,8 @@ const docTemplate = `{
                 "faster-payment",
                 "banktransfer",
                 "crypto",
-                "money-transfer"
+                "mobile-money",
+                "bank-account"
             ],
             "x-enum-varnames": [
                 "PaymentMethodACH",
@@ -3997,7 +4015,8 @@ const docTemplate = `{
                 "PaymentMethodFasterPayment",
                 "PaymentMethodBankTransfer",
                 "PaymentMethodCrypto",
-                "PaymentMethodMoneyTransfer"
+                "PaymentMethodMobileMoney",
+                "PaymentMethodBankAccount"
             ]
         },
         "constants.Provider": {
@@ -4502,6 +4521,12 @@ const docTemplate = `{
                 },
                 "email": {
                     "type": "string"
+                },
+                "mobile_number": {
+                    "type": "string"
+                },
+                "momo_provider": {
+                    "$ref": "#/definitions/constants.MomoProvider"
                 },
                 "payment_method": {
                     "$ref": "#/definitions/constants.PaymentMethod"
@@ -5658,6 +5683,12 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "mobile_number": {
+                    "type": "string"
+                },
+                "momo_provider": {
+                    "$ref": "#/definitions/constants.MomoProvider"
                 },
                 "payment_method": {
                     "type": "string"

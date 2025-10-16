@@ -1,8 +1,11 @@
 package dtos
 
 import (
+	"strings"
+
 	"backend.app/src/common/message"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
 )
 
 type CreateBeneficiaryDto struct {
@@ -19,6 +22,8 @@ type CreateBeneficiaryDto struct {
 	SwiftCode     *string                 `json:"swift_code" validate:"omitempty,min=2,max=20"`
 	BankCode      *string                 `json:"bank_code" validate:"omitempty,len=6"`
 	SortCode      *string                 `json:"sort_code" validate:"omitempty,len=6"`
+	MomoProvider  *constants.MomoProvider `json:"momo_provider" validate:"required_if=PaymentMethod mobile-money,omitempty,is_enum"`
+	MobileNumber  *string                 `json:"mobile_number" validate:"required_if=PaymentMethod mobile-money,omitempty,is_phone"`
 
 	Address *string `json:"address" validate:"omitempty,min=2,max=150"`
 	State   *string `json:"state" validate:"omitempty,min=2,max=100"`
@@ -53,6 +58,7 @@ type ValidateBeneficiaryDto struct {
 	Currency      constants.Currency
 	Country       constants.Country
 	AccountNumber string
+	AccountName   string
 	BankAddress   *string
 	AccountType   *constants.AccountType
 	PaymentMethod constants.PaymentMethod
@@ -65,12 +71,57 @@ type ValidateBeneficiaryDto struct {
 	City          *string
 	ZipCode       *string
 	Email         *string
+	MobileNumber  *string
+	MomoProvider  *constants.MomoProvider
 	BankName      string
+	PhonePrefix   string
 }
 
 func (c *CreateBeneficiaryDto) IsUSD() bool {
 	return false
 
+}
+
+// IsMomoOrBankAccount is used to validate mobile money or bank account method
+func (c *ValidateBeneficiaryDto) IsMomoOrBankAccount() error {
+	if !c.Country.IsXafXof() {
+		return message.ErrInvalidCountry(c.Country.ToString())
+	}
+	if !c.Currency.IsXafXof() {
+		return message.ErrInvalidCurrency(c.Currency.ToString())
+	}
+	var err error
+	switch c.PaymentMethod {
+	case constants.PaymentMethodMobileMoney:
+		err = c.IsMoMo(c.PhonePrefix)
+	case constants.PaymentMethodBankAccount:
+		err = c.IsBankAccount()
+	}
+	return err
+}
+
+// IsBankAccount is used to validate bank transfer payment method
+func (c *ValidateBeneficiaryDto) IsBankAccount() error {
+	if len(strings.Split(c.AccountName, " ")) < 2 {
+		return message.ErrInvalidAccountName(c.AccountName)
+	}
+	return nil
+}
+
+// IsMoMo is used to validate mobile money payment method
+func (c *ValidateBeneficiaryDto) IsMoMo(prefix string) error {
+	if c.MomoProvider == nil {
+		return message.ErrMoMoProviderIsRequired
+	}
+	if c.MobileNumber == nil {
+		return message.ErrMobileNumberRequired
+	}
+	// extract prefix from mobile number
+	sentPrefix := helpers.PointerToString(c.MobileNumber)[:4]
+	if prefix != sentPrefix {
+		return message.ErrInvalidPhonePrefix(sentPrefix)
+	}
+	return nil
 }
 
 // IsLighting is used to validate lighting payment method
