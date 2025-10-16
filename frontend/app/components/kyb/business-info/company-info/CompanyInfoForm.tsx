@@ -14,7 +14,7 @@ import CustomDatepicker from "@/components/form/custom-datepicker/CustomDatepick
 import MultiSelect from "@/components/form/input/MultiSelect";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModal";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 const options = [
     { label: "Yes", value: "yes" },

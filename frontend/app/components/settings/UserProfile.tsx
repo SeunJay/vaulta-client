@@ -22,7 +22,7 @@ import OTPEmailModal from "../modals/auth/OTPEmailModal";
 import { useInitiateReset2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/Spinner";
 
 const UserProfile = () => {
     const [changePasswordModalOpen, setChangePasswordModalOpen] =

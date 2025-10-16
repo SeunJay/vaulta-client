@@ -13,7 +13,7 @@ import { useReset2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
 import { Textarea } from "@/components/ui/textarea";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 export interface Props {
     isOpen: boolean;

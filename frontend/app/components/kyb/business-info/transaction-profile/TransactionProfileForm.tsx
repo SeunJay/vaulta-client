@@ -17,7 +17,7 @@ import {
     TransactionsAmountOptions,
 } from "@/constants";
 import { Textarea } from "@/components/ui/textarea";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 const TransactionProfileForm = () => {
     const dispatch = useAppDispatch();

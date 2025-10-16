@@ -10,7 +10,7 @@ import { toast } from "react-toastify";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { useAppSelector } from "@/redux/hook";
 import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;

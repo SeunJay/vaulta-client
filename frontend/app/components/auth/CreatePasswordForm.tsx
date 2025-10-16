@@ -5,7 +5,7 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import useCreatePasswordFormController from "./useCreatePasswordFormController";
 import CheckMarkIcon from "../svg_components/CheckMarkIcon";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/Spinner";
 
 const CreatePasswordForm = () => {
     const { isLoading, createPasswordValues, passwordValidator } =

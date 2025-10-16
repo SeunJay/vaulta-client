@@ -5,7 +5,7 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import CheckMarkIcon from "../svg_components/CheckMarkIcon";
 import useResetPasswordFormController from "./useResetPasswordFormController";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/Spinner";
 
 const ResetPasswordForm = () => {
     const { isLoading, resetPasswordValues, passwordValidator } =

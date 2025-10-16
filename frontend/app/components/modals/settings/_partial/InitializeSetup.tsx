@@ -6,7 +6,7 @@ import { APIStatus } from "@/types";
 import { toast } from "react-toastify";
 import { useAppDispatch } from "@/redux/hook";
 import { updateQRCode } from "@/redux/settings/settingsSlice";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface Props {
     updateActiveStep: (step: string) => void;

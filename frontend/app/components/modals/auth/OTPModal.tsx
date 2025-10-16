@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/input-otp";
 import KeyIcon from "@/components/svg_components/KeyIcon";
 import { FormikProps } from "formik";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface BaseFormikValues {
     token: string;
