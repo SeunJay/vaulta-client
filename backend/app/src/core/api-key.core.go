@@ -61,7 +61,7 @@ func (c *Core) GenerateApiKey(ctx context.Context, data *dtos.Confirm2FADto, use
 		c.log.Debug("unable to execute business api key action: %v", err)
 	}
 
-	return response.Success(constant.ApiKeyCreatedSuccessfully, dtos.ApiKeyResponseDto{
+	return response.Success(constant.ApiKeyGeneratedSuccessfully, dtos.ApiKeyResponseDto{
 		ApiKey: apiKeyObject.RequestKey,
 	})
 }

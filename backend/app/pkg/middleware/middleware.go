@@ -8,7 +8,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/rs/zerolog/log"
 
 	"backend.app/config"
 	"backend.app/database"
@@ -170,7 +169,7 @@ func (m *Middleware) StateTokenAuth(c *gin.Context) (*models.User, error) {
 	return user, nil
 }
 
-func (m *Middleware) AuthBusinessAPIMiddleware(c *gin.Context) (*models.Business, error) {
+func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business, error) {
 	header := c.GetHeader(authorizationHeader)
 	if len(header) == 0 {
 		return nil, message.ErrInvalidAuthorizationHeader
@@ -189,7 +188,7 @@ func (m *Middleware) AuthBusinessAPIMiddleware(c *gin.Context) (*models.Business
 	requestApiKey := m.fetchKey(requestKey)
 	pad, key, err := m.apiTokenService.Decrypt(m.config.EncryptionKey, requestApiKey)
 	if err != nil {
-		log.Err(err).Msgf("AuthBusinessAPIMiddleware: could not decrypt api key %s", err.Error())
+		m.log.Debug("AuthBusinessApiMiddleware: could not decrypt api key %v", err)
 		return nil, message.ErrInvalidKey
 	}
 
@@ -200,7 +199,7 @@ func (m *Middleware) AuthBusinessAPIMiddleware(c *gin.Context) (*models.Business
 
 	verified := m.apiTokenService.VerifyAPIKey(key, apiKey.Salt, apiKey.Hash)
 	if !verified {
-		log.Error().Msg("AuthClientMiddleware: Failed apikey verification")
+		m.log.Debug("AuthBusinessApiMiddleware: failed apikey verification")
 		return nil, message.ErrInvalidApiKey
 	}
 
@@ -211,7 +210,7 @@ func (m *Middleware) AuthBusinessAPIMiddleware(c *gin.Context) (*models.Business
 	//business, err := m.repo.GetBusiness(c, pad.EntityId)
 	business, err := m.repo.GetBusiness(c, helpers.Map{"id": pad.EntityId})
 	if err != nil {
-		log.Err(err).Msgf("AuthBusinessAPIMiddleware: failed fetching business: %s", err.Error())
+		m.log.Debug("AuthBusinessApiMiddleware: failed fetching business: %v", err)
 		return nil, err
 	}
 

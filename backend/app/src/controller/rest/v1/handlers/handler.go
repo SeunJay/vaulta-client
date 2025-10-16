@@ -116,7 +116,7 @@ type Operations interface {
 	LogoutMiddleware() gin.HandlerFunc
 	PermissionMiddleware(permissions []constant.UserRole) gin.HandlerFunc
 	RateLimiter() gin.HandlerFunc
-	AuthenticatedAPIMiddleware() gin.HandlerFunc
+	AuthenticatedApiMiddleware() gin.HandlerFunc
 
 	// payments
 	CryptoWalletToWalletTransfer(c *gin.Context)
