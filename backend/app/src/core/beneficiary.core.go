@@ -27,7 +27,7 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 	}
 
 	// check if beneficiary already created
-	existingBeneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"account_number": data.AccountNumber, "currency": data.Currency, "country": data.Country, "business_id": business.Id})
+	existingBeneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"account_number": data.AccountNumber, "payment_method": data.PaymentMethod, "currency": data.Currency, "country": data.Country, "business_id": business.Id})
 	if err != nil && err != message.ErrBeneficiaryNotFound {
 		return response.ServerError(err)
 	}
