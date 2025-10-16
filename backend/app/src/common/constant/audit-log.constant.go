@@ -20,7 +20,6 @@ const (
 
 	// apik-key
 	AuditActionApiKeyCreated AuditAction = "admin.api-key-created"
-	AuditActionApiKeyUpdated AuditAction = "admin.api-key-updated"
 
 	// business
 	AuditActionBusinessCreated            AuditAction = "business.created"

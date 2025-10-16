@@ -203,6 +203,11 @@ var (
 	ErrCurrencyNotFound                                = errors.New("currency not found")
 	ErrCurrencySettingsNotFound                        = errors.New("currency settings not found")
 	ErrInvalidCurrencyCode                             = errors.New("invalid currency code")
+	ErrAnErrorOccurred                                 = errors.New("an error occurred")
+	ErrUpdateNotSuccessful                             = errors.New("update not successful")
+	ErrInvalidKey                                      = errors.New("invalid key")
+	ErrInvalidApiKey                                   = errors.New("authentication failed due to an invalid key")
+	ErrInvalidAuthorizationHeader                      = errors.New("authorization header is not provided")
 )
 
 // ErrInvalidCurrency when a currency is invalid for an operation
@@ -248,4 +253,9 @@ func ErrGenerateMockAccountDetailsFailed(currency constants.Currency, provider c
 // ErrBankNotSupported when a bank is not supported for an operation
 func ErrBankNotSupported(bankName string) error {
 	return fmt.Errorf("bank not supported: %s", bankName)
+}
+
+// ErrAuthorizationTypeNotSupported when an authorization header type is not supported for an operation
+func ErrAuthorizationTypeNotSupported(authorizationType string) error {
+	return fmt.Errorf("unsupported authorization type %s", authorizationType)
 }

@@ -56,7 +56,7 @@ type Operations interface {
 	// api-key
 	CreateApiKey(ctx context.Context, apiKey *models.ApiKey) (*models.ApiKey, error)
 	GetApiKey(ctx context.Context, filter map[string]any) (*models.ApiKey, error)
-	UpdateApiKeyByID(ctx context.Context, id, entityId uuid.UUID, data map[string]interface{}) error
+	InvalidateLastActiveApiKey(ctx context.Context, businessID uuid.UUID) error
 
 	// approval
 	CreateApproval(ctx context.Context, approval *models.Approval) (*models.Approval, error)

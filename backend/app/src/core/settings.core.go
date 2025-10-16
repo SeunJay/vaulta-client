@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"time"
 
@@ -14,7 +13,6 @@ import (
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
-	"github.com/Vaulta-Inc/go-internals/services/tokenmakerservice"
 )
 
 // ChangePassword changes a user's password
@@ -347,84 +345,4 @@ func (c *Core) getAllCurrencySettings(ctx context.Context) (map[constants.Curren
 	json.Unmarshal(s, &settings)
 
 	return settings, nil
-}
-
-// GenerateApiKey handles the api key generation
-func (c *Core) GenerateApiKey(ctx context.Context, data *dtos.Confirm2FADto, user *models.User, source *models.AuditSource) *response.Response {
-	// verify 2fa first
-	verify2FAResult := c.Verify2FA(ctx, user, data, source)
-	if verify2FAResult.Error != nil {
-		c.log.Debug("verify 2fa failed: %v", verify2FAResult.Error)
-		return verify2FAResult
-	}
-
-	// check if business id exists on record
-	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
-	if err != nil {
-		return response.ServerError(err)
-	}
-	// confirm that business has been activated
-	if business.Status != constants.BusinessStatusActive.ToString() {
-		return response.BadRequest(message.ErrBusinessNotActive)
-	}
-
-	// check if business has existing api key
-	apiKey, err := c.repo.GetApiKey(ctx, helpers.Map{"entity_id": business.Id})
-	if err != nil && !errors.Is(err, message.ErrApiKeyNotFound) {
-		return response.ServerError(message.ErrSomethingWentWrong)
-	}
-
-	var (
-		apiKeyObject *tokenmakerservice.ApiKeyObject
-		requestKey   string
-		isUpdated    bool
-	)
-
-	if apiKey == nil {
-		// let's generate an api key for this business entity
-		apiKeyObject, err = c.tokenMakerService.GenerateAPIKey(business.Id)
-		if err != nil {
-			return response.ServerError(err)
-		}
-		// let's create then
-		apiKey, err = c.repo.CreateApiKey(ctx, &models.ApiKey{
-			PublicId: apiKeyObject.Id,
-			EntityId: business.Id,
-			Salt:     apiKeyObject.Salt,
-			Hash:     apiKeyObject.Hash,
-		})
-		if err != nil {
-			return response.ServerError(err)
-		}
-		requestKey = apiKeyObject.RequestKey
-	} else {
-		// we currently don't support businesses having more than one api key
-		// let's generate an api key for this business entity
-		apiKeyObject, err = c.tokenMakerService.GenerateAPIKey(business.Id)
-		if err != nil {
-			return response.ServerError(err)
-		}
-		// let's update then
-		err = c.repo.UpdateApiKeyByID(ctx, apiKey.Id, business.Id, helpers.Map{"public_id": apiKeyObject.Id, "salt": apiKeyObject.Salt, "hash": apiKeyObject.Hash})
-		if err != nil {
-			c.log.Debug("unable to update api key: %v", err)
-			return response.ServerError(err)
-		}
-		requestKey = apiKeyObject.RequestKey
-		isUpdated = true
-	}
-
-	// add to audit log
-	if isUpdated {
-		err = c.logBusinessApiKeyUpdate(ctx, user, user.Id, source)
-	} else {
-		err = c.logBusinessApiKeyCreated(ctx, user, user.Id, source)
-	}
-	if err != nil {
-		c.log.Debug("unable to execute business api key action: %v", err)
-	}
-
-	return response.Success(constant.ApiKeyCreatedSuccessfully, dtos.ApiKeyResponseDto{
-		ApiKey: requestKey,
-	})
 }

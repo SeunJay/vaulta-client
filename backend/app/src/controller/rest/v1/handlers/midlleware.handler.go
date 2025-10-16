@@ -150,6 +150,27 @@ func (h *Handler) LogoutMiddleware() gin.HandlerFunc {
 
 }
 
+// AuthenticatedAPIMiddleware checks if api user is authenticated
+func (h *Handler) AuthenticatedAPIMiddleware() gin.HandlerFunc {
+	// add the middleware function
+	return func(c *gin.Context) {
+		business, err := h.core.Middleware().AuthBusinessAPIMiddleware(c)
+		if err != nil {
+			h.log.Debug(">>>>>> AuthenticatedAPIMiddleware : %v", err)
+			status := constants.HttpStatusInvalidToken
+			if err != message.ErrInvalidToken {
+				status = constants.HttpStatusTokenExpired
+			}
+			result := response.Unauthorized(message.ErrInvalidInput, status)
+			c.JSON(result.Code, result)
+			c.Abort()
+		} else {
+			c.Set("authBusiness", business)
+		}
+		c.Next()
+	}
+}
+
 // JSONLogMiddleware logger middleware
 func (h *Handler) JSONLogMiddleware(serName string, exclude []string) gin.HandlerFunc {
 	return func(c *gin.Context) {

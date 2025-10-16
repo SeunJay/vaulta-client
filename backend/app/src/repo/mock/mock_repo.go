@@ -1240,6 +1240,20 @@ func (mr *MockOperationsMockRecorder) GetUserFromJsonB(ctx, field, key, value in
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserFromJsonB", reflect.TypeOf((*MockOperations)(nil).GetUserFromJsonB), ctx, field, key, value)
 }
 
+// InvalidateLastActiveApiKey mocks base method.
+func (m *MockOperations) InvalidateLastActiveApiKey(ctx context.Context, businessID uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "InvalidateLastActiveApiKey", ctx, businessID)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// InvalidateLastActiveApiKey indicates an expected call of InvalidateLastActiveApiKey.
+func (mr *MockOperationsMockRecorder) InvalidateLastActiveApiKey(ctx, businessID interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InvalidateLastActiveApiKey", reflect.TypeOf((*MockOperations)(nil).InvalidateLastActiveApiKey), ctx, businessID)
+}
+
 // TotalDirector mocks base method.
 func (m *MockOperations) TotalDirector(ctx context.Context, businessId uuid.UUID, field string) (float64, error) {
 	m.ctrl.T.Helper()
@@ -1296,20 +1310,6 @@ func (m *MockOperations) UpdateAccountDetailByID(ctx context.Context, id uuid.UU
 func (mr *MockOperationsMockRecorder) UpdateAccountDetailByID(ctx, id, data interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAccountDetailByID", reflect.TypeOf((*MockOperations)(nil).UpdateAccountDetailByID), ctx, id, data)
-}
-
-// UpdateApiKeyByID mocks base method.
-func (m *MockOperations) UpdateApiKeyByID(ctx context.Context, id, entityId uuid.UUID, data map[string]interface{}) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateApiKeyByID", ctx, id, entityId, data)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// UpdateApiKeyByID indicates an expected call of UpdateApiKeyByID.
-func (mr *MockOperationsMockRecorder) UpdateApiKeyByID(ctx, id, entityId, data interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateApiKeyByID", reflect.TypeOf((*MockOperations)(nil).UpdateApiKeyByID), ctx, id, entityId, data)
 }
 
 // UpdateApprovalById mocks base method.
