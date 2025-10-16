@@ -84,9 +84,10 @@ func (c *CreateBeneficiaryDto) IsUSD() bool {
 
 // IsMomoOrBankAccount is used to validate mobile money or bank account method
 func (c *ValidateBeneficiaryDto) IsMomoOrBankAccount() error {
-	if !c.Country.IsXafXof() {
+	if !c.Country.IsXafXof(c.Currency) {
 		return message.ErrInvalidCountry(c.Country.ToString())
 	}
+
 	if !c.Currency.IsXafXof() {
 		return message.ErrInvalidCurrency(c.Currency.ToString())
 	}
