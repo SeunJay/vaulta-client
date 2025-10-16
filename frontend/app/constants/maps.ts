@@ -47,34 +47,34 @@ export const countryNameToSupportedCurrenciesMap: Record<string, Option[]> = {
 
 export const countryCodeToProvidersMap: Record<string, Option[]> = {
     ci: [
-        { label: "MOOV_CI", value: "MOOV_CI" },
-        { label: "MTN_CI", value: "MTN_CI" },
-        { label: "ORANGE_CI", value: "ORANGE_CI" },
+        { label: "MOOV", value: "moov" },
+        { label: "MTN", value: "mtn" },
+        { label: "ORANGE", value: "orange" },
     ],
     bj: [
-        { label: "MOOV_BJ", value: "MOOV_BJ" },
-        { label: "MTN_BJ", value: "MTN_BJ" },
+        { label: "MOOV", value: "moov" },
+        { label: "MTN", value: "mtn" },
     ],
     cm: [
-        { label: "MTN_CM", value: "MTN_CM" },
-        { label: "ORANGE_CM", value: "ORANGE_CM" },
+        { label: "MTN", value: "mtn" },
+        { label: "ORANGE", value: "orange" },
     ],
     sn: [
-        { label: "WAVE_SN", value: "WAVE_SN" },
-        { label: "ORANGE_SN", value: "ORANGE_SN" },
-        { label: "FREE_SN", value: "FREE_SN" },
+        { label: "WAVE", value: "wave" },
+        { label: "ORANGE", value: "orange" },
+        { label: "FREE", value: "free" },
     ],
     tg: [
-        { label: "MOOV_TG", value: "MOOV_TG" },
-        { label: "TMONEY_TG", value: "TMONEY_TG" },
+        { label: "MOOV", value: "moov" },
+        // { label: "TMONEY_TG", value: "TMONEY_TG" },
     ],
     ml: [
-        { label: "ORANGE_ML", value: "ORANGE_ML" },
-        { label: "MOOV_ML", value: "MOOV_ML" },
+        { label: "ORANGE", value: "orange" },
+        { label: "MOOV", value: "moov" },
     ],
     bf: [
-        { label: "MOOV_BF", value: "MOOV_BF" },
-        { label: "ORANGE_BF", value: "ORANGE_BF" },
+        { label: "MOOV", value: "moov" },
+        { label: "ORANGE", value: "orange" },
     ],
 };
 

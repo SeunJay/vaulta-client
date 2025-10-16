@@ -27,6 +27,7 @@ import { countries } from "@/constants";
 import FileInput from "@/components/form/input/FileInput";
 import AlertIcon from "@/components/svg_components/AlertIcon";
 import AlertModal from "@/components/modals/confirmation/AlertModal";
+import { Spinner } from "@/components/ui/spinner";
 
 interface Props {
     title: string;
@@ -192,7 +193,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                             <div className="flex w-full flex-col gap-[7px] lg:w-[50%]">
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Label className="mb-[px] text-[13px] text-[#414651] cursor-pointer">
+                                        <Label className="mb-[px] cursor-pointer text-[13px] text-[#414651]">
                                             Ultimate Beneficiary
                                             <span className="text-red-500">
                                                 *
@@ -887,7 +888,7 @@ const EditDirector = ({ title, directorId }: Props) => {
                                     .length > 0 || loading
                             }
                         >
-                            {loading ? "loading..." : "Submit"}
+                            {loading ? <Spinner /> : "Submit"}
                         </Button>
                     </div>
                 </form>

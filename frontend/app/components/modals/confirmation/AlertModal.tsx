@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { DialogDescription } from "@radix-ui/react-dialog";
+import { Spinner } from "@/components/ui/spinner";
 
 interface ModalProps {
     isOpen: boolean;
@@ -91,7 +92,7 @@ const AlertModal = ({
                                 callback && callback();
                             }}
                         >
-                            {loading ? "loading" : "Yes"}
+                            {loading ? <Spinner /> : "Yes"}
                         </Button>
                     </DialogFooter>
                 </div>

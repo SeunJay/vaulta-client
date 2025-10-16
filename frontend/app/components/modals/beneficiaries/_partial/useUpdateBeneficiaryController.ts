@@ -45,9 +45,10 @@ const defaultValues: IAddBeneficiaryForm = {
     ach_account_type: "",
     payment_method: "",
     email: "",
-    provider: "",
+    momo_provider: "",
     first_name: "",
     last_name: "",
+    mobile_number: "",
 };
 
 const buildPayload = (

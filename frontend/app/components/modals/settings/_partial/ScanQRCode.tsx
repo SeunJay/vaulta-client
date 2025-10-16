@@ -14,6 +14,7 @@ import {
 import { toast } from "react-toastify";
 import { useComplete2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
 import { APIStatus } from "@/types";
+import { Spinner } from "@/components/ui/spinner";
 
 interface Props {
     updateActiveStep: (step: string) => void;
@@ -128,7 +129,7 @@ const ScanQRCode = ({ updateActiveStep }: Props) => {
                     disabled={token.length < 6}
                     onClick={complete2FASetup}
                 >
-                    {isLoading ? "loading..." : "Next"}
+                    {isLoading ? <Spinner /> : "Next"}
                 </Button>
             </div>
         </div>

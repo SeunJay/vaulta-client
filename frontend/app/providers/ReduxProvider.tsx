@@ -4,12 +4,12 @@ import { Provider } from "react-redux";
 import { store } from "../redux/store";
 import { PersistGate } from "redux-persist/integration/react";
 import { persistor } from "../redux/store";
-import Spinner from "@/components/ui/Spinner";
+import PageSpinner from "@/components/ui/PageSpinner";
 
 function ReduxProvider({ children }: { children: React.ReactNode }) {
     return (
         <Provider store={store}>
-            <PersistGate loading={<Spinner />} persistor={persistor}>
+            <PersistGate loading={<PageSpinner />} persistor={persistor}>
                 {children}
             </PersistGate>
         </Provider>

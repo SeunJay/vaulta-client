@@ -23,6 +23,7 @@ import CustomCountryDropdown from "@/components/form/CustomCountryDropdown";
 import { currencyNameToCountry } from "@/constants/currencyMaps";
 import { usePaymentTabRenderer } from "../hook/usePaymentTabsRenderer";
 import { CountryCode, CurrencyCode } from "../types/payment-tabs";
+import { Spinner } from "@/components/ui/spinner";
 
 interface Props {
     currencyCode: string;
@@ -36,8 +37,8 @@ const currencyCodeToPaymentMethodMap: Record<string, string> = {
     NGN: "nuban",
     USDC: "crypto",
     USDT: "crypto",
-    XOF: "money-transfer",
-    XAF: "money-transfer",
+    XOF: "mobile-money",
+    XAF: "mobile-money",
 };
 
 const BeneficiaryForm = ({
@@ -100,8 +101,8 @@ const BeneficiaryForm = ({
 
     const shouldAccountNameField =
         paymentMethod === "crypto" ||
-        paymentMethod === "money-transfer" ||
-        paymentMethod === "bankaccount";
+        paymentMethod === "mobile-money" ||
+        paymentMethod === "bank-account";
 
     const selectedCountry =
         countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];
@@ -552,7 +553,7 @@ const BeneficiaryForm = ({
                             isLoading
                         }
                     >
-                        {isLoading ? "loading..." : "Add Beneficiary"}
+                        {isLoading ? <Spinner /> : "Add Beneficiary"}
                     </Button>
                 </div>
             </div>

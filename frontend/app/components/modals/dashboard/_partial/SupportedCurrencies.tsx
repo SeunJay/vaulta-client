@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 import useFetchAllAccounts from "@/hooks/accounts/useFetchAllAccounts";
 import { useAppSelector } from "@/redux/hook";
 import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
+import { Spinner } from "@/components/ui/spinner";
 
 interface Props {
     handleModalVisibility: (status: boolean) => void;
@@ -157,7 +158,7 @@ const SupportedCurrencies = ({
                         onClick={handleCreateAccount}
                         disabled={!clickedCurrency || isLoading}
                     >
-                        {isLoading ? "loading..." : "Request Account"}
+                        {isLoading ? <Spinner /> : "Request Account"}
                     </Button>
                 </div>
             </div>

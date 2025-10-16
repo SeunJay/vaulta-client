@@ -1,12 +1,16 @@
-import React from "react";
-import { SyncLoader } from "react-spinners";
+import { Loader2Icon } from "lucide-react"
 
-const Spinner = () => {
-    return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <SyncLoader loading />
-        </div>
-    );
-};
+import { cn } from "@/lib/utils"
 
-export default Spinner;
+function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+  return (
+    <Loader2Icon
+      role="status"
+      aria-label="Loading"
+      className={cn("size-4 animate-spin", className)}
+      {...props}
+    />
+  )
+}
+
+export { Spinner }

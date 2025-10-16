@@ -5,7 +5,7 @@ import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { persistor } from "@/redux/store";
+import { Spinner } from "../ui/spinner";
 
 const LoginForm = () => {
     const { isLoading, loginValues } = useLoginFormController();
@@ -86,7 +86,7 @@ const LoginForm = () => {
                         Object.values(loginValues.errors).length > 0
                     }
                 >
-                    {isLoading ? "loading..." : "Login"}
+                    {isLoading ? <Spinner /> : "Login"}
                 </Button>
             </div>
         </form>

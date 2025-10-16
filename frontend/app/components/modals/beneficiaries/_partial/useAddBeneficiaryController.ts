@@ -36,8 +36,8 @@ const initialValues: IAddBeneficiaryForm = {
     ach_account_type: "",
     payment_method: "",
     email: "",
-    phone_number: "",
-    provider: "",
+    mobile_number: "",
+    momo_provider: "",
     first_name: "",
     last_name: "",
 };
@@ -60,6 +60,16 @@ const buildPayload = (
     const payload = {
         ...values,
         currency: values.currency,
+        account_name:
+            values.payment_method === "bank-account"
+                ? `${values.last_name} ${values.first_name}`
+                : values.account_name,
+        first_name: "",
+        last_name: "",
+        mobile_number:
+            values.payment_method === "mobile-money"
+                ? values.mobile_number
+                : "",
         country: countryNameToCodeMap[values.country],
         account_number: values.account_number.toString(),
         routing_number: routing_number?.toString(),
@@ -102,6 +112,7 @@ const useAddBeneficiaryController = ({ currencyCode }: Params) => {
                     await createCryptoBeneficiary(payload).unwrap();
                 } else {
                     const payload = buildPayload(values, currencyCode);
+
                     await createBeneficiary(payload).unwrap();
                 }
             } catch (error: any) {
