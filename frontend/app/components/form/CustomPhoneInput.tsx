@@ -26,9 +26,16 @@ const CustomPhoneInput = ({
     disabled,
     error,
 }: PhoneInputProps) => {
+    const [country, setCountry] = useState("");
     const [phone, setPhone] = useState("");
     const { theme } = useTheme();
     const isDarkMode = theme === "dark";
+
+    useEffect(() => {
+        if (defaultCountry !== country) {
+            setCountry(defaultCountry);
+        }
+    }, [defaultCountry]);
 
     useEffect(() => {
         if (defaultValue !== phone) {

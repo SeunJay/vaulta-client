@@ -295,6 +295,20 @@ definitions:
     - IdentityTypeBVN
     - IdentityTypeIntlPassport
     - IdentityTypeDriversLicense
+  constants.MomoProvider:
+    enum:
+    - moov
+    - mtn
+    - wave
+    - orange
+    - free
+    type: string
+    x-enum-varnames:
+    - MomoProviderMoov
+    - MomoProviderMTN
+    - MomoProviderWave
+    - MomoProviderOrange
+    - MomoProviderFree
   constants.Network:
     enum:
     - ERC20
@@ -317,7 +331,8 @@ definitions:
     - faster-payment
     - banktransfer
     - crypto
-    - money-transfer
+    - mobile-money
+    - bank-account
     type: string
     x-enum-varnames:
     - PaymentMethodACH
@@ -328,7 +343,8 @@ definitions:
     - PaymentMethodFasterPayment
     - PaymentMethodBankTransfer
     - PaymentMethodCrypto
-    - PaymentMethodMoneyTransfer
+    - PaymentMethodMobileMoney
+    - PaymentMethodBankAccount
   constants.Provider:
     enum:
     - fireblocks
@@ -702,6 +718,10 @@ definitions:
         $ref: '#/definitions/constants.Currency'
       email:
         type: string
+      mobile_number:
+        type: string
+      momo_provider:
+        $ref: '#/definitions/constants.MomoProvider'
       payment_method:
         $ref: '#/definitions/constants.PaymentMethod'
       routing_number:
@@ -1528,6 +1548,10 @@ definitions:
         type: string
       id:
         type: string
+      mobile_number:
+        type: string
+      momo_provider:
+        $ref: '#/definitions/constants.MomoProvider'
       payment_method:
         type: string
       routing_number:

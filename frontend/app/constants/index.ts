@@ -584,8 +584,8 @@ export const countries = [
     { label: "Congo", value: "Congo", countryCode: "CG" },
     { label: "Costa Rica", value: "Costa Rica", countryCode: "CR" },
     {
-        label: "Cote D'Ivoire (Ivory Coast)",
-        value: "Cote D'Ivoire (Ivory Coast)",
+        label: "Ivory Coast",
+        value: "Ivory Coast",
         countryCode: "CI",
     },
     { label: "Croatia", value: "Croatia", countryCode: "HR" },
@@ -758,5 +758,3 @@ export const countries = [
     { label: "Zambia", value: "Zambia", countryCode: "ZM" },
     { label: "Zimbabwe", value: "Zimbabwe", countryCode: "ZW" },
 ];
-
-

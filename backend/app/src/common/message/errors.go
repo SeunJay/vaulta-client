@@ -203,6 +203,8 @@ var (
 	ErrCurrencyNotFound                                = errors.New("currency not found")
 	ErrCurrencySettingsNotFound                        = errors.New("currency settings not found")
 	ErrInvalidCurrencyCode                             = errors.New("invalid currency code")
+	ErrMoMoProviderIsRequired                          = errors.New("momo provider is required")
+	ErrMobileNumberRequired                            = errors.New("mobile number is required")
 	ErrAnErrorOccurred                                 = errors.New("an error occurred")
 	ErrUpdateNotSuccessful                             = errors.New("update not successful")
 	ErrInvalidKey                                      = errors.New("invalid key")
@@ -233,6 +235,16 @@ func ErrInvalidInstantFXDestination(source string) error {
 // ErrInvalidCountry when a country is invalid for an operation
 func ErrInvalidCountry(country string) error {
 	return fmt.Errorf("invalid country: %s", country)
+}
+
+// ErrInvalidAccountName when an account name is invalid for an operation
+func ErrInvalidAccountName(accountName string) error {
+	return fmt.Errorf("invalid account name: %s", accountName)
+}
+
+// ErrInvalidPhonePrefix when a phone prefix is invalid for an operation
+func ErrInvalidPhonePrefix(prefix string) error {
+	return fmt.Errorf("invalid phone prefix: %s", prefix)
 }
 
 // ErrInvalidCountryTransferCodeType when a country transfer code type is invalid for an operation

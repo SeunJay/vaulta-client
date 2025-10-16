@@ -142,6 +142,10 @@ export const beneficiaryAPISlice = apiService
                         payment_method:
                             beneficiary.payment_method.toUpperCase(),
                         email: beneficiary.email,
+                        first_name: "",
+                        last_name: "",
+                        phone_number: "",
+                        provider: "",
                     };
 
                     return {
