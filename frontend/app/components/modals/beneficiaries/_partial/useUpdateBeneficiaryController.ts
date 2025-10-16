@@ -45,6 +45,9 @@ const defaultValues: IAddBeneficiaryForm = {
     ach_account_type: "",
     payment_method: "",
     email: "",
+    provider: "",
+    first_name: "",
+    last_name: "",
 };
 
 const buildPayload = (

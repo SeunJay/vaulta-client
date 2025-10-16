@@ -10,6 +10,7 @@ interface UsePaymentTabRendererParams {
     selectedCurrency?: CurrencyCode | string;
     addBeneficiaryForm: FormikProps<IAddBeneficiaryForm>;
     handlePaymentMethodChange: (method: string) => void;
+    countryCode?: string;
 }
 
 export const usePaymentTabRenderer = ({
@@ -17,6 +18,7 @@ export const usePaymentTabRenderer = ({
     selectedCurrency,
     addBeneficiaryForm,
     handlePaymentMethodChange,
+    countryCode,
 }: UsePaymentTabRendererParams) => {
     if (!selectedCountry || !selectedCurrency) return null;
 
@@ -43,6 +45,7 @@ export const usePaymentTabRenderer = ({
                 <Component
                     addBeneficiaryFormik={addBeneficiaryForm}
                     handlePaymentMethodChange={handlePaymentMethodChange}
+                    countryCode={countryCode}
                     {...props}
                 />
             );

@@ -35,6 +35,10 @@ export interface IAddBeneficiaryForm {
     ach_account_type: string;
     payment_method: string;
     email: string;
+    phone_number?: string;
+    provider: string;
+    first_name: string;
+    last_name: string;
 }
 
 export const getValidationSchema = ({}: IValidationSchema) =>
@@ -44,6 +48,10 @@ export const getValidationSchema = ({}: IValidationSchema) =>
 
             switch (paymentMethod[0]) {
                 case "nuban":
+                    return schema.notRequired();
+                case "money-transfer":
+                    return schema.notRequired();
+                case "bankaccount":
                     return schema.notRequired();
                 case "crypto":
                     return schema.notRequired();
@@ -72,6 +80,10 @@ export const getValidationSchema = ({}: IValidationSchema) =>
                         return schema.notRequired();
                     case "banktransfer":
                         return schema.notRequired();
+                    case "bankaccount":
+                        return schema.notRequired();
+                    case "money-transfer":
+                        return schema.notRequired();
                     case "crypto":
                         return schema.notRequired();
                     default:
@@ -99,6 +111,10 @@ export const getValidationSchema = ({}: IValidationSchema) =>
             switch (paymentMethod[0]) {
                 case "nuban":
                     return schema.notRequired();
+                case "money-transfer":
+                    return schema.notRequired();
+                case "bankaccount":
+                    return schema.notRequired();
                 case "banktransfer":
                     return schema.notRequired();
                 case "crypto":
@@ -112,6 +128,10 @@ export const getValidationSchema = ({}: IValidationSchema) =>
 
             switch (paymentMethod[0]) {
                 case "nuban":
+                    return schema.notRequired();
+                case "money-transfer":
+                    return schema.notRequired();
+                case "bankaccount":
                     return schema.notRequired();
                 case "banktransfer":
                     return schema.notRequired();
@@ -127,6 +147,10 @@ export const getValidationSchema = ({}: IValidationSchema) =>
             switch (paymentMethod[0]) {
                 case "nuban":
                     return schema.notRequired();
+                case "money-transfer":
+                    return schema.notRequired();
+                case "bankaccount":
+                    return schema.notRequired();
                 case "banktransfer":
                     return schema.notRequired();
                 case "crypto":
@@ -141,6 +165,10 @@ export const getValidationSchema = ({}: IValidationSchema) =>
             switch (paymentMethod[0]) {
                 case "nuban":
                     return schema.notRequired();
+                case "money-transfer":
+                    return schema.notRequired();
+                case "bankaccount":
+                    return schema.notRequired();
                 case "banktransfer":
                     return schema.notRequired();
                 case "crypto":
@@ -154,6 +182,10 @@ export const getValidationSchema = ({}: IValidationSchema) =>
 
             switch (paymentMethod[0]) {
                 case "nuban":
+                    return schema.notRequired();
+                case "money-transfer":
+                    return schema.notRequired();
+                case "bankaccount":
                     return schema.notRequired();
                 case "banktransfer":
                     return schema.notRequired();
@@ -200,6 +232,8 @@ export const getValidationSchema = ({}: IValidationSchema) =>
                             "SWIFT account number cannot be more than 34 digits",
                         )
                         .required("Account number is required");
+                case "money-transfer":
+                    return schema.notRequired();
                 case "crypto":
                     return schema.notRequired();
                 default:
@@ -227,11 +261,28 @@ export const getValidationSchema = ({}: IValidationSchema) =>
                 then: schema => schema.required("Sort code is required"),
                 otherwise: schema => schema.notRequired(),
             }),
+        phone_number: Yup.string().when("payment_method", {
+            is: "money-transfer",
+            then: schema => schema.required("Mobile Number is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
         bank_code: Yup.string().notRequired(),
-        bank_name: Yup.string().when("payment_method", {
-            is: "crypto",
-            then: schema => schema.notRequired(),
-            otherwise: schema => schema.required("Bank name is required"),
+        // bank_name: Yup.string().when("payment_method", {
+        //     is: "crypto",
+        //     then: schema => schema.notRequired(),
+        //     otherwise: schema => schema.required("Bank name is required"),
+        // }),
+        bank_name: Yup.string().when("payment_method", (value, schema) => {
+            const paymentMethod = value as unknown as string[];
+
+            switch (paymentMethod[0]) {
+                case "money-transfer":
+                    return schema.notRequired();
+                case "crypto":
+                    return schema.notRequired();
+                default:
+                    return schema.required("Bank name is required");
+            }
         }),
         routing_number: Yup.string()
             .min(9, "Routing number must be exactly 9 digits")
@@ -257,6 +308,21 @@ export const getValidationSchema = ({}: IValidationSchema) =>
                 then: schema => schema.required("Routing number is required"),
                 otherwise: schema => schema.notRequired(),
             }),
+        provider: Yup.string().when("payment_method", {
+            is: "money-transfer",
+            then: schema => schema.required("Provider is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
+        first_name: Yup.string().when("payment_method", {
+            is: "bankaccount",
+            then: schema => schema.required("First name is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
+        last_name: Yup.string().when("payment_method", {
+            is: "bankaccount",
+            then: schema => schema.required("Last name is required"),
+            otherwise: schema => schema.notRequired(),
+        }),
         payment_method: Yup.string(),
         ach_account_type: Yup.string().when("payment_method", {
             is: "ach",

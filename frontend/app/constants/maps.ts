@@ -12,6 +12,9 @@ export const countryNameToSupportedCurrenciesMap: Record<string, Option[]> = {
         // { label: "GBP", value: "GBP" },
         // { label: "EUR", value: "EUR" },
     ],
+    XOF: [{ label: "XOF", value: "XOF" }],
+    BF: [{ label: "XOF", value: "XOF" }],
+    XAF: [{ label: "XAF", value: "XAF" }],
     ZAR: [
         { label: "ZAR", value: "ZAR" },
         // { label: "USD", value: "USD" },
@@ -39,6 +42,39 @@ export const countryNameToSupportedCurrenciesMap: Record<string, Option[]> = {
         { label: "USD", value: "USD" },
         { label: "GBP", value: "GBP" },
         { label: "EUR", value: "EUR" },
+    ],
+};
+
+export const countryCodeToProvidersMap: Record<string, Option[]> = {
+    ci: [
+        { label: "MOOV_CI", value: "MOOV_CI" },
+        { label: "MTN_CI", value: "MTN_CI" },
+        { label: "ORANGE_CI", value: "ORANGE_CI" },
+    ],
+    bj: [
+        { label: "MOOV_BJ", value: "MOOV_BJ" },
+        { label: "MTN_BJ", value: "MTN_BJ" },
+    ],
+    cm: [
+        { label: "MTN_CM", value: "MTN_CM" },
+        { label: "ORANGE_CM", value: "ORANGE_CM" },
+    ],
+    sn: [
+        { label: "WAVE_SN", value: "WAVE_SN" },
+        { label: "ORANGE_SN", value: "ORANGE_SN" },
+        { label: "FREE_SN", value: "FREE_SN" },
+    ],
+    tg: [
+        { label: "MOOV_TG", value: "MOOV_TG" },
+        { label: "TMONEY_TG", value: "TMONEY_TG" },
+    ],
+    ml: [
+        { label: "ORANGE_ML", value: "ORANGE_ML" },
+        { label: "MOOV_ML", value: "MOOV_ML" },
+    ],
+    bf: [
+        { label: "MOOV_BF", value: "MOOV_BF" },
+        { label: "ORANGE_BF", value: "ORANGE_BF" },
     ],
 };
 
@@ -126,6 +162,7 @@ export const countryNameToCodeMap: Record<string, string> = {
     Ireland: "IE",
     Israel: "IL",
     Italy: "IT",
+    "Ivory Coast": "CI",
     Jamaica: "JM",
     Japan: "JP",
     Jordan: "JO",
