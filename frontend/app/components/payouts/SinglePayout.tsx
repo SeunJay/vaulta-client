@@ -24,6 +24,7 @@ import {
 import formatCash from "@/lib/formatCash";
 import { toast } from "react-toastify";
 import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
+import { Spinner } from "../ui/spinner";
 
 const SinglePayout = () => {
     const currencyDetails = useAppSelector(getCurrencyDetails);
@@ -303,7 +304,7 @@ const SinglePayout = () => {
                                 }
                                 onClick={proceedToNextPage}
                             >
-                                {cryptoFeeLoading ? "loading..." : "Continue"}
+                                {cryptoFeeLoading ? <Spinner /> : "Continue"}
                             </Button>
                         </div>
                     </div>

@@ -14,6 +14,7 @@ import formatCash from "@/lib/formatCash";
 import InfoIcon from "@/components/svg_components/InfoIcon";
 import { useAppSelector } from "@/redux/hook";
 import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
+import { Spinner } from "@/components/ui/spinner";
 
 interface BaseFormikValues {
     amount: string;
@@ -198,7 +199,7 @@ const BankTransferForm = <T extends BaseFormikValues>({
                     className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
                     onClick={() => handleCreateDeposit()}
                 >
-                    {isCreatingDeposit ? "loading..." : "Create"}
+                    {isCreatingDeposit ? <Spinner /> : "Create"}
                 </Button>
             </div>
         </section>

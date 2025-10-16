@@ -23,6 +23,7 @@ import CustomCountryDropdown from "@/components/form/CustomCountryDropdown";
 import { currencyNameToCountry } from "@/constants/currencyMaps";
 import { usePaymentTabRenderer } from "../hook/usePaymentTabsRenderer";
 import { CountryCode, CurrencyCode } from "../types/payment-tabs";
+import { Spinner } from "@/components/ui/spinner";
 
 interface Props {
     currencyCode: string;
@@ -552,7 +553,7 @@ const BeneficiaryForm = ({
                             isLoading
                         }
                     >
-                        {isLoading ? "loading..." : "Add Beneficiary"}
+                        {isLoading ? <Spinner /> : "Add Beneficiary"}
                     </Button>
                 </div>
             </div>

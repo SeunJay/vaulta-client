@@ -5,6 +5,7 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import useCreatePasswordFormController from "./useCreatePasswordFormController";
 import CheckMarkIcon from "../svg_components/CheckMarkIcon";
+import { Spinner } from "../ui/spinner";
 
 const CreatePasswordForm = () => {
     const { isLoading, createPasswordValues, passwordValidator } =
@@ -130,7 +131,7 @@ const CreatePasswordForm = () => {
                         Object.values(createPasswordValues.errors).length > 0
                     }
                 >
-                    {isLoading ? "loading..." : "Create Password"}
+                    {isLoading ? <Spinner /> : "Create Password"}
                 </Button>
             </div>
         </form>

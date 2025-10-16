@@ -19,6 +19,7 @@ import { useResendConfirmationEmailMutation } from "@/apiSlices/auth/authAPISlic
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
 import { useRouter } from "next/navigation";
+import { Spinner } from "@/components/ui/spinner";
 
 interface IVerifyEmailFormik {
     token: string;
@@ -184,7 +185,7 @@ const VerifyEmailModal = ({
                                     0
                             }
                         >
-                            {loading ? "loading..." : "Verify"}
+                            {loading ? <Spinner /> : "Verify"}
                         </Button>
 
                         <p className="m-0 mx-auto text-[14px] text-[#535862]">

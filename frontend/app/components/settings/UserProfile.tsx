@@ -22,6 +22,7 @@ import OTPEmailModal from "../modals/auth/OTPEmailModal";
 import { useInitiateReset2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
+import { Spinner } from "../ui/spinner";
 
 const UserProfile = () => {
     const [changePasswordModalOpen, setChangePasswordModalOpen] =
@@ -275,7 +276,7 @@ const UserProfile = () => {
                         type="button"
                         onClick={handleInitiateReset2FA}
                     >
-                        {initiate2FALoading ? "loading..." : "Reset 2FA"}
+                        {initiate2FALoading ? <Spinner /> : "Reset 2FA"}
                     </Button>
                 ) : (
                     <Button

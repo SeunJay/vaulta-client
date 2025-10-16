@@ -14,6 +14,7 @@ import CustomDatepicker from "@/components/form/custom-datepicker/CustomDatepick
 import MultiSelect from "@/components/form/input/MultiSelect";
 import SuccessIcon from "@/components/svg_components/SuccessIcon";
 import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModal";
+import { Spinner } from "@/components/ui/spinner";
 
 const options = [
     { label: "Yes", value: "yes" },
@@ -407,7 +408,7 @@ const CompanyInfoForm = () => {
                             loading
                         }
                     >
-                        {loading ? "loading..." : "Submit"}
+                        {loading ? <Spinner /> : "Submit"}
                     </Button>
                 </div>
             </form>
