@@ -11,9 +11,9 @@ import (
 type CreateBeneficiaryDto struct {
 	Currency      constants.Currency     `json:"currency" validate:"is_enum"`
 	Country       constants.Country      `json:"country" validate:"is_enum"`
-	AccountNumber string                 `json:"account_number" validate:"required,min=2,max=30"`
-	AccountName   string                 `json:"account_name" validate:"required,min=2,max=200"`
-	BankName      string                 `json:"bank_name" validate:"required,min=2,max=120"`
+	AccountNumber string                 `json:"account_number" validate:"required_unless=PaymentMethod mobile-money,omitempty,min=2,max=30"`
+	AccountName   string                 `json:"account_name" validate:"required_unless=PaymentMethod mobile-money,omitempty,min=2,max=200"`
+	BankName      string                 `json:"bank_name" validate:"required_unless=PaymentMethod mobile-money,omitempty,min=2,max=120"`
 	BankAddress   *string                `json:"bank_address" validate:"omitempty,lte=200"`
 	AccountType   *constants.AccountType `json:"ach_account_type" validate:"omitempty,is_enum"`
 
