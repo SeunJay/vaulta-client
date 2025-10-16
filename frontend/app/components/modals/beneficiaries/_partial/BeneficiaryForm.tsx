@@ -36,8 +36,8 @@ const currencyCodeToPaymentMethodMap: Record<string, string> = {
     NGN: "nuban",
     USDC: "crypto",
     USDT: "crypto",
-    XOF: "money-transfer",
-    XAF: "money-transfer",
+    XOF: "mobile-money",
+    XAF: "mobile-money",
 };
 
 const BeneficiaryForm = ({
@@ -100,8 +100,8 @@ const BeneficiaryForm = ({
 
     const shouldAccountNameField =
         paymentMethod === "crypto" ||
-        paymentMethod === "money-transfer" ||
-        paymentMethod === "bankaccount";
+        paymentMethod === "mobile-money" ||
+        paymentMethod === "bank-account";
 
     const selectedCountry =
         countryNameToCurrencyCodeMap[addBeneficiaryForm.values.country];

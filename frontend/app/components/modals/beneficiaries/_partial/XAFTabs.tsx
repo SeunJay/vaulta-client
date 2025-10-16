@@ -20,10 +20,10 @@ const XAFTabs = ({
     addBeneficiaryFormik,
     countryCode,
 }: Props) => {
-    const [activeTab, setActiveTab] = useState("money-transfer");
+    const [activeTab, setActiveTab] = useState("mobile-money");
 
     useEffect(() => {
-        handlePaymentMethodChange("money-transfer");
+        handlePaymentMethodChange("mobile-money");
     }, []);
 
     const handleTabChange = (value: string) => {
@@ -40,13 +40,13 @@ const XAFTabs = ({
             <TabsList className="mt-[4px] min-h-[40px] w-fit bg-white p-1 md:m-[8px] md:mx-0 md:w-fit">
                 <div className="mx-auto flex w-fit gap-[8px] overflow-auto md:w-full">
                     <TabsTrigger
-                        value="money-transfer"
+                        value="mobile-money"
                         className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
                     >
                         Mobile Money
                     </TabsTrigger>
                     <TabsTrigger
-                        value="bankaccount"
+                        value="bank-account"
                         className="tab flex h-[36px] flex-0 cursor-pointer gap-[10px] border border-[#E9EAEB] bg-[#fafafa] font-normal text-[#717680] data-[state=active]:border-[#EAAA08] data-[state=active]:font-medium data-[state=active]:text-[#414651]"
                     >
                         Bank Account
@@ -54,7 +54,7 @@ const XAFTabs = ({
                 </div>
             </TabsList>
 
-            <TabsContent value="money-transfer" className="w-full">
+            <TabsContent value="mobile-money" className="w-full">
                 <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-1">
                     <div className="flex w-full flex-col gap-[7px]">
                         <Label className="mb-[px] text-[13px] text-[#414651]">
@@ -62,18 +62,19 @@ const XAFTabs = ({
                         </Label>
 
                         <Dropdown
-                            name="provider"
+                            name="momo_provider"
                             options={
                                 countryCodeToProvidersMap[countryCode || "ng"]
                             }
-                            selected={addBeneficiaryFormik.values.provider}
+                            selected={addBeneficiaryFormik.values.momo_provider}
                             handleSelected={() => {}}
                             onChange={addBeneficiaryFormik.handleChange}
-                            hint={addBeneficiaryFormik?.errors?.provider}
+                            hint={addBeneficiaryFormik?.errors?.momo_provider}
                             error={
-                                addBeneficiaryFormik?.errors?.provider?.length
-                                    ? addBeneficiaryFormik?.errors?.provider
-                                          ?.length > 0
+                                addBeneficiaryFormik?.errors?.momo_provider
+                                    ?.length
+                                    ? addBeneficiaryFormik?.errors
+                                          ?.momo_provider?.length > 0
                                     : false
                             }
                             showIcon={false}
@@ -85,27 +86,27 @@ const XAFTabs = ({
                         </Label>
 
                         <CustomPhoneInput
-                            name="phone_number"
+                            name="mobile_number"
                             defaultCountry={countryCode}
                             defaultValue={
-                                addBeneficiaryFormik.values.phone_number
+                                addBeneficiaryFormik.values.mobile_number
                             }
                             onChange={value => {}}
                             handleChange={addBeneficiaryFormik.handleChange}
                             error={
-                                addBeneficiaryFormik?.errors?.phone_number
+                                addBeneficiaryFormik?.errors?.mobile_number
                                     ?.length
-                                    ? addBeneficiaryFormik?.errors?.phone_number
-                                          ?.length > 0
+                                    ? addBeneficiaryFormik?.errors
+                                          ?.mobile_number?.length > 0
                                     : false
                             }
-                            hint={addBeneficiaryFormik?.errors?.phone_number}
+                            hint={addBeneficiaryFormik?.errors?.mobile_number}
                         />
                     </div>
                 </div>
             </TabsContent>
 
-            <TabsContent value="bankaccount" className="w-full">
+            <TabsContent value="bank-account" className="w-full">
                 <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-1">
                     <div className="flex w-full flex-col gap-[7px]">
                         <Label className="mb-[px] text-[13px] text-[#414651]">

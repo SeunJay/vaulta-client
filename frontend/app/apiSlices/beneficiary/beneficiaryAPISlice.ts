@@ -144,8 +144,8 @@ export const beneficiaryAPISlice = apiService
                         email: beneficiary.email,
                         first_name: "",
                         last_name: "",
-                        phone_number: "",
-                        provider: "",
+                        mobile_number: "",
+                        momo_provider: "",
                     };
 
                     return {
