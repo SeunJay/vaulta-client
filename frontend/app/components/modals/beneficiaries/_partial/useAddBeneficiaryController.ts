@@ -63,7 +63,9 @@ const buildPayload = (
         account_name:
             values.payment_method === "bank-account"
                 ? `${values.last_name} ${values.first_name}`
-                : values.account_name,
+                : values.payment_method === "mobile-money"
+                  ? `${values.last_name} ${values.first_name}`
+                  : values.account_name,
         first_name: "",
         last_name: "",
         mobile_number:

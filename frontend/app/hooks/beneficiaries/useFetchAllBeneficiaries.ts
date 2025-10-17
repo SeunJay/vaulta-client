@@ -16,7 +16,17 @@ const useFetchAllBeneficiaries = () => {
     const walletBeneficiaries = useMemo(() => {
         if (!walletBeneficiariesResponse) return [];
 
-        return walletBeneficiariesResponse.beneficiaries;
+        return walletBeneficiariesResponse.beneficiaries.map(beneficiary => ({
+            ...beneficiary,
+            account_number:
+                beneficiary.account_number === "N/A"
+                    ? beneficiary.mobile_number
+                    : beneficiary.account_number,
+            bank_name:
+                beneficiary.bank_name === "N/A"
+                    ? beneficiary.momo_provider
+                    : beneficiary.bank_name,
+        }));
     }, [walletBeneficiariesResponse]);
 
     const cryptoBeneficiaries = useMemo(() => {

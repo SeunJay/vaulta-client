@@ -261,17 +261,14 @@ export const getValidationSchema = ({}: IValidationSchema) =>
                 then: schema => schema.required("Sort code is required"),
                 otherwise: schema => schema.notRequired(),
             }),
-        mobile_number: Yup.string().when("payment_method", {
-            is: "mobile-money",
-            then: schema => schema.required("Mobile Number is required"),
-            otherwise: schema => schema.notRequired(),
-        }),
+        mobile_number: Yup.string()
+            .min(8, "Mobile number must be at least 8 digits")
+            .when("payment_method", {
+                is: "mobile-money",
+                then: schema => schema.required("Mobile Number is required"),
+                otherwise: schema => schema.notRequired(),
+            }),
         bank_code: Yup.string().notRequired(),
-        // bank_name: Yup.string().when("payment_method", {
-        //     is: "crypto",
-        //     then: schema => schema.notRequired(),
-        //     otherwise: schema => schema.required("Bank name is required"),
-        // }),
         bank_name: Yup.string().when("payment_method", (value, schema) => {
             const paymentMethod = value as unknown as string[];
 
@@ -313,15 +310,29 @@ export const getValidationSchema = ({}: IValidationSchema) =>
             then: schema => schema.required("Provider is required"),
             otherwise: schema => schema.notRequired(),
         }),
-        first_name: Yup.string().when("payment_method", {
-            is: "bank-account",
-            then: schema => schema.required("First name is required"),
-            otherwise: schema => schema.notRequired(),
+        first_name: Yup.string().when("payment_method", (value, schema) => {
+            const paymentMethod = value as unknown as string[];
+
+            switch (paymentMethod[0]) {
+                case "mobile-money":
+                    return schema.required("First name is required");
+                case "bank-account":
+                    return schema.required("First name is required");
+                default:
+                    return schema.notRequired();
+            }
         }),
-        last_name: Yup.string().when("payment_method", {
-            is: "bank-account",
-            then: schema => schema.required("Last name is required"),
-            otherwise: schema => schema.notRequired(),
+        last_name: Yup.string().when("payment_method", (value, schema) => {
+            const paymentMethod = value as unknown as string[];
+
+            switch (paymentMethod[0]) {
+                case "mobile-money":
+                    return schema.required("Last name is required");
+                case "bank-account":
+                    return schema.required("Last name is required");
+                default:
+                    return schema.notRequired();
+            }
         }),
         payment_method: Yup.string(),
         ach_account_type: Yup.string().when("payment_method", {
