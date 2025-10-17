@@ -10,7 +10,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
-	"github.com/Vaulta-Inc/go-internals/services/tokenmakerservice"
+	"github.com/Vaulta-Inc/go-internals/services/apikeyservice"
 )
 
 // GenerateApiKey handles the api key generation
@@ -40,7 +40,7 @@ func (c *Core) GenerateApiKey(ctx context.Context, data *dtos.Confirm2FADto, use
 	}
 
 	// let's generate an api key for this business entity
-	var apiKeyObject *tokenmakerservice.ApiKeyObject
+	var apiKeyObject *apikeyservice.ApiKeyObject
 	apiKeyObject, err = c.apiKeyService.GenerateAPIKey(business.Id)
 	if err != nil {
 		return response.ServerError(err)

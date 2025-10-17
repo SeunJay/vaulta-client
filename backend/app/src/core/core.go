@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/Vaulta-Inc/go-internals/services/apikeyservice"
 	"github.com/go-co-op/gocron"
 	"github.com/google/uuid"
 
@@ -30,7 +31,6 @@ import (
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/Vaulta-Inc/go-internals/services/redisservice"
-	"github.com/Vaulta-Inc/go-internals/services/tokenmakerservice"
 )
 
 type Core struct {
@@ -51,7 +51,7 @@ type Core struct {
 	slack             *slack.Slack
 	banking           banking.Banking
 	metaMap           *metamap.Metamap
-	apiKeyService     tokenmakerservice.TokenMakerService
+	apiKeyService     apikeyservice.ApiKeyService
 }
 
 //go:generate mockgen -source core.go -destination ./mock/mock_core.go -package mock_core Operations
@@ -233,7 +233,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		slack:             slack.NewSlack(config, log),
 		banking:           *banking.NewBanking(internalConfig),
 		metaMap:           metamap.NewMetamap(internalConfig),
-		apiKeyService:     tokenmakerservice.NewTokenMakerService(internalConfig),
+		apiKeyService:     apikeyservice.NewApiKeyService(internalConfig),
 	}
 	op := Operations(&c)
 
