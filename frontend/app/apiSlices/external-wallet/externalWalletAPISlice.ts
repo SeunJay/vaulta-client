@@ -99,6 +99,8 @@ export const externalWalletAPISlice = apiService
                             updated_at: account.updated_at,
                             zip_code: "",
                             network: account.network,
+                            mobile_number: "",
+                            momo_provider: "",
                         }));
 
                     const beneficiaries = assignBackgroundColors(
