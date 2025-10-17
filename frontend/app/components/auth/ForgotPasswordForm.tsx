@@ -7,6 +7,7 @@ import useForgotPasswordController from "./useForgotPasswordController";
 import Link from "next/link";
 import ArrowLeftIcon from "../svg_components/ArrowLeftIcon";
 import KeyIcon from "../svg_components/KeyIcon";
+import { Spinner } from "../ui/Spinner";
 
 const ForgotPasswordForm = () => {
     const { isLoading, forgotPasswordValues } = useForgotPasswordController();
@@ -67,7 +68,7 @@ const ForgotPasswordForm = () => {
                         Object.values(forgotPasswordValues.errors).length > 0
                     }
                 >
-                    {isLoading ? "loading..." : "Submit"}
+                    {isLoading ? <Spinner /> : "Submit"}
                 </Button>
             </div>
 

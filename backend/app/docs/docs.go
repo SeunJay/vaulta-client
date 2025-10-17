@@ -4517,8 +4517,6 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "account_name",
-                "account_number",
-                "bank_name",
                 "payment_method"
             ],
             "properties": {

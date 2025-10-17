@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/input-otp";
 import KeyIcon from "@/components/svg_components/KeyIcon";
 import { FormikProps } from "formik";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface BaseFormikValues {
     two_fa_code: string;
@@ -133,7 +134,7 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
                                 Object.values(formik.errors).length > 0
                             }
                         >
-                            {loading ? "loading..." : "Submit"}
+                            {loading ? <Spinner /> : "Submit"}
                         </Button>
                     </DialogFooter>
                 </form>

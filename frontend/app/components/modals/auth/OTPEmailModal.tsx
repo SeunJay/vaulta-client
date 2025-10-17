@@ -19,6 +19,7 @@ import { FormikProps } from "formik";
 import { toast } from "react-toastify";
 import { APIStatus } from "@/types";
 import { useInitiateReset2FAMutation } from "@/apiSlices/settings/settingsAPISlice";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface BaseFormikValues {
     token: string;
@@ -178,7 +179,7 @@ const OTPEmailModal = <T extends BaseFormikValues>({
                                 Object.values(formik.errors).length > 0
                             }
                         >
-                            {loading ? "loading..." : "Submit"}
+                            {loading ? <Spinner /> : "Submit"}
                         </Button>
 
                         <p className="m-0 mx-auto text-[14px] text-[#535862]">

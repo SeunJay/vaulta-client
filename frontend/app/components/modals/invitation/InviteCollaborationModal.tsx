@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import Input from "@/components/form/input/InputField";
 import { DialogDescription } from "@radix-ui/react-dialog";
 import useInviteCollaborationController from "./useInviteCollaborationController";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface ModalProps {
     isOpen: boolean;
@@ -87,7 +88,7 @@ const InviteCollaboratorModal = ({
                                         0 || isLoading
                                 }
                             >
-                                {isLoading ? "loading" : "Invite"}
+                                {isLoading ? <Spinner /> : "Invite"}
                             </Button>
                         </DialogFooter>
                     </div>

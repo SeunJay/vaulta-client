@@ -25,9 +25,21 @@ func (c *Core) CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficia
 	if business.Status != constants.BusinessStatusActive.ToString() {
 		return response.BadRequest(message.ErrBusinessNotActive)
 	}
+	filter := helpers.Map{
+		"account_number": data.AccountNumber,
+		"payment_method": data.PaymentMethod,
+		"currency":       data.Currency,
+		"country":        data.Country,
+		"business_id":    business.Id,
+	}
+	if data.PaymentMethod == constants.PaymentMethodMobileMoney {
+		delete(filter, "account_number")
+		filter["mobile_number"] = data.MobileNumber
+		filter["momo_provider"] = data.MomoProvider
+	}
 
 	// check if beneficiary already created
-	existingBeneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"account_number": data.AccountNumber, "payment_method": data.PaymentMethod, "currency": data.Currency, "country": data.Country, "business_id": business.Id})
+	existingBeneficiary, err := c.repo.GetBeneficiary(ctx, filter)
 	if err != nil && err != message.ErrBeneficiaryNotFound {
 		return response.ServerError(err)
 	}

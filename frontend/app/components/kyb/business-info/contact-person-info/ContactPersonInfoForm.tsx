@@ -11,6 +11,7 @@ import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModa
 import useContactPersonInfoController from "./useContactPersonInfoController";
 import { genderOptions, identityTypeOptions } from "@/constants";
 import CustomPhoneInput from "@/components/form/CustomPhoneInput";
+import { Spinner } from "@/components/ui/Spinner";
 
 const ContactPersonInfoForm = () => {
     const [confirmModal, setConfirmModal] = useState(false);
@@ -317,7 +318,7 @@ const ContactPersonInfoForm = () => {
                             loading
                         }
                     >
-                        {loading ? "loading..." : "Submit"}
+                        {loading ? <Spinner /> : "Submit"}
                     </Button>
                 </div>
             </form>

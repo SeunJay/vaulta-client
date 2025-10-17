@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAppDispatch } from "@/redux/hook";
 import { updateDirectorsInfoKybEditMode } from "@/redux/kyb/kybSlice";
 import useBioVerificationController from "./useBioVerificationController";
+import { Spinner } from "@/components/ui/Spinner";
 
 const BioVerificationForm = () => {
     const dispatch = useAppDispatch();
@@ -143,11 +144,13 @@ const BioVerificationForm = () => {
                             biometricsInfo?.data.status === "link-sent"
                         }
                     >
-                        {isLoading
-                            ? "loading..."
-                            : resendBioTokenLoading
-                              ? "loading..."
-                              : "Send verification Link"}
+                        {isLoading ? (
+                            <Spinner />
+                        ) : resendBioTokenLoading ? (
+                            <Spinner />
+                        ) : (
+                            "Send verification Link"
+                        )}
                     </Button>
                 </div>
             </form>

@@ -16,6 +16,7 @@ import useEntityAddressController from "./useEntityAddressController";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { fetchCityByCountryAndState, fetchStatesByCountry } from "@/lib";
+import { Spinner } from "@/components/ui/Spinner";
 
 const EntityAddressForm = () => {
     const [confirmModal, setConfirmModal] = useState(false);
@@ -350,7 +351,7 @@ const EntityAddressForm = () => {
                             loading
                         }
                     >
-                        {loading ? "loading..." : "Submit"}
+                        {loading ? <Spinner /> : "Submit"}
                     </Button>
                 </div>
             </form>

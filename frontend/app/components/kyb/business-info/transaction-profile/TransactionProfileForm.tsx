@@ -17,6 +17,7 @@ import {
     TransactionsAmountOptions,
 } from "@/constants";
 import { Textarea } from "@/components/ui/textarea";
+import { Spinner } from "@/components/ui/Spinner";
 
 const TransactionProfileForm = () => {
     const dispatch = useAppDispatch();
@@ -275,7 +276,7 @@ const TransactionProfileForm = () => {
                                 loading
                             }
                         >
-                            {loading ? "loading..." : "Submit"}
+                            {loading ? <Spinner /> : "Submit"}
                         </Button>
                     </div>
                 </div>

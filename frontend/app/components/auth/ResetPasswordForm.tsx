@@ -5,6 +5,7 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import CheckMarkIcon from "../svg_components/CheckMarkIcon";
 import useResetPasswordFormController from "./useResetPasswordFormController";
+import { Spinner } from "../ui/Spinner";
 
 const ResetPasswordForm = () => {
     const { isLoading, resetPasswordValues, passwordValidator } =
@@ -104,7 +105,7 @@ const ResetPasswordForm = () => {
                         Object.values(resetPasswordValues.errors).length > 0
                     }
                 >
-                    {isLoading ? "loading..." : "Reset Password"}
+                    {isLoading ? <Spinner /> : "Reset Password"}
                 </Button>
             </div>
         </form>
