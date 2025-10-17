@@ -219,6 +219,7 @@ const CryptoBeneficiaries = () => {
                 }}
                 resource="Beneficiaries"
                 isShowControls={false}
+                hideOnMobile={false}
             />
         </div>
     );

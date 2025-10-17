@@ -8,7 +8,7 @@ const BeneficiariesOverview = () => {
         <main className="h-auto w-full">
             <Tabs
                 defaultValue="currencies"
-                className="mt-7 h-auto gap-0 md:mt-0"
+                className="mt-0 h-auto gap-0 md:mt-0"
             >
                 <TabsList className="!flex h-[44px] w-fit max-w-[201px] justify-start border border-[#E9EAEB] p-1">
                     <TabsTrigger

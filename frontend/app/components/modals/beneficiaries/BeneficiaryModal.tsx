@@ -22,7 +22,7 @@ const BeneficiaryModal = ({
         <CustomBaseModal
             isOpen={isOpen}
             onClickAway={() => {}}
-            modalClassName="bg-[white] p-[30px] w-full dark:border-[#373A41]"
+            modalClassName="bg-[white] p-[20px] w-full dark:border-[#373A41]"
             modalContentClassName="w-full md:max-w-[480px] pb-[40px] p-[20px] z-[200px] rounded-[15px]"
         >
             <div className="flex items-center justify-between">

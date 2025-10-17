@@ -182,7 +182,7 @@ const AccountBeneficiaries = () => {
                     />
                 </FilterPopover>
 
-                <div className="flex flex-col gap-[10px] md:flex-row md:items-center">
+                <div className="flex h-[90px] flex-col gap-[10px] md:h-auto md:flex-row md:items-center">
                     <SearchBar
                         onSearch={handleSearch}
                         placeholder="Search account name"
@@ -192,7 +192,7 @@ const AccountBeneficiaries = () => {
                     <Button
                         type="button"
                         variant={"primary"}
-                        className="flex h-[34px] flex-1 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px] md:w-[160px]"
+                        className="flex h-[34px] flex-1 shrink-0 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[34px] md:h-[42px] md:w-[160px]"
                         onClick={() => toggleModal("add", true)}
                     >
                         Add Beneficiary
