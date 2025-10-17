@@ -1,12 +1,12 @@
 import React from "react";
 
-interface Props {
+interface TransactionMetricCardProps {
     icon: React.ReactNode;
     title: string;
     value: string;
 }
 
-const TransactionMetricCard = ({ title, value, icon }: Props) => {
+const TransactionMetricCard: React.FC<TransactionMetricCardProps> = React.memo(({ title, value, icon }) => {
     return (
         <section className="flex h-[46px] w-full items-center gap-[12px]">
             <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full border bg-white dark:bg-black shadow-md">
@@ -23,6 +23,8 @@ const TransactionMetricCard = ({ title, value, icon }: Props) => {
             </div>
         </section>
     );
-};
+});
+
+TransactionMetricCard.displayName = 'TransactionMetricCard';
 
 export default TransactionMetricCard;
