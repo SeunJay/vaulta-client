@@ -39,14 +39,14 @@ type TokenMaker interface {
 
 // Middleware The middleware struct hold all dependencies needed by the middleware
 type Middleware struct {
-	Jwt             TokenMaker
-	log             *logger.Logger
-	db              *database.Database
-	repo            repo.Operations
-	config          *config.ConfigType
-	tokenService    tokenservice.TokenOperations
-	apiTokenService tokenmakerservice.TokenMakerService
-	redis           redisservice.Redis
+	Jwt           TokenMaker
+	log           *logger.Logger
+	db            *database.Database
+	repo          repo.Operations
+	config        *config.ConfigType
+	tokenService  tokenservice.TokenOperations
+	apiKeyService tokenmakerservice.TokenMakerService
+	redis         redisservice.Redis
 }
 
 // NewMiddleware Instantiates the middleware
@@ -64,16 +64,16 @@ func NewMiddleware(db *database.Database, config *config.ConfigType, logger *log
 		AppEnv:        config.AppEnv,
 		Log:           logger,
 	}
-	apiTokenService := tokenmakerservice.NewTokenMakerService(internalConfig)
+	apiKeyService := tokenmakerservice.NewTokenMakerService(internalConfig)
 	m := &Middleware{
-		Jwt:             jwt,
-		log:             logger,
-		config:          config,
-		db:              db,
-		repo:            repo,
-		tokenService:    tokenService,
-		apiTokenService: apiTokenService,
-		redis:           redis,
+		Jwt:           jwt,
+		log:           logger,
+		config:        config,
+		db:            db,
+		repo:          repo,
+		tokenService:  tokenService,
+		apiKeyService: apiKeyService,
+		redis:         redis,
 	}
 
 	return m, nil
@@ -186,7 +186,7 @@ func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business
 	}
 
 	requestApiKey := m.fetchKey(requestKey)
-	pad, key, err := m.apiTokenService.Decrypt(m.config.EncryptionKey, requestApiKey)
+	pad, key, err := m.apiKeyService.Decrypt(m.config.EncryptionKey, requestApiKey)
 	if err != nil {
 		m.log.Debug("AuthBusinessApiMiddleware: could not decrypt api key %v", err)
 		return nil, message.ErrInvalidKey
@@ -197,7 +197,7 @@ func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business
 		return nil, err
 	}
 
-	verified := m.apiTokenService.VerifyAPIKey(key, apiKey.Salt, apiKey.Hash)
+	verified := m.apiKeyService.VerifyAPIKey(key, apiKey.Salt, apiKey.Hash)
 	if !verified {
 		m.log.Debug("AuthBusinessApiMiddleware: failed apikey verification")
 		return nil, message.ErrInvalidApiKey
@@ -207,7 +207,6 @@ func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business
 		return nil, message.ErrInvalidKey
 	}
 
-	//business, err := m.repo.GetBusiness(c, pad.EntityId)
 	business, err := m.repo.GetBusiness(c, helpers.Map{"id": pad.EntityId})
 	if err != nil {
 		m.log.Debug("AuthBusinessApiMiddleware: failed fetching business: %v", err)
