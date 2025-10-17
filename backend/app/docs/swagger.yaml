@@ -743,6 +743,7 @@ definitions:
         minLength: 2
         type: string
     required:
+    - account_name
     - payment_method
     type: object
   dtos.CreateCryptoWalletDto:
