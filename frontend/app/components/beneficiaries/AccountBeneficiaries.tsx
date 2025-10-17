@@ -192,7 +192,7 @@ const AccountBeneficiaries = () => {
                     <Button
                         type="button"
                         variant={"primary"}
-                        className="flex h-[34px] flex-1 shrink-0 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[34px] md:h-[42px] md:w-[160px]"
+                        className="flex h-[34px] flex-1 shrink-0 cursor-pointer items-center gap-[7px] rounded-[7px] bg-[#EAAA08] p-0 px-[10px] py-[5px] text-right font-normal text-[#fff] md:h-[42px] md:w-[160px]"
                         onClick={() => toggleModal("add", true)}
                     >
                         Add Beneficiary
@@ -202,7 +202,7 @@ const AccountBeneficiaries = () => {
 
             {data?.beneficiaries !== undefined &&
             data?.beneficiaries.length > 0 ? (
-                <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
+                <div className="mt-[24px] mb-[-19px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41] dark:bg-[#0C0E12]">
                     <div className="flex w-full justify-between gap-2">
                         <h2 className="font-semibold">Beneficiaries</h2>
                     </div>

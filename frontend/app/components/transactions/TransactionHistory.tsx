@@ -13,7 +13,7 @@ const TransactionHistory = ({ isFetching, transaction }: Props) => {
     const updateActiveStep = (step: string) => setActiveStep(step);
 
     return (
-        <section className="w-full">
+        <section className="w-full dark:bg-[#0C0E12]">
             <div className="flex w-full flex-col gap-0.5">
                 <HistoryItem
                     label="Transfer Initiated"

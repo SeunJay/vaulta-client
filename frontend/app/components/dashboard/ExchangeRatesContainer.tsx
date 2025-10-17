@@ -42,7 +42,7 @@ const ExchangeRatesContainer = () => {
     }, [latestRate, referenceCurrencyCode, selectedCurrency]);
 
     return (
-        <section className="w-full rounded-[12px] border border-[#E9EAEB] p-[15px] md:p-[18px] dark:border-[#373A41]">
+        <section className="w-full rounded-[12px] border border-[#E9EAEB] p-[15px] md:p-[18px] dark:border-[#22262F] dark:bg-[#0C0E12]">
             <div className="flex w-full flex-col gap-[20px]">
                 <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-1">

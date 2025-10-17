@@ -52,7 +52,7 @@ const RecentActivityContainer = () => {
             </div>
             {data?.transactions !== undefined &&
             data?.transactions.length > 0 ? (
-                <section className="mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
+                <section className="mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41] dark:bg-[#0C0E12]">
                     <div className="flex w-full justify-between gap-2">
                         <h2 className="font-semibold">Recent Activity</h2>
                     </div>

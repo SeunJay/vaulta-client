@@ -43,7 +43,7 @@ const Input: FC<InputProps> = ({
     const [focused, setFocused] = useState(false);
     // Determine input styles based on state (disabled, success, error)
     let inputClasses = `h-[40px] w-full rounded-lg appearance-none px-4 py-2.5 border text-sm shadow-theme-xs placeholder:text-gray-400 
-    dark:placeholder:text-white/30 ${className}`;
+    dark:placeholder:text-white/30 dark:bg-[#0C0E12] ${className}`;
 
     if (disabled) {
         inputClasses += ` text-gray-500 bg-gray-100 border border-gray-300 cursor-not-allowed dark:bg-[#0C0E12] dark:text-gray-400 dark:border-gray-700`;

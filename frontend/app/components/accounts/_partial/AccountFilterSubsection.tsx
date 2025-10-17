@@ -37,7 +37,7 @@ const AccountFilterSubsection = ({
                 </PopoverTrigger>
                 <PopoverContent
                     side="right"
-                    className="left-0 z-50 mt-7 ml-3.5 flex h-auto w-[140px] flex-col gap-[16px] rounded-[8px] p-[8px]"
+                    className="left-0 z-50 mt-7 ml-3.5 flex h-auto w-[140px] flex-col gap-[16px] rounded-[8px] p-[8px] dark:bg-[#0C0E12]"
                 >
                     {options.map(option => (
                         <div

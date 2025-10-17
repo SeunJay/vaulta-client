@@ -29,10 +29,10 @@ const RequestAccountModal = ({
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="w-full overflow-hidden px-5 pb-[25px] md:max-w-[480px] dark:border">
+            <DialogContent className="w-full overflow-hidden px-5 pb-[25px] md:max-w-[480px] dark:border-white">
                 {" "}
                 <DialogHeader className="flex flex-col gap-[16px]">
-                    <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-[#fff]">
+                    <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-white">
                         Request Account
                     </DialogTitle>
                     <DialogDescription></DialogDescription>
