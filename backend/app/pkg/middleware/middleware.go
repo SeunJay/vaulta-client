@@ -21,8 +21,8 @@ import (
 	internalConfig "github.com/Vaulta-Inc/go-internals/config"
 	"github.com/Vaulta-Inc/go-internals/logger"
 	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/services/apikeyservice"
 	"github.com/Vaulta-Inc/go-internals/services/redisservice"
-	"github.com/Vaulta-Inc/go-internals/services/tokenmakerservice"
 )
 
 const (
@@ -45,7 +45,7 @@ type Middleware struct {
 	repo          repo.Operations
 	config        *config.ConfigType
 	tokenService  tokenservice.TokenOperations
-	apiKeyService tokenmakerservice.TokenMakerService
+	apiKeyService apikeyservice.ApiKeyService
 	redis         redisservice.Redis
 }
 
@@ -64,7 +64,7 @@ func NewMiddleware(db *database.Database, config *config.ConfigType, logger *log
 		AppEnv:        config.AppEnv,
 		Log:           logger,
 	}
-	apiKeyService := tokenmakerservice.NewTokenMakerService(internalConfig)
+	apiKeyService := apikeyservice.NewApiKeyService(internalConfig)
 	m := &Middleware{
 		Jwt:           jwt,
 		log:           logger,
