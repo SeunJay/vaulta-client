@@ -4472,9 +4472,6 @@ const docTemplate = `{
         "dtos.CreateBeneficiaryDto": {
             "type": "object",
             "required": [
-                "account_name",
-                "account_number",
-                "bank_name",
                 "payment_method"
             ],
             "properties": {
