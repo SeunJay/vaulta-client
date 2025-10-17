@@ -116,6 +116,7 @@ type Operations interface {
 	LogoutMiddleware() gin.HandlerFunc
 	PermissionMiddleware(permissions []constant.UserRole) gin.HandlerFunc
 	RateLimiter() gin.HandlerFunc
+	AuthenticatedApiMiddleware() gin.HandlerFunc
 
 	// payments
 	CryptoWalletToWalletTransfer(c *gin.Context)
@@ -133,6 +134,7 @@ type Operations interface {
 	Complete2FAReset(c *gin.Context)
 	GetAllCurrencySettings(c *gin.Context)
 	GetSingleCurrencySetting(c *gin.Context)
+	GenerateApiKey(c *gin.Context)
 
 	// transaction
 	GetAllTransactions(c *gin.Context)

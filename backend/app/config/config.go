@@ -55,6 +55,7 @@ type ConfigType struct {
 	FireblocksApiKey                  string `validate:"required"`
 	FireBlocksWebhookPrivateKey       string `validate:"required"`
 	NexusEventChannelId               string `validate:"required"`
+	EncryptionKey                     string `validate:"required"`
 	AnchorSecretKey                   string `validate:"required"`
 	AnchorBaseUrl                     string `validate:"required"`
 	AnchorWebhookSecretKey            string `validate:"required"`
@@ -124,6 +125,7 @@ func GetConfig() *ConfigType {
 		FireblocksPrivateKeyBase64:        os.Getenv("FIREBLOCKS_PRIVATE_KEY_BASE64"),
 		FireblocksApiKey:                  os.Getenv("FIREBLOCKS_API_KEY"),
 		FireBlocksWebhookPrivateKey:       os.Getenv("FIREBLOCKS_WEBHOOK_PRIVATE_KEY"),
+		EncryptionKey:                     os.Getenv("ENCRYPTION_KEY"),
 		NexusEventChannelId:               os.Getenv("NEXUS_EVENT_CHANNEL_ID"),
 		AnchorSecretKey:                   os.Getenv("ANCHOR_SECRET_KEY"),
 		AnchorBaseUrl:                     os.Getenv("ANCHOR_BASE_URL"),

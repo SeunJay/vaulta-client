@@ -30,6 +30,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/models"
 	"github.com/Vaulta-Inc/go-internals/response"
 	"github.com/Vaulta-Inc/go-internals/services/redisservice"
+	"github.com/Vaulta-Inc/go-internals/services/tokenmakerservice"
 )
 
 type Core struct {
@@ -50,6 +51,7 @@ type Core struct {
 	slack             *slack.Slack
 	banking           banking.Banking
 	metaMap           *metamap.Metamap
+	apiKeyService     tokenmakerservice.TokenMakerService
 }
 
 //go:generate mockgen -source core.go -destination ./mock/mock_core.go -package mock_core Operations
@@ -157,6 +159,7 @@ type Operations interface {
 	Reset2FAWithRecoveryCode(ctx context.Context, input *dtos.Reset2FADto, user *models.User, source *models.AuditSource) *response.Response
 	GetAllCurrencySettings(ctx context.Context) *response.Response
 	GetSingleCurrencySetting(ctx context.Context, currencyCode constants.Currency) *response.Response
+	GenerateApiKey(ctx context.Context, data *dtos.Confirm2FADto, user *models.User, source *models.AuditSource) *response.Response
 
 	// transactions
 	GetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
@@ -189,7 +192,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		MetaMapBaseUrl:             config.MetamapBaseUrl,
 		MetaMapClientId:            config.MetamapClientId,
 		MetaMapClientSecret:        config.MetamapClientSecret,
-		Base64SecretKey:            config.Base64SecretKey,
+		EncryptionKey:              config.EncryptionKey,
 		BvnWebhookUrl:              config.MetaMapBvnWebhookUrl,
 		AnchorSecretKey:            config.AnchorSecretKey,
 		AnchorBaseUrl:              config.AnchorBaseUrl,
@@ -230,6 +233,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		slack:             slack.NewSlack(config, log),
 		banking:           *banking.NewBanking(internalConfig),
 		metaMap:           metamap.NewMetamap(internalConfig),
+		apiKeyService:     tokenmakerservice.NewTokenMakerService(internalConfig),
 	}
 	op := Operations(&c)
 

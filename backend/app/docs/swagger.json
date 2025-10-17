@@ -320,6 +320,41 @@
                 }
             }
         },
+        "/settings/api-key": {
+            "post": {
+                "description": "Generates Api Key",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Generate Api Key",
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.ApiKeyResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/settings/change-password": {
             "patch": {
                 "description": "Changes a user's Password",
@@ -4302,6 +4337,14 @@
                 },
                 "valid_id_type": {
                     "$ref": "#/definitions/constants.IdentityType"
+                }
+            }
+        },
+        "dtos.ApiKeyResponseDto": {
+            "type": "object",
+            "properties": {
+                "api_key": {
+                    "type": "string"
                 }
             }
         },

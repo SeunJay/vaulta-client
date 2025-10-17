@@ -575,6 +575,11 @@ definitions:
     - valid_id_number
     - valid_id_type
     type: object
+  dtos.ApiKeyResponseDto:
+    properties:
+      api_key:
+        type: string
+    type: object
   dtos.BalanceDto:
     properties:
       available:
@@ -2188,6 +2193,26 @@ paths:
       summary: Gets Logged In user
       tags:
       - Auth
+  /settings/api-key:
+    post:
+      consumes:
+      - application/json
+      description: Generates Api Key
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_Vaulta-Inc_go-internals_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dtos.ApiKeyResponseDto'
+              type: object
+      summary: Generate Api Key
+      tags:
+      - Settings
   /settings/change-password:
     patch:
       consumes:

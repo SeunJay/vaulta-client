@@ -6,11 +6,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/logger"
-	"github.com/Vaulta-Inc/go-internals/models"
-	"github.com/Vaulta-Inc/go-internals/services/redisservice"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
@@ -21,11 +16,19 @@ import (
 	"backend.app/src/dtos"
 	"backend.app/src/repo"
 	"backend.app/src/services/tokenservice"
+	"github.com/Vaulta-Inc/go-internals/common/constants"
+	"github.com/Vaulta-Inc/go-internals/common/helpers"
+	internalConfig "github.com/Vaulta-Inc/go-internals/config"
+	"github.com/Vaulta-Inc/go-internals/logger"
+	"github.com/Vaulta-Inc/go-internals/models"
+	"github.com/Vaulta-Inc/go-internals/services/redisservice"
+	"github.com/Vaulta-Inc/go-internals/services/tokenmakerservice"
 )
 
 const (
 	authorizationHeader = "Authorization"
 	authorizationBearer = "Bearer"
+	apiKeyPrefix        = "sk"
 )
 
 // TokenMaker Interfaces which exposes all token related methods
@@ -36,13 +39,14 @@ type TokenMaker interface {
 
 // Middleware The middleware struct hold all dependencies needed by the middleware
 type Middleware struct {
-	Jwt          TokenMaker
-	log          *logger.Logger
-	db           *database.Database
-	repo         repo.Operations
-	config       *config.ConfigType
-	tokenService tokenservice.TokenOperations
-	redis        redisservice.Redis
+	Jwt           TokenMaker
+	log           *logger.Logger
+	db            *database.Database
+	repo          repo.Operations
+	config        *config.ConfigType
+	tokenService  tokenservice.TokenOperations
+	apiKeyService tokenmakerservice.TokenMakerService
+	redis         redisservice.Redis
 }
 
 // NewMiddleware Instantiates the middleware
@@ -55,14 +59,21 @@ func NewMiddleware(db *database.Database, config *config.ConfigType, logger *log
 	}
 	repo := repo.NewRepo(db, logger)
 	tokenService := tokenservice.NewTokenService(&redis, repo, config)
+	internalConfig := &internalConfig.Config{
+		EncryptionKey: config.EncryptionKey,
+		AppEnv:        config.AppEnv,
+		Log:           logger,
+	}
+	apiKeyService := tokenmakerservice.NewTokenMakerService(internalConfig)
 	m := &Middleware{
-		Jwt:          jwt,
-		log:          logger,
-		config:       config,
-		db:           db,
-		repo:         repo,
-		tokenService: tokenService,
-		redis:        redis,
+		Jwt:           jwt,
+		log:           logger,
+		config:        config,
+		db:            db,
+		repo:          repo,
+		tokenService:  tokenService,
+		apiKeyService: apiKeyService,
+		redis:         redis,
 	}
 
 	return m, nil
@@ -156,4 +167,71 @@ func (m *Middleware) StateTokenAuth(c *gin.Context) (*models.User, error) {
 		return nil, err
 	}
 	return user, nil
+}
+
+func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business, error) {
+	header := c.GetHeader(authorizationHeader)
+	if len(header) == 0 {
+		return nil, message.ErrInvalidAuthorizationHeader
+	}
+	fields := strings.Fields(header)
+	if len(fields) < 2 {
+		return nil, message.ErrInvalidAuthorizationHeader
+	}
+	authorizationType := fields[0]
+	requestKey := fields[1]
+
+	if authorizationType != authorizationBearer || !strings.HasPrefix(requestKey, apiKeyPrefix) {
+		return nil, message.ErrAuthorizationTypeNotSupported(authorizationType)
+	}
+
+	requestApiKey := m.fetchKey(requestKey)
+	pad, key, err := m.apiKeyService.Decrypt(m.config.EncryptionKey, requestApiKey)
+	if err != nil {
+		m.log.Debug("AuthBusinessApiMiddleware: could not decrypt api key %v", err)
+		return nil, message.ErrInvalidKey
+	}
+
+	apiKey, err := m.repo.GetApiKey(c, helpers.Map{"public_id": pad.PublicId})
+	if err != nil {
+		return nil, err
+	}
+
+	verified := m.apiKeyService.VerifyAPIKey(key, apiKey.Salt, apiKey.Hash)
+	if !verified {
+		m.log.Debug("AuthBusinessApiMiddleware: failed apikey verification")
+		return nil, message.ErrInvalidApiKey
+	}
+
+	if apiKey.Status == constants.ApiKeyStatusInActive.String() {
+		return nil, message.ErrInvalidKey
+	}
+
+	business, err := m.repo.GetBusiness(c, helpers.Map{"id": pad.EntityId})
+	if err != nil {
+		m.log.Debug("AuthBusinessApiMiddleware: failed fetching business: %v", err)
+		return nil, err
+	}
+
+	// confirm that business has been activated
+	if business.Status != constants.BusinessStatusActive.ToString() {
+		return nil, message.ErrBusinessNotActive
+	}
+
+	return business, nil
+}
+
+func (m *Middleware) fetchKey(requestKey string) string {
+	var requestApiKey string
+	appEnv := m.config.AppEnv
+	prefix := fmt.Sprintf("%s_%s_", apiKeyPrefix, appEnv)
+	switch {
+	case strings.HasPrefix(requestKey, prefix):
+		requestApiKey = strings.TrimPrefix(requestKey, prefix)
+	case strings.HasPrefix(requestKey, prefix):
+		requestApiKey = strings.TrimPrefix(requestKey, prefix)
+	default:
+		return ""
+	}
+	return requestApiKey
 }
