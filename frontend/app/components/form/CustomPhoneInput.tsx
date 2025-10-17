@@ -10,9 +10,8 @@ interface PhoneInputProps {
     defaultValue?: string;
     defaultCountry?: string;
     handleChange?: (event: { target: { name: string; value: string } }) => void;
-    // handleChange?: (field: string, value: any) => void;
     onChange?: (phoneNumber: string) => void;
-    hint?: string; // Optional hint text
+    hint?: string;
     error?: boolean | string;
     disabled?: boolean;
 }
@@ -26,27 +25,30 @@ const CustomPhoneInput = ({
     disabled,
     error,
 }: PhoneInputProps) => {
-    const [country, setCountry] = useState("");
-    const [phone, setPhone] = useState("");
+    const [phone, setPhone] = useState(defaultValue || "");
+    const [countryKey, setCountryKey] = useState(defaultCountry);
     const { theme } = useTheme();
     const isDarkMode = theme === "dark";
 
+    // When defaultCountry changes → update key & reset value
     useEffect(() => {
-        if (defaultCountry !== country) {
-            setCountry(defaultCountry);
-        }
+        setCountryKey(defaultCountry); // this forces re-render
+        setPhone(defaultValue || "");
+        handleChange?.({ target: { value: defaultValue || "", name } });
     }, [defaultCountry]);
 
+    // When defaultValue changes → sync phone
     useEffect(() => {
         if (defaultValue !== phone) {
-            setPhone(defaultValue);
-            handleChange?.({ target: { value: defaultValue, name } });
+            setPhone(defaultValue || "");
+            handleChange?.({ target: { value: defaultValue || "", name } });
         }
     }, [defaultValue]);
 
     return (
         <div className="relative !h-[45px] !w-full">
             <PhoneInput
+                key={countryKey} // force re-mount when country changes
                 defaultCountry={defaultCountry}
                 value={phone}
                 onChange={value => {
@@ -64,7 +66,6 @@ const CustomPhoneInput = ({
                     backgroundColor: isDarkMode ? "#0C0E12" : "#fff",
                     color: isDarkMode ? "#fff" : "#000",
                     border: isDarkMode ? "1px solid #373A41" : "1px solid #ccc",
-                    // border: `${error && '1px solid red'}`
                 }}
                 disabled={disabled}
                 name={name}
