@@ -51,7 +51,7 @@ type Core struct {
 	slack             *slack.Slack
 	banking           banking.Banking
 	metaMap           *metamap.Metamap
-	tokenMakerService tokenmakerservice.TokenMakerService
+	apiKeyService     tokenmakerservice.TokenMakerService
 }
 
 //go:generate mockgen -source core.go -destination ./mock/mock_core.go -package mock_core Operations
@@ -233,7 +233,7 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		slack:             slack.NewSlack(config, log),
 		banking:           *banking.NewBanking(internalConfig),
 		metaMap:           metamap.NewMetamap(internalConfig),
-		tokenMakerService: tokenmakerservice.NewTokenMakerService(internalConfig),
+		apiKeyService:     tokenmakerservice.NewTokenMakerService(internalConfig),
 	}
 	op := Operations(&c)
 

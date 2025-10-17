@@ -41,7 +41,7 @@ func (c *Core) GenerateApiKey(ctx context.Context, data *dtos.Confirm2FADto, use
 
 	// let's generate an api key for this business entity
 	var apiKeyObject *tokenmakerservice.ApiKeyObject
-	apiKeyObject, err = c.tokenMakerService.GenerateAPIKey(business.Id)
+	apiKeyObject, err = c.apiKeyService.GenerateAPIKey(business.Id)
 	if err != nil {
 		return response.ServerError(err)
 	}

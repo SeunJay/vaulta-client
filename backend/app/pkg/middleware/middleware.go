@@ -181,7 +181,7 @@ func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business
 	authorizationType := fields[0]
 	requestKey := fields[1]
 
-	if authorizationType != authorizationBearer || !strings.HasPrefix(requestKey, "sk") {
+	if authorizationType != authorizationBearer || !strings.HasPrefix(requestKey, apiKeyPrefix) {
 		return nil, message.ErrAuthorizationTypeNotSupported(authorizationType)
 	}
 
