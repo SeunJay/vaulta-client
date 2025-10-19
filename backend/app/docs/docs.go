@@ -6125,9 +6125,15 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "mobile_number": {
+                    "type": "string"
+                },
                 "mode": {
                     "description": "debit or credit",
                     "type": "string"
+                },
+                "momo_provider": {
+                    "$ref": "#/definitions/constants.MomoProvider"
                 },
                 "narration": {
                     "type": "string"
