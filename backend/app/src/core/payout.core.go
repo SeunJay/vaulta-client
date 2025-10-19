@@ -141,6 +141,8 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 		ToAccountNumber: &beneficiary.AccountNumber,
 		ToBankName:      &beneficiary.BankName,
 		ToBankAddress:   beneficiary.BankAddress,
+		MomoProvider:    beneficiary.MomoProvider,
+		MobileNumber:    beneficiary.MobileNumber,
 
 		Reference:       reference,
 		Channel:         constants.TransactionChannelApp.ToString(),
