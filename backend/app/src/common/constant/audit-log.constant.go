@@ -18,6 +18,9 @@ const (
 	AuditAction2FAVerified             AuditAction = "admin.2fa-verified"
 	AuditAction2FAReset                AuditAction = "admin.2fa-reset"
 
+	// apik-key
+	AuditActionApiKeyCreated AuditAction = "api-key.created"
+
 	// business
 	AuditActionBusinessCreated            AuditAction = "business.created"
 	AuditActionBusinessInvitationResent   AuditAction = "business.invitation-resent"

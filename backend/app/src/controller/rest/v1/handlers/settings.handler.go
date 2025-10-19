@@ -178,3 +178,30 @@ func (h *Handler) GetSingleCurrencySetting(c *gin.Context) {
 	result := h.core.GetSingleCurrencySetting(c, input.Currency)
 	c.JSON(result.Code, result)
 }
+
+// @Tags Settings
+// @Summary Generate Api Key
+// @Schemes
+// @Description Generates Api Key
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response{data=dtos.ApiKeyResponseDto} "desc"
+// @Router /settings/api-key [post]
+func (h *Handler) GenerateApiKey(c *gin.Context) {
+	var input dtos.Confirm2FADto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if err := helpers.ValidateInput(input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+
+	result := h.core.GenerateApiKey(c, &input, user, getSource(c))
+	c.JSON(result.Code, result)
+}

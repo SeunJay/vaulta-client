@@ -16,6 +16,7 @@ func SettingsRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		settings.POST("/reset-2fa/complete", handler.Complete2FAReset)
 		settings.GET("/currency", handler.GetAllCurrencySettings)
 		settings.GET("/currency/:code", handler.GetSingleCurrencySetting)
+		settings.POST("/api-key", handler.GenerateApiKey)
 	}
 
 }

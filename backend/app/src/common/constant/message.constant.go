@@ -68,6 +68,8 @@ const (
 	TwoFAResetInitiatedSuccessfully = "2fa reset initiated successfully"
 	TwoFAResetCompletedSuccessfully = "2fa reset completed successfully"
 
+	ApiKeyGeneratedSuccessfully = "api key generated successfully"
+
 	InstantFxTransactionCreatedSuccessfully   = "instant fx transaction created successfully"
 	InstantFxTransactionUpdatedSuccessfully   = "instant fx transaction updated successfully"
 	InstantFxTransactionFetchedSuccessfully   = "instant fx transaction fetched successfully"
