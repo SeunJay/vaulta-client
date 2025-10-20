@@ -153,7 +153,6 @@ func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, balanceId *uuid.UUI
 	cryptoWallet := &models.CryptoWallet{
 		BusinessId:        businessId,
 		BalanceId:         *balanceId,
-		CustomerRefId:     customerRefId,
 		ProviderReference: walletDetails.ProviderReference,
 		AssetId:           walletDetails.AssetId,
 		Provider:          walletDetails.Provider,

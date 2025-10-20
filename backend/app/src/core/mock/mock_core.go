@@ -41,18 +41,32 @@ func (m *MockOperations) EXPECT() *MockOperationsMockRecorder {
 	return m.recorder
 }
 
-// APICreateCryptoWallet mocks base method.
-func (m *MockOperations) APICreateCryptoWallet(ctx context.Context, data *dtos.APICreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response {
+// APIGetCryptoWallets mocks base method.
+func (m *MockOperations) APIGetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "APICreateCryptoWallet", ctx, data, user, source)
+	ret := m.ctrl.Call(m, "APIGetCryptoWallets", ctx, user, query)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
-// APICreateCryptoWallet indicates an expected call of APICreateCryptoWallet.
-func (mr *MockOperationsMockRecorder) APICreateCryptoWallet(ctx, data, user, source interface{}) *gomock.Call {
+// APIGetCryptoWallets indicates an expected call of APIGetCryptoWallets.
+func (mr *MockOperationsMockRecorder) APIGetCryptoWallets(ctx, user, query interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "APICreateCryptoWallet", reflect.TypeOf((*MockOperations)(nil).APICreateCryptoWallet), ctx, data, user, source)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "APIGetCryptoWallets", reflect.TypeOf((*MockOperations)(nil).APIGetCryptoWallets), ctx, user, query)
+}
+
+// APIGetSingleCryptoWallet mocks base method.
+func (m *MockOperations) APIGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "APIGetSingleCryptoWallet", ctx, cryptoWalletId, user)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// APIGetSingleCryptoWallet indicates an expected call of APIGetSingleCryptoWallet.
+func (mr *MockOperationsMockRecorder) APIGetSingleCryptoWallet(ctx, cryptoWalletId, user interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "APIGetSingleCryptoWallet", reflect.TypeOf((*MockOperations)(nil).APIGetSingleCryptoWallet), ctx, cryptoWalletId, user)
 }
 
 // AcceptInvite mocks base method.

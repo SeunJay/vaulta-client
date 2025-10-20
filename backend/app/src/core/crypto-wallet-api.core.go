@@ -2,14 +2,10 @@ package core
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"math/big"
-	"strings"
 
 	"github.com/google/uuid"
 
-	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -17,74 +13,65 @@ import (
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
-// APICreateCryptoWallet creates a new crypto wallet
-func (c *Core) APICreateCryptoWallet(ctx context.Context, data *dtos.APICreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response {
-	// check if business id exists on record
-	business, err := c.repo.GetBusiness(ctx, helpers.Map{"id": user.BusinessId})
+func (c *Core) APIGetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	result, err := c.repo.GetAllCryptoWallets(ctx, user.BusinessId, query)
 	if err != nil {
 		return response.ServerError(err)
 	}
+	// pre-allocate
+	walletsWithBalances := make([]*dtos.APICreateCryptoWalletResponseDto, len(result.CryptoWallets))
 
-	// assert that only supported crypto tokens are allowed
-	if err = data.Asset.IsCryptoAndSupported(&data.Network); err != nil {
-		return response.BadRequest(err)
+	// let's process each wallet
+	for i, wallet := range result.CryptoWallets {
+		walletsWithBalances[i] = parseAPICryptoWalletWithBalance(wallet)
 	}
 
-	// check if we already have this created on db
-	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"business_id": user.BusinessId, "display_symbol": data.Asset.ToString(), "network": data.Network.String(), "customer_ref_id": data.CustomerRefId})
-	if err != nil && !errors.Is(err, message.ErrCryptoWalletNotFound) {
-		return response.ServerError(err)
-	}
-	if cryptoWallet != nil {
-		return response.BadRequest(message.ErrCryptoWalletExists)
+	// return results
+	results := dtos.APICreateCryptoWalletResponsesDto{
+		CryptoWallets: walletsWithBalances,
+		PageInfo:      result.PageInfo,
 	}
 
-	// find asset details in supported assets
-	key := fmt.Sprintf("%s:%s:%s", constants.RedisKeySupportedCryptoAssetIds.ToString(), strings.ToLower(data.Asset.ToString()), constants.ProviderFireblocks.String())
-	assetDetails, err := c.fireblocksService.FindSupportedAsset(ctx, key, data.Asset, data.Network)
-	if err != nil {
-		return response.BadRequest(err)
-	}
-
-	walletDetails, err := c.fireblocksService.GenerateCryptoWallet(ctx, assetDetails, fmt.Sprintf("%s-%s", business.CompanyName, data.CustomerRefId), fmt.Sprintf("%s-%s", business.Id.String(), data.CustomerRefId))
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	// let's create a balance object for crypto wallet
-	balanceId, err := c.createBalance(ctx, data.Asset, data.Asset.HasMinor(), user, source)
-	if err != nil {
-		return response.ServerError(err)
-	}
-	c.log.Debug(">>>>> CREATED BALANCE-ID FOR CRYPTO WALLET: %s", balanceId)
-
-	// build and save a crypto wallet object
-	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, balanceId, business.Id, walletDetails, data.Network.String(), &data.CustomerRefId)
-	if err != nil {
-		return response.ServerError(err)
-	}
-
-	// add to audit log
-	if err = c.logCryptoWalletCreated(ctx, user, data, cryptoWallet.Id, source); err != nil {
-		c.log.Debug(">>>>> ERROR ADDING CRYPTO WALLET CREATED ACTION TO AUDIT LOG: %v", err)
-	}
-
-	return response.Success(constants.CryptoWalletSuccessfullyCreated, buildCryptoWalletApiResponse(cryptoWallet))
+	return response.Success(constants.CryptoWalletsSuccessfullyFetched, results)
 }
 
-func buildCryptoWalletApiResponse(cryptoWallet *models.CryptoWallet) *dtos.APICreateCryptoWalletResponseDto {
-	// build api response
-	apiResponse := &dtos.APICreateCryptoWalletResponseDto{
+// APIGetSingleCryptoWallet gets a single crypto wallet by its id via api
+func (c *Core) APIGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
+	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	return response.Success(constants.CryptoWalletSuccessfullyFetched, parseAPICryptoWalletWithBalance(cryptoWallet))
+}
+
+// parseCryptoWalletWithBalance parses crypto wallet details with internal balance object
+func parseAPICryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.APICreateCryptoWalletResponseDto {
+	// extract to balance dto
+	var balance *dtos.APIBalanceDto
+	if cryptoWallet.Balance != nil {
+		currency := constants.Currency(cryptoWallet.DisplaySymbol)
+		floatAmount := func(amount *big.Float) float64 {
+			amt, _ := amount.Float64()
+			return amt
+		}
+		balance = &dtos.APIBalanceDto{
+			Total:        floatAmount(cryptoWallet.Balance.Total.Float),
+			LockedAmount: floatAmount(cryptoWallet.Balance.LockedAmount.Float),
+			Available:    floatAmount(cryptoWallet.Balance.AvailableBalance.Float),
+			Pending:      floatAmount(cryptoWallet.Balance.Pending.Float),
+			Currency:     currency.ToString(),
+		}
+	}
+
+	// build response dto
+	return &dtos.APICreateCryptoWalletResponseDto{
 		Id:            cryptoWallet.Id,
-		Asset:         constants.Currency(cryptoWallet.DisplaySymbol),
-		Network:       constants.Network(cryptoWallet.Network),
 		WalletAddress: cryptoWallet.WalletAddress,
+		Network:       constants.Network(cryptoWallet.Network),
 		Status:        cryptoWallet.Status,
+		Balance:       balance,
 		CreatedAt:     cryptoWallet.CreatedAt,
 		UpdatedAt:     cryptoWallet.UpdatedAt,
 	}
-	if cryptoWallet.CustomerRefId != nil {
-		apiResponse.CustomerRefId = *cryptoWallet.CustomerRefId
-	}
-	return apiResponse
 }

@@ -65,20 +65,28 @@ type (
 	}
 
 	// API-BASED
-	APICreateCryptoWalletDto struct {
-		Asset         constants.Currency `json:"asset" validate:"required,is_enum"`
-		Network       constants.Network  `json:"network" validate:"required,is_enum"`
-		CustomerRefId string             `json:"customer_ref_id" validate:"required"`
-	}
-
 	APICreateCryptoWalletResponseDto struct {
 		Id            uuid.UUID          `json:"id"`
 		Asset         constants.Currency `json:"asset"`
 		Network       constants.Network  `json:"network"`
-		CustomerRefId string             `json:"customer_ref_id"`
 		WalletAddress string             `json:"wallet_address"`
+		Balance       *APIBalanceDto     `json:"balance"`
 		Status        string             `json:"status"`
 		CreatedAt     time.Time          `json:"created_at"`
 		UpdatedAt     *time.Time         `json:"updated_at"`
+	}
+
+	APIBalanceDto struct {
+		Total        float64 `json:"total"`
+		LockedAmount float64 `json:"locked_amount"`
+		Available    float64 `json:"available"`
+		Pending      float64 `json:"pending"`
+		Currency     string  `json:"currency"`
+		//HasMinor     bool    `json:"has_minor"`
+	}
+
+	APICreateCryptoWalletResponsesDto struct {
+		CryptoWallets []*APICreateCryptoWalletResponseDto `json:"crypto_wallets"`
+		PageInfo      models.PagingInfo                   `json:"paging"`
 	}
 )

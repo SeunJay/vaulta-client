@@ -10,9 +10,12 @@ import (
 func ApiRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	api := server.Group("/api", handler.AuthenticatedApiMiddleware())
 	{
-		api.POST("/crypto-wallet",
+		api.GET("/crypto-wallet",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleApiAccess}),
-			handler.APICreateCryptoWallet)
+			handler.APIGetAllCryptoWallets)
+		api.GET("/crypto-wallet/:id",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleApiAccess}),
+			handler.APIGetSingleCryptoWallet)
 	}
 
 }

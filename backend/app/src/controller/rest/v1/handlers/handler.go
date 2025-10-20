@@ -65,9 +65,10 @@ type Operations interface {
 
 	// crypto-wallet
 	CreateCryptoWallet(c *gin.Context)
-	APICreateCryptoWallet(c *gin.Context)
 	GetSingleCryptoWallet(c *gin.Context)
 	GetAllCryptoWallets(c *gin.Context)
+	APIGetSingleCryptoWallet(c *gin.Context)
+	APIGetAllCryptoWallets(c *gin.Context)
 
 	// exchange rate
 	GetExchangeRatesAnalytics(c *gin.Context)
