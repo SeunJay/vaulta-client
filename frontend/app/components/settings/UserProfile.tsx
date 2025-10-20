@@ -250,7 +250,7 @@ const UserProfile = () => {
 
                 <Button
                     variant="ghost"
-                    className="flex h-[50px] w-[154px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                    className="flex h-[50px] w-[154px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:border-[#22262F] dark:bg-[#0C0E12] dark:text-[#fff]"
                     type="button"
                     onClick={() => handleChangePasswordModalVisibility(true)}
                 >
@@ -272,7 +272,7 @@ const UserProfile = () => {
                 {is_two_fa_setup ? (
                     <Button
                         variant="ghost"
-                        className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                        className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:border-[#22262F] dark:bg-[#0C0E12] dark:text-[#fff]"
                         type="button"
                         onClick={handleInitiateReset2FA}
                     >
@@ -281,7 +281,7 @@ const UserProfile = () => {
                 ) : (
                     <Button
                         variant="ghost"
-                        className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                        className="flex h-[50px] w-[104px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] dark:border-[#22262F] dark:bg-[#0C0E12] dark:text-[#fff]"
                         type="button"
                         onClick={() => handleTwoFAModalVisibility(true)}
                     >

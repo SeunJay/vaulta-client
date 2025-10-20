@@ -75,13 +75,11 @@ const SinglePayout = () => {
 
         if (!singlePayoutForm.values.amount) return setFee("");
 
-        const fee = data?.data.fee || 0;
-        const formattedFee = currencyDetails[currencyCode]?.has_minor
-            ? (formatCash("", fee / 100, true, 2) as string)
-            : (formatCash("", fee, true, 2) as string);
-
+        let fee = data?.data.fee || 0;
+        fee = currencyDetails[currencyCode]?.has_minor ? fee / 100 : fee;
+        const formattedFee = formatCash("", fee, true, 2) as string;
         setFee(formattedFee);
-    }, [data, singlePayoutForm.values.amount]);
+    }, [data, singlePayoutForm.values.amount, currencyCode]);
 
     beneficiaries = useMemo(() => {
         return beneficiaries.filter(
