@@ -36,7 +36,7 @@ const AccountBalanceCard = ({
 
     return (
         <div
-            className={`h-[96px] min-w-[270px] cursor-pointer rounded-[12px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41] ${isActive && isLightMode ? "bg-[#FAFAFA]" : isActive && isDarkMode ? "bg-[#13161B]" : ""}`}
+            className={`h-[96px] min-w-[270px] cursor-pointer rounded-[12px] border border-[#E9EAEB] p-[10px] dark:border-[#373A41] ${isActive && isLightMode ? "bg-[#FAFAFA]" : isActive && isDarkMode ? "bg-[#13161B]" : !isActive && isDarkMode ? "bg-[#0C0E12]" : ""}`}
             onClick={onClick}
         >
             <div className="relative flex flex-col gap-[12px]">
@@ -60,7 +60,7 @@ const AccountBalanceCard = ({
                 <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-1">
                         <button
-                            className="m-0 flex cursor-pointer items-center gap-[10px] text-[12px] font-normal text-[#717680] dark:text-[#fff]"
+                            className="m-0 flex cursor-pointer items-center gap-[10px] text-[12px] font-normal text-[#717680] dark:text-[#94979C]"
                             onClick={() => {
                                 setIsAccountBalanceVisible(
                                     !isAccountBalanceVisible,

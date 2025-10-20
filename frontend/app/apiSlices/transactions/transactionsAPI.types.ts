@@ -56,9 +56,12 @@ export interface FormattedAllTransaction {
     category: string;
     transactionType: string;
     reference: string;
+    from_currency: string;
+    to_currency: string;
     amount: string;
     status: string;
     fee: string;
+    feeCurrency: string;
     dateCreated: string;
     dateCompleted: string;
 }
@@ -162,6 +165,7 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         from_network: string;
         mode: string;
         fee: string;
+        feeCurrency: string;
         total_debited: string;
         narration: string;
         reference: string;
@@ -188,6 +192,8 @@ export interface FormattedTransactionResponse extends BaseAPIResponse {
         exchange_rate: string;
         currencyPair: string;
         completed_at: string;
+        toCurrency: string;
+        fromCurrency: string;
     };
 }
 

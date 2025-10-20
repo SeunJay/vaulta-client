@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import CustomTable from "../tables/CustomTable";
 import MobileTableRow from "../accounts/_partial/MobileTableRow";
 import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionDetailsModal";
 import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactionsAPISlice";
 import { useRouter } from "next/navigation";
 import { getTransactionsColumns } from "../transactions/_partial/TransactionsColumns";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const RecentActivityContainer = () => {
+    const currencySettings = useAppSelector(getCurrencyDetails);
     const router = useRouter();
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
     const [clickedTransactionId, setClickedTransactionId] = useState("");
@@ -26,6 +29,28 @@ const RecentActivityContainer = () => {
     };
 
     const columns = getTransactionsColumns();
+
+    const formattedTransactions = useMemo(() => {
+        if (!data?.transactions) return [];
+
+        return data.transactions.map((transaction, i) => {
+            const amountCurrency =
+                transaction.category.toLowerCase() === "inflow"
+                    ? transaction.to_currency
+                    : transaction.from_currency;
+
+            const amountSign = currencySettings[amountCurrency]?.sign || "";
+            const firstCharacter = transaction.amount.charAt(0);
+            let amount = transaction.amount.slice(1);
+            amount = `${firstCharacter}${amountSign}${amount}`;
+
+            return {
+                ...transaction,
+                amount,
+                fee: `${currencySettings[transaction.feeCurrency]?.sign || ""}${transaction.fee}`,
+            };
+        });
+    }, [data, currencySettings]);
 
     return (
         <div className="w-full">
@@ -52,7 +77,7 @@ const RecentActivityContainer = () => {
             </div>
             {data?.transactions !== undefined &&
             data?.transactions.length > 0 ? (
-                <section className="mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
+                <section className="mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41] dark:bg-[#0C0E12]">
                     <div className="flex w-full justify-between gap-2">
                         <h2 className="font-semibold">Recent Activity</h2>
                     </div>
@@ -61,7 +86,7 @@ const RecentActivityContainer = () => {
 
             <CustomTable
                 isLoading={isFetching}
-                data={data?.transactions || []}
+                data={formattedTransactions || []}
                 columns={columns}
                 page={data?.pageInfo.page || 1}
                 previousCursor={data?.pageInfo.previous_cursor || ""}

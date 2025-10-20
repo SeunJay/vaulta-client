@@ -58,6 +58,47 @@ const XOFTabs = ({
                 <div className="mt-2 flex w-full flex-col gap-[20px] md:mt-1">
                     <div className="flex w-full flex-col gap-[7px]">
                         <Label className="mb-[px] text-[13px] text-[#414651]">
+                            First Name
+                        </Label>
+
+                        <Input
+                            name="first_name"
+                            value={addBeneficiaryFormik.values.first_name}
+                            onChange={addBeneficiaryFormik.handleChange}
+                            placeholder="Enter first name"
+                            type="text"
+                            error={
+                                addBeneficiaryFormik?.errors?.first_name?.length
+                                    ? addBeneficiaryFormik?.errors?.first_name
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={addBeneficiaryFormik?.errors?.first_name}
+                        />
+                    </div>
+
+                    <div className="flex w-full flex-col gap-[7px]">
+                        <Label className="mb-[px] text-[13px] text-[#414651]">
+                            Last Name
+                        </Label>
+
+                        <Input
+                            name="last_name"
+                            value={addBeneficiaryFormik.values.last_name}
+                            onChange={addBeneficiaryFormik.handleChange}
+                            placeholder="Enter last name"
+                            type="text"
+                            error={
+                                addBeneficiaryFormik?.errors?.last_name?.length
+                                    ? addBeneficiaryFormik?.errors?.last_name
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={addBeneficiaryFormik?.errors?.last_name}
+                        />
+                    </div>
+                    <div className="flex w-full flex-col gap-[7px]">
+                        <Label className="mb-[px] text-[13px] text-[#414651]">
                             Provider
                         </Label>
 

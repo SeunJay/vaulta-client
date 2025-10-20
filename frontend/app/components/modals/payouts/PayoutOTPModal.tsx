@@ -59,7 +59,7 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="max-w-[488px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px]">
+            <DialogContent className="max-w-[480px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px] dark:border-white">
                 <DialogHeader className="flex flex-col items-center gap-[16px] md:items-start">
                     <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] border border-[#D5D7DA]">
                         <KeyIcon />
@@ -68,7 +68,7 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
                         <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-white">
                             Enter OTP
                         </DialogTitle>
-                        <DialogDescription className="m-0 text-[12px] leading-[24px] font-normal text-[#181D27] dark:text-[#a7a1a1]">
+                        <DialogDescription className="m-0 text-center text-[12px] leading-[24px] font-normal text-[#181D27] dark:text-[#a7a1a1]">
                             Enter code shown on your third-party authentication
                             app
                         </DialogDescription>

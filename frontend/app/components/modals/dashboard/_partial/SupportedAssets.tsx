@@ -242,14 +242,16 @@ const SupportedAssets = ({
                 <div className="flex justify-start gap-2.5">
                     <Button
                         type="button"
-                        className="!h-[40px] w-full flex-1 cursor-pointer rounded-[8px] border !bg-[#fff] text-[14px] !text-[#414651]"
+                        variant="ghost"
+                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] px-[10px] py-[5px] font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
                         onClick={() => handleModalVisibility(false)}
                     >
                         Cancel
                     </Button>
                     <Button
                         type="submit"
-                        className="!h-[40px] w-full flex-1 cursor-pointer rounded-[8px] bg-[#EAAA08] text-[14px] !text-[#fff] hover:bg-[#EAAA08]"
+                        variant="primary"
+                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
                         disabled={
                             !createCryptoWalletValues.dirty ||
                             isLoading ||

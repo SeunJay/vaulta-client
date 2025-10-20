@@ -112,7 +112,7 @@ const FundModal = ({
         <CustomBaseModal
             isOpen={isOpen}
             onClickAway={() => handleModalVisibility(false)}
-            modalClassName="bg-[white] p-[20px] w-full dark:border-[#373A41]"
+            modalClassName="bg-[white] p-[20px] w-full dark:border-white"
             modalContentClassName="w-full md:max-w-[480px] overflow-y-auto p-[20px] rounded-[15px] no-scrollbar"
         >
             <div className="flex flex-col gap-[16px] dark:border-[#373A41]">

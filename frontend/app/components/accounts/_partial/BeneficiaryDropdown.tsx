@@ -81,7 +81,7 @@ export default function BeneficiaryDropdown({
     return (
         <div className="relative w-full">
             <Popover open={open} onOpenChange={toggleOpen}>
-                <PopoverTrigger asChild className="cursor-pointer">
+                <PopoverTrigger asChild className="cursor-pointer dark:bg-[#0C0E12]">
                     <Button
                         variant="ghost"
                         className={`flex h-[40px] w-full items-center justify-between gap-1 rounded-[8px] border px-3 py-2 ${hint && "border-red-500"} ${className} dark:border-[#373A41]`}

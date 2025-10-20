@@ -153,7 +153,7 @@ const CustomTable = <T extends object>({
                                 </TableRow>
                             ))}
                         </TableHeader>
-                        <TableBody className="w-full">
+                        <TableBody className="w-full dark:bg-[#0C0E12]">
                             {table.getRowModel().rows?.length &&
                                 table.getRowModel().rows.map(row => (
                                     <TableRow
@@ -201,7 +201,7 @@ const CustomTable = <T extends object>({
                             size="sm"
                             onClick={() => handleCursorChange(previousCursor)}
                             disabled={previousCursor === ""}
-                            className={`${previousCursor === "" && "!cursor-not-allowed"}`}
+                            className={`${previousCursor === "" && "!cursor-not-allowed"} dark:bg-[#0C0E12]`}
                         >
                             Previous
                         </Button>
@@ -210,7 +210,7 @@ const CustomTable = <T extends object>({
                             size="sm"
                             onClick={() => handleCursorChange(nextCursor)}
                             disabled={nextCursor === ""}
-                            className={`${nextCursor === "" && "!cursor-not-allowed"}`}
+                            className={`${nextCursor === "" && "!cursor-not-allowed"} dark:bg-[#0C0E12]`}
                         >
                             Next
                         </Button>

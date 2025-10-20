@@ -109,7 +109,7 @@ const AppHeader = () => {
                             ? ` ${fullName.split(" ")[0]}`
                             : ""}
                     </h2>
-                    <p className="m-0 text-[14px] text-[#535862] dark:text-[#fff]">
+                    <p className="m-0 text-[14px] text-[#535862] dark:text-[#94979C]">
                         {routeHeaderTextsMap[pathName].description}
                     </p>
                 </div>
@@ -123,7 +123,7 @@ const AppHeader = () => {
                             ? ` ${fullName.split(" ")[0]}`
                             : ""}
                     </h2>
-                    <p className="m-0 text-[14px] text-[#535862] dark:text-[#fff]">
+                    <p className="m-0 text-[14px] text-[#535862] dark:text-[#94979C]">
                         {routeHeaderTextsMap[pathName].description}
                     </p>
                 </div>
@@ -155,7 +155,7 @@ const AppHeader = () => {
                             <PopoverTrigger className="cursor-pointer">
                                 <ChevronDownIcon />
                             </PopoverTrigger>
-                            <PopoverContent className="absolute right-[-10px]">
+                            <PopoverContent className="absolute right-[-10px] dark:bg-[#13161B]">
                                 <section className="flex flex-col">
                                     <div className="flex items-center gap-2.5 border-b border-[#E9EAEB] p-2 dark:border-[#22262F]">
                                         <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[#E9EAEB] text-[16px] font-semibold text-[#717680] dark:text-[#fff]">

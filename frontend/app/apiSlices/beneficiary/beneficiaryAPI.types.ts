@@ -56,6 +56,8 @@ export interface Beneficiary {
     swift_code: string;
     updated_at: string;
     zip_code: string;
+    mobile_number: string;
+    momo_provider: string;
 }
 
 export interface FetchBeneficiariesResponse extends BaseAPIResponse {

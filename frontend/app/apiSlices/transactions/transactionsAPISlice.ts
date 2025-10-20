@@ -66,32 +66,20 @@ export const transactionsAPISlice = apiService
                 providesTags: ["Transactions"],
                 transformResponse: (response: fetchTransactionsResponse) => {
                     const formattedTransactions =
-                        response.data.transactions?.map(transaction => {
+                        response.data.transactions?.map((transaction, i) => {
                             const isCredit = transaction.mode === "credit";
                             let fee = transaction.fee ? transaction.fee : 0;
                             fee = transaction.fee_currency_has_minor
                                 ? fee / 100
                                 : fee;
 
-                            const fromCurrency =
-                                currencyNameToSymbol[transaction.from_currency];
-                            const toCurrency =
-                                currencyNameToSymbol[transaction.to_currency];
                             const feeCurrency = transaction.fee_currency;
 
                             const formattedFee = hasAtLeastFiveDecimalPlaces(
                                 fee,
                             )
-                                ? (formatCash(
-                                      currencyNameToSymbol[feeCurrency],
-                                      fee,
-                                      true,
-                                      4,
-                                  ) as string)
-                                : (formatCash(
-                                      currencyNameToSymbol[feeCurrency],
-                                      fee,
-                                  ) as string);
+                                ? (formatCash("", fee, true, 4) as string)
+                                : (formatCash("", fee) as string);
 
                             const fromAmount =
                                 transaction.from_currency_has_minor
@@ -106,16 +94,13 @@ export const transactionsAPISlice = apiService
 
                             const formattedAmount = formatCash("", amount);
 
-                            const currency = isCredit
-                                ? toCurrency
-                                : fromCurrency;
-
                             const formattedDate = formatDateAsText(
                                 transaction.created_at,
                             );
                             const formattedTime = formatToHumanTime(
                                 transaction.created_at,
                             );
+
                             return {
                                 id: transaction.id,
                                 category: isCredit ? "Inflow" : "Outflow",
@@ -123,13 +108,16 @@ export const transactionsAPISlice = apiService
                                     transaction.transaction_type,
                                 ),
                                 reference: transaction.reference,
-                                amount: `${isCredit ? "+" : "-"}${currency}${formattedAmount}`,
+                                from_currency: transaction.from_currency,
+                                to_currency: transaction.to_currency,
+                                amount: `${isCredit ? "+" : "-"}${formattedAmount}`,
                                 status: transaction.status
                                     .toLowerCase()
                                     .includes("pending")
                                     ? "processing"
                                     : transaction.status,
                                 fee: formattedFee,
+                                feeCurrency,
                                 dateCreated: `${formattedDate}*${formattedTime}`,
                                 dateCompleted: formatDateAsText(
                                     transaction.updated_at,
@@ -187,16 +175,8 @@ export const transactionsAPISlice = apiService
                     const currency = isCredit ? toCurrency : fromCurrency;
 
                     const formattedFee = hasAtLeastFiveDecimalPlaces(fee)
-                        ? (formatCash(
-                              currencyNameToSymbol[feeCurrency],
-                              fee,
-                              true,
-                              4,
-                          ) as string)
-                        : (formatCash(
-                              currencyNameToSymbol[feeCurrency],
-                              fee,
-                          ) as string);
+                        ? (formatCash("", fee, true, 4) as string)
+                        : (formatCash("", fee) as string);
 
                     const totalAmount =
                         Number(response.data.from_amount) +
@@ -224,10 +204,7 @@ export const transactionsAPISlice = apiService
                         ? Number(response.data.to_amount) / 100
                         : Number(response.data.to_amount);
 
-                    const to_amount = formatCash(
-                        currencyNameToSymbol[response.data.to_currency],
-                        toAmount,
-                    ) as string;
+                    const to_amount = formatCash("", toAmount) as string;
 
                     const formattedTime = formatToHumanTime(
                         response.data.created_at,
@@ -249,23 +226,23 @@ export const transactionsAPISlice = apiService
                     const amount = isCredit ? toAmount : fromAmount;
 
                     const formattedTransactionAmount = formatCash(
-                        currencyNameToSymbol[currency],
+                        "",
                         amount,
                     ) as string;
 
-                    const formattedTotal = formatCash(
-                        currencyNameToSymbol[currency],
-                        total,
-                    ) as string;
+                    const formattedTotal = formatCash("", total) as string;
 
                     const formattedTransaction = {
                         ...response.data,
+                        toCurrency,
+                        fromCurrency,
                         status: response.data.status,
                         transaction_type: response.data.transaction_type,
                         payment_method: response.data.payment_method
                             ? response.data.payment_method?.toUpperCase()
                             : "N/A",
                         fee: formattedFee,
+                        feeCurrency,
                         total_debited: formattedTotal,
                         transactionAmount: formattedTransactionAmount,
                         from_amount,
