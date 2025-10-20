@@ -99,6 +99,8 @@ type Operations interface {
 	CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response
 	GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response
 	GetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+	// API
+	APICreateCryptoWallet(ctx context.Context, data *dtos.APICreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response
 
 	// exchange rates
 	GetExchangeRatesAnalytics(ctx context.Context, data *dtos.GetRatesAnalyticsDto) *response.Response

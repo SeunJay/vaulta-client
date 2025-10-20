@@ -65,6 +65,7 @@ type Operations interface {
 
 	// crypto-wallet
 	CreateCryptoWallet(c *gin.Context)
+	APICreateCryptoWallet(c *gin.Context)
 	GetSingleCryptoWallet(c *gin.Context)
 	GetAllCryptoWallets(c *gin.Context)
 

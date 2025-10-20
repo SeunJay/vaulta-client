@@ -154,7 +154,7 @@ func (h *Handler) LogoutMiddleware() gin.HandlerFunc {
 func (h *Handler) AuthenticatedApiMiddleware() gin.HandlerFunc {
 	// add the middleware function
 	return func(c *gin.Context) {
-		business, err := h.core.Middleware().AuthBusinessApiMiddleware(c)
+		user, err := h.core.Middleware().AuthBusinessApiMiddleware(c)
 		if err != nil {
 			h.log.Debug(">>>>>> AuthenticatedApiMiddleware : %v", err)
 			status := constants.HttpStatusInvalidToken
@@ -162,7 +162,7 @@ func (h *Handler) AuthenticatedApiMiddleware() gin.HandlerFunc {
 			c.JSON(result.Code, result)
 			c.Abort()
 		} else {
-			c.Set("authBusiness", business)
+			c.Set("authUser", user)
 		}
 		c.Next()
 	}

@@ -19,6 +19,7 @@ const (
 	UserRoleAdmin      UserRole = "admin"
 	UserRoleCompliance UserRole = "compliance"
 	UserRoleFinance    UserRole = "finance"
+	UserRoleApiAccess  UserRole = "api"
 
 	AdminStatusActive              AdminStatus = "active"
 	AdminStatusInActive            AdminStatus = "in-active"
@@ -44,6 +45,10 @@ func (i IdentityType) ToString() string {
 }
 
 func (u UserStatus) ToString() string {
+	return string(u)
+}
+
+func (u UserRole) ToString() string {
 	return string(u)
 }
 

@@ -40,6 +40,34 @@ func (h *Handler) CreateCryptoWallet(c *gin.Context) {
 }
 
 // @Tags Crypto Wallet
+// @Summary Create Crypto Wallet
+// @Description Creates a new crypto wallet
+// @Accept  json
+// @Produce  json
+// @Param   request   body     dtos.CreateCryptoWalletDto   true  "data to create a crypto wallet"
+// @Success 201 {object} response.Response{data=dtos.APICreateCryptoWalletResponseDto} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/api/crypto-wallet [post]
+func (h *Handler) APICreateCryptoWallet(c *gin.Context) {
+	var input dtos.APICreateCryptoWalletDto
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	if inputErrors := helpers.ValidateInput(input); inputErrors != nil {
+		result := response.BadRequest(inputErrors, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.APICreateCryptoWallet(c, &input, user, getSource(c))
+	c.JSON(result.Code, result)
+}
+
+// @Tags Crypto Wallet
 // @Summary Gets All Crypto Wallets
 // @Description Gets all Crypto Wallets
 // @Accept  json

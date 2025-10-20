@@ -63,4 +63,22 @@ type (
 		NetworkFee float64            `json:"network_fee"`
 		Currency   constants.Currency `json:"currency"`
 	}
+
+	// API-BASED
+	APICreateCryptoWalletDto struct {
+		Asset         constants.Currency `json:"asset" validate:"required,is_enum"`
+		Network       constants.Network  `json:"network" validate:"required,is_enum"`
+		CustomerRefId string             `json:"customer_ref_id" validate:"required"`
+	}
+
+	APICreateCryptoWalletResponseDto struct {
+		Id            uuid.UUID          `json:"id"`
+		Asset         constants.Currency `json:"asset"`
+		Network       constants.Network  `json:"network"`
+		CustomerRefId string             `json:"customer_ref_id"`
+		WalletAddress string             `json:"wallet_address"`
+		Status        string             `json:"status"`
+		CreatedAt     time.Time          `json:"created_at"`
+		UpdatedAt     *time.Time         `json:"updated_at"`
+	}
 )

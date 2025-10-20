@@ -882,6 +882,66 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/api/crypto-wallet": {
+            "post": {
+                "description": "Creates a new crypto wallet",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Crypto Wallet"
+                ],
+                "summary": "Create Crypto Wallet",
+                "parameters": [
+                    {
+                        "description": "data to create a crypto wallet",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CreateCryptoWalletDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "desc",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_Vaulta-Inc_go-internals_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dtos.APICreateCryptoWalletResponseDto"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/audit-logs": {
             "get": {
                 "description": "Gets All Audit Logs",
@@ -3760,12 +3820,14 @@ const docTemplate = `{
             "enum": [
                 "admin",
                 "compliance",
-                "finance"
+                "finance",
+                "api"
             ],
             "x-enum-varnames": [
                 "UserRoleAdmin",
                 "UserRoleCompliance",
-                "UserRoleFinance"
+                "UserRoleFinance",
+                "UserRoleApiAccess"
             ]
         },
         "constants.AccountType": {
@@ -4141,6 +4203,35 @@ const docTemplate = `{
                 "TransactionDestinationBeneficiary",
                 "TransactionDestinationExternalWallet"
             ]
+        },
+        "dtos.APICreateCryptoWalletResponseDto": {
+            "type": "object",
+            "properties": {
+                "asset": {
+                    "$ref": "#/definitions/constants.Currency"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "customer_ref_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "network": {
+                    "$ref": "#/definitions/constants.Network"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "wallet_address": {
+                    "type": "string"
+                }
+            }
         },
         "dtos.AcceptInviteDto": {
             "type": "object",

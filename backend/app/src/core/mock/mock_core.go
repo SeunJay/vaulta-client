@@ -41,6 +41,20 @@ func (m *MockOperations) EXPECT() *MockOperationsMockRecorder {
 	return m.recorder
 }
 
+// APICreateCryptoWallet mocks base method.
+func (m *MockOperations) APICreateCryptoWallet(ctx context.Context, data *dtos.APICreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "APICreateCryptoWallet", ctx, data, user, source)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// APICreateCryptoWallet indicates an expected call of APICreateCryptoWallet.
+func (mr *MockOperationsMockRecorder) APICreateCryptoWallet(ctx, data, user, source interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "APICreateCryptoWallet", reflect.TypeOf((*MockOperations)(nil).APICreateCryptoWallet), ctx, data, user, source)
+}
+
 // AcceptInvite mocks base method.
 func (m *MockOperations) AcceptInvite(ctx context.Context, user *models.User, data *dtos.AcceptInviteDto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
