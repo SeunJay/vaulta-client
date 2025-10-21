@@ -105,6 +105,7 @@ const SignupForm = () => {
                             }
                             placeholder="Enter your name"
                             type="type"
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
 
@@ -129,6 +130,7 @@ const SignupForm = () => {
                             }
                             placeholder="Enter your name"
                             type="type"
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
                 </div>
@@ -155,6 +157,7 @@ const SignupForm = () => {
                             }
                             placeholder="Enter your business name"
                             type="type"
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
 
@@ -179,6 +182,7 @@ const SignupForm = () => {
                             }
                             placeholder="Enter your business email"
                             type="type"
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
                 </div>
@@ -204,6 +208,7 @@ const SignupForm = () => {
                                     ? signUpValues?.errors?.phone_number
                                     : ""
                             }
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
 
@@ -228,6 +233,7 @@ const SignupForm = () => {
                                 signUpValues?.submitCount > 0 &&
                                 signUpValues?.errors.country
                             }
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
                 </div>
@@ -254,6 +260,7 @@ const SignupForm = () => {
                                 signUpValues?.submitCount > 0 &&
                                 signUpValues?.errors.business_type
                             }
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
 
@@ -277,6 +284,7 @@ const SignupForm = () => {
                                     ? signUpValues?.errors?.website
                                     : ""
                             }
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
                 </div>
@@ -303,6 +311,7 @@ const SignupForm = () => {
                                               ?.other_business_type
                                         : ""
                                 }
+                                className="dark:border-gray-300 dark:!bg-white dark:text-black"
                             />
                         </div>
                     )}
@@ -329,6 +338,7 @@ const SignupForm = () => {
                                     : ""
                             }
                             placeholder=""
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
                 </div>

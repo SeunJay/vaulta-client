@@ -9,6 +9,7 @@ interface PhoneInputProps {
     placeholder?: string;
     defaultValue?: string;
     defaultCountry?: string;
+    className?: string;
     handleChange?: (event: { target: { name: string; value: string } }) => void;
     onChange?: (phoneNumber: string) => void;
     hint?: string;
@@ -24,6 +25,7 @@ const CustomPhoneInput = ({
     hint,
     disabled,
     error,
+    className,
 }: PhoneInputProps) => {
     const [phone, setPhone] = useState(defaultValue || "");
     const [countryKey, setCountryKey] = useState(defaultCountry);
@@ -57,15 +59,17 @@ const CustomPhoneInput = ({
                         handleChange?.({ target: { value, name } });
                     }
                 }}
-                className="h-full w-full dark:!bg-[#000]"
+                className={`h-full w-full ${className}`}
                 inputStyle={{
                     width: "100%",
                     height: "100%",
                     borderTopRightRadius: "10px",
                     borderBottomRightRadius: "10px",
-                    backgroundColor: isDarkMode ? "#0C0E12" : "#fff",
-                    color: isDarkMode ? "#fff" : "#000",
-                    border: isDarkMode ? "1px solid #373A41" : "1px solid #ccc",
+                    backgroundColor: isDarkMode
+                        ? `#0C0E12 ${className}`
+                        : "#fff",
+                    color: isDarkMode ? "#fff" : `#000`,
+                    border: isDarkMode ? `1px solid #373A41 ${className}` : "1px solid #ccc",
                 }}
                 disabled={disabled}
                 name={name}

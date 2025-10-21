@@ -22,10 +22,10 @@ const ForgotPasswordForm = () => {
                 </span>
 
                 <div className="flex w-full flex-col items-center gap-[12px]">
-                    <h2 className="m-0 text-[18px] leading-[20px] font-semibold text-[#181D27] md:text-[20px] lg:leading-[30px]">
+                    <h2 className="m-0 text-[18px] leading-[20px] font-semibold text-[#181D27] md:text-[20px] lg:leading-[30px] dark:text-white">
                         Forgot password?
                     </h2>
-                    <p className="m-0 text-center text-[14px] leading-[20px] text-[#535862] md:text-[16px] lg:leading-[24px]">
+                    <p className="m-0 text-center text-[14px] leading-[20px] text-[#535862] md:text-[16px] lg:leading-[24px] dark:text-[#8b8f96]">
                         No worries, we’ll send you reset instructions.
                     </p>
                 </div>
@@ -53,7 +53,7 @@ const ForgotPasswordForm = () => {
                             type="type"
                         />
                     </div>
-                    <p className="mt-3 text-[13px] leading-[20px] text-[#535862] md:text-[14px]">
+                    <p className="mt-3 text-[13px] leading-[20px] text-[#535862] md:text-[14px] dark:text-[#8b8f96]">
                         An OTP will be sent here for confirmation
                     </p>
                 </div>
@@ -74,7 +74,7 @@ const ForgotPasswordForm = () => {
 
             <Link
                 href={"/login"}
-                className="mx-auto flex gap-1 text-[14px] text-[#535862]"
+                className="mx-auto flex gap-1 text-[14px] text-[#535862] dark:text-[#8b8f96]"
             >
                 <ArrowLeftIcon />
                 Back to log in

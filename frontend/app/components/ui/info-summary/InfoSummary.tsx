@@ -30,6 +30,7 @@ const InfoSummary = ({
             console.error("Failed to copy: ", err);
         }
     };
+    
     return (
         <div className="flex w-full items-center justify-between">
             <h2 className="m-0 text-[14px] font-normal text-[#535862]">
