@@ -13,7 +13,7 @@ import (
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
-func (c *Core) APIGetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+func (c *Core) ApiGetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
 	result, err := c.repo.GetAllCryptoWallets(ctx, user.BusinessId, query)
 	if err != nil {
 		return response.ServerError(err)
@@ -23,7 +23,7 @@ func (c *Core) APIGetCryptoWallets(ctx context.Context, user *models.User, query
 
 	// let's process each wallet
 	for i, wallet := range result.CryptoWallets {
-		walletsWithBalances[i] = parseAPICryptoWalletWithBalance(wallet)
+		walletsWithBalances[i] = parseApiCryptoWalletWithBalance(wallet)
 	}
 
 	// return results
@@ -35,18 +35,18 @@ func (c *Core) APIGetCryptoWallets(ctx context.Context, user *models.User, query
 	return response.Success(constants.CryptoWalletsSuccessfullyFetched, results)
 }
 
-// APIGetSingleCryptoWallet gets a single crypto wallet by its id via api
-func (c *Core) APIGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
+// ApiGetSingleCryptoWallet gets a single crypto wallet by its id via api
+func (c *Core) ApiGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
 	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId, "business_id": user.BusinessId})
 	if err != nil {
 		return response.ServerError(err)
 	}
 
-	return response.Success(constants.CryptoWalletSuccessfullyFetched, parseAPICryptoWalletWithBalance(cryptoWallet))
+	return response.Success(constants.CryptoWalletSuccessfullyFetched, parseApiCryptoWalletWithBalance(cryptoWallet))
 }
 
 // parseCryptoWalletWithBalance parses crypto wallet details with internal balance object
-func parseAPICryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.APICreateCryptoWalletResponseDto {
+func parseApiCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.APICreateCryptoWalletResponseDto {
 	// extract to balance dto
 	var balance *dtos.APIBalanceDto
 	if cryptoWallet.Balance != nil {

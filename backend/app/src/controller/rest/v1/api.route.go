@@ -12,10 +12,10 @@ func ApiRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	{
 		api.GET("/crypto-wallet",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleApiAccess}),
-			handler.APIGetAllCryptoWallets)
+			handler.ApiGetAllCryptoWallets)
 		api.GET("/crypto-wallet/:id",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleApiAccess}),
-			handler.APIGetSingleCryptoWallet)
+			handler.ApiGetSingleCryptoWallet)
 		api.GET("/:id",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleApiAccess}),
 			handler.ApiGetSingleTransaction)

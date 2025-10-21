@@ -41,34 +41,6 @@ func (m *MockOperations) EXPECT() *MockOperationsMockRecorder {
 	return m.recorder
 }
 
-// APIGetCryptoWallets mocks base method.
-func (m *MockOperations) APIGetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "APIGetCryptoWallets", ctx, user, query)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// APIGetCryptoWallets indicates an expected call of APIGetCryptoWallets.
-func (mr *MockOperationsMockRecorder) APIGetCryptoWallets(ctx, user, query interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "APIGetCryptoWallets", reflect.TypeOf((*MockOperations)(nil).APIGetCryptoWallets), ctx, user, query)
-}
-
-// APIGetSingleCryptoWallet mocks base method.
-func (m *MockOperations) APIGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "APIGetSingleCryptoWallet", ctx, cryptoWalletId, user)
-	ret0, _ := ret[0].(*response.Response)
-	return ret0
-}
-
-// APIGetSingleCryptoWallet indicates an expected call of APIGetSingleCryptoWallet.
-func (mr *MockOperationsMockRecorder) APIGetSingleCryptoWallet(ctx, cryptoWalletId, user interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "APIGetSingleCryptoWallet", reflect.TypeOf((*MockOperations)(nil).APIGetSingleCryptoWallet), ctx, cryptoWalletId, user)
-}
-
 // AcceptInvite mocks base method.
 func (m *MockOperations) AcceptInvite(ctx context.Context, user *models.User, data *dtos.AcceptInviteDto, source *models.AuditSource) *response.Response {
 	m.ctrl.T.Helper()
@@ -95,6 +67,34 @@ func (m *MockOperations) ApiGetAllTransactions(ctx context.Context, user *models
 func (mr *MockOperationsMockRecorder) ApiGetAllTransactions(ctx, user, query interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetAllTransactions", reflect.TypeOf((*MockOperations)(nil).ApiGetAllTransactions), ctx, user, query)
+}
+
+// ApiGetCryptoWallets mocks base method.
+func (m *MockOperations) ApiGetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApiGetCryptoWallets", ctx, user, query)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ApiGetCryptoWallets indicates an expected call of ApiGetCryptoWallets.
+func (mr *MockOperationsMockRecorder) ApiGetCryptoWallets(ctx, user, query interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetCryptoWallets", reflect.TypeOf((*MockOperations)(nil).ApiGetCryptoWallets), ctx, user, query)
+}
+
+// ApiGetSingleCryptoWallet mocks base method.
+func (m *MockOperations) ApiGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApiGetSingleCryptoWallet", ctx, cryptoWalletId, user)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ApiGetSingleCryptoWallet indicates an expected call of ApiGetSingleCryptoWallet.
+func (mr *MockOperationsMockRecorder) ApiGetSingleCryptoWallet(ctx, cryptoWalletId, user interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetSingleCryptoWallet", reflect.TypeOf((*MockOperations)(nil).ApiGetSingleCryptoWallet), ctx, cryptoWalletId, user)
 }
 
 // ApiGetSingleTransaction mocks base method.

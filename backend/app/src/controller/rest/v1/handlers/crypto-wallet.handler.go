@@ -66,10 +66,10 @@ func (h *Handler) GetAllCryptoWallets(c *gin.Context) {
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/api/crypto-wallet [get]
-func (h *Handler) APIGetAllCryptoWallets(c *gin.Context) {
+func (h *Handler) ApiGetAllCryptoWallets(c *gin.Context) {
 	query := getPagingInfo(c)
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.APIGetCryptoWallets(c, user, &query)
+	result := h.core.ApiGetCryptoWallets(c, user, &query)
 	c.JSON(result.Code, result)
 }
 
@@ -105,7 +105,7 @@ func (h *Handler) GetSingleCryptoWallet(c *gin.Context) {
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/api/crypto-wallet/{id} [get]
-func (h *Handler) APIGetSingleCryptoWallet(c *gin.Context) {
+func (h *Handler) ApiGetSingleCryptoWallet(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
@@ -113,6 +113,6 @@ func (h *Handler) APIGetSingleCryptoWallet(c *gin.Context) {
 		return
 	}
 	user := c.MustGet("authUser").(*models.User)
-	result := h.core.APIGetSingleCryptoWallet(c, id, user)
+	result := h.core.ApiGetSingleCryptoWallet(c, id, user)
 	c.JSON(result.Code, result)
 }
