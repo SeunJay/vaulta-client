@@ -86,11 +86,13 @@ definitions:
     - admin
     - compliance
     - finance
+    - api
     type: string
     x-enum-varnames:
     - UserRoleAdmin
     - UserRoleCompliance
     - UserRoleFinance
+    - UserRoleApiAccess
   constants.AccountType:
     enum:
     - savings
@@ -2202,6 +2204,13 @@ paths:
       consumes:
       - application/json
       description: Generates Api Key
+      parameters:
+      - description: 2fa code
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.Confirm2FADto'
       produces:
       - application/json
       responses:

@@ -345,6 +345,17 @@ const docTemplate = `{
                     "Settings"
                 ],
                 "summary": "Generate Api Key",
+                "parameters": [
+                    {
+                        "description": "2fa code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.Confirm2FADto"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "desc",
@@ -3760,12 +3771,14 @@ const docTemplate = `{
             "enum": [
                 "admin",
                 "compliance",
-                "finance"
+                "finance",
+                "api"
             ],
             "x-enum-varnames": [
                 "UserRoleAdmin",
                 "UserRoleCompliance",
-                "UserRoleFinance"
+                "UserRoleFinance",
+                "UserRoleApiAccess"
             ]
         },
         "constants.AccountType": {
