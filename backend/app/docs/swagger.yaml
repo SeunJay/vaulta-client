@@ -2612,6 +2612,69 @@ paths:
       summary: Gets Single Crypto Wallet
       tags:
       - Crypto Wallet
+  /v1/api/transaction:
+    get:
+      consumes:
+      - application/json
+      description: Gets all transactions
+      parameters:
+      - description: 'data to query for all '
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.APIPagingDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets All Transactions
+      tags:
+      - Transaction
+  /v1/api/transaction/{hash}:
+    get:
+      consumes:
+      - application/json
+      description: Gets a single transaction
+      parameters:
+      - description: Transaction Id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets Single Transaction
+      tags:
+      - Transaction
   /v1/audit-logs:
     get:
       consumes:

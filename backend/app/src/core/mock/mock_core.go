@@ -83,6 +83,34 @@ func (mr *MockOperationsMockRecorder) AcceptInvite(ctx, user, data, source inter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AcceptInvite", reflect.TypeOf((*MockOperations)(nil).AcceptInvite), ctx, user, data, source)
 }
 
+// ApiGetAllTransactions mocks base method.
+func (m *MockOperations) ApiGetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApiGetAllTransactions", ctx, user, query)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ApiGetAllTransactions indicates an expected call of ApiGetAllTransactions.
+func (mr *MockOperationsMockRecorder) ApiGetAllTransactions(ctx, user, query interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetAllTransactions", reflect.TypeOf((*MockOperations)(nil).ApiGetAllTransactions), ctx, user, query)
+}
+
+// ApiGetSingleTransaction mocks base method.
+func (m *MockOperations) ApiGetSingleTransaction(ctx context.Context, transactionHash string, businessId uuid.UUID) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApiGetSingleTransaction", ctx, transactionHash, businessId)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ApiGetSingleTransaction indicates an expected call of ApiGetSingleTransaction.
+func (mr *MockOperationsMockRecorder) ApiGetSingleTransaction(ctx, transactionHash, businessId interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetSingleTransaction", reflect.TypeOf((*MockOperations)(nil).ApiGetSingleTransaction), ctx, transactionHash, businessId)
+}
+
 // ChangePassword mocks base method.
 func (m *MockOperations) ChangePassword(ctx context.Context, data *dtos.ChangePasswordDto, user *models.User) *response.Response {
 	m.ctrl.T.Helper()
