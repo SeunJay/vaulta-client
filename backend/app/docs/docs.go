@@ -345,6 +345,17 @@ const docTemplate = `{
                     "Settings"
                 ],
                 "summary": "Generate Api Key",
+                "parameters": [
+                    {
+                        "description": "2fa code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.Confirm2FADto"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "desc",
