@@ -19,7 +19,7 @@ func (c *Core) ApiGetCryptoWallets(ctx context.Context, user *models.User, query
 		return response.ServerError(err)
 	}
 	// pre-allocate
-	walletsWithBalances := make([]*dtos.APICreateCryptoWalletResponseDto, len(result.CryptoWallets))
+	walletsWithBalances := make([]*dtos.ApiCryptoWalletDto, len(result.CryptoWallets))
 
 	// let's process each wallet
 	for i, wallet := range result.CryptoWallets {
@@ -27,7 +27,7 @@ func (c *Core) ApiGetCryptoWallets(ctx context.Context, user *models.User, query
 	}
 
 	// return results
-	results := dtos.APICreateCryptoWalletResponsesDto{
+	results := dtos.ApiCryptoWalletsDto{
 		CryptoWallets: walletsWithBalances,
 		PageInfo:      result.PageInfo,
 	}
@@ -46,26 +46,27 @@ func (c *Core) ApiGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid
 }
 
 // parseCryptoWalletWithBalance parses crypto wallet details with internal balance object
-func parseApiCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.APICreateCryptoWalletResponseDto {
+func parseApiCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.ApiCryptoWalletDto {
 	// extract to balance dto
-	var balance *dtos.APIBalanceDto
+	var balance *dtos.ApiBalanceDto
 	if cryptoWallet.Balance != nil {
 		currency := constants.Currency(cryptoWallet.DisplaySymbol)
 		floatAmount := func(amount *big.Float) float64 {
 			amt, _ := amount.Float64()
 			return amt
 		}
-		balance = &dtos.APIBalanceDto{
+		balance = &dtos.ApiBalanceDto{
 			Total:        floatAmount(cryptoWallet.Balance.Total.Float),
 			LockedAmount: floatAmount(cryptoWallet.Balance.LockedAmount.Float),
 			Available:    floatAmount(cryptoWallet.Balance.AvailableBalance.Float),
 			Pending:      floatAmount(cryptoWallet.Balance.Pending.Float),
 			Currency:     currency.ToString(),
+			HasMinor:     currency.HasMinor(),
 		}
 	}
 
 	// build response dto
-	return &dtos.APICreateCryptoWalletResponseDto{
+	return &dtos.ApiCryptoWalletDto{
 		Id:            cryptoWallet.Id,
 		WalletAddress: cryptoWallet.WalletAddress,
 		Network:       constants.Network(cryptoWallet.Network),

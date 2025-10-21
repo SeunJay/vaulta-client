@@ -62,7 +62,7 @@ func (h *Handler) GetAllCryptoWallets(c *gin.Context) {
 // @Accept  json
 // @Produce  json
 // @Param   request   body     models.APIPagingDto   true  "data to query for all "
-// @Success 200 {string} {object} response.Response{data=dtos.APICreateCryptoWalletResponsesDto} "desc"
+// @Success 200 {string} {object} response.Response{data=dtos.ApiCryptoWalletsDto} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/api/crypto-wallet [get]
@@ -101,7 +101,7 @@ func (h *Handler) GetSingleCryptoWallet(c *gin.Context) {
 // @Accept  json
 // @Produce  json
 // @Param   id   path     string   true  "Crypto Wallet Id"
-// @Success 200 {string} {object} response.Response{data=dtos.APICreateCryptoWalletResponseDto} "desc"
+// @Success 200 {string} {object} response.Response{data=dtos.ApiCryptoWalletDto} "desc"
 // @Failure 400 {object} map[string]interface{} "Invalid input"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/api/crypto-wallet/{id} [get]
