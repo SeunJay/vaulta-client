@@ -72,7 +72,7 @@ const Details = () => {
 
                 <Button
                     variant="ghost"
-                    className="flex h-[40px] w-[272px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right text-[14px] font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
+                    className="flex h-[40px] w-[272px] cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right text-[14px] font-medium text-[#414651] md:h-[42px] dark:bg-[#0C0E12] dark:border-[#45464b] dark:text-[#fff]"
                     type="button"
                     onClick={handleDownload}
                 >

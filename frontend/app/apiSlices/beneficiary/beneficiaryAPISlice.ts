@@ -89,6 +89,8 @@ export const beneficiaryAPISlice = apiService
                         response.data.beneficiaries,
                     ).map(beneficiary => ({
                         ...beneficiary,
+                        account_number: beneficiary.account_number || "N/A",
+                        bank_name: beneficiary.bank_name || "N/A",
                         customId: uuidv4(),
                         account_name: `${beneficiary.account_name} * ${beneficiary.currency} * ${beneficiary.backgroundColor}`,
                         network: "",

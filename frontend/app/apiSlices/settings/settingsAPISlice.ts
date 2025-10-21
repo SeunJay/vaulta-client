@@ -76,13 +76,12 @@ export const settingsAPISlice = apiService
                 transformResponse: (
                     response: FetchCurrencySettingsResponse,
                 ) => {
-                    let placeholder: Record<string, FormattedCurrencyDetails>;
                     const currencyDetails = response.data;
                     const formattedCurrencyDetails = Object.entries(
                         currencyDetails ?? {},
                     ).reduce(
                         (acc, [key, value]) => {
-                            if (value.status === "active") {
+                            if (value.status) {
                                 const formattedDetails: FormattedCurrencyDetails =
                                     {
                                         label: value.code,
@@ -102,7 +101,6 @@ export const settingsAPISlice = apiService
                         },
                         {} as Record<string, FormattedCurrencyDetails>,
                     );
-                    placeholder = formattedCurrencyDetails;
 
                     return {
                         message: response.message,

@@ -49,7 +49,7 @@ const CustomBaseModal = ({
 
     return (
         <div
-            className={`fixed top-0 left-0 z-9998 flex h-screen w-full items-center justify-center bg-black/50 ${modalClassName ?? ""}`}
+            className={`fixed top-0 left-0 z-9998 flex h-screen w-full items-center justify-center bg-black/50 dark:border-white ${modalClassName ?? ""}`}
         >
             <ClickAwayListener
                 onClickAway={() => {
@@ -57,10 +57,10 @@ const CustomBaseModal = ({
                 }}
             >
                 <div
-                    className={`animate-fadeInRight h-fit w-full border bg-[#fff] z-9999 dark:border-[#22262F] dark:bg-[#000] ${modalContentClassName ?? ""}`}
+                    className={`animate-fadeInRight z-9999 h-fit w-full border bg-white dark:border-white dark:bg-[#000] ${modalContentClassName ?? ""}`}
                 >
                     <div
-                        className={`h-full w-full z-9999 ${modalChildrenClassName ?? ""}`}
+                        className={`z-9999 h-full w-full ${modalChildrenClassName ?? ""}`}
                     >
                         {children}
                     </div>

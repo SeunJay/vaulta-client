@@ -26,7 +26,7 @@ const AmountInputField = ({
 }: IAmountInputFieldProps) => {
     return (
         <div
-            className={`relative h-[48px] ${className} w-full rounded-lg border border-gray-200 dark:border-[#373A41] ${error ? "!border-red-400" : ""}`}
+            className={`relative h-[48px] ${className} w-full rounded-lg border border-gray-200 dark:border-[#373A41] dark:bg-[#0C0E12] ${error ? "!border-red-400" : ""}`}
         >
             <CurrencyInput
                 name={name}

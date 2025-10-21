@@ -19,7 +19,6 @@ import {
 } from "@/redux/dashboard/dashboardSlice";
 import SwapCurrencyModal from "../modals/accounts/SwapCurrencyModal";
 import { currencyNameToSymbol } from "@/constants/currencyMaps";
-import { useRouter } from "next/navigation";
 import { getSwapCurrencyFields } from "@/redux/swap/swapSlice";
 import useSwapCurrencyController from "@/hooks/payouts/useSwapCurrencyController";
 import PayoutOTPModal from "../modals/payouts/PayoutOTPModal";
@@ -34,7 +33,6 @@ const Dashboard = () => {
     const [isCreateAcctModalOpen, setIsCreateAcctModalOpen] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
     const [swapConfirmModal, setSwapConfirmModal] = useState(false);
-    const router = useRouter();
 
     const { allAccounts, isLoading, isAccounts } = useFetchAllAccounts();
 

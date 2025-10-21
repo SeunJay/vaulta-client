@@ -124,7 +124,7 @@ const BankTransferForm = <T extends BaseFormikValues>({
     };
 
     return (
-        <section className="mt-[20px] flex w-full flex-col gap-[20px]">
+        <section className="h:auto mt-[20px] flex h-[200px] w-full flex-col gap-[20px] overflow-y-auto no-scrollbar md:h-auto">
             {renderInfoCard()}
 
             <div className="flex w-full flex-col gap-[7px]">
@@ -178,7 +178,7 @@ const BankTransferForm = <T extends BaseFormikValues>({
                 </div>
             )}
 
-            <div className="mx-auto mt-[12px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
+            <div className="mx-auto mt-[12px] flex h-[90px] md:h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
                 <Button
                     variant="ghost"
                     className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] px-[10px] py-[5px] font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"

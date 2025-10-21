@@ -47,6 +47,9 @@ const AppSidebar = () => {
         { name: "Settings", path: "/settings", icon: <GearIcon /> },
     ];
 
+    // 13161B
+    // 0C0E12
+
     return (
         <div className="sticky top-0 z-10 hidden h-screen w-[232px] flex-col justify-between border border-t-0 border-b-0 border-[#F5F5F5] bg-[#fff] pb-[24px] xl:flex dark:border-[#545252] dark:bg-[#0C0E12]">
             <section className="mt-[24px] flex flex-col gap-[16px]">

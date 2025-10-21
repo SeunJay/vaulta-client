@@ -25,6 +25,8 @@ export const currencyNameToCountry: Record<string, string> = {
     USDC: "United States",
     GBP: "United Kingdom",
     ZAR: "South Africa",
+    XOF: "Ivory Coast",
+    XAF: "Cameroon",
 };
 
 export const fxPaymentMethodToName: Record<string, string> = {

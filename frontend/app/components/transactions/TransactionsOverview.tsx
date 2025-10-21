@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import TransactionsAnalytics from "./TransactionsAnalytics";
 import FilterPopover from "../ui/filters/FilterPopover";
@@ -14,8 +14,11 @@ import ViewTransactionDetailsModal from "../modals/transactions/ViewTransactionD
 import DownloadIcon from "../svg_components/DownloadIcon";
 import DownloadModal from "../modals/download/DownloadModal";
 import { getTransactionsColumns } from "./_partial/TransactionsColumns";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 const TransactionsOverview = () => {
+    const currencySettings = useAppSelector(getCurrencyDetails);
     const [viewTransactionModal, setViewTransactionModal] = useState(false);
     const [downloadModal, setDownloadModal] = useState(false);
     const [downloadType, setDownloadType] = useState("");
@@ -80,6 +83,28 @@ const TransactionsOverview = () => {
             channel: "app",
         },
     });
+
+    const formattedTransactions = useMemo(() => {
+        if (!data?.transactions) return [];
+
+        return data.transactions.map((transaction, i) => {
+            const amountCurrency =
+                transaction.category.toLowerCase() === "inflow"
+                    ? transaction.to_currency
+                    : transaction.from_currency;
+
+            const amountSign = currencySettings[amountCurrency]?.sign || "";
+            const firstCharacter = transaction.amount.charAt(0);
+            let amount = transaction.amount.slice(1);
+            amount = `${firstCharacter}${amountSign}${amount}`;
+
+            return {
+                ...transaction,
+                amount,
+                fee: `${currencySettings[transaction.feeCurrency]?.sign || ""}${transaction.fee}`,
+            };
+        });
+    }, [data, currencySettings]);
 
     const columns = getTransactionsColumns();
 
@@ -167,7 +192,7 @@ const TransactionsOverview = () => {
             </div>
             {data?.transactions !== undefined &&
             data?.transactions.length > 0 ? (
-                <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41]">
+                <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41] dark:bg-[#0C0E12]">
                     <div className="flex w-full justify-between gap-2">
                         <h2 className="font-semibold">Transaction</h2>
                     </div>
@@ -176,7 +201,7 @@ const TransactionsOverview = () => {
 
             <CustomTable
                 isLoading={isFetching}
-                data={data?.transactions || []}
+                data={formattedTransactions || []}
                 columns={columns}
                 page={data?.pageInfo.page || 1}
                 previousCursor={data?.pageInfo.previous_cursor || ""}

@@ -211,7 +211,7 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
 
     return (
         <TooltipProvider>
-            <section className="mt-[20px] flex w-full flex-col gap-[20px]">
+            <section className="no-scrollbar mt-[20px] flex h-[250px] w-full flex-col gap-[20px] overflow-y-auto md:h-auto">
                 <div className="relative flex flex-col gap-[12px]">
                     <FXCurrencyInput
                         labelText="Send from"
@@ -235,7 +235,7 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                     />
 
                     <motion.span
-                        className="absolute top-[37%] left-[45%] z-10 flex h-[50px] w-[50px] cursor-pointer items-center justify-center rounded-full border-3 border-[#E9EAEB] bg-[#F5F5F5] dark:border-[#373A41] dark:bg-[#0C0E12]"
+                        className="absolute top-[37%] left-[40%] z-10 flex h-[50px] w-[50px] cursor-pointer items-center justify-center rounded-full border-3 border-[#E9EAEB] bg-[#F5F5F5] md:left-[45%] dark:border-[#373A41] dark:bg-[#0C0E12]"
                         animate={controls}
                         onClick={handleSwap}
                     >
