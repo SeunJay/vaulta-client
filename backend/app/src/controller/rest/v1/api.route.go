@@ -1,9 +1,9 @@
 package v1
 
 import (
-	"backend.app/src/common/constant"
 	"github.com/gin-gonic/gin"
 
+	"backend.app/src/common/constant"
 	"backend.app/src/controller/rest/v1/handlers"
 )
 
@@ -16,6 +16,12 @@ func ApiRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		api.GET("/crypto-wallet/:id",
 			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleApiAccess}),
 			handler.APIGetSingleCryptoWallet)
+		api.GET("/:id",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleApiAccess}),
+			handler.ApiGetSingleTransaction)
+		api.GET("",
+			handler.PermissionMiddleware([]constant.UserRole{constant.UserRoleApiAccess}),
+			handler.ApiGetAllTransactions)
 	}
 
 }

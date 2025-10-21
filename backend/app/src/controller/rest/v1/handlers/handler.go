@@ -141,6 +141,8 @@ type Operations interface {
 	// transaction
 	GetAllTransactions(c *gin.Context)
 	GetSingleTransaction(c *gin.Context)
+	ApiGetAllTransactions(c *gin.Context)
+	ApiGetSingleTransaction(c *gin.Context)
 	GetTransactionsAnalytics(c *gin.Context)
 	GetTransactionReceipt(c *gin.Context)
 

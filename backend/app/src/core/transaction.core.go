@@ -33,16 +33,10 @@ func (c *Core) GetAllTransactions(ctx context.Context, user *models.User, query 
 	})
 }
 
-// GetSingleTransaction gets a single transaction by its id
-func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response {
-	filter := helpers.Map{
-		"id":          transactionId,
-		"business_id": businessId,
-	}
-
+func (c *Core) fetchSingleTransaction(ctx context.Context, filter helpers.Map, businessId uuid.UUID) (*models.Transaction, *string, error) {
 	transaction, err := c.repo.GetTransaction(ctx, filter)
 	if err != nil {
-		return response.ServerError(err)
+		return nil, nil, err
 	}
 
 	var invoiceUrl *string
@@ -57,9 +51,24 @@ func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, business
 
 	historyData, err := c.repo.GetChangeHistory(ctx, helpers.Map{"business_id": businessId, "object_ref": "transaction", "object_id": transaction.Id})
 	if err != nil {
-		return response.ServerError(err)
+		return nil, nil, err
 	}
 	transaction.History = historyData
+	return transaction, invoiceUrl, nil
+}
+
+// GetSingleTransaction gets a single transaction by its id
+func (c *Core) GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response {
+	filter := helpers.Map{
+		"id":          transactionId,
+		"business_id": businessId,
+	}
+
+	transaction, invoiceUrl, err := c.fetchSingleTransaction(ctx, filter, businessId)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
 	return response.Success(constants.TransactionSuccessfullyFetched, models.ParseToTransactionDto(c.Config.AppEnv, transaction, invoiceUrl))
 }
 

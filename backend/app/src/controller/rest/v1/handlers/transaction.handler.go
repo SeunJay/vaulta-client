@@ -4,6 +4,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
+	"backend.app/src/common/message"
 	"backend.app/src/dtos"
 	"github.com/Vaulta-Inc/go-internals/common/constants"
 	"github.com/Vaulta-Inc/go-internals/common/helpers"
@@ -99,5 +100,45 @@ func (h *Handler) GetTransactionsAnalytics(c *gin.Context) {
 	user := c.MustGet("authUser").(*models.User)
 	result := h.core.GetTransactionsAnalytics(c, user.BusinessId, currency, &query)
 
+	c.JSON(result.Code, result)
+}
+
+// @Tags Transaction
+// @Summary Gets All Transactions
+// @Description Gets all transactions
+// @Accept  json
+// @Produce  json
+// @Param   request   body     models.APIPagingDto   true  "data to query for all "
+// @Success 200 {string} {object} response.Response{data=dtos.ApiTransactionsDtoResponse} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/api/transaction [get]
+func (h *Handler) ApiGetAllTransactions(c *gin.Context) {
+	query := getPagingInfo(c)
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.ApiGetAllTransactions(c, user, &query)
+	c.JSON(result.Code, result)
+}
+
+// @Tags Transaction
+// @Summary Gets Single Transaction
+// @Description Gets a single transaction
+// @Accept  json
+// @Produce  json
+// @Param   id   path     string   true  "Transaction Id"
+// @Success 200 {string} {object} response.Response{data=dtos.ApiTransactionDto} "desc"
+// @Failure 400 {object} map[string]interface{} "Invalid input"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /v1/api/transaction/{hash} [get]
+func (h *Handler) ApiGetSingleTransaction(c *gin.Context) {
+	hash := c.Param("hash")
+	if hash == "" {
+		err := message.ErrInvalidInput
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	user := c.MustGet("authUser").(*models.User)
+	result := h.core.ApiGetSingleTransaction(c, hash, user.BusinessId)
 	c.JSON(result.Code, result)
 }

@@ -169,6 +169,8 @@ type Operations interface {
 	GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response
 	GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, baseCurrency constants.Currency, query *models.APIPagingDto) *response.Response
 	GetTransactionReceipt(ctx context.Context, transactionId uuid.UUID, user *models.User) *response.Response
+	ApiGetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+	ApiGetSingleTransaction(ctx context.Context, transactionHash string, businessId uuid.UUID) *response.Response
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response
