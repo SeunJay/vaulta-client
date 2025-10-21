@@ -2631,6 +2631,47 @@ paths:
       summary: Get All Nigerian Banks
       tags:
       - Bank
+  /v1/banks/momo/{phone_number}/{country}/{provider}:
+    get:
+      consumes:
+      - application/json
+      description: Gets The Resolved Mobile Money Info
+      parameters:
+      - description: The phone number being resolved
+        in: path
+        name: phone_number
+        required: true
+        type: string
+      - description: The country being resolved
+        in: path
+        name: country
+        required: true
+        type: string
+      - description: The country being resolved
+        in: path
+        name: provider
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: desc
+          schema:
+            type: string
+        "400":
+          description: Invalid input
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Gets The Resolved Mobile Money Info
+      tags:
+      - Bank
   /v1/banks/resolve/{account_number}/{bank_code}:
     get:
       consumes:

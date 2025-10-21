@@ -350,18 +350,28 @@ func (c *Core) processSendGlobusPayout(ctx context.Context, txn *models.Transact
 	return c.completeAccountPayoutSuccessful(ctx, txn, constants.ProviderGlobus.String(), business)
 }
 
-func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {
-	if data.Type == banking.AnchorEventTypeNipTransferSuccessful.ToString() {
-		return c.processPayoutSuccessful(ctx, data, constants.ProviderAnchor.String())
+func (c *Core) HandleMagmaSendPayoutCompleted(ctx context.Context, data *banking.MagmaSendPayoutWebhook) *response.Response {
+	if data.Event == banking.MagmaSendWebhookEventSuccess {
+		return c.processPayoutSuccessful(ctx, data.GetAccountPayoutObject(), constants.ProviderAnchor.String())
 	}
-	if data.Type == banking.AnchorEventTypeNipTransferFailed.ToString() {
-		return c.processPayoutFailed(ctx, data, constants.ProviderAnchor.String())
+	if data.Event == banking.MagmaSendWebhookEventFailed {
+		return c.processPayoutFailed(ctx, data.GetAccountPayoutObject(), constants.ProviderAnchor.String())
 	}
 	return response.BadRequest(message.ErrEventTypeNotSupported)
 }
 
-func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.NipEventData, provider string) *response.Response {
-	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Relationships.Transfer.Data.Id})
+func (c *Core) HandleAnchorPayoutCompleted(ctx context.Context, data *banking.NipEventData) *response.Response {
+	if data.Type == banking.AnchorEventTypeNipTransferSuccessful.ToString() {
+		return c.processPayoutSuccessful(ctx, data.GetAccountPayoutObject(), constants.ProviderAnchor.String())
+	}
+	if data.Type == banking.AnchorEventTypeNipTransferFailed.ToString() {
+		return c.processPayoutFailed(ctx, data.GetAccountPayoutObject(), constants.ProviderAnchor.String())
+	}
+	return response.BadRequest(message.ErrEventTypeNotSupported)
+}
+
+func (c *Core) processPayoutSuccessful(ctx context.Context, data *banking.AccountPayoutObject, provider string) *response.Response {
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.ProviderReference})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -566,8 +576,8 @@ func (c *Core) getSourceBalance(ctx context.Context, txn *models.Transaction) (*
 	return balance, nil
 }
 
-func (c *Core) processPayoutFailed(ctx context.Context, data *banking.NipEventData, provider string) *response.Response {
-	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.Relationships.Transfer.Data.Id})
+func (c *Core) processPayoutFailed(ctx context.Context, data *banking.AccountPayoutObject, provider string) *response.Response {
+	processorData, err := c.repo.GetProcessorData(ctx, helpers.Map{"processor": provider, "processor_ref": data.ProviderReference})
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -592,7 +602,7 @@ func (c *Core) processPayoutFailed(ctx context.Context, data *banking.NipEventDa
 	// update transaction
 	if err = c.repo.UpdateTransactionByID(ctx, txn.Id, &models.Transaction{
 		Status:        constants.TransactionStatusFailed.ToString(),
-		FailureReason: &data.Attributes.FailureReason,
+		FailureReason: &data.FailureReason,
 		CompletedAt:   helpers.PointerTime(time.Now().UTC()),
 	}); err != nil {
 		return response.ServerError(err)

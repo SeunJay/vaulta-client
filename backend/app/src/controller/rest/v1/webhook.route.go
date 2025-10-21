@@ -46,4 +46,11 @@ func WebhookRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 		globus.POST("/transactions", handler.HandleGlobusPaymentsWebhook)
 
 	}
+
+	// Magma Send webhooks
+	magmaSend := webhook.Group("/magma-send")
+	{
+		magmaSend.POST("/payout", handler.HandleMagmaSendPayoutWebhook)
+
+	}
 }
