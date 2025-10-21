@@ -1001,6 +1001,66 @@
                 }
             }
         },
+        "/v1/banks/momo/{phone_number}/{country}/{provider}": {
+            "get": {
+                "description": "Gets The Resolved Mobile Money Info",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank"
+                ],
+                "summary": "Gets The Resolved Mobile Money Info",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The phone number being resolved",
+                        "name": "phone_number",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "The country being resolved",
+                        "name": "country",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "The country being resolved",
+                        "name": "provider",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "desc",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/v1/banks/resolve/{account_number}/{bank_code}": {
             "get": {
                 "description": "Gets The Resolved Account Info For A Nigerian Account",

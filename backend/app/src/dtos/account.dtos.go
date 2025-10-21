@@ -62,11 +62,17 @@ type (
 		BankCode      string `validate:"required,len=6"`
 	}
 
+	VerifyMobileMoneyDto struct {
+		PhoneNumber  string                 `json:"phone_number" validate:"required,is_phone"`
+		CountryCode  constants.Country      `json:"country_code" validate:"required,is_enum"`
+		MomoProvider constants.MomoProvider `json:"bank_name" validate:"required,is_enum"`
+	}
+
 	VerifiedAccountDto struct {
 		AccountName   string `json:"account_name"`
-		AccountNumber string `json:"account_number"`
-		BankCode      string `json:"bank_code"`
-		BankName      string `json:"bank_name"`
+		AccountNumber string `json:"account_number,omitempty"`
+		BankCode      string `json:"bank_code,omitempty"`
+		BankName      string `json:"bank_name,omitempty"`
 	}
 
 	CurrencyDto struct {

@@ -10,6 +10,7 @@ func BankRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 	{
 		bank.GET("", handler.GetAllBanks)
 		bank.GET("/resolve/:account_number/:bank_code", handler.VerifyAccountNumber)
+		bank.GET("/momo/:phone_number/:country/:provider", handler.VerifyMobileMoney)
 	}
 
 }
