@@ -74,7 +74,7 @@ type ConfigType struct {
 	MavaAPIKey                        string `validate:"required"`
 	MagmaSendBaseUrl                  string `validate:"required"`
 	MagmaSendApiKey                   string `validate:"required"`
-	MagmaWebhookSecret                string `validate:"required"`
+	MagmaSendWebhookSecret            string `validate:"required"`
 }
 
 // GetConfig The function to load the configuration variables from the environment variables.
@@ -148,7 +148,7 @@ func GetConfig() *ConfigType {
 		MavaAPIKey:                        os.Getenv("MAVAPAY_API_KEY"),
 		MagmaSendBaseUrl:                  os.Getenv("MAGMA_SEND_BASE_URL"),
 		MagmaSendApiKey:                   os.Getenv("MAGMA_SEND_API_KEY"),
-		MagmaWebhookSecret:                os.Getenv("MAGMA_WEBHOOK_SECRET"),
+		MagmaSendWebhookSecret:            os.Getenv("MAGMA_SEND_WEBHOOK_SECRET"),
 	}
 
 	validate := validator.New()
