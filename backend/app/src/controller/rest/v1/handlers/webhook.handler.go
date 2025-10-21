@@ -416,7 +416,7 @@ func (h *Handler) verifyMagmaSendWebhook(c *gin.Context) (*banking.MagmaSendPayo
 		return nil, err
 	}
 
-	hash := helpers.HmacHashHex(h.config.MagmaWebhookSecret, buf.String(), sha256.New)
+	hash := helpers.HmacHashHex(h.config.MagmaSendWebhookSecret, buf.String(), sha256.New)
 	if hash != signature {
 		return nil, message.ErrInvalidSignatureKey
 	}
