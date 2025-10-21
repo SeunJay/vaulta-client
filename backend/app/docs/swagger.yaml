@@ -86,13 +86,11 @@ definitions:
     - admin
     - compliance
     - finance
-    - api
     type: string
     x-enum-varnames:
     - UserRoleAdmin
     - UserRoleCompliance
     - UserRoleFinance
-    - UserRoleApiAccess
   constants.AccountType:
     enum:
     - savings

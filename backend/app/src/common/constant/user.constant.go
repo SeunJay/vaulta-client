@@ -19,7 +19,6 @@ const (
 	UserRoleAdmin      UserRole = "admin"
 	UserRoleCompliance UserRole = "compliance"
 	UserRoleFinance    UserRole = "finance"
-	UserRoleApiAccess  UserRole = "api"
 
 	AdminStatusActive              AdminStatus = "active"
 	AdminStatusInActive            AdminStatus = "in-active"
