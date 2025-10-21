@@ -153,7 +153,7 @@ const BusinessInfo = ({ updateActiveTab }: Props) => {
                                                 <CheckIcon strokeColor="#B54708" />
                                             </span>
                                         ) : tabStatus[key] === "rejected" ? (
-                                            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FECDCA] bg-[#FEF3F2]">
+                                            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[#FECDCA] bg-[#FEF3F2] dark:border-[#912018] dark:bg-[#55160C]">
                                                 <CheckIcon strokeColor="#B42318" />
                                             </span>
                                         ) : (
