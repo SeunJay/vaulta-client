@@ -68,8 +68,8 @@ func (h *Handler) GetAllCryptoWallets(c *gin.Context) {
 // @Router /v1/api/crypto-wallet [get]
 func (h *Handler) ApiGetAllCryptoWallets(c *gin.Context) {
 	query := getPagingInfo(c)
-	user := c.MustGet("authUser").(*models.User)
-	result := h.core.ApiGetCryptoWallets(c, user, &query)
+	business := c.MustGet("authBusiness").(*models.Business)
+	result := h.core.ApiGetCryptoWallets(c, business, &query)
 	c.JSON(result.Code, result)
 }
 
@@ -112,7 +112,7 @@ func (h *Handler) ApiGetSingleCryptoWallet(c *gin.Context) {
 		c.JSON(result.Code, result)
 		return
 	}
-	user := c.MustGet("authUser").(*models.User)
-	result := h.core.ApiGetSingleCryptoWallet(c, id, user)
+	business := c.MustGet("authBusiness").(*models.Business)
+	result := h.core.ApiGetSingleCryptoWallet(c, id, business)
 	c.JSON(result.Code, result)
 }

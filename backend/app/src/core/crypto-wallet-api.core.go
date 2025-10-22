@@ -13,8 +13,8 @@ import (
 	"github.com/Vaulta-Inc/go-internals/response"
 )
 
-func (c *Core) ApiGetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
-	result, err := c.repo.GetAllCryptoWallets(ctx, user.BusinessId, query)
+func (c *Core) ApiGetCryptoWallets(ctx context.Context, business *models.Business, query *models.APIPagingDto) *response.Response {
+	result, err := c.repo.GetAllCryptoWallets(ctx, business.Id, query)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -36,8 +36,8 @@ func (c *Core) ApiGetCryptoWallets(ctx context.Context, user *models.User, query
 }
 
 // ApiGetSingleCryptoWallet gets a single crypto wallet by its id via api
-func (c *Core) ApiGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response {
-	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId, "business_id": user.BusinessId})
+func (c *Core) ApiGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, business *models.Business) *response.Response {
+	cryptoWallet, err := c.repo.GetCryptoWallet(ctx, helpers.Map{"id": cryptoWalletId, "business_id": business.Id})
 	if err != nil {
 		return response.ServerError(err)
 	}
