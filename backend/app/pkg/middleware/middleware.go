@@ -169,7 +169,7 @@ func (m *Middleware) StateTokenAuth(c *gin.Context) (*models.User, error) {
 	return user, nil
 }
 
-func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.User, error) {
+func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business, error) {
 	header := c.GetHeader(authorizationHeader)
 	if len(header) == 0 {
 		return nil, message.ErrInvalidAuthorizationHeader
@@ -218,14 +218,7 @@ func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.User, er
 		return nil, message.ErrBusinessNotActive
 	}
 
-	// also get the api user
-	user, err := m.repo.GetSingleUser(c, helpers.Map{"email": business.Email, "business_id": business.Id, "role": constant.UserRoleApiAccess.ToString(), "status": constant.UserStatusActive.ToString()})
-	if err != nil {
-		m.log.Debug("AuthBusinessApiMiddleware: failed fetching api user: %v", err)
-		return nil, err
-	}
-
-	return user, nil
+	return business, nil
 }
 
 func (m *Middleware) fetchKey(requestKey string) string {
