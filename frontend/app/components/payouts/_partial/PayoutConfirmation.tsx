@@ -13,6 +13,8 @@ import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModa
 import { useRouter } from "next/navigation";
 import formatCash from "@/lib/formatCash";
 import { parseCurrencyString } from "@/lib/utils";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 interface Props {
     account_id: string;
@@ -37,6 +39,7 @@ const PayoutConfirmation = ({
     invoice,
     handlePayoutConfirmation,
 }: Props) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
     const [otpModal, setOtpModal] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
 
@@ -46,7 +49,7 @@ const PayoutConfirmation = ({
 
     const router = useRouter();
 
-    const symbol = currencyNameToSymbol[currencyCode];
+    const symbol = currencyDetails[currencyCode]?.sign;
 
     const totalTransactionAmount = parseCurrencyString(fee) + Number(amount);
     const formattedTotalTransactionAmount = formatCash(

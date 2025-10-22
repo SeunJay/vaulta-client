@@ -75,3 +75,9 @@ export interface FormattedCurrencySettingsResponse extends BaseAPIResponse {
         currencies: Option[];
     };
 }
+
+export interface GenerateAPIKeyResponse extends BaseAPIResponse {
+    data: {
+        api_key: string;
+    };
+}

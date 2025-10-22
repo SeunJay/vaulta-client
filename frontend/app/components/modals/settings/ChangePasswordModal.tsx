@@ -55,7 +55,7 @@ const ChangePasswordModal = ({
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="max-w-[480px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[30px]">
+            <DialogContent className="w-full overflow-hidden px-3 pt-5 pb-[40px] md:max-w-[480px] md:p-6 md:pb-[30px]">
                 <DialogHeader className="flex flex-col items-center gap-[16px] md:items-start">
                     <div className="">
                         <DialogTitle className="m-0 text-[16px] leading-[24px] font-semibold text-[#181D27] dark:text-white">
