@@ -3962,6 +3962,7 @@
         "constants.Currency": {
             "type": "string",
             "enum": [
+                "*",
                 "NGN",
                 "USD",
                 "GBP",
@@ -3975,6 +3976,7 @@
                 "GNF"
             ],
             "x-enum-varnames": [
+                "CurrencyALL",
                 "CurrencyNGN",
                 "CurrencyUSD",
                 "CurrencyGBP",
@@ -5381,8 +5383,7 @@
                 "email",
                 "first_name",
                 "last_name",
-                "phone_number",
-                "website"
+                "phone_number"
             ],
             "properties": {
                 "business_name": {
