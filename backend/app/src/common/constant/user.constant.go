@@ -47,6 +47,10 @@ func (u UserStatus) ToString() string {
 	return string(u)
 }
 
+func (u UserRole) ToString() string {
+	return string(u)
+}
+
 func (i IdentityType) IsValid() bool {
 	switch i {
 	case IdentityTypeIntlPassport,

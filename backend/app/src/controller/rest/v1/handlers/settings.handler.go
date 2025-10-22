@@ -183,6 +183,7 @@ func (h *Handler) GetSingleCurrencySetting(c *gin.Context) {
 // @Summary Generate Api Key
 // @Schemes
 // @Description Generates Api Key
+// @Param   request   body     dtos.Confirm2FADto   true  "2fa code"
 // @Accept json
 // @Produce json
 // @Success 200 {object} response.Response{data=dtos.ApiKeyResponseDto} "desc"
