@@ -3,6 +3,8 @@ package core
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"strings"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
@@ -246,6 +248,30 @@ func (c *Core) VerifyAccountNumber(ctx context.Context, data *dtos.VerifyAccount
 		AccountNumber: accountInfo.Attributes.AccountNumber,
 		BankCode:      accountInfo.Attributes.Bank.NipCode,
 		BankName:      accountInfo.Attributes.Bank.Name,
+	}
+	return response.Success(constant.AccountNumberVerifiedSuccessfully, accountData)
+}
+
+// VerifyMobileMoneyNumber mobile money and account info for  XAF and XOF mobile number
+func (c *Core) VerifyMobileMoneyNumber(ctx context.Context, data *dtos.VerifyMobileMoneyDto) *response.Response {
+	// extract prefix from mobile number
+	sentPrefix := helpers.PointerToString(&data.PhoneNumber)[:4]
+	if data.CountryCode.IsValidPrefix(sentPrefix) {
+		return response.BadRequest(message.ErrInvalidPhonePrefix(sentPrefix))
+	}
+
+	accountInfo, err := c.banking.MagmaSend.AccountCheck(&banking.MagmaSendAccountCheck{
+		CountryCode:  data.CountryCode.ToString(),
+		PhoneNumber:  data.PhoneNumber,
+		Channel:      banking.MagmaSendPaymentChannelMobileMoney.ToString(),
+		OperatorCode: strings.ToUpper(fmt.Sprintf("%s_%s", data.MomoProvider.ToString(), data.CountryCode)),
+	})
+	if err != nil {
+		return response.ServerError(err)
+	}
+
+	accountData := &dtos.VerifiedAccountDto{
+		AccountName: accountInfo.Data.Name,
 	}
 	return response.Success(constant.AccountNumberVerifiedSuccessfully, accountData)
 }

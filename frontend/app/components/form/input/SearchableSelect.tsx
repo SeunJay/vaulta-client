@@ -27,6 +27,7 @@ interface ISearchableSelectProps {
     onChange?: any;
     handleSelected: (role: string) => void;
     hint?: string; // Optional hint text
+    className?: string;
     error?: boolean | string;
     disabled?: boolean;
 }
@@ -40,6 +41,7 @@ export default function SearchableSelect({
     hint,
     error,
     disabled,
+    className,
 }: ISearchableSelectProps) {
     const [open, setOpen] = useState(false);
 
@@ -52,7 +54,7 @@ export default function SearchableSelect({
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
-                        className={`h-[44px] w-full justify-between rounded-lg dark:bg-[#0C0E12] ${hint && "border border-red-500"} ${disabled && "!bg-gray-100"}`}
+                        className={`h-[44px] w-full justify-between rounded-lg dark:bg-[#0C0E12] ${className} ${hint && "border border-red-500"} ${disabled && "!bg-gray-100"}`}
                     >
                         {selected
                             ? options.find(opt => opt.value === selected)?.label
@@ -60,8 +62,10 @@ export default function SearchableSelect({
                         <ChevronDown className="ml-2 h-4 w-4" />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="max-h-auto z-9999 w-full min-w-[var(--radix-popover-trigger-width)] overflow-y-auto dark:bg-[#0C0E12]">
-                    <Command className="w-full dark:bg-[#0C0E12]">
+                <PopoverContent
+                    className={`max-h-auto z-9999 w-full min-w-[var(--radix-popover-trigger-width)] overflow-y-auto dark:bg-[#0C0E12] ${className}`}
+                >
+                    <Command className={`w-full dark:bg-[#0C0E12] ${className}`}>
                         <CommandInput placeholder="Search..." />
                         <CommandList className="max-h-[300px] overflow-y-auto">
                             {options.map(option => (

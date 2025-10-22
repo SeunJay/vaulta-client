@@ -84,6 +84,7 @@ type Operations interface {
 	// banking
 	GetAllBanksByCountry(ctx context.Context, country constants.Country) *response.Response
 	VerifyAccountNumber(ctx context.Context, data *dtos.VerifyAccountNumberDto) *response.Response
+	VerifyMobileMoneyNumber(ctx context.Context, data *dtos.VerifyMobileMoneyDto) *response.Response
 
 	// beneficiary
 	CreateBeneficiary(ctx context.Context, data *dtos.CreateBeneficiaryDto, user *models.User, source *models.AuditSource) *response.Response
@@ -183,6 +184,7 @@ type Operations interface {
 	HandleAnchorDocuments(ctx context.Context, event *banking.AnchorDocumentVerificationDto) *response.Response
 	HandleWemaPayments(ctx context.Context, event *banking.WemaTransactionWebhookDto) *response.Response
 	HandleGlobusPayments(ctx context.Context, event *banking.GlobusTransactionWebhookDto) *response.Response
+	HandleMagmaSendPayoutCompleted(ctx context.Context, data *banking.MagmaSendPayoutWebhook) *response.Response
 }
 
 func New(db *database.Database, config *config.ConfigType, middleware *middleware.Middleware, log *logger.Logger) Operations {
@@ -209,6 +211,8 @@ func New(db *database.Database, config *config.ConfigType, middleware *middlewar
 		Log:                        log,
 		MavaPayBaseUrl:             config.MavaPayBaseUrl,
 		MavaPayApiKey:              config.MavaAPIKey,
+		MagmaSendBaseUrl:           config.MagmaSendBaseUrl,
+		MagmaSendApiKey:            config.MagmaSendApiKey,
 	}
 
 	// initialize fireblocks

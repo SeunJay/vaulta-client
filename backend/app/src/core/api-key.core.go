@@ -2,7 +2,6 @@ package core
 
 import (
 	"context"
-	"errors"
 
 	"backend.app/src/common/constant"
 	"backend.app/src/common/message"
@@ -56,22 +55,6 @@ func (c *Core) GenerateApiKey(ctx context.Context, data *dtos.Confirm2FADto, use
 	})
 	if err != nil {
 		return response.ServerError(err)
-	}
-
-	_, err = c.repo.GetSingleUser(ctx, helpers.Map{"email": business.Email, "business_id": business.Id, "role": constant.UserRoleApiAccess.ToString(), "status": constant.UserStatusActive.ToString()})
-	if err != nil && errors.Is(err, message.ErrUserNotFound) {
-		c.log.Debug("unable to get user: %v", err)
-		// also create a user with the API-access role assigned if not exists
-		newUserObj := &models.User{
-			Email:      business.Email,
-			BusinessId: user.BusinessId,
-			Role:       constant.UserRoleApiAccess.ToString(),
-			Status:     constant.UserStatusActive.ToString(),
-		}
-		_, err = c.repo.CreateUser(ctx, newUserObj)
-		if err != nil {
-			return response.ServerError(err)
-		}
 	}
 
 	if err = c.logBusinessApiKeyCreated(ctx, user, user.Id, source); err != nil {

@@ -389,3 +389,41 @@ func (h *Handler) HandleGlobusPaymentsWebhook(c *gin.Context) {
 	h.log.Debug(">>>>>>>> PAYMENT WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
 }
+
+// MAGMA SEND PAYOUT
+
+// HandleMagmaSendPayoutWebhook handles the magma send payout webhooks
+func (h *Handler) HandleMagmaSendPayoutWebhook(c *gin.Context) {
+	var input banking.MagmaSendPayoutWebhook
+	// bind input
+	if err := c.BindJSON(&input); err != nil {
+		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+		c.JSON(result.Code, result)
+		return
+	}
+	result := h.core.HandleMagmaSendPayoutCompleted(c, &input)
+	h.log.Debug(">>>>>>>> PAYOUT WEBHOOK RESULT : %v", result)
+	c.JSON(result.Code, result)
+}
+
+// verifyMagmaSendWebhook verifies the magma send webhook request
+func (h *Handler) verifyMagmaSendWebhook(c *gin.Context) (*banking.MagmaSendPayoutWebhook, error) {
+	signature := c.GetHeader("X-OrizonPay-SIGNATURE")
+	body := c.Copy().Request.Body
+	buf := new(strings.Builder)
+	_, err := io.Copy(buf, body)
+	if err != nil {
+		return nil, err
+	}
+
+	hash := helpers.HmacHashHex(h.config.MagmaSendWebhookSecret, buf.String(), sha256.New)
+	if hash != signature {
+		return nil, message.ErrInvalidSignatureKey
+	}
+	var reqBody banking.MagmaSendPayoutWebhook
+	err = json.Unmarshal([]byte(buf.String()), &reqBody)
+	if err != nil {
+		return nil, err
+	}
+	return &reqBody, nil
+}

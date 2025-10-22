@@ -36,6 +36,7 @@ const LoginForm = () => {
                             }
                             placeholder="Enter your email"
                             type="text"
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
                     </div>
                 </div>
@@ -63,6 +64,7 @@ const LoginForm = () => {
                             }
                             placeholder="Enter your password"
                             type="password"
+                            className="dark:border-gray-300 dark:!bg-white dark:text-black"
                         />
 
                         <div className="flex items-center">
