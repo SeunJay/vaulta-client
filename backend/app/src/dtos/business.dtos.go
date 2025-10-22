@@ -11,7 +11,7 @@ type SignUpBusinessDto struct {
 	LastName          string                 `json:"last_name" validate:"required,min=2,max=50"`
 	Email             string                 `json:"email" validate:"required,email"`
 	BusinessName      string                 `json:"business_name" validate:"required,min=2,max=100"`
-	Website           string                 `json:"website" validate:"required,url"`
+	Website           *string                `json:"website" validate:"omitempty,url"`
 	Description       *string                `json:"description" validate:"omitempty,min=2,max=500"`
 	PhoneNumber       string                 `json:"phone_number" validate:"required,is_phone"`
 	Country           string                 `json:"country" validate:"required,len=2"`
