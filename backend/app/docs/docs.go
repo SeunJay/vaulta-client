@@ -4019,14 +4019,12 @@ const docTemplate = `{
             "enum": [
                 "admin",
                 "compliance",
-                "finance",
-                "api"
+                "finance"
             ],
             "x-enum-varnames": [
                 "UserRoleAdmin",
                 "UserRoleCompliance",
-                "UserRoleFinance",
-                "UserRoleApiAccess"
+                "UserRoleFinance"
             ]
         },
         "constants.AccountType": {
