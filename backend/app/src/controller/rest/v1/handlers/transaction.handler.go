@@ -115,8 +115,8 @@ func (h *Handler) GetTransactionsAnalytics(c *gin.Context) {
 // @Router /v1/api/transaction [get]
 func (h *Handler) ApiGetAllTransactions(c *gin.Context) {
 	query := getPagingInfo(c)
-	user := c.MustGet("authUser").(*models.User)
-	result := h.core.ApiGetAllTransactions(c, user, &query)
+	business := c.MustGet("authBusiness").(*models.Business)
+	result := h.core.ApiGetAllTransactions(c, business.Id, &query)
 	c.JSON(result.Code, result)
 }
 
@@ -138,7 +138,7 @@ func (h *Handler) ApiGetSingleTransaction(c *gin.Context) {
 		c.JSON(result.Code, result)
 		return
 	}
-	user := c.MustGet("authUser").(*models.User)
-	result := h.core.ApiGetSingleTransaction(c, hash, user.BusinessId)
+	business := c.MustGet("authBusiness").(*models.Business)
+	result := h.core.ApiGetSingleTransaction(c, hash, business.Id)
 	c.JSON(result.Code, result)
 }

@@ -56,17 +56,17 @@ func (mr *MockOperationsMockRecorder) AcceptInvite(ctx, user, data, source inter
 }
 
 // ApiGetAllTransactions mocks base method.
-func (m *MockOperations) ApiGetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
+func (m *MockOperations) ApiGetAllTransactions(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) *response.Response {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ApiGetAllTransactions", ctx, user, query)
+	ret := m.ctrl.Call(m, "ApiGetAllTransactions", ctx, businessId, query)
 	ret0, _ := ret[0].(*response.Response)
 	return ret0
 }
 
 // ApiGetAllTransactions indicates an expected call of ApiGetAllTransactions.
-func (mr *MockOperationsMockRecorder) ApiGetAllTransactions(ctx, user, query interface{}) *gomock.Call {
+func (mr *MockOperationsMockRecorder) ApiGetAllTransactions(ctx, businessId, query interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetAllTransactions", reflect.TypeOf((*MockOperations)(nil).ApiGetAllTransactions), ctx, user, query)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetAllTransactions", reflect.TypeOf((*MockOperations)(nil).ApiGetAllTransactions), ctx, businessId, query)
 }
 
 // ApiGetCryptoWallets mocks base method.

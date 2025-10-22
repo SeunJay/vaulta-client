@@ -13,9 +13,9 @@ func ApiRoutes(server *gin.RouterGroup, handler handlers.Operations) {
 			handler.ApiGetAllCryptoWallets)
 		api.GET("/crypto-wallet/:id",
 			handler.ApiGetSingleCryptoWallet)
-		api.GET("/:id",
+		api.GET("/transaction/:hash",
 			handler.ApiGetSingleTransaction)
-		api.GET("",
+		api.GET("/transaction",
 			handler.ApiGetAllTransactions)
 	}
 

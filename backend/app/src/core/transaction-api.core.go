@@ -13,8 +13,8 @@ import (
 )
 
 // ApiGetAllTransactions gets multiple transactions with pagination via api
-func (c *Core) ApiGetAllTransactions(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response {
-	result, err := c.repo.GetAllTransactions(ctx, user.BusinessId, query)
+func (c *Core) ApiGetAllTransactions(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) *response.Response {
+	result, err := c.repo.GetAllTransactions(ctx, businessId, query)
 	if err != nil {
 		return response.ServerError(err)
 	}
