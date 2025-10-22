@@ -68,46 +68,31 @@ const useSignupFormController = () => {
                 values.website.trim() === "https//" ||
                 values.website.trim() === "";
 
-            let payload = {};
-            if (isWebsiteIncomplete) {
-                payload = {
-                    first_name: values.first_name,
-                    last_name: values.last_name,
-                    business_name: values.business_name,
-                    email: values.business_email,
-                    phone_number: values.phone_number,
-                    country: countryNameToCodeMap[values.country],
-                    business_type: values.business_type,
-                    description: values.description,
-                    other_business_type: values.other_business_type,
-                };
-            } else {
-                payload = {
-                    first_name: values.first_name,
-                    last_name: values.last_name,
-                    business_name: values.business_name,
-                    email: values.business_email,
-                    phone_number: values.phone_number,
-                    country: countryNameToCodeMap[values.country],
-                    business_type: values.business_type,
-                    website: values.website,
-                    description: values.description,
-                    other_business_type: values.other_business_type,
-                };
-            }
+            const payload: Record<string, any> = {
+                first_name: values.first_name,
+                last_name: values.last_name,
+                business_name: values.business_name,
+                email: values.business_email,
+                phone_number: values.phone_number,
+                country: countryNameToCodeMap[values.country],
+                business_type: values.business_type,
+                description: values.description,
+                other_business_type: values.other_business_type,
+            };
+
+            if (!isWebsiteIncomplete) payload.website = values.website.trim();
 
             try {
-                console.log(payload, " payload");
-                // setIsLoading(true);
-                // const response = await axiosClient.post<BaseAPIResponse>(
-                //     "/auth/business-sign-up",
-                //     payload,
-                // );
+                setIsLoading(true);
+                const response = await axiosClient.post<BaseAPIResponse>(
+                    "/auth/business-sign-up",
+                    payload,
+                );
 
-                // if (response.data.status === APIStatus.Success) {
-                //     setIsLoading(false);
-                //     setIsModalOpen(true);
-                // }
+                if (response.data.status === APIStatus.Success) {
+                    setIsLoading(false);
+                    setIsModalOpen(true);
+                }
             } catch (error: any) {
                 setIsLoading(false);
                 if (error.response.data.status === "business-email-exists") {
