@@ -42,7 +42,7 @@ const ResetPasswordModal = ({
     action,
 }: IVerifyEmailProps) => {
     const [token, setToken] = useState("");
-    const router = useRouter()
+    const router = useRouter();
 
     const handleTokenChange = (token: string) => {
         setToken(token);
@@ -51,12 +51,12 @@ const ResetPasswordModal = ({
     const handleClick = (token: string) => {
         action(token);
         handleModalVisibility(false);
-        router.push('/reset-password')
+        router.push("/reset-password");
     };
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="max-w-[488px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px]">
+            <DialogContent className="overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px]">
                 <DialogHeader className="flex flex-col items-center gap-[16px] md:items-start">
                     <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] border border-[#D5D7DA]">
                         <KeyIcon />
@@ -116,7 +116,7 @@ const ResetPasswordModal = ({
                         <Button
                             type="button"
                             variant={"primary"}
-                            className="w-full !bg-[#EAAA08] !cursor-pointer !text-white"
+                            className="w-full !cursor-pointer !bg-[#EAAA08] !text-white"
                             disabled={token.length < 6}
                             onClick={() => handleClick(token)}
                         >
