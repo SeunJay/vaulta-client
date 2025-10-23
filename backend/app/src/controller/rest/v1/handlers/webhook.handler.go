@@ -414,7 +414,7 @@ func (h *Handler) HandleMagmaSendPayoutWebhook(c *gin.Context) {
 
 // verifyMagmaSendWebhook verifies the magma send webhook request
 func (h *Handler) verifyMagmaSendWebhook(c *gin.Context) (*banking.MagmaSendPayoutWebhook, error) {
-	signature := c.GetHeader("X-OrizonPay-SIGNATURE")
+	signature := c.GetHeader("X-SIGNATURE")
 	body := c.Copy().Request.Body
 	buf := new(strings.Builder)
 	_, err := io.Copy(buf, body)
