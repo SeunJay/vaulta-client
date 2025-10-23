@@ -394,14 +394,20 @@ func (h *Handler) HandleGlobusPaymentsWebhook(c *gin.Context) {
 
 // HandleMagmaSendPayoutWebhook handles the magma send payout webhooks
 func (h *Handler) HandleMagmaSendPayoutWebhook(c *gin.Context) {
-	var input banking.MagmaSendPayoutWebhook
-	// bind input
-	if err := c.BindJSON(&input); err != nil {
+	//var input banking.MagmaSendPayoutWebhook
+	// // bind input
+	// if err := c.BindJSON(&input); err != nil {
+	// 	result := response.BadRequest(err, constants.HttpStatusInvalidInput)
+	// 	c.JSON(result.Code, result)
+	// 	return
+	// }
+	input, err := h.verifyMagmaSendWebhook(c)
+	if err != nil {
 		result := response.BadRequest(err, constants.HttpStatusInvalidInput)
 		c.JSON(result.Code, result)
 		return
 	}
-	result := h.core.HandleMagmaSendPayoutCompleted(c, &input)
+	result := h.core.HandleMagmaSendPayoutCompleted(c, input)
 	h.log.Debug(">>>>>>>> PAYOUT WEBHOOK RESULT : %v", result)
 	c.JSON(result.Code, result)
 }
@@ -415,8 +421,10 @@ func (h *Handler) verifyMagmaSendWebhook(c *gin.Context) (*banking.MagmaSendPayo
 	if err != nil {
 		return nil, err
 	}
-
+	h.log.Debug(">>>>>>>> MAGMA SEND PAYOUT WEBHOOK BODY : %v", buf.String())
 	hash := helpers.HmacHashHex(h.config.MagmaSendWebhookSecret, buf.String(), sha256.New)
+	h.log.Debug(">>>>>>>> MAGMA SEND PAYOUT WEBHOOK SIGNATURE : %v", signature)
+	h.log.Debug(">>>>>>>> MAGMA SEND PAYOUT WEBHOOK HASH : %v", hash)
 	if hash != signature {
 		return nil, message.ErrInvalidSignatureKey
 	}
