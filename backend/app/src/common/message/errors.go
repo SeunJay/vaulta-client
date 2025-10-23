@@ -190,7 +190,7 @@ var (
 	ErrLienAlreadyProcessed                            = errors.New("lien already processed")
 	ErrExchangeRateNotFound                            = errors.New("exchange rate not found")
 	ErrOperationNotSupported                           = errors.New("operation not supported")
-	ErrEventTypeNotSupported                           = errors.New("event status not supported")
+	ErrEventTypeNotSupported                           = errors.New("event type not supported")
 	ErrCurrencyNotYetImplemented                       = errors.New("currency not yet implemented")
 	ErrExchangeRateExpired                             = errors.New("rate expired. please fetch a new rate")
 	ErrSourceAndDestinationCannotBeTheSame             = errors.New("source and destination cannot be the same")
