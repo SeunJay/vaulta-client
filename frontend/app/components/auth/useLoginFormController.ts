@@ -1,4 +1,4 @@
-import { apiService, axiosClient } from "@/apiSlices";
+import { axiosClient } from "@/apiSlices";
 import { LoggedInUserResponse } from "@/apiSlices/auth/authAPI.types";
 import { authAPISlice } from "@/apiSlices/auth/authAPISlice";
 import { useAuth } from "@/context/AuthContext";

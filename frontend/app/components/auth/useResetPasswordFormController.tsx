@@ -1,9 +1,11 @@
+import { axiosClient } from "@/apiSlices";
 import { useResetPasswordMutation } from "@/apiSlices/auth/authAPISlice";
 import { getAuthData } from "@/redux/auth/authSlice";
 import { useAppSelector } from "@/redux/hook";
-import { APIStatus } from "@/types";
+import { APIStatus, BaseAPIResponse } from "@/types";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
@@ -20,8 +22,9 @@ const validationSchema = Yup.object({
 });
 
 const useResetPasswordFormController = () => {
+    const [isLoading, setIsLoading] = useState(false);
+
     const { email, resetPasswordOTP } = useAppSelector(getAuthData);
-    const [resetPassword, { isLoading }] = useResetPasswordMutation();
     const router = useRouter();
 
     const resetPasswordValues = useFormik({
@@ -34,12 +37,18 @@ const useResetPasswordFormController = () => {
                 token: resetPasswordOTP,
             };
             try {
-                const response = await resetPassword(payload).unwrap();
+                setIsLoading(true);
+                const response = await axiosClient.put<BaseAPIResponse>(
+                    "/auth/reset-password",
+                    payload,
+                );
 
-                if (response.status === APIStatus.Success) {
+                if (response.data.status === APIStatus.Success) {
+                    setIsLoading(false);
                     router.push("/password-reset");
                 }
             } catch (error: any) {
+                setIsLoading(false);
                 toast.error(error.data.message, {
                     position: "top-left",
                 });

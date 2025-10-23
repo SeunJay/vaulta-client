@@ -96,10 +96,14 @@ const useSignupFormController = () => {
             } catch (error: any) {
                 setIsLoading(false);
                 if (error.response.data.status === "business-email-exists") {
-                    const response = await resendConfirmationEmail({
+                    const payload = {
                         email: values.business_email,
-                    }).unwrap();
-                    if (response.status === APIStatus.Success) {
+                    };
+                    const response = await axiosClient.post<BaseAPIResponse>(
+                        "/auth/resend-confirmation-email",
+                        payload,
+                    );
+                    if (response.data.status === APIStatus.Success) {
                         setIsModalOpen(true);
                     }
                 } else if (
