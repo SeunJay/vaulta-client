@@ -21,7 +21,6 @@ const useGenerateClientSecretController = () => {
                 client_id: values.client_id.trim(),
                 client_secret: values.client_secret.trim(),
             };
-            console.log(payload);
             try {
                 // API call to generate client secret
             } catch (error) {

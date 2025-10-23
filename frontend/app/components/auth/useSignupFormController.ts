@@ -18,7 +18,7 @@ const initialValues = {
     business_type: "",
     description: "",
     other_business_type: "",
-    website: "https://",
+    website: "",
     isChecked: false,
 };
 
@@ -63,7 +63,12 @@ const useSignupFormController = () => {
         initialValues,
         validationSchema,
         onSubmit: async values => {
-            const payload = {
+            const isWebsiteIncomplete =
+                values.website.trim() === "https://" ||
+                values.website.trim() === "https//" ||
+                values.website.trim() === "";
+
+            const payload: Record<string, any> = {
                 first_name: values.first_name,
                 last_name: values.last_name,
                 business_name: values.business_name,
@@ -71,10 +76,11 @@ const useSignupFormController = () => {
                 phone_number: values.phone_number,
                 country: countryNameToCodeMap[values.country],
                 business_type: values.business_type,
-                website: values.website,
                 description: values.description,
                 other_business_type: values.other_business_type,
             };
+
+            if (!isWebsiteIncomplete) payload.website = values.website.trim();
 
             try {
                 setIsLoading(true);
