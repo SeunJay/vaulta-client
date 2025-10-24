@@ -2,7 +2,6 @@ import { countryNameToFlagMap } from "@/constants/maps";
 import React, { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import InfoSummary from "@/components/ui/info-summary/InfoSummary";
@@ -13,6 +12,8 @@ import ConfirmationModal from "@/components/modals/confirmation/ConfirmationModa
 import { useRouter } from "next/navigation";
 import formatCash from "@/lib/formatCash";
 import { parseCurrencyString } from "@/lib/utils";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 interface Props {
     account_id: string;
@@ -37,6 +38,7 @@ const PayoutConfirmation = ({
     invoice,
     handlePayoutConfirmation,
 }: Props) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
     const [otpModal, setOtpModal] = useState(false);
     const [confirmModal, setConfirmModal] = useState(false);
 
@@ -46,7 +48,7 @@ const PayoutConfirmation = ({
 
     const router = useRouter();
 
-    const symbol = currencyNameToSymbol[currencyCode];
+    const symbol = currencyDetails[currencyCode]?.sign;
 
     const totalTransactionAmount = parseCurrencyString(fee) + Number(amount);
     const formattedTotalTransactionAmount = formatCash(
@@ -128,6 +130,30 @@ const PayoutConfirmation = ({
                         />
                         <InfoSummary
                             heading="Account Number"
+                            value={beneficiaryDetails?.account_number || ""}
+                            isLengthy={false}
+                        />
+                        <InfoSummary
+                            heading="Transaction Fee"
+                            value={`${symbol}${fee}`}
+                        />
+                    </>
+                ) : null}
+
+                {currencyCode === "XAF" || currencyCode === "XOF" ? (
+                    <>
+                        <InfoSummary
+                            heading="Account Name"
+                            value={beneficiaryName}
+                            isLengthy={false}
+                        />
+                        <InfoSummary
+                            heading="Network"
+                            value={beneficiaryDetails?.bank_name || ""}
+                            isLengthy={false}
+                        />
+                        <InfoSummary
+                            heading="Mobile Number"
                             value={beneficiaryDetails?.account_number || ""}
                             isLengthy={false}
                         />

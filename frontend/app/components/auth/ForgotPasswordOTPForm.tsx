@@ -7,9 +7,9 @@ import MailIcon from "../svg_components/MailIcon";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import { getAuthData, setResetPasswordOTP } from "@/redux/auth/authSlice";
 import ResetPasswordModal from "../modals/auth/ResetPasswordModal";
-import { useSendResetPasswordTokenMutation } from "@/apiSlices/auth/authAPISlice";
 import { toast } from "react-toastify";
-import { APIStatus } from "@/types";
+import { APIStatus, BaseAPIResponse } from "@/types";
+import { axiosClient } from "@/apiSlices";
 
 const ForgotPasswordOTPForm = () => {
     const { email } = useAppSelector(getAuthData);
@@ -17,8 +17,6 @@ const ForgotPasswordOTPForm = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [resendInTimer, setResendInTimer] = useState(60);
     const [resendIn, setResendIn] = useState(true);
-
-    const [sendResetPasswordToken] = useSendResetPasswordTokenMutation();
 
     useEffect(() => {
         // timer for resending password
@@ -51,8 +49,14 @@ const ForgotPasswordOTPForm = () => {
 
     const handleResendResetPasswordToken = async () => {
         try {
-            const response = await sendResetPasswordToken({ email }).unwrap();
-            if (response.status === APIStatus.Success) {
+            const payload = {
+                email,
+            };
+            const response = await axiosClient.patch<BaseAPIResponse>(
+                "/auth/reset-password",
+                payload,
+            );
+            if (response.data.status === APIStatus.Success) {
                 setIsModalOpen(true);
             }
         } catch (error: any) {

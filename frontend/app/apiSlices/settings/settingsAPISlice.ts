@@ -6,6 +6,7 @@ import {
     FetchCurrencySettingsResponse,
     FormattedCurrencyDetails,
     FormattedCurrencySettingsResponse,
+    GenerateAPIKeyResponse,
     Initial2FASetupResponse,
 } from "./settingsAPI.types";
 
@@ -59,6 +60,17 @@ export const settingsAPISlice = apiService
                 query: data => ({
                     method: "POST",
                     url: "/settings/reset-2fa/complete",
+                    data: { ...data },
+                }),
+                invalidatesTags: ["Users"],
+            }),
+            generateAPIKey: build.mutation<
+                GenerateAPIKeyResponse,
+                { code: string }
+            >({
+                query: data => ({
+                    method: "POST",
+                    url: "/settings/api-key",
                     data: { ...data },
                 }),
                 invalidatesTags: ["Users"],
@@ -126,5 +138,6 @@ export const {
     useComplete2FAMutation,
     useInitiateReset2FAMutation,
     useReset2FAMutation,
+    useGenerateAPIKeyMutation,
     useFetchCurrencySettingsQuery,
 } = settingsAPISlice;

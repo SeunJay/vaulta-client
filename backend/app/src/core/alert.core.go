@@ -69,8 +69,26 @@ func (c *Core) sendAccountPayoutSlackAlert(ctx context.Context, txn *models.Tran
 	receiverAccountNumber := txn.ToAccountNumber
 	receiverBankName := txn.ToBankName
 
-	// there has been an outflow of N200.00 from account (Ibrahim Dada - 017873645 - GTB) to account (Jamiu Micheal - 09378732 - Stanbic IBTC), via anchor
-	message := fmt.Sprintf("There has been an outflow of %s from account (%s - %s - %s) to account (%s - %s - %s), via %s", amountString, *senderAccountName, *senderAccountNumber, *senderBankName, *receiverAccountName, *receiverAccountNumber, *receiverBankName, provider)
+	var (
+		message, receiverMobileNumber string
+		momoProvider                  constants.MomoProvider
+	)
+
+	if txn.MomoProvider != nil {
+		momoProvider = *txn.MomoProvider
+	}
+	if txn.MobileNumber != nil {
+		receiverMobileNumber = *txn.MobileNumber
+	}
+
+	switch *txn.PaymentMethod {
+	case constants.PaymentMethodMobileMoney.IsString():
+		// there has been an outflow of N200.00 from account (Ibrahim Dada - 017873645 - GTB) to account (Jamiu Micheal - 09378732 - Stanbic IBTC), via anchor
+		message = fmt.Sprintf("There has been an outflow of %s from account (%s - %s - %s) to account (%s - %s - %s), via %s", amountString, *senderAccountName, *senderAccountNumber, *senderBankName, *receiverAccountName, receiverMobileNumber, momoProvider, provider)
+	default:
+		// there has been an outflow of N200.00 from account (Ibrahim Dada - 017873645 - GTB) to account (Jamiu Micheal - 09378732 - Stanbic IBTC), via anchor
+		message = fmt.Sprintf("There has been an outflow of %s from account (%s - %s - %s) to account (%s - %s - %s), via %s", amountString, *senderAccountName, *senderAccountNumber, *senderBankName, *receiverAccountName, *receiverAccountNumber, *receiverBankName, provider)
+	}
 
 	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
@@ -96,9 +114,27 @@ func (c *Core) sendAccountPayoutRequestSlackAlert(user *models.User, txn *models
 	receiverAccountName := txn.ToAccountName
 	receiverAccountNumber := txn.ToAccountNumber
 	receiverBankName := txn.ToBankName
+	var (
+		receiverMobileNumber string
+		momoProvider         constants.MomoProvider
+	)
 
-	// Ajayi Wasiu (ajayi@abclimited.com) of ABC Limited has just requested for payment of N200.00 from account (Ibrahim Dada - 017873645 - GTB) to account (Jamiu Micheal - 09378732 - Stanbic IBTC)
-	message := fmt.Sprintf("%s %s (%s) of %s  has just requested for payment of %s from account (%s - %s - %s) to account (%s - %s - %s)", user.FirstName, user.LastName, user.Email, businessName, amountString, *senderAccountName, *senderAccountNumber, *senderBankName, *receiverAccountName, *receiverAccountNumber, *receiverBankName)
+	if txn.MomoProvider != nil {
+		momoProvider = *txn.MomoProvider
+	}
+	if txn.MobileNumber != nil {
+		receiverMobileNumber = *txn.MobileNumber
+	}
+
+	var message string
+	switch *txn.PaymentMethod {
+	case constants.PaymentMethodMobileMoney.IsString():
+		// Ajayi Wasiu (ajayi@abclimited.com) of ABC Limited has just requested for payment of N200.00 from account (Ibrahim Dada - 017873645 - GTB) to account (Jamiu Micheal - 09378732 - Stanbic IBTC)
+		message = fmt.Sprintf("%s %s (%s) of %s  has just requested for payment of %s from account (%s - %s - %s) to account (%s - %s - %s)", user.FirstName, user.LastName, user.Email, businessName, amountString, *senderAccountName, *senderAccountNumber, *senderBankName, *receiverAccountName, receiverMobileNumber, strings.ToUpper(momoProvider.ToString()))
+	default:
+		// Ajayi Wasiu (ajayi@abclimited.com) of ABC Limited has just requested for payment of N200.00 from account (Ibrahim Dada - 017873645 - GTB) to account (Jamiu Micheal - 09378732 - Stanbic IBTC)
+		message = fmt.Sprintf("%s %s (%s) of %s  has just requested for payment of %s from account (%s - %s - %s) to account (%s - %s - %s)", user.FirstName, user.LastName, user.Email, businessName, amountString, *senderAccountName, *senderAccountNumber, *senderBankName, *receiverAccountName, *receiverAccountNumber, *receiverBankName)
+	}
 
 	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
 		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)

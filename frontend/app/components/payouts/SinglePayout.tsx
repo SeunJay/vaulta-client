@@ -41,7 +41,7 @@ const SinglePayout = () => {
     const { activeAccount } = useAppSelector(getDashboardData);
     const { currencyCode, balance, id, network, wallet_address } =
         activeAccount;
-    const symbol = currencyNameToSymbol[currencyCode] || "";
+    const symbol = currencyDetails[currencyCode]?.sign || "";
 
     const isCrypto = currencyCode === "USDT" || currencyCode === "USDC";
 
