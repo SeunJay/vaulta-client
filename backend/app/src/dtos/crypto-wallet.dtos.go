@@ -63,4 +63,30 @@ type (
 		NetworkFee float64            `json:"network_fee"`
 		Currency   constants.Currency `json:"currency"`
 	}
+
+	// API-BASED
+	ApiCryptoWalletDto struct {
+		Id            uuid.UUID          `json:"id"`
+		Asset         constants.Currency `json:"asset"`
+		Network       constants.Network  `json:"network"`
+		WalletAddress string             `json:"wallet_address"`
+		Balance       *ApiBalanceDto     `json:"balance"`
+		Status        string             `json:"status"`
+		CreatedAt     time.Time          `json:"created_at"`
+		UpdatedAt     *time.Time         `json:"updated_at"`
+	}
+
+	ApiBalanceDto struct {
+		Total        float64 `json:"total"`
+		LockedAmount float64 `json:"locked_amount"`
+		Available    float64 `json:"available"`
+		Pending      float64 `json:"pending"`
+		Currency     string  `json:"currency"`
+		HasMinor     bool    `json:"has_minor"`
+	}
+
+	ApiCryptoWalletsDto struct {
+		CryptoWallets []*ApiCryptoWalletDto `json:"crypto_wallets"`
+		PageInfo      models.PagingInfo     `json:"paging"`
+	}
 )

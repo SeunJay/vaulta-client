@@ -64,7 +64,7 @@ func (c *Core) CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWa
 	c.log.Debug(">>>>> CREATED BALANCE-ID FOR CRYPTO WALLET: %s", balanceId)
 
 	// build and save a crypto wallet object
-	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, balanceId, user, walletDetails, data.Network.String())
+	cryptoWallet, err = c.buildAndSaveCryptoWallet(ctx, balanceId, user.BusinessId, walletDetails, data.Network.String(), nil)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -149,9 +149,9 @@ func parseCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.Crypt
 }
 
 // buildAndSaveCryptoWallet builds and saves a crypto wallet
-func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, balanceId *uuid.UUID, user *models.User, walletDetails *models.GenerateCryptoWalletResponse, network string) (*models.CryptoWallet, error) {
+func (c *Core) buildAndSaveCryptoWallet(ctx context.Context, balanceId *uuid.UUID, businessId uuid.UUID, walletDetails *models.GenerateCryptoWalletResponse, network string, customerRefId *string) (*models.CryptoWallet, error) {
 	cryptoWallet := &models.CryptoWallet{
-		BusinessId:        user.BusinessId,
+		BusinessId:        businessId,
 		BalanceId:         *balanceId,
 		ProviderReference: walletDetails.ProviderReference,
 		AssetId:           walletDetails.AssetId,

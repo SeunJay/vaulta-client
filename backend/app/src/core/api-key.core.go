@@ -56,6 +56,7 @@ func (c *Core) GenerateApiKey(ctx context.Context, data *dtos.Confirm2FADto, use
 	if err != nil {
 		return response.ServerError(err)
 	}
+
 	if err = c.logBusinessApiKeyCreated(ctx, user, user.Id, source); err != nil {
 		c.log.Debug("unable to execute business api key action: %v", err)
 	}

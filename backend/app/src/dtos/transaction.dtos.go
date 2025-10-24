@@ -30,65 +30,86 @@ type (
 	PaymentMode     string
 	TransactionType string
 
-	TransactionDto struct {
-		Id                        uuid.UUID                    `json:"id"`
-		BusinessId                uuid.UUID                    `json:"business_id"`
-		Source                    constants.TransactionSource  `json:"source"`
-		Destination               *constants.TransactionSource `json:"destination"`
-		SystemRateId              *uuid.UUID                   `json:"system_rate_id,omitempty"`
-		Reference                 string                       `json:"reference"`
-		Channel                   string                       `json:"channel"`
-		Mode                      string                       `json:"mode"`
-		TransactionType           string                       `json:"transaction_type"`
-		Status                    string                       `json:"status"`
-		FromAmount                models.BigFloat              `json:"from_amount"`
-		FromCurrency              string                       `json:"from_currency"`
-		FromCurrencyHasMinor      bool                         `json:"from_currency_has_minor"`
-		FromNetwork               *string                      `json:"from_network,omitempty"`
-		ToAmount                  models.BigFloat              `json:"to_amount"`
-		ToCurrency                string                       `json:"to_currency"`
-		ToCurrencyHasMinor        bool                         `json:"to_currency_has_minor"`
-		ToNetwork                 *string                      `json:"to_network,omitempty"`
-		Fee                       float64                      `json:"fee,omitempty"`
-		FeeCurrency               string                       `json:"fee_currency"`
-		FeeCurrencyHasMinor       bool                         `json:"fee_currency_has_minor"`
-		Narration                 *string                      `json:"narration,omitempty"`
-		ToAccountType             *string                      `json:"account_type,omitempty"`
-		ToAccountName             *string                      `json:"to_account_name,omitempty"`
-		ToAccountNumber           *string                      `json:"to_account_number,omitempty"`
-		ToBankName                *string                      `json:"to_bank_name,omitempty"`
-		ToBankAddress             *string                      `json:"to_bank_address,omitempty"`
-		ToCountryCode             *string                      `json:"to_country_code,omitempty"`
-		ToCountryAccountType      *string                      `json:"to_country_account_type,omitempty"`
-		ToCountryTransferCodeType *string                      `json:"to_country_transfer_code_type,omitempty"`
-		ToCountryTransferCode     *string                      `json:"to_country_transfer_code,omitempty"`
-		ToIntlTransferCodeType    *string                      `json:"to_intl_transfer_code_type,omitempty"`
-		ToIntlTransferCode        *string                      `json:"to_intl_transfer_code,omitempty"`
-		PaymentMethod             *string                      `json:"payment_method,omitempty"`
-		RoutingNumber             *string                      `json:"routing_number,omitempty"`
-		SwiftCode                 *string                      `json:"swift_code,omitempty"`
-		BankCode                  *string                      `json:"bank_code,omitempty"`
-		SortCode                  *string                      `json:"sort_code,omitempty"`
-		FromAccountType           *string                      `json:"from_account_type,omitempty"`
-		FromAccountName           *string                      `json:"from_account_name,omitempty"`
-		FromAccountNumber         *string                      `json:"from_account_number,omitempty"`
-		FromBankName              *string                      `json:"from_bank_name,omitempty"`
-		FromBankAddress           *string                      `json:"from_bank_address,omitempty"`
-		CurrentStage              *int                         `json:"current_stage,omitempty"`
-		ExpiresAt                 *time.Time                   `json:"expires_at,omitempty"`
-		CreatedAt                 time.Time                    `json:"created_at"`
-		UpdatedAt                 *time.Time                   `json:"updated_at,omitempty"`
-		CompletedAt               *time.Time                   `json:"completed_at,omitempty"`
-		FailureReason             *string                      `json:"failure_reason,omitempty"`
-		FromAddress               *string                      `json:"from_address,omitempty"`
-		ToAddress                 *string                      `json:"to_address,omitempty"`
-		HashUrl                   *string                      `json:"hash_url,omitempty"`
-		ExchangeRate              *float64                     `json:"exchange_rate,omitempty"`
-		ExchangeRateCurrency      *string                      `json:"exchange_rate_currency,omitempty"`
+	ApiTransactionDto struct {
+		Id                   uuid.UUID                    `json:"id"`
+		BusinessId           uuid.UUID                    `json:"business_id"`
+		Source               constants.TransactionSource  `json:"source"`
+		Destination          *constants.TransactionSource `json:"destination"`
+		Reference            string                       `json:"reference"`
+		Mode                 string                       `json:"mode"`
+		TransactionType      string                       `json:"transaction_type"`
+		Status               string                       `json:"status"`
+		FromAmount           models.BigFloat              `json:"from_amount"`
+		FromCurrency         string                       `json:"from_currency"`
+		FromCurrencyHasMinor bool                         `json:"from_currency_has_minor"`
+		FromNetwork          *string                      `json:"from_network,omitempty"`
+		ToAmount             models.BigFloat              `json:"to_amount"`
+		ToCurrency           string                       `json:"to_currency"`
+		ToCurrencyHasMinor   bool                         `json:"to_currency_has_minor"`
+		ToNetwork            *string                      `json:"to_network,omitempty"`
+		Fee                  float64                      `json:"fee,omitempty"`
+		FeeCurrency          string                       `json:"fee_currency"`
+		FeeCurrencyHasMinor  bool                         `json:"fee_currency_has_minor"`
+		Narration            *string                      `json:"narration,omitempty"`
+		CreatedAt            time.Time                    `json:"created_at"`
+		UpdatedAt            *time.Time                   `json:"updated_at,omitempty"`
+		CompletedAt          *time.Time                   `json:"completed_at,omitempty"`
+		FailureReason        *string                      `json:"failure_reason,omitempty"`
+		FromAddress          *string                      `json:"from_address,omitempty"`
+		ToAddress            *string                      `json:"to_address,omitempty"`
+		HashUrl              *string                      `json:"hash_url,omitempty"`
+		InvoiceUrl           *string                      `json:"invoice_url,omitempty"`
+		History              []*models.ChangeHistory      `json:"history"`
 	}
 
-	TransactionsDtoResponse struct {
-		Transactions []*TransactionDto `json:"transactions"`
-		PageInfo     models.PagingInfo `json:"pageInfo"`
+	ApiTransactionsDtoResponse struct {
+		Transactions []*ApiTransactionDto `json:"transactions"`
+		PageInfo     models.PagingInfo    `json:"paging"`
 	}
 )
+
+func ParseToApiTransactionDto(appEnv string, input *models.Transaction, invoiceUrl *string) *ApiTransactionDto {
+	var txnHashUrl *string
+	if input.FromNetwork != nil {
+		txnHashUrl = models.BuildBlockChainExplorerURL(appEnv, input.TxnHash, constants.Network(*input.FromNetwork))
+	}
+	return &ApiTransactionDto{
+		Id:                   input.Id,
+		BusinessId:           input.BusinessId,
+		Source:               input.Source,
+		Destination:          input.Destination,
+		Reference:            input.Reference,
+		Mode:                 input.Mode,
+		TransactionType:      constants.TransactionType(input.TransactionType).GetMappedString(),
+		Status:               input.Status,
+		FromAmount:           input.FromAmount,
+		FromCurrency:         input.FromCurrency,
+		FromCurrencyHasMinor: constants.Currency(input.FromCurrency).HasMinor(),
+		FromNetwork:          input.FromNetwork,
+		ToAmount:             input.ToAmount,
+		ToCurrency:           input.ToCurrency,
+		ToCurrencyHasMinor:   constants.Currency(input.ToCurrency).HasMinor(),
+		ToNetwork:            input.ToNetwork,
+		Fee:                  input.Fee,
+		FeeCurrency:          input.FeeCurrency,
+		FeeCurrencyHasMinor:  constants.Currency(input.FeeCurrency).HasMinor(),
+		Narration:            input.Narration,
+		CreatedAt:            input.CreatedAt,
+		UpdatedAt:            input.UpdatedAt,
+		CompletedAt:          input.CompletedAt,
+		FailureReason:        input.FailureReason,
+		FromAddress:          input.FromAddress,
+		ToAddress:            input.ToAddress,
+		HashUrl:              txnHashUrl,
+		InvoiceUrl:           invoiceUrl,
+		History:              input.History,
+	}
+}
+
+func ParseToApiTransactions(appEnv string, transactions []*models.Transaction) []*ApiTransactionDto {
+	var transactionsDto []*ApiTransactionDto
+	for _, transaction := range transactions {
+		transactionsDto = append(transactionsDto, ParseToApiTransactionDto(appEnv, transaction, nil))
+	}
+	return transactionsDto
+}

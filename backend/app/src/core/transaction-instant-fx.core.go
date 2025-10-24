@@ -1,26 +1,6 @@
 package core
 
-import (
-	"context"
-	"errors"
-	"fmt"
-	"github.com/Vaulta-Inc/go-internals/services/converterservice"
-	"math/big"
-	"strings"
-	"time"
-
-	"github.com/google/uuid"
-
-	"backend.app/src/common/constant"
-	"backend.app/src/common/message"
-	"backend.app/src/dtos"
-	"github.com/Vaulta-Inc/go-internals/common/constants"
-	"github.com/Vaulta-Inc/go-internals/common/helpers"
-	"github.com/Vaulta-Inc/go-internals/models"
-	"github.com/Vaulta-Inc/go-internals/response"
-)
-
-// HandleFireBlockTransactionInstantFX handles the fire blocks transactions
+/*// HandleFireBlockTransactionInstantFX handles the fire blocks transactions
 func (c *Core) HandleFireBlockTransactionInstantFX(ctx context.Context, event *dtos.FireBlocksTransactionEventDto) *response.Response {
 	if event.Data != nil {
 		return c.HandleFireBlockTransactionWithDataInstantFX(ctx, event.Data)
@@ -797,4 +777,4 @@ func (c *Core) convertFeeToNGNInstantFX(ctx context.Context, fee float64, feeCur
 	convertedFee := converterservice.CalculateConversionAmount(conversionRateDto, helpers.CreateNewBigFloat(fee), constants.Currency(convertFromCurrency), constants.CurrencyNGN)
 	convertedFeeFloat, _ := convertedFee.Float64()
 	return convertedFeeFloat, nil
-}
+}*/

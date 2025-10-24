@@ -100,6 +100,9 @@ type Operations interface {
 	CreateCryptoWallet(ctx context.Context, data *dtos.CreateCryptoWalletDto, user *models.User, source *models.AuditSource) *response.Response
 	GetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, user *models.User) *response.Response
 	GetCryptoWallets(ctx context.Context, user *models.User, query *models.APIPagingDto) *response.Response
+	// crypto-wallet via api
+	ApiGetCryptoWallets(ctx context.Context, business *models.Business, query *models.APIPagingDto) *response.Response
+	ApiGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, business *models.Business) *response.Response
 
 	// exchange rates
 	GetExchangeRatesAnalytics(ctx context.Context, data *dtos.GetRatesAnalyticsDto) *response.Response
@@ -167,6 +170,8 @@ type Operations interface {
 	GetSingleTransaction(ctx context.Context, transactionId, businessId uuid.UUID) *response.Response
 	GetTransactionsAnalytics(ctx context.Context, businessId uuid.UUID, baseCurrency constants.Currency, query *models.APIPagingDto) *response.Response
 	GetTransactionReceipt(ctx context.Context, transactionId uuid.UUID, user *models.User) *response.Response
+	ApiGetAllTransactions(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) *response.Response
+	ApiGetSingleTransaction(ctx context.Context, transactionHash string, businessId uuid.UUID) *response.Response
 
 	// webhook
 	HandleMetaMapVerification(ctx context.Context, event *dtos.MetaMapVerificationDto) *response.Response

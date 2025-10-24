@@ -55,6 +55,62 @@ func (mr *MockOperationsMockRecorder) AcceptInvite(ctx, user, data, source inter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AcceptInvite", reflect.TypeOf((*MockOperations)(nil).AcceptInvite), ctx, user, data, source)
 }
 
+// ApiGetAllTransactions mocks base method.
+func (m *MockOperations) ApiGetAllTransactions(ctx context.Context, businessId uuid.UUID, query *models.APIPagingDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApiGetAllTransactions", ctx, businessId, query)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ApiGetAllTransactions indicates an expected call of ApiGetAllTransactions.
+func (mr *MockOperationsMockRecorder) ApiGetAllTransactions(ctx, businessId, query interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetAllTransactions", reflect.TypeOf((*MockOperations)(nil).ApiGetAllTransactions), ctx, businessId, query)
+}
+
+// ApiGetCryptoWallets mocks base method.
+func (m *MockOperations) ApiGetCryptoWallets(ctx context.Context, business *models.Business, query *models.APIPagingDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApiGetCryptoWallets", ctx, business, query)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ApiGetCryptoWallets indicates an expected call of ApiGetCryptoWallets.
+func (mr *MockOperationsMockRecorder) ApiGetCryptoWallets(ctx, business, query interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetCryptoWallets", reflect.TypeOf((*MockOperations)(nil).ApiGetCryptoWallets), ctx, business, query)
+}
+
+// ApiGetSingleCryptoWallet mocks base method.
+func (m *MockOperations) ApiGetSingleCryptoWallet(ctx context.Context, cryptoWalletId uuid.UUID, business *models.Business) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApiGetSingleCryptoWallet", ctx, cryptoWalletId, business)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ApiGetSingleCryptoWallet indicates an expected call of ApiGetSingleCryptoWallet.
+func (mr *MockOperationsMockRecorder) ApiGetSingleCryptoWallet(ctx, cryptoWalletId, business interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetSingleCryptoWallet", reflect.TypeOf((*MockOperations)(nil).ApiGetSingleCryptoWallet), ctx, cryptoWalletId, business)
+}
+
+// ApiGetSingleTransaction mocks base method.
+func (m *MockOperations) ApiGetSingleTransaction(ctx context.Context, transactionHash string, businessId uuid.UUID) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApiGetSingleTransaction", ctx, transactionHash, businessId)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// ApiGetSingleTransaction indicates an expected call of ApiGetSingleTransaction.
+func (mr *MockOperationsMockRecorder) ApiGetSingleTransaction(ctx, transactionHash, businessId interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApiGetSingleTransaction", reflect.TypeOf((*MockOperations)(nil).ApiGetSingleTransaction), ctx, transactionHash, businessId)
+}
+
 // ChangePassword mocks base method.
 func (m *MockOperations) ChangePassword(ctx context.Context, data *dtos.ChangePasswordDto, user *models.User) *response.Response {
 	m.ctrl.T.Helper()
@@ -727,6 +783,20 @@ func (mr *MockOperationsMockRecorder) HandleGlobusPayments(ctx, event interface{
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleGlobusPayments", reflect.TypeOf((*MockOperations)(nil).HandleGlobusPayments), ctx, event)
 }
 
+// HandleMagmaSendPayoutCompleted mocks base method.
+func (m *MockOperations) HandleMagmaSendPayoutCompleted(ctx context.Context, data *banking.MagmaSendPayoutWebhook) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HandleMagmaSendPayoutCompleted", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// HandleMagmaSendPayoutCompleted indicates an expected call of HandleMagmaSendPayoutCompleted.
+func (mr *MockOperationsMockRecorder) HandleMagmaSendPayoutCompleted(ctx, data interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleMagmaSendPayoutCompleted", reflect.TypeOf((*MockOperations)(nil).HandleMagmaSendPayoutCompleted), ctx, data)
+}
+
 // HandleMetaMapBvnVerification mocks base method.
 func (m *MockOperations) HandleMetaMapBvnVerification(ctx context.Context, event *dtos.MetaMapBvnVerificationDto) *response.Response {
 	m.ctrl.T.Helper()
@@ -1257,4 +1327,18 @@ func (m *MockOperations) VerifyBusinessEmail(ctx context.Context, data *dtos.Ema
 func (mr *MockOperationsMockRecorder) VerifyBusinessEmail(ctx, data interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VerifyBusinessEmail", reflect.TypeOf((*MockOperations)(nil).VerifyBusinessEmail), ctx, data)
+}
+
+// VerifyMobileMoneyNumber mocks base method.
+func (m *MockOperations) VerifyMobileMoneyNumber(ctx context.Context, data *dtos.VerifyMobileMoneyDto) *response.Response {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "VerifyMobileMoneyNumber", ctx, data)
+	ret0, _ := ret[0].(*response.Response)
+	return ret0
+}
+
+// VerifyMobileMoneyNumber indicates an expected call of VerifyMobileMoneyNumber.
+func (mr *MockOperationsMockRecorder) VerifyMobileMoneyNumber(ctx, data interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VerifyMobileMoneyNumber", reflect.TypeOf((*MockOperations)(nil).VerifyMobileMoneyNumber), ctx, data)
 }

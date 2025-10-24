@@ -29,6 +29,8 @@ const (
 	authorizationHeader = "Authorization"
 	authorizationBearer = "Bearer"
 	apiKeyPrefix        = "sk"
+	apiKeyPrefixTest    = "test"
+	apiKeyPrefixLive    = "live"
 )
 
 // TokenMaker Interfaces which exposes all token related methods
@@ -197,14 +199,14 @@ func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business
 		return nil, err
 	}
 
+	if apiKey.Status == constants.ApiKeyStatusInActive.String() {
+		return nil, message.ErrInvalidKey
+	}
+
 	verified := m.apiKeyService.VerifyAPIKey(key, apiKey.Salt, apiKey.Hash)
 	if !verified {
 		m.log.Debug("AuthBusinessApiMiddleware: failed apikey verification")
 		return nil, message.ErrInvalidApiKey
-	}
-
-	if apiKey.Status == constants.ApiKeyStatusInActive.String() {
-		return nil, message.ErrInvalidKey
 	}
 
 	business, err := m.repo.GetBusiness(c, helpers.Map{"id": pad.EntityId})
@@ -224,7 +226,7 @@ func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business
 func (m *Middleware) fetchKey(requestKey string) string {
 	var requestApiKey string
 	appEnv := m.config.AppEnv
-	prefix := fmt.Sprintf("%s_%s_", apiKeyPrefix, appEnv)
+	prefix := fmt.Sprintf("%s_%s_", apiKeyPrefix, formatApiKeyPrefix(appEnv))
 	switch {
 	case strings.HasPrefix(requestKey, prefix):
 		requestApiKey = strings.TrimPrefix(requestKey, prefix)
@@ -234,4 +236,13 @@ func (m *Middleware) fetchKey(requestKey string) string {
 		return ""
 	}
 	return requestApiKey
+}
+
+func formatApiKeyPrefix(appEnv string) string {
+	prefix := apiKeyPrefixTest
+	switch appEnv {
+	case "prod":
+		prefix = apiKeyPrefixLive
+	}
+	return prefix
 }
