@@ -2,7 +2,6 @@ import { countryNameToFlagMap } from "@/constants/maps";
 import React, { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import { FormattedBeneficiary } from "@/apiSlices/beneficiary/beneficiaryAPI.types";
 import InfoSummaryCard from "@/components/ui/info-summary/InfoSummaryCard";
 import InfoSummary from "@/components/ui/info-summary/InfoSummary";
@@ -131,6 +130,30 @@ const PayoutConfirmation = ({
                         />
                         <InfoSummary
                             heading="Account Number"
+                            value={beneficiaryDetails?.account_number || ""}
+                            isLengthy={false}
+                        />
+                        <InfoSummary
+                            heading="Transaction Fee"
+                            value={`${symbol}${fee}`}
+                        />
+                    </>
+                ) : null}
+
+                {currencyCode === "XAF" || currencyCode === "XOF" ? (
+                    <>
+                        <InfoSummary
+                            heading="Account Name"
+                            value={beneficiaryName}
+                            isLengthy={false}
+                        />
+                        <InfoSummary
+                            heading="Network"
+                            value={beneficiaryDetails?.bank_name || ""}
+                            isLengthy={false}
+                        />
+                        <InfoSummary
+                            heading="Mobile Number"
                             value={beneficiaryDetails?.account_number || ""}
                             isLengthy={false}
                         />

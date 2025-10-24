@@ -68,10 +68,7 @@ const SupportedCurrencies = ({
 }: Props) => {
     const currencyDetails = useAppSelector(getCurrencyDetails);
     const supportedCurrencies = Object.entries(currencyDetails ?? {})
-        .filter(
-            ([key, value]) =>
-                value.status === "active" && value.has_minor && key,
-        )
+        .filter(([key, value]) => value.status && value.has_minor && key)
         .map(([key]) => key);
     const [clickedCurrency, setClickedCurrency] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
