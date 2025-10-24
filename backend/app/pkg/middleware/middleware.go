@@ -199,14 +199,14 @@ func (m *Middleware) AuthBusinessApiMiddleware(c *gin.Context) (*models.Business
 		return nil, err
 	}
 
+	if apiKey.Status == constants.ApiKeyStatusInActive.String() {
+		return nil, message.ErrInvalidKey
+	}
+
 	verified := m.apiKeyService.VerifyAPIKey(key, apiKey.Salt, apiKey.Hash)
 	if !verified {
 		m.log.Debug("AuthBusinessApiMiddleware: failed apikey verification")
 		return nil, message.ErrInvalidApiKey
-	}
-
-	if apiKey.Status == constants.ApiKeyStatusInActive.String() {
-		return nil, message.ErrInvalidKey
 	}
 
 	business, err := m.repo.GetBusiness(c, helpers.Map{"id": pad.EntityId})

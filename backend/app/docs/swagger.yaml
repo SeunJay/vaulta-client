@@ -262,6 +262,7 @@ definitions:
     - resource-not-found
     - token-expired
     - invalid-token
+    - invalid-api-key
     - invalid-passcode
     - user-already-exist
     - inactive-user
@@ -281,6 +282,7 @@ definitions:
     - HttpStatusResourceNotFound
     - HttpStatusTokenExpired
     - HttpStatusInvalidToken
+    - HttpStatusApiKey
     - HttpStatusInvalidPassCode
     - HttpStatusUserAlreadyExist
     - HttpStatusInactiveUser
