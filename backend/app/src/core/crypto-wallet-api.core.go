@@ -69,6 +69,7 @@ func parseApiCryptoWalletWithBalance(cryptoWallet *models.CryptoWallet) *dtos.Ap
 	return &dtos.ApiCryptoWalletDto{
 		Id:            cryptoWallet.Id,
 		WalletAddress: cryptoWallet.WalletAddress,
+		Asset:         constants.Currency(cryptoWallet.DisplaySymbol),
 		Network:       constants.Network(cryptoWallet.Network),
 		Status:        cryptoWallet.Status,
 		Balance:       balance,

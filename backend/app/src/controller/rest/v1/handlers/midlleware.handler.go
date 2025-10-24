@@ -157,8 +157,8 @@ func (h *Handler) AuthenticatedApiMiddleware() gin.HandlerFunc {
 		business, err := h.core.Middleware().AuthBusinessApiMiddleware(c)
 		if err != nil {
 			h.log.Debug(">>>>>> AuthenticatedApiMiddleware : %v", err)
-			status := constants.HttpStatusInvalidToken
-			result := response.Unauthorized(message.ErrInvalidInput, status)
+			status := constants.HttpStatusApiKey
+			result := response.Unauthorized(message.ErrInvalidApiKey, status)
 			c.JSON(result.Code, result)
 			c.Abort()
 		} else {

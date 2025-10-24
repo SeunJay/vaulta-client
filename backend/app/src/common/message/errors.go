@@ -117,6 +117,7 @@ var (
 	ErrCouldNotGenerateToken                           = errors.New("could not generate token")
 	ErrInvalidObjectID                                 = errors.New("invalid object id")
 	ErrInvalidInput                                    = errors.New("invalid input")
+	ErrInvalidApiKey                                   = errors.New("invalid api key")
 	ErrTooManyRequests                                 = errors.New("too many requests")
 	ErrAccessDenied                                    = errors.New("access denied")
 	ErrPaymentMethodNotYetImplemented                  = errors.New("payment method not yet implemented")
@@ -208,7 +209,6 @@ var (
 	ErrAnErrorOccurred                                 = errors.New("an error occurred")
 	ErrUpdateNotSuccessful                             = errors.New("update not successful")
 	ErrInvalidKey                                      = errors.New("invalid key")
-	ErrInvalidApiKey                                   = errors.New("authentication failed due to an invalid key")
 	ErrInvalidAuthorizationHeader                      = errors.New("authorization header is not provided")
 )
 
