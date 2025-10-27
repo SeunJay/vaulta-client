@@ -88,6 +88,17 @@ func (c *Core) uploadKybDocument(ctx context.Context, business *models.Business,
 		return response.Success(constant.DocumentSuccessfullyUploaded, document)
 	}
 
+	// update document
+	updateDocument := &models.Document{
+		DocumentType: docType.String(),
+		Url:          uploadedDoc.Url,
+	}
+
+	err = c.repo.UpdateDocumentById(ctx, existingDocument.Id, updateDocument)
+	if err != nil {
+		return response.ServerError(err)
+	}
+
 	// update business info
 	var update models.Business
 	kybData := business.KYB
