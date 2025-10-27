@@ -123,7 +123,7 @@ export const countryNameToCodeMap: Record<string, string> = {
     Colombia: "CO",
     Congo: "CG",
     "Costa Rica": "CR",
-    "Cote D'Ivoire (Ivory Coast)": "CI",
+    "Cote d'Ivoire": "CI",
     Croatia: "HR",
     Cuba: "CU",
     Cyprus: "CY",

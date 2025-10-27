@@ -16,10 +16,20 @@ export const feesAPISlice = apiService
     .injectEndpoints({
         endpoints: build => ({
             fetchFees: build.query<FetchFeeResponse, FeePayload>({
-                query: data => ({
-                    method: "GET",
-                    url: `/fee?amount=${data.amount}&transaction_type=${data.transaction_type}&currency=${data.currency}`,
-                }),
+                query: data => {
+                    const { amount, transaction_type, currency } = data;
+
+                    const isXAFORXOF = currency === "XAF" || currency === "XOF";
+
+                    const url = isXAFORXOF
+                        ? `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}&country=${data.country}&momo_provider=${data.momo_provider}&payment_method=${data.payment_method}`
+                        : `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}`;
+
+                    return {
+                        method: "GET",
+                        url,
+                    };
+                },
                 providesTags: ["Fees"],
             }),
 

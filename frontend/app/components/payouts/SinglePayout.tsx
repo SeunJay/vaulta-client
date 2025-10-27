@@ -7,7 +7,6 @@ import Input from "@/components/form/input/InputField";
 import { Button } from "@/components/ui/button";
 import { useAppSelector } from "@/redux/hook";
 import { getDashboardData } from "@/redux/dashboard/dashboardSlice";
-import { currencyNameToSymbol } from "@/constants/currencyMaps";
 import FileInput from "../form/input/FileInput";
 import BeneficiaryDropdown from "../accounts/_partial/BeneficiaryDropdown";
 import PayoutConfirmation from "./_partial/PayoutConfirmation";
@@ -25,6 +24,7 @@ import formatCash from "@/lib/formatCash";
 import { toast } from "react-toastify";
 import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 import { Spinner } from "../ui/Spinner";
+import { countryNameToCodeMap } from "@/constants/maps";
 
 const SinglePayout = () => {
     const currencyDetails = useAppSelector(getCurrencyDetails);
@@ -57,6 +57,10 @@ const SinglePayout = () => {
         balance: parseCurrencyString(balance),
     });
 
+    const selectedBeneficiaryData = beneficiaries.find(
+        b => b.id === selectedBeneficiary,
+    );
+
     const { data } = useFetchFeesQuery(
         {
             currency: currencyCode,
@@ -64,6 +68,10 @@ const SinglePayout = () => {
             amount: currencyDetails[currencyCode]?.has_minor
                 ? parseFloat(singlePayoutForm.values.amount) * 100
                 : parseFloat(singlePayoutForm.values.amount),
+            country:
+                countryNameToCodeMap[selectedBeneficiaryData?.country ?? ""],
+            momo_provider: selectedBeneficiaryData?.momo_provider ?? "",
+            payment_method: selectedBeneficiaryData?.payment_method ?? "",
         },
         {
             skip: singlePayoutForm.values.amount == "",

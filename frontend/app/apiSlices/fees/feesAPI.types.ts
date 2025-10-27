@@ -4,6 +4,9 @@ export interface FeePayload {
     amount: number;
     currency: string;
     transaction_type: string;
+    country?: string;
+    momo_provider?: string;
+    payment_method?: string;
 }
 
 export interface InstantFXFeePayload {
