@@ -15,8 +15,8 @@ type (
 		Currency        constants.Currency        `json:"currency" validate:"required,is_enum"`
 		TransactionType constants.TransactionType `json:"transaction_type" validate:"required,is_enum"`
 		Amount          float64                   `json:"amount" validate:"required,is_amount"`
-		MomoProvider    constants.MomoProvider    `json:"momo_provider" validate:"required,is_enum"`
-		Country         constants.Country         `json:"country" validate:"required,is_enum"`
+		MomoProvider    constants.MomoProvider    `json:"momo_provider" validate:"required_if=PaymentMethod mobile-money,omitempty,is_enum"`
+		Country         constants.Country         `json:"country" validate:"required_if=PaymentMethod mobile-money,omitempty,is_enum"`
 		PaymentMethod   constants.PaymentMethod   `json:"payment_method" validate:"required,is_enum"`
 	}
 
