@@ -71,10 +71,13 @@ const SinglePayout = () => {
             country:
                 countryNameToCodeMap[selectedBeneficiaryData?.country ?? ""],
             momo_provider: selectedBeneficiaryData?.momo_provider ?? "",
-            payment_method: selectedBeneficiaryData?.payment_method ?? "",
+            payment_method:
+                selectedBeneficiaryData?.payment_method.toLowerCase() ?? "",
         },
         {
-            skip: singlePayoutForm.values.amount == "",
+            skip:
+                singlePayoutForm.values.amount === "" ||
+                selectedBeneficiary === "",
         },
     );
 

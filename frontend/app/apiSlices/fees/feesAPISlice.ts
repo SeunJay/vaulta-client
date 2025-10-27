@@ -17,13 +17,21 @@ export const feesAPISlice = apiService
         endpoints: build => ({
             fetchFees: build.query<FetchFeeResponse, FeePayload>({
                 query: data => {
-                    const { amount, transaction_type, currency } = data;
+                    const {
+                        amount,
+                        transaction_type,
+                        currency,
+                        ...otherParams
+                    } = data;
+
+                    const { country, momo_provider, payment_method } =
+                        otherParams;
 
                     const isXAFORXOF = currency === "XAF" || currency === "XOF";
 
                     const url = isXAFORXOF
-                        ? `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}&country=${data.country}&momo_provider=${data.momo_provider}&payment_method=${data.payment_method}`
-                        : `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}`;
+                        ? `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}&country=${country}&momo_provider=${momo_provider}&payment_method=${payment_method}`
+                        : `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}&country=${country}&payment_method=${payment_method}`;
 
                     return {
                         method: "GET",
