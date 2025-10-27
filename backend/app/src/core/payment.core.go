@@ -93,7 +93,12 @@ func (c *Core) createDeposit(ctx context.Context, destination *dtos.TransactionE
 	currency := destination.Currency
 
 	// get fee
-	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), destination.TransactionType, data.Amount, &provider)
+	fees, err := c.getTransactionFee(ctx, dtos.CalculateFeesDto{
+		Currency:        constants.Currency(currency),
+		TransactionType: destination.TransactionType,
+		Amount:          data.Amount,
+		Provider:        &provider,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -172,11 +177,18 @@ func (c *Core) processAccountFunding(ctx context.Context, data *banking.AccountF
 	amountFloat := big.NewFloat(data.Amount)
 	amount := models.BigFloat{Float: amountFloat}
 	currency := data.Currency
+
 	// get fee
-	fees, err := c.getTransactionFee(ctx, constants.Currency(currency), txnType, data.Amount, &provider)
+	fees, err := c.getTransactionFee(ctx, dtos.CalculateFeesDto{
+		Currency:        constants.Currency(currency),
+		TransactionType: txnType,
+		Amount:          data.Amount,
+		Provider:        &provider,
+	})
 	if err != nil {
 		return response.ServerError(err)
 	}
+
 	settled := helpers.SubtractBigFloat(amount.Float, big.NewFloat(fees.Fee))
 	settledAmount := models.BigFloat{Float: settled}
 

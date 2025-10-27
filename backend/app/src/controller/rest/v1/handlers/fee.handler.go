@@ -23,9 +23,22 @@ import (
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Router /v1/fee [get]
 func (h *Handler) GetTransactionFee(c *gin.Context) {
+	momoProvider := c.Query("momo_provider")
+	country := c.Query("country")
+	paymentMethod := c.Query("payment_method")
 	var input = dtos.GetTransactionFeeDto{
 		Currency:        constants.Currency(c.Query("currency")),
 		TransactionType: constants.TransactionType(c.Query("transaction_type")),
+	}
+
+	if momoProvider != "" {
+		input.MomoProvider = constants.MomoProvider(momoProvider)
+	}
+	if country != "" {
+		input.Country = constants.Country(country)
+	}
+	if paymentMethod != "" {
+		input.PaymentMethod = constants.PaymentMethod(paymentMethod)
 	}
 
 	amount, err := strconv.ParseFloat(c.Query("amount"), 64)
