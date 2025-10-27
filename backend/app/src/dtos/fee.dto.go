@@ -15,6 +15,9 @@ type (
 		Currency        constants.Currency        `json:"currency" validate:"required,is_enum"`
 		TransactionType constants.TransactionType `json:"transaction_type" validate:"required,is_enum"`
 		Amount          float64                   `json:"amount" validate:"required,is_amount"`
+		MomoProvider    constants.MomoProvider    `json:"momo_provider" validate:"required,is_enum"`
+		Country         constants.Country         `json:"country" validate:"required,is_enum"`
+		PaymentMethod   constants.PaymentMethod   `json:"payment_method" validate:"required,is_enum"`
 	}
 
 	GetCryptoTransferFeeDto struct {
@@ -46,6 +49,16 @@ type (
 	FeeWithCurrency struct {
 		Fee      *big.Float         `json:"fee"`
 		Currency constants.Currency `json:"currency"`
+	}
+
+	CalculateFeesDto struct {
+		Amount          float64
+		Currency        constants.Currency
+		TransactionType constants.TransactionType
+		Provider        *constants.Provider
+		MomoProvider    *constants.MomoProvider
+		Country         *constants.Country
+		PaymentMethod   *constants.PaymentMethod
 	}
 )
 

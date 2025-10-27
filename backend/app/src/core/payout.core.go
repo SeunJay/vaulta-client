@@ -71,8 +71,28 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	numericAmount := models.BigFloat{Float: big.NewFloat(data.Amount)}
 	// get transaction type
 	txnType := constants.TransactionTypeAccountPayout
+
+	// get beneficiary
+	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId, "business_id": user.BusinessId})
+	if err != nil {
+		return response.ServerError(err)
+	}
+	feesDto := dtos.CalculateFeesDto{
+		Currency:        constants.Currency(account.Currency),
+		TransactionType: txnType,
+		Amount:          data.Amount,
+		Provider:        &currencySetting.Providers.DefaultOutflow,
+	}
+	if beneficiary.PaymentMethod == string(constants.PaymentMethodMobileMoney) {
+		paymentMethod := constants.PaymentMethodMobileMoney
+		feesDto.PaymentMethod = &paymentMethod
+		feesDto.MomoProvider = beneficiary.MomoProvider
+		country := constants.Country(beneficiary.Country)
+		feesDto.Country = &country
+	}
+
 	// get fee
-	fees, err := c.calculateTransactionFees(ctx, constants.Currency(account.Currency), txnType, data.Amount, &currencySetting.Providers.DefaultOutflow)
+	fees, err := c.calculateTransactionFees(ctx, feesDto)
 	if err != nil {
 		return response.ServerError(err)
 	}
@@ -97,10 +117,10 @@ func (c *Core) SendSinglePayout(ctx context.Context, data *dtos.SinglePayOutDto,
 	}
 
 	// get beneficiary
-	beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId, "business_id": user.BusinessId})
-	if err != nil {
-		return response.ServerError(err)
-	}
+	// beneficiary, err := c.repo.GetBeneficiary(ctx, helpers.Map{"id": data.BeneficiaryId, "business_id": user.BusinessId})
+	// if err != nil {
+	// 	return response.ServerError(err)
+	// }
 	// validate beneficiary currency
 	if beneficiary.Currency != account.Currency {
 		return response.BadRequest(message.ErrCurrencyMismatch)

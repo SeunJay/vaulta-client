@@ -18,8 +18,8 @@ import (
 )
 
 // GetTransactionFee returns the total transaction fee for a currency based on a transaction type, and an optional amount value
-func (c *Core) getTransactionFee(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount float64, provider *constants.Provider) (*models.AmountFeeResponse, error) {
-	transactionFees, err := c.calculateTransactionFees(ctx, currency, transactionType, amount, provider)
+func (c *Core) getTransactionFee(ctx context.Context, data dtos.CalculateFeesDto) (*models.AmountFeeResponse, error) {
+	transactionFees, err := c.calculateTransactionFees(ctx, data)
 	if err != nil && err != message.ErrTransactionFeeNotFound {
 		return nil, err
 	}
@@ -33,11 +33,11 @@ func (c *Core) getTransactionFee(ctx context.Context, currency constants.Currenc
 	}
 
 	return &models.AmountFeeResponse{
-		Amount:   amount,
+		Amount:   data.Amount,
 		Fee:      totalFees,
-		Currency: currency.ToString(),
-		ToDebit:  amount + totalFees,
-		ToCredit: amount - totalFees,
+		Currency: data.Currency.ToString(),
+		ToDebit:  data.Amount + totalFees,
+		ToCredit: data.Amount - totalFees,
 	}, nil
 }
 
@@ -57,18 +57,46 @@ func (c *Core) GetTransactionFee(ctx context.Context, data *dtos.GetTransactionF
 	default:
 		provider = currencySetting.Providers.DefaultOutflow
 	}
+	feeDto := dtos.CalculateFeesDto{
+		Currency:        data.Currency,
+		TransactionType: data.TransactionType,
+		Amount:          data.Amount,
+		Provider:        &provider,
+	}
 
-	transactionFees, err := c.getTransactionFee(ctx, data.Currency, data.TransactionType, data.Amount, &provider)
+	if data.Country != "" {
+		feeDto.Country = &data.Country
+	}
+	if data.MomoProvider != "" {
+		feeDto.MomoProvider = &data.MomoProvider
+	}
+
+	if data.PaymentMethod != "" {
+		feeDto.PaymentMethod = &data.PaymentMethod
+	}
+
+	//  data.Currency, data.TransactionType, data.Amount, &provider
+	transactionFees, err := c.getTransactionFee(ctx, feeDto)
 	if err != nil {
 		return response.ServerError(err)
 	}
 	return response.Success(constants.TransactionFeeSuccessfullyFetched, transactionFees)
 }
-func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.Currency, transactionType constants.TransactionType, amount float64, provider *constants.Provider) ([]*models.FeeStructure, error) {
-	query := helpers.Map{"currency": currency, "transaction_type": transactionType}
-	if provider != nil {
-		query["provider"] = *provider
+func (c *Core) calculateTransactionFees(ctx context.Context, data dtos.CalculateFeesDto) ([]*models.FeeStructure, error) {
+	query := helpers.Map{"currency": data.Currency, "transaction_type": data.TransactionType}
+	if data.Provider != nil {
+		query["provider"] = *data.Provider
 	}
+	if data.Country != nil {
+		query["country"] = *data.Country
+	}
+	if data.PaymentMethod != nil {
+		query["payment_method"] = *data.PaymentMethod
+	}
+	if data.MomoProvider != nil {
+		query["momo_provider"] = *data.MomoProvider
+	}
+
 	fees, err := c.repo.GetMultipleFees(ctx, query)
 	if err != nil {
 		return nil, err
@@ -88,19 +116,19 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 
 		if fee.Percentage != nil {
 			feePercentage := *fee.Percentage
-			feeAmount += (feePercentage / 100) * amount
+			feeAmount += (feePercentage / 100) * data.Amount
 		}
 		if fee.Range != nil {
 			var rangeFee float64
 			for _, data := range fee.Range.Data {
-				isWithinRange := amount >= data.Min && (amount <= data.Max || data.Max == -1)
+				isWithinRange := data.Amount >= data.Min && (data.Amount <= data.Max || data.Max == -1)
 				if isWithinRange {
 					switch data.FeeType {
 					case constants.FeeTypeFlat:
 						rangeFee += data.Amount
 					case constants.FeeTypePercentage:
 
-						percent := (data.Amount / 100) * amount
+						percent := (data.Amount / 100) * data.Amount
 						rangeFee += percent
 					}
 					if rangeFee > data.Cap && data.Cap != 0 {
@@ -119,7 +147,7 @@ func (c *Core) calculateTransactionFees(ctx context.Context, currency constants.
 
 		feeStructure := models.FeeStructure{
 			FeeAmount: feeAmount,
-			TxnAmount: amount,
+			TxnAmount: data.Amount,
 			Provider:  fee.Provider,
 			Currency:  fee.Currency,
 		}
@@ -239,8 +267,13 @@ func (c *Core) GetCryptoTransferFee(ctx context.Context, data *dtos.GetCryptoTra
 	return response.Success(constants.CryptoNetworkFeeSuccessfullyFetched, fee)
 }
 
-func (c *Core) getTotalInternalTransactionFees(ctx context.Context, token constants.Currency, amount float64, provider constants.Provider, transactionType constants.TransactionType) (float64, error) {
-	transactionFees, err := c.calculateTransactionFees(ctx, token, transactionType, amount, &provider)
+func (c *Core) getTotalInternalTransactionFees(ctx context.Context, currency constants.Currency, amount float64, provider constants.Provider, transactionType constants.TransactionType) (float64, error) {
+	transactionFees, err := c.calculateTransactionFees(ctx, dtos.CalculateFeesDto{
+		Currency:        currency,
+		TransactionType: transactionType,
+		Amount:          amount,
+		Provider:        &provider,
+	})
 	if err != nil {
 		return 0, err
 	}
