@@ -9,6 +9,8 @@ import useExchangeRates from "@/hooks/dashboard/useExchangeRates";
 const ExchangeRatesContainer = () => {
     const [referenceCurrencyCode, setReferenceCurrencyCode] = useState("USDT");
     const [selectedCurrency, setSelectedCurrency] = useState("NGN");
+    const [fromAmount, setFromAmount] = useState(1);
+    const [toAmount, setToAmount] = useState(1);
 
     const {
         isFetching,
@@ -39,6 +41,22 @@ const ExchangeRatesContainer = () => {
                 : `${formatCash("", latestRate)} ${referenceCurrencyCode} = 1 ${selectedCurrency}`;
 
         return exchangeRateText;
+    }, [latestRate, referenceCurrencyCode, selectedCurrency]);
+
+    useMemo(() => {
+        if (!latestRate || latestRate === 0) return "";
+
+        if (referenceCurrencyCode === selectedCurrency) {
+            setToAmount(1);
+            setFromAmount(1);
+            return;
+        }
+
+        if (selectedCurrency === rate_currency) {
+            setToAmount(latestRate);
+        } else {
+            setFromAmount(latestRate);
+        }
     }, [latestRate, referenceCurrencyCode, selectedCurrency]);
 
     return (
@@ -72,13 +90,13 @@ const ExchangeRatesContainer = () => {
                         <CurrencyDropdown
                             className="w-full lg:w-[200px]"
                             selectedCurrency={referenceCurrencyCode}
-                            amount={1}
+                            amount={fromAmount}
                             handleCurrencyCodeChange={handleReferenceCodeUpdate}
                         />
                         <CurrencyDropdown
                             className="w-full lg:w-[200px]"
                             selectedCurrency={selectedCurrency}
-                            amount={latestRate}
+                            amount={toAmount}
                             handleCurrencyCodeChange={handleCurrencyCodeUpdate}
                         />
                     </div>
