@@ -238,31 +238,29 @@ const SupportedAssets = ({
                 })}
             </section>
 
-            <div className="mx-auto mt-3 flex w-full flex-col gap-4">
-                <div className="flex justify-start gap-2.5">
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] px-[10px] py-[5px] font-medium text-[#414651] md:h-[42px] dark:text-[#fff]"
-                        onClick={() => handleModalVisibility(false)}
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        type="submit"
-                        variant="primary"
-                        className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
-                        disabled={
-                            !createCryptoWalletValues.dirty ||
-                            isLoading ||
-                            Object.values(createCryptoWalletValues.values).some(
-                                value => value === "",
-                            )
-                        }
-                    >
-                        {isLoading ? <Spinner /> : "Request Account"}
-                    </Button>
-                </div>
+            <div className="mx-auto mt-3 flex w-full flex-col-reverse items-center justify-between gap-4 md:h-auto md:flex-row md:gap-5">
+                <Button
+                    type="button"
+                    variant="ghost"
+                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] px-[10px] py-[5px] font-medium text-[#414651] md:h-[42px] dark:border-[#0C0E12] dark:bg-[#0C0E12] dark:text-white"
+                    onClick={() => handleModalVisibility(false)}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    type="submit"
+                    variant="primary"
+                    className="flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] bg-[#EAAA08] px-[10px] py-[5px] font-medium text-[#fff] md:h-[42px]"
+                    disabled={
+                        !createCryptoWalletValues.dirty ||
+                        isLoading ||
+                        Object.values(createCryptoWalletValues.values).some(
+                            value => value === "",
+                        )
+                    }
+                >
+                    {isLoading ? <Spinner /> : "Request Account"}
+                </Button>
             </div>
         </form>
     );

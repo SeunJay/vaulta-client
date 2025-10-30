@@ -57,7 +57,7 @@ const CustomBaseModal = ({
                 }}
             >
                 <div
-                    className={`animate-fadeInRight z-9999 h-fit w-full border bg-white dark:border-white dark:bg-[#000] ${modalContentClassName ?? ""}`}
+                    className={`animate-fadeInRight z-9999 h-fit w-full border bg-white  dark:bg-[#13161B] ${modalContentClassName ?? ""}`}
                 >
                     <div
                         className={`z-9999 h-full w-full ${modalChildrenClassName ?? ""}`}
