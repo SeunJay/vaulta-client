@@ -78,7 +78,7 @@ const APISettingsForm = () => {
             <div className="mx-auto mt-[40px] flex h-auto w-full flex-col-reverse items-center justify-between gap-4 md:flex-row md:gap-5">
                 <Button
                     variant="ghost"
-                    className="mx-auto flex h-[50px] w-full cursor-pointer items-center gap-3 rounded-[7px] border border-[#D5D7DA] p-0 px-[10px] py-[5px] text-right font-medium text-[#414651] md:h-[42px] md:max-w-[200px] dark:text-[#fff]"
+                    className="mx-auto flex h-[50px] w-full flex-1 cursor-pointer items-center gap-2 rounded-[7px] border border-[#D5D7DA] px-[10px] py-[5px] font-medium text-[#414651] md:h-[42px] md:max-w-[200px] dark:border-[#0C0E12] dark:bg-[#0C0E12] dark:text-white"
                     type="submit"
                     onClick={() => setOtpModal(true)}
                 >

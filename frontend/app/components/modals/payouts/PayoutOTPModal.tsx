@@ -59,7 +59,7 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
 
     return (
         <Dialog open={isOpen} onOpenChange={() => handleModalVisibility(false)}>
-            <DialogContent className="max-w-[480px] overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px] dark:border-white">
+            <DialogContent className="w-full overflow-hidden px-2 pt-5 pb-[40px] md:p-6 md:pb-[40px] dark:bg-[#13161B]">
                 <DialogHeader className="flex flex-col items-center gap-[16px] md:items-start">
                     <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] border border-[#D5D7DA]">
                         <KeyIcon />
@@ -75,10 +75,10 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
                     </div>
                 </DialogHeader>
                 <div className="absolute -top-10 -left-10 z-40 hidden md:block">
-                    <div className="absolute top-[-35] left-[-35] z-40 h-[250px] w-[250px] rounded-full border border-[#D5D7DA] opacity-30" />
-                    <div className="absolute top-[-8] left-[-5] h-[190px] w-[190px] rounded-full border border-[#D5D7DA] opacity-30" />
-                    <div className="absolute top-[20px] left-[20px] h-[140px] w-[140px] rounded-full border border-[#D5D7DA] opacity-30" />
-                    <div className="absolute top-[43px] left-[45px] h-[90px] w-[90px] rounded-full border border-[#D5D7DA] opacity-30" />
+                    <div className="absolute top-[-35] left-[-35] z-40 h-[250px] w-[250px] rounded-full border border-[#D5D7DA] opacity-30 dark:hidden dark:border-[#919294]" />
+                    <div className="absolute top-[-8] left-[-5] h-[190px] w-[190px] rounded-full border border-[#D5D7DA] opacity-30 dark:hidden" />
+                    <div className="absolute top-[20px] left-[20px] h-[140px] w-[140px] rounded-full border border-[#D5D7DA] opacity-30 dark:hidden" />
+                    <div className="absolute top-[43px] left-[45px] h-[90px] w-[90px] rounded-full border border-[#D5D7DA] opacity-30 dark:hidden" />
                 </div>
                 <form
                     onSubmit={onSubmit}
@@ -98,27 +98,27 @@ const PayoutOTPModal = <T extends BaseFormikValues>({
                             <InputOTPGroup className="!z-9999 gap-[10px]">
                                 <InputOTPSlot
                                     index={0}
-                                    className="!z-9999 h-[50px] w-[50px] rounded-[10px] md:h-[64px] md:w-[64px]"
+                                    className="!z-9999 h-[40px] w-[40px] rounded-[10px] md:h-[64px] md:w-[64px] dark:bg-[#0C0E12]"
                                 />
                                 <InputOTPSlot
                                     index={1}
-                                    className="!z-9999 h-[50px] w-[50px] rounded-[10px] md:h-[64px] md:w-[64px]"
+                                    className="!z-9999 h-[40px] w-[40px] rounded-[10px] md:h-[64px] md:w-[64px] dark:bg-[#0C0E12]"
                                 />
                                 <InputOTPSlot
                                     index={2}
-                                    className="!z-9999 h-[50px] w-[50px] rounded-[10px] md:h-[64px] md:w-[64px]"
+                                    className="!z-9999 h-[40px] w-[40px] rounded-[10px] md:h-[64px] md:w-[64px] dark:bg-[#0C0E12]"
                                 />
                                 <InputOTPSlot
                                     index={3}
-                                    className="!z-9999 h-[50px] w-[50px] rounded-[10px] md:h-[64px] md:w-[64px]"
+                                    className="!z-9999 h-[40px] w-[40px] rounded-[10px] md:h-[64px] md:w-[64px] dark:bg-[#0C0E12]"
                                 />
                                 <InputOTPSlot
                                     index={4}
-                                    className="!z-9999 h-[50px] w-[50px] rounded-[10px] md:h-[64px] md:w-[64px]"
+                                    className="!z-9999 h-[40px] w-[40px] rounded-[10px] md:h-[64px] md:w-[64px] dark:bg-[#0C0E12]"
                                 />
                                 <InputOTPSlot
                                     index={5}
-                                    className="!z-9999 h-[50px] w-[50px] rounded-[10px] md:h-[64px] md:w-[64px]"
+                                    className="!z-9999 h-[40px] w-[40px] rounded-[10px] md:h-[64px] md:w-[64px] dark:bg-[#0C0E12]"
                                 />
                             </InputOTPGroup>
                         </InputOTP>

@@ -300,7 +300,7 @@ const SwapForm = ({ onOtpModalTrigger, handleModalVisibility }: Props) => {
                 <div className="mx-auto mt-[12px] flex w-full flex-col-reverse items-center gap-4 md:flex-row md:gap-5">
                     <Button
                         variant="ghost"
-                        className="h-[50px] w-full flex-1 rounded-[7px] border border-[#D5D7DA] text-[#414651] dark:text-white"
+                        className="h-[50px] w-full flex-1 rounded-[7px] border border-[#D5D7DA] text-[#414651] dark:border-[#0C0E12] dark:bg-[#0C0E12] dark:text-white"
                         type="button"
                         onClick={handleClose}
                     >

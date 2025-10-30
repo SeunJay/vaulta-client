@@ -71,7 +71,7 @@ const AccountSwitcher = ({ id, currencyCode, balance, network }: Props) => {
             <div className="flex flex-col gap-[6px]">
                 <Popover open={open} onOpenChange={setOpen}>
                     <div className="flex items-center gap-3.5 text-[14px] font-semibold text-[#717680]">
-                        <span>{currencyCode} Balance</span>
+                        <span className="">{currencyCode} Balance</span>
 
                         <PopoverTrigger asChild>
                             <span
@@ -127,7 +127,7 @@ const AccountSwitcher = ({ id, currencyCode, balance, network }: Props) => {
                         </PopoverContent>
                     </div>
                 </Popover>
-                <p className="m-0 text-[12px] text-[#717680]">
+                <p className="m-0 text-[12px] text-[#717680] dark:text-white">
                     {`${symbol}${balance.toLocaleString()}`}
                 </p>
             </div>

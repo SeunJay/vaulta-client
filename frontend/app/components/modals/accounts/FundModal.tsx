@@ -92,7 +92,6 @@ const FundModal = ({
             destination_id: id,
         };
         try {
-            console.log(payload);
             const response = await createDeposit(payload).unwrap();
             if (response.status === APIStatus.Success) {
                 setCollectionAccount({
@@ -112,7 +111,7 @@ const FundModal = ({
         <CustomBaseModal
             isOpen={isOpen}
             onClickAway={() => handleModalVisibility(false)}
-            modalClassName="bg-[white] p-[20px] w-full dark:border-white"
+            modalClassName="bg-[white] p-[20px] w-full dark:border-[#c6c3c3]"
             modalContentClassName="w-full md:max-w-[480px] overflow-y-auto p-[20px] rounded-[15px] no-scrollbar"
         >
             <div className="flex flex-col gap-[16px] dark:border-[#373A41]">
@@ -155,10 +154,10 @@ const FundModal = ({
                             className="mt-0 gap-0 md:mt-0"
                         >
                             <TabsList className="mx-auto min-h-[42px] w-full bg-white p-0 md:mx-0 md:w-fit md:p-1 dark:bg-[#0C0E12]">
-                                <div className="no-scrollbar mx-auto flex w-[95%] gap-[15px] overflow-auto md:w-full">
+                                <div className="no-scrollbar mx-auto flex w-[95%] gap-[15px] overflow-auto md:w-full dark:bg-[#13161B]">
                                     <TabsTrigger
                                         value="asset-transfer"
-                                        className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
+                                        className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:!bg-transparent data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-x-0 dark:border-t-0 dark:!shadow-none dark:hover:bg-[#13161B] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
                                     >
                                         {!cryptoCurrencies.includes(
                                             currencyCode,
@@ -168,7 +167,7 @@ const FundModal = ({
                                     </TabsTrigger>
                                     <TabsTrigger
                                         value="swap"
-                                        className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-0 dark:!shadow-none dark:hover:bg-[#0C0E12] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
+                                        className="flex h-[40px] w-fit flex-0 cursor-pointer justify-start gap-0 rounded-[0px] px-0 text-left text-[14px] font-normal text-[#717680] !shadow-none hover:font-normal hover:!text-[#A15C07] data-[state=active]:border-b-[#CA8504] data-[state=active]:!bg-transparent data-[state=active]:font-normal data-[state=active]:text-[#A15C07] dark:border-x-0 dark:border-t-0 dark:!shadow-none dark:hover:bg-[#13161B] dark:data-[state=active]:border-b-[#CA8504] dark:data-[state=active]:text-[#A15C07]"
                                     >
                                         Swap Currency
                                     </TabsTrigger>
