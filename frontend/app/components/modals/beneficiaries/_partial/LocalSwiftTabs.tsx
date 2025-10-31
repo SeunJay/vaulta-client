@@ -134,6 +134,28 @@ const LocalSwiftTabs = ({
                         />
                     </div>
 
+                    <div className="flex w-full flex-col gap-[7px]">
+                        <Label className="mb-[px] text-[13px] text-[#414651]">
+                            Bank Address
+                        </Label>
+
+                        <Input
+                            name="bank_address"
+                            value={addBeneficiaryFormik.values.bank_address}
+                            onChange={addBeneficiaryFormik.handleChange}
+                            placeholder="Enter bank name"
+                            type="text"
+                            error={
+                                addBeneficiaryFormik?.errors?.bank_address
+                                    ?.length
+                                    ? addBeneficiaryFormik?.errors?.bank_address
+                                          ?.length > 0
+                                    : false
+                            }
+                            hint={addBeneficiaryFormik?.errors?.bank_address}
+                        />
+                    </div>
+
                     <div className="flex h-[92px] w-full items-center gap-[12px] rounded-[12px] border border-[#D5D7DA] p-[10px] md:p-[16px]">
                         <span className="flex h-[35px] w-[35px] items-center justify-center rounded-full md:border md:border-[#CA8504]">
                             <AlertCircle strokeColor="#CA8504" />

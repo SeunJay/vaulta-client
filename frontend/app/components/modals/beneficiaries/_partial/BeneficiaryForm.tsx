@@ -53,6 +53,9 @@ const BeneficiaryForm = ({
             currencyCode,
         });
 
+    console.log(addBeneficiaryForm.errors);
+    console.log(addBeneficiaryForm.values.payment_method);
+
     const selectedCurrency = addBeneficiaryForm.values.currency;
 
     useEffect(() => {
