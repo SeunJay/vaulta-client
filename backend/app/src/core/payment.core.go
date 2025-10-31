@@ -985,6 +985,11 @@ func (c *Core) SwapCurrency(ctx context.Context, data *dtos.CurrencySwapDto, use
 	if err = c.sendSwapCurrencyNotification(ctx, business, txn, sourceEntity, destinationEntity, exchangeRate); err != nil {
 		c.log.Debug(">>>>>> sendSwapCurrencyNotification error : %v ", err)
 	}
+
+	// send swap slack alert
+	if err = c.sendCurrencySwapSlackAlert(user, txn, business.CompanyName); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING CURRENCY SWAP ALERT: %v", err)
+	}
 	return response.Success(constant.CurrencySwapCompleted, nil)
 }
 
