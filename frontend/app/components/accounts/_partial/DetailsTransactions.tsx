@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useFetchTransactionsQuery } from "@/apiSlices/transactions/transactionsAPISlice";
 import useTransactionsFilters from "@/hooks/transactions/useTransactionsFilters";
 import FilterPopover from "@/components/ui/filters/FilterPopover";
@@ -9,12 +9,16 @@ import MobileTableRow from "./MobileTableRow";
 import CustomTable from "@/components/tables/CustomTable";
 import { useRouter } from "next/navigation";
 import { getTransactionsColumns } from "@/components/transactions/_partial/TransactionsColumns";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 interface Props {
     account_id: string;
 }
 
 const DetailsTransactions = ({ account_id }: Props) => {
+    const currencySettings = useAppSelector(getCurrencyDetails);
+
     const [cursor, setCursor] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
 
@@ -60,6 +64,28 @@ const DetailsTransactions = ({ account_id }: Props) => {
             mode,
         },
     });
+
+    const formattedTransactions = useMemo(() => {
+        if (!data?.transactions) return [];
+
+        return data.transactions.map((transaction, i) => {
+            const amountCurrency =
+                transaction.category.toLowerCase() === "inflow"
+                    ? transaction.to_currency
+                    : transaction.from_currency;
+
+            const amountSign = currencySettings[amountCurrency]?.sign || "";
+            const firstCharacter = transaction.amount.charAt(0);
+            let amount = transaction.amount.slice(1);
+            amount = `${firstCharacter}${amountSign}${amount}`;
+
+            return {
+                ...transaction,
+                amount,
+                fee: `${currencySettings[transaction.feeCurrency]?.sign || ""}${transaction.fee}`,
+            };
+        });
+    }, [data, currencySettings]);
 
     return (
         <div className="flex w-full flex-col">
@@ -121,7 +147,7 @@ const DetailsTransactions = ({ account_id }: Props) => {
             </div>
             {data?.transactions !== undefined &&
             data?.transactions.length > 0 ? (
-                <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41] bg-[#0C0E12]">
+                <div className="mt-[24px] mb-[-10px] hidden h-[69px] w-full items-center rounded-t-lg border border-b-0 border-[#E9EAEB] px-5.5 md:flex dark:border-[#373A41] dark:bg-[#0C0E12]">
                     <div className="flex w-full justify-between gap-2">
                         <h2 className="font-semibold">Transaction</h2>
                     </div>
@@ -129,7 +155,7 @@ const DetailsTransactions = ({ account_id }: Props) => {
             ) : null}
             <CustomTable
                 isLoading={isFetching}
-                data={data?.transactions || []}
+                data={formattedTransactions || []}
                 columns={columns}
                 page={data?.pageInfo.page || 1}
                 previousCursor={data?.pageInfo.previous_cursor || ""}

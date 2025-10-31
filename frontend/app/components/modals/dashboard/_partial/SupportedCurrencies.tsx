@@ -111,7 +111,7 @@ const SupportedCurrencies = ({
     };
 
     return (
-        <form className="no-scrollbar flex h-[300px] w-full flex-col gap-[20px] overflow-y-auto md:h-auto">
+        <form className="no-scrollbar flex h-[300px] w-full flex-col gap-[20px] overflow-y-auto md:h-[400px]">
             <SearchBar
                 onSearch={handleSearch}
                 placeholder="Search currency"
