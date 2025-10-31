@@ -170,7 +170,7 @@ func (c *Core) sendDepositCreatedSlackAlert(user *models.User, txn *models.Trans
 	return nil
 }
 
-// sendAccountFundingSlackAlert sends a slack alert for account funding events
+// sendCurrencySwapSlackAlert sends a slack alert for currency swap events
 func (c *Core) sendCurrencySwapSlackAlert(user *models.User, txn *models.Transaction, businessName string) error {
 	amountFloat := txn.FromAmount.Float
 	currency := txn.FromCurrency
