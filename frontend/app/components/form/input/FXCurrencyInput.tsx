@@ -12,6 +12,8 @@ import CurrencyInput from "react-currency-input-field";
 import { countryNameToFlagMap } from "@/constants/maps";
 import ChevronDownIcon from "@/components/svg_components/ChevronDownIcon";
 import { Check } from "lucide-react";
+import { useAppSelector } from "@/redux/hook";
+import { getCurrencyDetails } from "@/redux/settings/settingsSlice";
 
 interface FXAccount {
     id: string;
@@ -43,13 +45,15 @@ const FXCurrencyInput = ({
     disabled = false,
     isHideBalance = true,
 }: Props) => {
+    const currencyDetails = useAppSelector(getCurrencyDetails);
+
     const currencyCode = account.currencyCode;
     const [open, setOpen] = useState(false);
 
     const { theme } = useTheme();
     const isDarkMode = theme === "dark";
 
-    const symbol = currencyNameToSymbol[currencyCode] || "";
+    const symbol = currencyDetails[currencyCode]?.sign || "";
 
     const spanRef = useRef<HTMLSpanElement>(null);
     const wrapperRef = useRef<HTMLDivElement>(null);
@@ -199,7 +203,7 @@ const FXCurrencyInput = ({
                         className="relative flex items-center gap-1"
                     >
                         <span className="m-0 text-[20px] font-semibold text-[#717680]">
-                            {currencyNameToSymbol[currencyCode]}
+                            {currencyDetails[currencyCode]?.sign || ""}
                         </span>
                         <CurrencyInput
                             name="currency"

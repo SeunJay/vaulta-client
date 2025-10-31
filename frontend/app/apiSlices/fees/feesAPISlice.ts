@@ -8,6 +8,7 @@ import {
     FetchInstantFXFeeResponse,
     InstantFXFeePayload,
 } from "./feesAPI.types";
+import { formatParams, removeEmptyObjectKeys } from "@/lib/utils";
 
 export const feesAPISlice = apiService
     .enhanceEndpoints({
@@ -24,14 +25,12 @@ export const feesAPISlice = apiService
                         ...otherParams
                     } = data;
 
-                    const { country, momo_provider, payment_method } =
-                        otherParams;
+                    const trimmedParams = otherParams
+                        ? removeEmptyObjectKeys(otherParams)
+                        : {};
+                    const formattedParams = formatParams(trimmedParams);
 
-                    const isXAFORXOF = currency === "XAF" || currency === "XOF";
-
-                    const url = isXAFORXOF
-                        ? `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}&country=${country}&momo_provider=${momo_provider}&payment_method=${payment_method}`
-                        : `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}&country=${country}&payment_method=${payment_method}`;
+                    const url = `/fee?amount=${amount}&transaction_type=${transaction_type}&currency=${currency}${formattedParams}`;
 
                     return {
                         method: "GET",
