@@ -171,6 +171,26 @@ func (c *Core) sendDepositCreatedSlackAlert(user *models.User, txn *models.Trans
 }
 
 // sendAccountFundingSlackAlert sends a slack alert for account funding events
+func (c *Core) sendCurrencySwapSlackAlert(user *models.User, txn *models.Transaction, businessName string) error {
+	amountFloat := txn.FromAmount.Float
+	currency := txn.FromCurrency
+	fromAmountString := helpers.FormatMoney(currency, amountFloat, constants.Currency(currency).HasMinor())
+
+	toAmountFloat := txn.ToAmount.Float
+	toCurrency := txn.ToCurrency
+	toAmountString := helpers.FormatMoney(toCurrency, toAmountFloat, constants.Currency(toCurrency).HasMinor())
+
+	// Ajayi Wasiu (ajayi@abclimited.com) of ABC Limited has just swapped N200.00 for $6.00.
+	message := fmt.Sprintf("%s %s (%s) of %s  has just swapped %s for %s.", user.FirstName, user.LastName, user.Email, businessName, fromAmountString, toAmountString)
+
+	if err := c.slack.ReportEvent(message, c.Config.FinanceChannelId); err != nil {
+		c.log.Debug(">>>>> ERROR SENDING SLACK MESSAGE: %v", err)
+	}
+
+	return nil
+}
+
+// sendAccountFundingSlackAlert sends a slack alert for account funding events
 func (c *Core) sendCryptoPayoutRequestSlackAlert(user *models.User, txn *models.Transaction, businessName string) error {
 	amountFloat := txn.FromAmount.Float
 	currency := txn.FromCurrency
