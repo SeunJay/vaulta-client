@@ -167,7 +167,7 @@ export const assignBackgroundColors = (
 ): FormattedBeneficiary[] =>
     beneficiaries.map((b, i) => ({
         ...b,
-        customId: '',
+        customId: "",
         backgroundColor: hexColors[i % hexColors.length],
     }));
 
@@ -262,4 +262,13 @@ export const formFilterQuery = (filter: GenericObject) => {
         .join(":");
 
     return `filter=${query}&logic=and`;
+};
+
+export const formatParams = (filter: GenericObject) => {
+    let params = "";
+    Object.entries(filter).forEach(([key, value]) => {
+        params += `&${key}=${value}`;
+    });
+
+    return params;
 };
